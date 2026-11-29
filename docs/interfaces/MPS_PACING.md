@@ -156,6 +156,8 @@ The check passes when the two arms share a window and no window breaks a rule. I
 
 The paced receiver fixes the map between the radio clock and the host clock: the slot of an opportunity begins at its release time. Three latencies per window follow from it: from the release of its first slot to its decision, from the release of its last slot, and from the moment the receiver was done with its last slot. They are recorded beside the latency of the cuSense boundary (Sprint 3.6) and are not graded.
 
+**Read with Sprint 4.2.** The three latencies above are intervals between host times and need no map, so every figure of this page stands. The sentence about the map does not: a receiver holds the grid of a slot when the slot has ended, and read as the start of the slot the last contributing sample of a window of the accepted run would lie 93 us after the decision that used it, in the median. Sprint 4.2 measures a window from its first contributing sample with the release of a slot as the end of that slot, which adds 425.8 us to the first of the three latencies. The record keeps its text, and `mps_pacing.py` is unchanged. [The two clocks](DEMO_SCORECARD.md#the-two-clocks)
+
 **A window closes with the last uplink slot of its period.** The sensor therefore submits after the burst it belongs to, into the slack before the next one. With the TDD pattern of the demonstration the number of decodes that ran on the device during a sensor submission can be zero by design. The driver records the overlap count and grades only that both clients did real work over a common interval of the arm.
 
 ## Gate

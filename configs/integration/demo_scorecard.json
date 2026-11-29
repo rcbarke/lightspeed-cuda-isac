@@ -1,0 +1,44 @@
+{
+  "schema": "integration-config/demo_scorecard/v1",
+  "selector": "demo_scorecard",
+  "control": {
+    "mps_pacing": "mps_pacing"
+  },
+  "service_levels": {
+    "schema": "demo-service-levels/v1",
+    "status": "proposed",
+    "clock_map": "release_is_slot_end",
+    "radio": {
+      "allowance_us": 500
+    },
+    "sensing": {
+      "cusense_like": {
+        "deadline_us": 5000
+      },
+      "delay_doppler": {
+        "deadline_us": 50000
+      }
+    },
+    "threshold_band": {
+      "logit": 0.05,
+      "rule": "as_published"
+    }
+  },
+  "arms": {
+    "graded": [
+      "dsp_only",
+      "capture_only",
+      "ai_only",
+      "concurrent"
+    ],
+    "faults": [
+      "consumer_exit",
+      "consumer_restart"
+    ]
+  },
+  "expect": {
+    "max_clock_residual_ns": 1000,
+    "min_repetitions": 1,
+    "read_back_tolerance_us": 1e-06
+  }
+}

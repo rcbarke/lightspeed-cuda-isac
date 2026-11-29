@@ -1,5 +1,5 @@
 PYTHON ?= python3
-.PHONY: help env pins hydrate test smoke check env-full accept-s0 accept-s1 accept-s1.1 accept-s1.2 accept-s2 accept-s2.1 accept-s2.2 accept-s2.3 accept-s2.4 accept-s3.1 accept-s3.2 accept-s3.3 accept-s3.4 accept-s3.5 accept-s3.6 accept-s4.1 accept-s5.2 mps-start mps-status mps-stop native-deps native-build native-build-o3 adapter-build adapter-build-o3 core-env core-env-tensorrt core-probe core-build core-build-host episode-pair episode-set paper-baseline spark-baseline
+.PHONY: help env pins hydrate test smoke check env-full accept-s0 accept-s1 accept-s1.1 accept-s1.2 accept-s2 accept-s2.1 accept-s2.2 accept-s2.3 accept-s2.4 accept-s3.1 accept-s3.2 accept-s3.3 accept-s3.4 accept-s3.5 accept-s3.6 accept-s4.1 accept-s4.2 accept-s5.2 mps-start mps-status mps-stop native-deps native-build native-build-o3 adapter-build adapter-build-o3 core-env core-env-tensorrt core-probe core-build core-build-host episode-pair episode-set paper-baseline spark-baseline
 
 help:
 	@echo "make env             Create the local isac virtual environment"
@@ -26,6 +26,7 @@ help:
 	@echo "make accept-s3.5     Run the cuSense-like branch on the receiver's own estimate: fit the background template and the z-score on the training trajectories of the episode set of the accepted Sprint 3.4 run, train the location map and the presence logit, freeze one artifact per input entry, score held-out records in a second CUDA process and offline, grade and archive (S34_RUN=, S52_RUN=, EPISODE_SET=)"
 	@echo "make accept-s3.6     Build the native sensing core with its CUDA kernels and its TensorRT engine, run it beside the reference on the held-out records of the accepted Sprint 3.5 run, record parity and latency, grade and archive (S35_RUN=)"
 	@echo "make accept-s4.1     Run the receiver and the sensor as two MPS clients on one GPU: rebuild the adapter with the pacing core, pace the staged harness on absolute release times, launch the arms tap off, capture only, buffered records and concurrent with scripts/run_m1.py on validation entries, record service times and tails, grade and archive (S36_RUN=, S35_RUN=)"
+	@echo "make accept-s4.2     Reduce the accepted Sprint 4.1 run to the scorecard of the demonstration, offline: join releases, completions, decisions and evaluator-only truth by opportunity, count every launch a second time from its raw files, write demo_scorecard.json, grade and archive (S41_RUN=)"
 	@echo "make mps-start       Start the MPS control daemon of this checkout under build/mps (mps-status reads it, mps-stop ends it)"
 	@echo "make core-env        Install ONNX, ONNX Runtime and pybind11 in isac for the export and the binding of the sensing core (pins: environments/sense-core-constraints.txt)"
 	@echo "make core-env-tensorrt Install the TensorRT wheel for CUDA 13 in isac and fetch the headers of its release: for a host without a package installation of TensorRT"
@@ -163,6 +164,14 @@ accept-s3.6:
 # host without a GPU.
 accept-s4.1:
 	bash scripts/accept_s4_1.sh $(if $(S36_RUN),--s36-run $(S36_RUN)) $(if $(S35_RUN),--s35-run $(S35_RUN))
+
+# Sprint 4.2 gate: the scorecard of the demonstration, reduced offline from the accepted Sprint 4.1
+# run, the newest or S41_RUN. It starts no receiver, no sensor, no MPS daemon and no CUDA work,
+# builds nothing and writes nothing into the run it reads. Latencies and detection counts are
+# recorded and not graded: the service levels are proposed until Sprint 4.6. There is no rehearsal
+# target: tests/unit/test_demo_scorecard_driver.py rehearses the driver on a host without a GPU.
+accept-s4.2:
+	bash scripts/accept_s4_2.sh $(if $(S41_RUN),--s41-run $(S41_RUN))
 
 # The MPS control daemon that the launcher of Sprint 4.1 uses: its pipe and its log lie under
 # build/mps, apart from any daemon of the system.

@@ -47,7 +47,7 @@ One JSON object per line, one line per aggregation window (0.5 s by default).
 | `maps` | Optional delay–Doppler map, location map and receiver-estimate magnitude, each downsampled to at most 64 × 64 values, at most twice per second |
 | `evaluator` | Present only in replay with the evaluator view enabled: label and position error |
 
-Quantiles use the nearest-rank rule and always carry their sample count. Cumulative counts must equal the S4.2 scorecard on the same bundle.
+Quantiles use the nearest-rank rule and always carry their sample count. Cumulative counts must equal the S4.2 scorecard on the same bundle: the scorecard states them as flat integer names under `counts` of each card, and `evaluation/recount.py` reduces the same names from the raw files. [The second reduction](DEMO_SCORECARD.md#the-second-reduction)
 
 ## KPI catalog
 
