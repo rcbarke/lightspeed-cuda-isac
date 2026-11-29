@@ -2,9 +2,9 @@
 
 The contract of Sprint 4.2 (`demo_scorecard`): what an opportunity is on the radio side and on the sensing side, the states it ends in, the deadlines with their status, the map between the radio clock and the host clock, the parts of a latency, how a count treats a window at the threshold, the cold start as its own row, the second reduction, and the record `demo_scorecard.json`. [Paced clients under MPS](MPS_PACING.md) | [observation contract](OBSERVATION.md) | [KPI stream](KPI.md) | [measurement protocol](../research/EVALUATION.md) | [sprint card](../dev/DEVELOPMENT.md#phase-s4)
 
-**Status.** Implemented, and rehearsed on a development host on 2026-11-29 (UTC). Not yet run on the Spark: `make accept-s4.2` reduces the accepted Sprint 4.1 run `s41-spark-ecf8-20261123T222740Z` and closes the sprint. Nothing of this sprint needs a GPU, and nothing of it has read a record that a GB10 wrote. [What a development host showed](#what-a-development-host-showed) | [what the Spark run has to show](#what-the-spark-run-has-to-show)
+**Status.** Accepted on the DGX Spark `spark-ecf8` on 2026-11-29 (UTC): `make accept-s4.2` passed on its first run at commit `fc713c3`, run `s42-spark-ecf8-20261129T223630Z`, on the accepted Sprint 4.1 run `s41-spark-ecf8-20261123T222740Z`: 11 of 11 cases, 39 of 39 checks, hardware gate closed, 793 unit tests with none skipped. Every count that the Sprint 4.1 run fixes was found, by two reductions that share no code. The sprint needs no GPU: it reduces what the GB10 wrote. [What the accepted run measured](#what-the-accepted-run-measured) | [what a development host showed](#what-a-development-host-showed)
 
-**Two choices of this sprint that a reviewer should confirm.** The release of a slot is the end of that slot, not its start as Sprint 4.1 wrote: [the two clocks](#the-two-clocks). And the deadlines, the allowance and the band of the threshold are `proposed` values taken from the profile and from Sprint 4.1, which grade nothing until S4.6 replaces them: [service levels](#service-levels).
+**Two choices of this sprint, confirmed on 2026-11-29.** The release of a slot is the end of that slot, not its start as Sprint 4.1 wrote: [the two clocks](#the-two-clocks). And a service level carries a status: the deadlines, the allowance and the band of the threshold are `proposed` values taken from the profile and from Sprint 4.1, and they grade nothing until S4.6 replaces them: [service levels](#service-levels). Both are final for the tickets that follow.
 
 ## What the sprint adds
 
@@ -84,7 +84,7 @@ releases:                    ^ r1            ^ r2            ^ r3 ............ ^
 host time:   r1 - 500 us     r1              r1 + 500        r1 + 1,000        r1 + 1,335.4 (median, accepted run)
 ```
 
-Under `release_is_slot_end` the first sample lies 425.781 us before the first release and the last one 71.354 us before the last release. The latency of a window from its first contributing sample is therefore the interval that Sprint 4.1 reported plus 425.8 us: about 1,761 us in the median on the accepted run, of which 1,354.427 us are the acquisition. The interval from the release of the first slot is still in every card, as `release_of_first_slot_to_decision`, and the gate reads it back against `runtime.end_to_end` of `mps_pacing.json`. The page of Sprint 4.1 keeps its sentence with a pointer to this section, and `src/ocudu_cuda_isac/episodes/mps_pacing.py` is not changed.
+Under `release_is_slot_end` the first sample lies 425.781 us before the first release and the last one 71.354 us before the last release. The latency of a window from its first contributing sample is therefore the interval that Sprint 4.1 reported plus 425.8 us: 1,760.5 us in the median of the accepted run, of which 1,354.427 us are the acquisition. The interval from the release of the first slot is still in every card, as `release_of_first_slot_to_decision`, and the gate reads it back against `runtime.end_to_end` of `mps_pacing.json`: the two agree in each of the three repetitions. The page of Sprint 4.1 carries the correction with a pointer to this section. `src/ocudu_cuda_isac/episodes/mps_pacing.py` is not changed, so the field `clock_map` of an `mps_pacing.json` keeps the earlier sentence: read it as superseded by the `clock_map` of the scorecard.
 
 T_c becomes nanoseconds as `tc * 3125 / 6144`, rounded half up, in integers. A row keeps `clock_residual_ns`, the acquisition by the host clock minus the acquisition by the radio clock: it is zero when the offered schedule is the schedule of the slots, and the gate allows 1,000 ns.
 
@@ -105,7 +105,7 @@ A latency is cut at consecutive marks of one clock. The parts never overlap, and
 
 A sensor on the reference runtime marks no stage of a device: behind `publication` its parts are `front_end` (to `t_window_ns` or `t_features_ns`) and `model`. A standalone replay has no `slot_remainder` and no `receiver`.
 
-The PUSCH service time of the last slot overlaps `receiver` and what follows it: the estimate leaves the receiver in the middle of the decode. It is no part and is never added. `after_radio_job_of_last_slot`, the decision minus the end of that job, is reported as it is and may be negative. `post_window` is the latency minus the acquisition, and `sensor_boundary` is the cuSense boundary of Sprint 3.6, from the notification to the decision.
+The PUSCH service time of the last slot lies inside the part `receiver`: it runs on the same stretch of the host clock, so it is no part of its own and is never added to the parts. On the accepted run the record of the last slot is ready 187.5 us after its release in the median, where the decode of that slot takes 178.1 us: the estimate is ready when the decode ends. `after_radio_job_of_last_slot`, the decision minus the end of that job, is reported as it is, 142 us in the median there, and it is negative for a receiver that publishes its estimate before its decode is done. `post_window` is the latency minus the acquisition, and `sensor_boundary` is the cuSense boundary of Sprint 3.6, from the notification to the decision.
 
 Every statistic is `{count, mean_us, min_us, max_us, p50_us, p95_us, p99_us, p999_us, resolved, undefined}` with nearest-rank quantiles in integer arithmetic. `resolved` says for each quantile whether one sample at least lies beyond it, and `p999_us` is stated only then. No sample is left out, except the first use of a processor inside a schedule, which only a cold run has and which `service_left_out` counts.
 
@@ -183,28 +183,91 @@ On an x86_64 host without a GPU, without MPS and without an OCUDU build, on 2026
 - The unit suite passes 793 tests on Python 3.13 with NumPy and PyTorch, 50 more than before the sprint. On Python 3.11 and 3.12 without NumPy the unit gate and the gate runner pass and the driver rehearsal is skipped, as on the hosted runner.
 - The gate script itself ran end to end in a scratch checkout, on a stand-in run whose records were edited to read as accepted: it chose the control, ran the driver, read the record, counted one launch with `grep` and `wc` and found the control unchanged. Only its last line failed there, the check of the pinned sources, which that checkout does not hold.
 
-## What the Spark run has to show
+## What the accepted run measured
 
-The accepted run gives every count a known answer. Per repetition it holds 960 releases of 40 realizations and 320 cuSense-like windows, in three repetitions of each arm.
+`make accept-s4.2` passed on `spark-ecf8` on 2026-11-29 (UTC) at commit `fc713c3`, run `s42-spark-ecf8-20261129T223630Z`, on its first run: 51 gate lines, 49 PASS and 2 NOTE, and no failure; 11 of 11 cases and 39 of 39 checks of the driver with its hardware gate closed; 793 unit tests with none skipped. The control is the accepted Sprint 4.1 run `s41-spark-ecf8-20261123T222740Z`: 16 of its 17 launches were reduced, the warm-up was not, and its 28,849 files have the names, sizes and modification times they had before the reduction. The truth is that of 40 validation realizations of `demo-set-v1`, 20 with a target and 20 without. No held-out episode was read. The driver, the scorecard and the second reduction ran with the bytes of the delivered patch, by the hashes of the manifest.
 
-| What | Expected on `s41-spark-ecf8-20261123T222740Z` |
+**Graded.**
+
+| What | Result |
 |---|---|
-| Launches | 16 reduced: 12 of the four arms, the two fault arms, the control under time slicing and the one on the reference runtime. The warm-up is not reduced |
-| Radio, each of `dsp_only`, `capture_only`, `concurrent` | 2,880 offered releases, 2,880 within the allowance, none skipped, none overrun; 2,880 of 2,880 blocks decoded with 3,504,960 bytes checked and equal; no correctness failure |
-| Windows, `concurrent` and `ai_only` | 960 declared, 960 scored, none dropped or missing; 480 target-present and 480 target-absent |
-| Latency, `concurrent` | 425.8 us above the interval of Sprint 4.1: about 1,761 us in the median and about 1,897 us at the 99th percentile of the slowest repetition, at most about 2,067 us; every window timely against the proposed 5,000 us; a clock residual of 0 ns |
-| Read back | The interval from the release of the first slot equals `runtime.end_to_end` of the record in each repetition: 1,335.4 us in the median of the slowest one |
-| Scores | 960 joined, 647 on the same input bytes with the same logit, 313 on two decodes that differ, no flip |
-| Fault arms | 958 and 959 of 960 releases released, with 2 and 1 skipped and counted as blocks that were never dispatched; 539 and 94 estimates dropped; all 320 cuSense-like windows of each missing |
-| Cold start | Nine runs and 54 decodes of the lead-in, the first 1,282.7 us in the median; no release that is the first use of its receiver |
-| Reference runtime | 312 of 320 windows scored, the others dropped or missing, and some of the 312 late: recorded, graded by nothing |
+| Every opportunity once | 12,480 offered releases, 12,480 scheduled transport blocks and 3,440 declared windows of 16 launches each end in exactly one state under a unique key. 250 relations between the counts hold. No key is listed twice, no decision belongs to a window that was not declared and no mark lies before its cause |
+| Radio | In each of `dsp_only`, `capture_only` and `concurrent`: 2,880 offered releases, 2,880 jobs done within their release plus 500 us, none skipped, none overrun, none unfinished; 2,880 of 2,880 blocks decoded with 3,504,960 bytes compared and equal; no CRC pass with other bytes and no record that contradicts the comparison. The counts and the service times are those of `mps_pacing.json`. One release of `capture_only` and one of `concurrent` were late: their jobs started 17.9 and 2.3 us after the release time and kept the allowance |
+| Observations | `capture_only` and `concurrent`: 2,880 records of each stage eligible for 2,880 released jobs, published and released, none dropped |
+| Windows | `concurrent` and `ai_only`: 960 cuSense-like windows declared by the schedule and 960 scored. Delay-Doppler branch of `concurrent`: 120 declared and 120 scored. Each window is in one state |
+| Clock | The parts of each of 960 latencies add up to it in whole nanoseconds, no decision precedes its last sample, and the acquisition by the host clock equals the acquisition by the radio clock within 0 ns |
+| Read back | The interval from the release of the first slot of a window to its decision equals `runtime.end_to_end` of the record in each repetition: 1,332.4, 1,335.4 and 1,335.1 us in the median, 1,430.3, 1,449.6 and 1,471.4 us at the 99th percentile, 1,641.6 us at most |
+| Standalone replay | Labeled `standalone_replay` and refused as a row of the concurrent acquisition. 960 windows scored in both arms: 647 on the same input bytes with the same logit bit for bit, 313 on two decodes that differ, 960 decide alike, no flip. 498 positives as published in each arm, between 492 and 504 by the band |
+| Pairs | Six pairs of launches, the tap off against the tap on: 5,760 blocks offered the same original and decoded to the same bytes |
+| Faults | `consumer_exit`: 958 of 960 releases released, the 2 skipped ones kept as blocks that were never dispatched, 954 jobs within the allowance and 4 overrun, 958 of 958 decoded; 419 estimates published, 539 dropped, 8 pending. `consumer_restart`: 959 released and 1 skipped, 955 within the allowance and 4 overrun, 959 of 959 decoded; 865 published, 94 dropped, 8 reclaimed. In both, all 320 cuSense-like windows are missing and the delay-Doppler branch, which was not killed, scored 40 of 40 |
+| Cold start | Its own row, from nine runs: 54 of 54 decodes of the lead-in gave their original bytes, done 3,812.5 us or more before the first release; by decode, in the median, 1,282.7, 231.0, 189.1, 183.3, 180.8 and 178.8 us; the first release behind them 186.4 us. No release is the first use of its receiver |
+| Second reduction | `recount.py` counted each of 16 launches again from its raw files: the two reductions name the same 1,355 integer counts and agree on all of them. The third reader found the counts of the record with `grep` and `wc`: 960 releases, none skipped, 960 decoded radio records, 6 decodes of a lead-in, 960 decision lines of which 320 are scored, 1,168,320 decoded bytes |
+| Record | `demo_scorecard.json` with four arms and 16 launches and `"graded": false`. 59 counts and statistics have no eligible case, and each is undefined with its reason |
 
-What the Spark shows for the first time: the reduction of records that the native tools wrote, at 960 releases per launch; that every mark of a decision of `sense_host` lies behind the one before it on one clock; the presence counts and the position error of the validation entries beside a paced receiver; and the latency from the first contributing sample.
+**Recorded, not graded.** The service levels are proposed, so nothing below is a verdict. The host state is the one of the Sprint 4.1 run that was reduced. No sample is left out of a statistic.
+
+| Latency of a cuSense-like window from its first contributing sample | Median | 95th percentile | 99th percentile | Most | Samples |
+|---|---|---|---|---|---|
+| `sense_host` beside the receiver under MPS | 1,760.5 us | 1,769.7 us | 1,879.0 us | 2,067.3 us | 960 |
+| Of it after the last sample, `post_window` | 406.0 us | 415.3 us | 524.6 us | 712.9 us | 960 |
+| Of it the cuSense boundary | 142.3 us | 148.0 us | 207.9 us | 398.8 us | 960 |
+| The same branch under time slicing | 1,831.9 us | 1,839.8 us | 1,930.8 us | 2,045.7 us | 320 |
+| The same branch on the reference runtime | 3,791.2 us | 3,911.7 us | 6,478.1 us | 52,725.8 us | 312 |
+| Standalone replay, map `ready_is_last_sample` | 1,495.0 us | 1,681.1 us | 1,698.6 us | 2,306.8 us | 960 |
+| Delay-Doppler branch, reference runtime on the CPU | 36,639.6 us | 36,786.1 us | 37,735.8 us | 37,798.7 us | 120 |
+
+By repetition the first line is 1,758.1, 1,761.1 and 1,760.9 us in the median, 1,856.1, 1,875.3 and 1,897.2 us at the 99th percentile and 1,942.1, 1,968.3 and 2,067.3 us at most. Every window of the concurrent arm is timely against the proposed 5,000 us, and every window of the delay-Doppler branch against the proposed 50,000 us, of which 35,033.3 us are its acquisition.
+
+| Part of the latency beside the receiver | Median | 99th percentile | Share of the median latency |
+|---|---|---|---|
+| `acquisition` | 1,354.4 us | 1,354.4 us | 76.9 percent |
+| `slot_remainder` | 71.4 us | 71.4 us | 4.1 percent |
+| `receiver` | 187.5 us | 240.5 us | 10.7 percent |
+| `publication` | 4.1 us | 4.5 us | 0.2 percent |
+| `ring` | 0.2 us | 0.5 us | |
+| `hold` | 5.2 us | 6.5 us | 0.3 percent |
+| `ingest` | 17.4 us | 36.5 us | 1.0 percent |
+| `kernels` | 6.1 us | 9.3 us | 0.3 percent |
+| `engine` | 98.1 us | 135.2 us | 5.6 percent |
+| `collect` | 15.4 us | 21.5 us | 0.9 percent |
+
+| Presence against the truth, validation entries, frozen threshold | Timely presence | False alerts | In the band | By episode |
+|---|---|---|---|---|
+| cuSense-like, `concurrent` | 480 of 480 | 18 of 480, between 12 and 24 by the band | 12 of 960 windows | 60 of 60 detected in time, 0 of 60 false alerts |
+| cuSense-like, `ai_only` | 480 of 480 | 18 of 480, between 12 and 24 | 12 of 960 | 60 of 60, 0 of 60 |
+| cuSense-like, time slicing | 160 of 160 | 6 of 160, between 4 and 9 | 5 of 320 | 20 of 20, 0 of 20 |
+| cuSense-like, reference runtime | 152 of 160: 1 late positive, 7 missing | 7 of 160, between 4 and 9, 1 not observed | 5 of 320 | 19 of 20 with 1 late, 0 of 20 with 1 not observed |
+| Delay-Doppler, `concurrent` | 60 of 60 | 0 of 60, between 0 and 3 | 3 of 120 | 60 of 60, 0 of 60 |
+
+The six target-absent windows above the threshold are the same six windows in every repetition of `concurrent` and of `ai_only` and under time slicing, in five of the twenty target-absent realizations, with margins of 0.003 to 0.21 above the threshold. The four windows of a repetition inside the band are the same four as well, two on each side, and the nearest lies 9e-05 below the threshold: the window that Sprint 4.1 met. Position error over the 480 scored target-present windows of the concurrent arm, on the scene grid: 1.97 m in the mean, 1.28 m in the median and 4.11 m at the 90th percentile for the raw estimate; 1.81, 1.26 and 4.06 m for the mean of the maps; 1.80, 1.19 and 4.01 m for the Kalman filter.
+
+| PUSCH service time | Median | 95th percentile | 99th percentile | 99.9th percentile | Most | Samples |
+|---|---|---|---|---|---|---|
+| Tap off | 183.0 us | 194.5 us | 237.1 us | 314.2 us | 343.6 us | 2,880 |
+| Capture only | 178.2 us | 186.1 us | 229.7 us | 310.0 us | 482.4 us | 2,880 |
+| Concurrent | 178.1 us | 187.6 us | 231.0 us | 305.6 us | 408.2 us | 2,880 |
+| Concurrent, time slicing | 177.3 us | 256.6 us | 261.8 us | | 433.6 us | 960 |
+| Beside the reference sensor | 178.0 us | 195.8 us | 239.6 us | | 410.3 us | 960 |
+
+A job of the concurrent arm is done 193.1 us after its release in the median and 424.4 us at most. Receiver goodput is 5,714,803 bit/s, all that was offered, over 4.9065 s of offered schedule: three runs of 1.6355 s. In the fault arms the slowest decode took 2,081.8 and 2,275.6 us and a job started 321.1 and 322.2 us after its release at most.
+
+**What the figures say.**
+
+- **Every known answer of the Sprint 4.1 run was found.** The counts follow from the raw files and not from the record of that sprint, by two reductions that share no code and by a third reader on one launch. The expectations written before the run held: 1,760.5 us for the 1,761 us that the figures of Sprint 4.1 predicted, 1,897.2 us at the 99th percentile of the slowest repetition and 2,067.3 us at most.
+- **A window costs 1.76 ms from its first sample, and three quarters of it is waiting for the air.** The acquisition and the rest of the last slot are 81 percent and are fixed by the schedule. Behind them the largest part is the receiver's decode of the last slot, 187.5 us: the estimate is ready when that decode ends. The sensor then takes 142.3 us, of which the engine is 98.1 us. The proposed deadline of 5 ms leaves 3.1 ms unused at the 99th percentile. S4.6 derives the calibrated one.
+- **The sensor follows the decode and does not overlap it.** The decision is published 142 us after the radio job of the last slot is done, in every repetition, which is the cuSense boundary within 0.2 us. On this schedule the two clients use the device one after the other, as Sprint 4.1 found from the overlap count.
+- **The marks of `sense_host` and of the receiver lie on one clock.** No part is negative in 960 windows, and the offered schedule is the schedule of the slots to the nanosecond.
+- **The threshold has a neighbourhood, and the count says so.** Twelve of 960 windows lie within 0.05 of the threshold, six on each side. As published the concurrent arm has 18 false alerts by window, and the band bounds that count between 12 and 24. By episode, on the prospectively selected window, no target-absent realization alarms.
+- **Time slicing costs the receiver its 95th percentile.** The median of the PUSCH service time is the same, and the 95th percentile is 256.6 us against 187.6 us under MPS. The sensor pays 73 us in the median, as Sprint 4.1 measured.
+- **The reference runtime loses windows beside a paced receiver.** 23 of 960 estimates found no credit, 8 windows have no decision and 7 are later than the proposed deadline. It supports no deadline, as before, and it is the arithmetic that the native core is compared with.
+- **A fault of the sensor does not reach the other branch.** With `sense_host` killed, the delay-Doppler branch on the CPU scored 40 of 40 windows in both fault arms. The windows of the killed sensor are all missing, because `sense_host` writes its decisions when it ends. [Limits](#limits)
+- **Position on the validation entries is 1.97 m in the mean and 1.28 m in the median**, with a tail of 4.11 m at the 90th percentile. The filter moves the median by 9 cm. The question that Sprint 3.5 handed on is open and nothing of it is graded.
 
 ## Limits
 
 - **The service levels are proposed.** Nothing here is a verdict on a deadline. S4.6 declares its rules, calibrates on the same arms and moves `status` to `calibrated`. Only then may a gate read a held-out realization.
-- **A killed sensor leaves no decision.** `sense_host` writes `decisions.jsonl` when it ends. The decisions that a killed sensor published before the signal are lost with the process, so every window of a fault arm is counted as missing, also the ones before the fault.
+- **A killed sensor leaves no decision.** `sense_host` writes `decisions.jsonl` when it ends. The decisions that a killed sensor published before the signal are lost with the process, so every window of a fault arm is counted as missing, also the ones before the fault. `sense_host --live FILE` appends each decision after its publication time: the launcher of Sprint 4.1 does not pass it, and a deployment of S4.3 does, so that the KPI stream and a fault arm keep what was published.
+- **The tools of the timed path write their records when a launch ends.** `pilot_ls` writes `radio/` and `pacing/` after its drain, as the rule against a write in a timed path asks. The scorecard is therefore a reduction of finished launches, and a live figure of the radio side has the age of its launch. [KPI stream](KPI.md)
 - **The delay-Doppler stream counts its windows from the first record that arrives.** The scorecard declares them from the first period the schedule offers. When the first record of a realization is lost the two differ, and the reduction refuses the launch, because a published decision would otherwise be left out of every count. The accepted run loses no O2 record. A sustained run (S5.3) needs the declaration of the stream in its decision line.
 - **A window is keyed by its realization and its period, without the epoch of the ring.** A producer that publishes one realization twice in a launch gives two terminal lines under one key, which is refused. No arm of the demonstration does that.
 - **The truth of a position is that of the last opportunity of a window.** A target moves 1.7 mm in a window of 1.4 ms at the 1.2 m/s of the demonstration set, far below a grid cell.

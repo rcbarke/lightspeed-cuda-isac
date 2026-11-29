@@ -41,7 +41,7 @@ On every DeepSig-OCUDU placement the receiver and the sensor are two processes, 
 | Receiver build | One read-only patch (S5.2) | The receiver links the core and TensorRT |
 | What a paper can measure | The radio's tails with the tap off, capture only and concurrent, per sharing mode and per placement | One cell |
 
-Neither layout removes contention for the GPU. Both let sensing kernels overlap the receiver's. The single process saves the export path, on the order of 100 us at the median on a Spark by the cuSense breakdown, against a sensing budget of milliseconds: the window of the demonstration closes about 1.5 ms after its first sample and its proposed deadline is 5 ms. It pays for that with the isolation, with every placement but one, and with the comparison the papers are built on.
+Neither layout removes contention for the GPU. Both let sensing kernels overlap the receiver's. The single process saves the export path, on the order of 100 us at the median on a Spark by the cuSense breakdown, against a sensing budget of milliseconds: the window of the demonstration has its last contributing sample 1.35 ms after its first, its decision followed 1.76 ms after the first sample in the median of the accepted run of S4.1, and its proposed deadline is 5 ms. That run measured the export path of the two-process layout itself (S4.2): 4.1 us for the publication, 0.2 us in the ring, 5.2 us held by the consumer and 17.4 us to ingest, in the median, beside 187.5 us for the receiver's decode of the last slot and 98.1 us for the engine. It pays for that with the isolation, with every placement but one, and with the comparison the papers are built on.
 
 ### What prior systems establish
 
@@ -65,12 +65,12 @@ The receiver is never slowed, queued or reconfigured for the sensor. Every contr
 
 | Step | Control | Costs |
 |---|---|---|
-| Always | Both processes are proven clients of one MPS server. One GPU submission per window, with no CUDA call while a window is open (S3.6). A spinning consumer on its own core. Everything allocated and the engine warmed before the first slot. | Nothing in the slot |
+| Always | Both processes are proven clients of one MPS server. One GPU submission per window, with no CUDA call while a window is open (S3.6). A spinning consumer on its own core. Everything allocated and the engine warmed before the first slot. A lead-in ahead of every schedule, so that the cold first decode of a receiver is no release and no sample (S4.1). | Nothing in the slot |
 | Then, only if the concurrent arm moves the radio's tail beyond the rule of S4.6, one at a time | `mps_priority`: the sensor below normal | Nothing when the GPU is free |
 | | `mps_thread_pct` or `mps_static_sm`: a ceiling on the sensor | Sensor service time |
 | | Sensor release `after_radio`: the sensor submits its window after the calibrated remaining service time of the last uplink slot | That allowance, out of the slack after the uplink burst |
 
-S4.1 runs this order for the demonstration and S4.6 freezes the result. S5.5 sweeps every control for the paper.
+S4.1 runs this order for the demonstration and S4.6 freezes the result. S5.5 sweeps every control for the paper. On the accepted run of S4.1 the sensor did not move the receiver's tail beyond the scatter between runs, so the entry in effect is `mps_default` and no later step was applied: 231.0 us at the 99th percentile of the PUSCH service time beside the sensor against 229.7 us with capture only, over 2,880 decodes each. The rule that reads those tails decided inside the scatter of five runs, and S4.6 declares the one of the profile with its sample count.
 
 ### The in-process control cell
 
@@ -179,9 +179,11 @@ The port is rehearsed before any Aerial hardware exists. The pinned Aerial tree 
 
 | Latency | Definition | Use |
 |---|---|---|
-| End to end | `t_decision` minus `t_first_sample`, through the recorded map between the two clocks | This project's endpoint. A late result is a failure. |
-| Post-window | `t_decision` minus `t_ready` of the last record of the window | Calibration (S4.6) |
+| End to end | `t_decision` minus `t_first_sample`, through the recorded map between the two clocks. The map is `release_is_slot_end`: the release of a slot is the instant the slot has ended (decided 2026-11-29, S4.2) | This project's endpoint. A late result is a failure, and a deadline is inclusive. |
+| Post-window | `t_decision` minus `t_last_sample`, through the same map: the end-to-end latency less the acquisition, as the measurement protocol defines it. It holds the rest of the last slot and the receiver's decode of that slot, which lie before `t_ready` of the last record (stated so with S4.2, 2026-11-29) | Calibration (S4.6) |
 | cuSense boundary | `t_decision` minus `t_notify` of the last record of the window | The comparison with the published figure |
+
+**As measured (S4.1, reduced by S4.2).** The receiver is handed the grid of a slot, so the release of a slot on the host clock is the end of that slot on the radio clock. The other reading, a slot that begins at its release, puts a decision before the last sample it used, and the reduction refuses it. Under the map the first contributing sample of a window of the demonstration lies 425.8 us before its first release and the last one 71.4 us before its last release. An end-to-end latency is cut at consecutive marks into parts that add up in whole nanoseconds: the acquisition and the rest of the last slot, which the schedule fixes, then the receiver, the publication, the ring, the hold of the consumer and the three units of the core. The PUSCH service time of the last slot lies inside the part of the receiver and is never added to it. On the accepted run, with the sensor beside the receiver under MPS and over 960 windows, the three latencies of the table are 1,760.5 us, 406.0 us and 142.3 us in the median and 1,879.0 us, 524.6 us and 207.9 us at the 99th percentile. The first decode of a receiver process is a decode of the lead-in and is in none of them: the cold start is a row of its own. [The two clocks](../interfaces/DEMO_SCORECARD.md#the-two-clocks) | [the parts of a latency](../interfaces/DEMO_SCORECARD.md#what-the-accepted-run-measured)
 | Export | `t_notify` minus the receiver's kernel completion | The cost of the observation path (S5.5) |
 
 ## Claims and the evidence each needs
@@ -192,7 +194,7 @@ The port is rehearsed before any Aerial hardware exists. The pinned Aerial tree 
 | Sensing meets a deadline beside the CUDA PHY at a fixed false-alarm point | A `native` run, service levels calibrated on that runtime and host state, the reduction of every opportunity | S3.6, S5.6, S9.2 |
 | The compiled core runs below the PyTorch reference | Both runtimes on identical records and arms, with identical decisions or listed flips | S3.6: `runtime_parity.json`, `runtime_latency.json` |
 | Sensing changes the radio's tails by a stated amount under MPS, across two hosts or under MIG | `native` runs with the tap off, capture only and concurrent at the same offered trace | S4.1, S5.5, S7.3, S8.2 |
-| The process boundary costs a stated latency and protects the radio by a stated amount on one GPU | The four cells of the in-process control with their three arms, equal decisions, the per-step table and the fault runs. Staged harness only. | S5.5: `process_boundary.json` |
+| The process boundary costs a stated latency and protects the radio by a stated amount on one GPU | The four cells of the in-process control with their three arms, the decisions compared by their input as S4.1 fixed it, the per-step table and the fault runs. Staged harness only. | S5.5: `process_boundary.json` |
 | A classical chain and a learned model are compared at one deadline | Native units for every entry in both chains | S6.12, S6.13, S6.5 |
 | A receiver stage or a training domain changes detection | Paired records. Either runtime, when the parity file shows the same decisions. | S6.7 |
 | One sensing core runs beside DeepSig-OCUDU and on the Aerial stacks | The link test, the same vectors on each host, equal decisions from the ring and from the standalone E3 Agent, then the live runs | S3.6, S11.2, S10.2, S10.3 |
@@ -200,6 +202,8 @@ The port is rehearsed before any Aerial hardware exists. The pinned Aerial tree 
 | Energy per timely estimate | `native` runs with the power boundary of the placement | S9.2 |
 
 Three rules follow. A latency, deadline, contention or energy statement cites a run whose `runtime` is `native` and whose every stage has a native unit. An accuracy statement may cite either runtime when the parity file of that plan shows decision agreement, and otherwise names the runtime that produced it. A portability statement cites the rehearsal and the live run of the host it names.
+
+Five more were fixed by the accepted runs of S4.1 and S4.2 and hold for every later statement. The cold start of a process is reported apart and is never a sample of a schedule, and a run without a lead-in is never pooled with one that has it. Two runs of a sensor are compared by the input each was given: the same input bytes give the same score, two decodes of one grid lie within a declared tolerance, and a decision that differs inside it is a flip at the threshold that is listed, so no statement rests on equal decisions of two decodes. A fault is timed from the announced start of the schedule, and the placement of every process is read back. A latency from the first contributing sample goes through the clock map `release_is_slot_end`. A service level carries a status, and a proposed one grades nothing. [Paced clients under MPS](../interfaces/MPS_PACING.md) | [scorecard](../interfaces/DEMO_SCORECARD.md)
 
 ## What stays as it is
 

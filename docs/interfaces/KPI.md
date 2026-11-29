@@ -22,6 +22,10 @@ python scripts/serve_gui.py --fixture                         # S0.3 smoke outpu
 
 These commands are build contracts of S4.4 and S4.5 and become runnable when those patches land.
 
+**What exists (S4.1 and S4.2).** The three file names of the table are the names of this contract. A launch of `scripts/run_m1.py` writes them as follows: `radio.jsonl` is `native/radio/radio.jsonl`; `events.jsonl` stands for the releases of `native/pacing/releases.jsonl`, the lead-in of `native/pacing/lead_in.jsonl` and the accounts of the two rings, `native/ring/publications.jsonl` and `native/estimate/captures.jsonl` with their `ring.json`; and `decisions.jsonl` is `sensor/decisions.jsonl` of the cuSense-like branch and `delay-doppler/decisions.jsonl` of the reference branch. The tools of the timed path write these files when a launch ends, `pilot_ls` after its drain and `sense_host` when it exits, so that no write lies in a timed loop. `sense_host --live FILE` appends each decision after its publication time. The counts that the stream must equal, by name, are those of the accepted scorecard. [Paced clients under MPS](MPS_PACING.md) | [the scorecard](DEMO_SCORECARD.md)
+
+**Operations (decided 2026-11-29).** The demonstration is deployed in two operations on one list of scenarios: `continuous`, the default, which loops, and `test`, which runs every scenario once. The stream and the page follow a deployment and not one run, and in `continuous` they always show measurements. What a record carries for that, and how a value that is held from a finished visit is told from a stale one, is specified in the cards of S4.4 and S4.5. Those cards govern where this page says a run, and S4.4 brings this page in line when it is built. [Cards](../dev/DEVELOPMENT.md#phase-s4)
+
 ## Rules that protect the measurement
 
 1. The aggregator and the server hold no CUDA context. They are neither MPS clients nor GPU compute processes. GPU figures come from the driver's reporting interface.
@@ -60,13 +64,14 @@ Quantiles use the nearest-rank rule and always carry their sample count. Cumulat
 | Radio | Payload match | Decoded bytes equal to the known transmitted bytes, and the mismatch count | `radio.jsonl` |
 | Radio | Receiver goodput | Unique correct payload bits per wall second, with the time base stated | `radio.jsonl` |
 | Radio | PUSCH service time | p50, p95 and p99 with count, per backend | `radio.jsonl` |
-| Radio | Allowance misses | Jobs that finished after scheduled release plus the configured allowance, unfinished jobs included | `radio.jsonl` |
+| Radio | Allowance misses | Jobs that finished after scheduled release plus the configured allowance, with skipped releases and unfinished jobs included. The deadline is inclusive (S4.1, S4.2) | `radio.jsonl`, `events.jsonl` |
+| Radio | Cold start | The decodes of the lead-in of each receiver process: no release, no radio record and no sample of another KPI (S4.1) | `events.jsonl` |
 | Radio | Resident fraction | Measured frames on the GPU-resident path | `radio.jsonl` |
 | Receiver estimate | Estimate magnitude | The CUDA receiver's own estimate (O3) on each RX across the allocated subcarriers, latest slot, with the observer's pilots overlaid | `events.jsonl` |
 | Receiver estimate | Parity with the observer | NMSE between O3 and the observer's pilot LS (O2) on the pilot support, per window | `events.jsonl` |
 | Sensing | Presence score | Latest score against the frozen threshold, and the decision | `decisions.jsonl` |
 | Sensing | Timely, late, dropped, missing | Counts over eligible opportunities | `decisions.jsonl`, `events.jsonl` |
-| Sensing | Sensing latency | First contributing sample to publication: acquisition, post-window time and their sum, against the calibrated deadline (S4.6) | `decisions.jsonl` |
+| Sensing | Sensing latency | First contributing sample to publication: acquisition, post-window time and their sum, against the calibrated deadline (S4.6). Through the clock map `release_is_slot_end`, so it needs the release of the slot as well (S4.2) | `decisions.jsonl`, `events.jsonl` |
 | Sensing | Native latency | The cuSense-like branch in the native core: last notification to decision, which is cuSense's boundary, and end to end, with the engine backend named and the same pipeline on the reference runtime beside it | `decisions.jsonl` |
 | Sensing | Delay–Doppler map | Power over the declared grid with the strongest cell in ns of excess bistatic delay and signed Hz | `decisions.jsonl` |
 | Sensing | Location map | The cuSense-like grid, with its peak in metres | `decisions.jsonl` |
