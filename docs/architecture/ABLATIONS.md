@@ -53,6 +53,8 @@ A run configuration carries an `axes` object. The launcher resolves every name a
 
 A paired comparison is two such objects that differ in one key. The pair checkers of S5.5, S6.7, S8.2 and S11.4 enforce that.
 
+A scenario of the demonstration (S4.3) names its entries the same way, on the axes that differ between the cells of one showing: `gpu_sharing`, the sensor's release, and `runtime` and `stage` for each sensing branch, with a consumer fault or none. The list is refused before a process starts when an entry is unknown or when two scenarios name the same arm, entries and episodes. How a list is run, `continuous` or `test`, is the `operation` of a deployment and no axis: both run the same cells. [Scenarios](../interfaces/ADVISOR_DEMO.md#scenarios)
+
 ## Where the code lives
 
 | Directory | Holds | May import |
