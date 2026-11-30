@@ -14,10 +14,11 @@ those runs. Eight cases, each graded on its own:
                run and the runs behind it; the profile holds a list that the rules accept, the
                default operation continuous, proposed bounds and the levels of that scorecard
   test         one pass: every scenario launched exactly once, in list order; each functions on
-               every check that is built, the KPI check is reported as not built; every released
-               block decoded to its original bytes; every label as the entry names it; the
-               counts that the schedule fixes are those of the accepted scorecard; and every
-               tool has the bytes of the accepted Sprint 4.1 run
+               every check of a verdict, the comparison of its KPI stream with its scorecard
+               among them since Sprint 4.4; every released block decoded to its original bytes;
+               every label as the entry names it; the counts that the schedule fixes are those
+               of the accepted scorecard; and every tool has the bytes of the accepted Sprint 4.1
+               run
   continuous   the loops of the configuration after the pass: every scenario in list order in
                every loop, the first loop a warm-up, two wraps at least; every visit reduced and
                reconciled, none interrupted; every transition measured against its bound; the
@@ -40,8 +41,9 @@ those runs. Eight cases, each graded on its own:
 
 The output directory must be new. The exit status is 0 only when every check of every case
 passed. No latency and no detection rate is graded: the service levels are proposed until Sprint
-4.6 calibrates them, and no held-out episode is read. The KPI stream (Sprint 4.4) and the page
-(Sprint 4.5) are not built: the gate says so and never counts them as passed.
+4.6 calibrates them, and no held-out episode is read. The page (Sprint 4.5) is not built: the
+gate says so and never counts it as passed. The KPI check of a visit is built since Sprint 4.4
+and decides like the others; the feed of a deployment is graded by the gate of that sprint.
 """
 
 import argparse
@@ -75,8 +77,7 @@ DRIVER_DIRS = ("demo_scorecard", "mps_pacing", "sense_core", "cusense_frontend",
 # The counts of a scorecard that the offered schedule and the entries fix before a run.
 FIXED = ("radio.releases.offered", "radio.lead_in.decodes")
 FIXED_ENDS = (".scheduled", ".offered_bits", ".windows.eligible", ".target_present.eligible", ".target_absent.eligible")
-OPEN = ("the KPI check of a scenario and the feed of a deployment: Sprint 4.4 builds the stream",
-        "the page attached to a deployment: Sprint 4.5 builds it",
+OPEN = ("the page attached to a deployment: Sprint 4.5 builds it",
         "calibrated service levels and bounds: Sprint 4.6 calibrates on this deployment",
         "the graded showing on the held-out episodes, which closes the ticket: after Sprint 4.6")
 
@@ -312,13 +313,18 @@ def run_test(setup, grader):
     failed = [item for item in visits if item["verdict"] != "functions"]
     not_built = sorted({check for item in visits for check in item["not_built"]})
     built = [check for check in dep.CHECKS if check not in dep.BUILT_LATER]
-    exact = all([check["state"] for check in item["checks"]] == ["passed"] * len(built) + ["not_built"] for item in visits)
+    wanted = ["passed" if check in built else "not_built" for check in dep.CHECKS]
+    exact = all([check["state"] for check in item["checks"]] == wanted for item in visits)
     grader.check(name, "verdicts", not failed and status == 0 and manifest["exit_status"] == 0 and exact
                  and len(visits) == len(names),
                  f"every scenario functions: {len(visits)} of {len(names)} passed the checks {', '.join(built)}, in that "
-                 f"order, and the runner ended with status 0. The check {', '.join(not_built) or 'none'} is not built "
-                 f"({', '.join(dep.BUILT_LATER[check] for check in not_built)}): it is reported as not_built for every "
-                 "scenario and never as passed, and it is required when the ticket closes" if not failed and exact else
+                 "order, and the runner ended with status 0. "
+                 + ("No check is reported as not built: since Sprint 4.4 the check kpi compares the counts that the KPI "
+                    "stream holds of a visit with its scorecard, and decides like the others" if not not_built else
+                    f"The check {', '.join(not_built)} is not built "
+                    f"({', '.join(dep.BUILT_LATER[check] for check in not_built)}): it is reported as not_built for "
+                    "every scenario and never as passed, and it is required when the ticket closes")
+                 if not failed and exact else
                  f"{len(failed)} scenario(s) do not function, first {failed[0]['scenario']} at {failed[0]['first_failed']}: "
                  f"{str(failed[0]['detail'])[:500]}" if failed else
                  f"the runner ended with status {status}, or a scenario reports another set of checks than "
@@ -476,9 +482,9 @@ def run_continuous(setup, grader):
                  f"the graded loops span {span} s of {least:g} s, or a visit of a graded loop lost a raw record: "
                  f"{', '.join((pruned + raw)[:3])}")
     tools_check(setup, grader, name, bundle)
-    grader.note(name, "not built: the KPI feed of a deployment (Sprint 4.4) and the page attached to it (Sprint 4.5). "
-                      "Whether the feed showed measurements at every tick after the first visit is not checked, and "
-                      "both are required when this ticket closes")
+    grader.note(name, "not built: the page attached to a deployment (Sprint 4.5), which is required when this ticket "
+                      "closes. Whether the feed showed measurements at every tick after the first visit is graded by "
+                      "the gate of Sprint 4.4, on the KPI stream of a deployment, and not by this one")
     return {"status": status, "loops": loops["complete"], "wraps": loops["wraps"], "visits": len(visits),
             "transitions": {key: moved[key] for key in ("count", "wraps", "largest_ms", "largest_wrap_ms", "bound_ms",
                                                          "status", "beyond_the_bound")},

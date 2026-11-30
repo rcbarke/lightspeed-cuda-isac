@@ -1,5 +1,5 @@
 PYTHON ?= python3
-.PHONY: help env pins hydrate test smoke check env-full accept-s0 accept-s1 accept-s1.1 accept-s1.2 accept-s2 accept-s2.1 accept-s2.2 accept-s2.3 accept-s2.4 accept-s3.1 accept-s3.2 accept-s3.3 accept-s3.4 accept-s3.5 accept-s3.6 accept-s4.1 accept-s4.2 accept-s4.3 accept-s5.2 demo demo-test demo-show mps-start mps-status mps-stop native-deps native-build native-build-o3 adapter-build adapter-build-o3 core-env core-env-tensorrt core-probe core-build core-build-host episode-pair episode-set paper-baseline spark-baseline
+.PHONY: help env pins hydrate test smoke check env-full accept-s0 accept-s1 accept-s1.1 accept-s1.2 accept-s2 accept-s2.1 accept-s2.2 accept-s2.3 accept-s2.4 accept-s3.1 accept-s3.2 accept-s3.3 accept-s3.4 accept-s3.5 accept-s3.6 accept-s4.1 accept-s4.2 accept-s4.3 accept-s4.4 accept-s5.2 demo demo-test demo-show demo-kpi mps-start mps-status mps-stop native-deps native-build native-build-o3 adapter-build adapter-build-o3 core-env core-env-tensorrt core-probe core-build core-build-host episode-pair episode-set paper-baseline spark-baseline
 
 help:
 	@echo "make env             Create the local isac virtual environment"
@@ -28,9 +28,11 @@ help:
 	@echo "make accept-s4.1     Run the receiver and the sensor as two MPS clients on one GPU: rebuild the adapter with the pacing core, pace the staged harness on absolute release times, launch the arms tap off, capture only, buffered records and concurrent with scripts/run_m1.py on validation entries, record service times and tails, grade and archive (S36_RUN=, S35_RUN=)"
 	@echo "make accept-s4.2     Reduce the accepted Sprint 4.1 run to the scorecard of the demonstration, offline: join releases, completions, decisions and evaluator-only truth by opportunity, count every launch a second time from its raw files, write demo_scorecard.json, grade and archive (S41_RUN=)"
 	@echo "make accept-s4.3     Deploy the demonstration with scripts/run_demo.py on the scenarios of experiments/demo/profile.json: first the operation test, every scenario once with its verdict, then the operation continuous, loops through the list with the wrap, each visit reduced by the scorecard and counted again, replay both without hardware, grade and archive (S42_RUN=, LOOPS=)"
+	@echo "make accept-s4.4     Deploy the demonstration in both operations beside the aggregator of the KPI stream (python -m ocudu_cuda_isac.telemetry), compare the live stream, the stream derived again in replay and the scorecard of every visit, require a feed without a stale record, show that the aggregator is off the GPU, grade and archive (S43_RUN=, LOOPS=)"
 	@echo "make demo            Deploy the demonstration in the operation continuous: loop through the scenarios until Ctrl-C (DEMO=\"--loops 4\", DEMO=\"--scenario concurrent --duration 600\")"
 	@echo "make demo-test       Deploy the demonstration in the operation test: every scenario once, exit status 0 only when each functions (DEMO=\"--scenario concurrent\")"
 	@echo "make demo-show       Report a finished deployment from its files, without hardware (RUN=results/runs/demo-..., SHOW=\"--verify counts\")"
+	@echo "make demo-kpi        Read the KPI stream of a deployment from its files, without hardware: compare it with the scorecards (RUN=results/runs/demo-..., KPI=\"--read\", KPI=\"--replay --output FILE\")"
 	@echo "make mps-start       Start the MPS control daemon of this checkout under build/mps (mps-status reads it, mps-stop ends it)"
 	@echo "make core-env        Install ONNX, ONNX Runtime and pybind11 in isac for the export and the binding of the sensing core (pins: environments/sense-core-constraints.txt)"
 	@echo "make core-env-tensorrt Install the TensorRT wheel for CUDA 13 in isac and fetch the headers of its release: for a host without a package installation of TensorRT"
@@ -187,6 +189,17 @@ accept-s4.2:
 accept-s4.3:
 	bash scripts/accept_s4_3.sh $(if $(S42_RUN),--s42-run $(S42_RUN)) $(if $(LOOPS),--loops $(LOOPS))
 
+# Sprint 4.4 gate: the KPI stream of a deployment. The gate verifies the adapter and the sensing
+# core that Sprint 4.1 accepted and builds nothing. It deploys the demonstration as Sprint 4.3
+# does, the operation test and then the operation continuous with LOOPS loops, with the
+# aggregator of the stream beside every visit, replays the deployments it ran and those of the
+# accepted Sprint 4.3 run, the newest or S43_RUN, and compares the live stream, the replayed
+# stream and the scorecard of every visit. A count that disagrees and a fault of the feed fail
+# it. No latency is graded from the stream. There is no rehearsal target:
+# tests/unit/test_kpi_stream_driver.py rehearses the driver on a host without a GPU.
+accept-s4.4:
+	bash scripts/accept_s4_4.sh $(if $(S43_RUN),--s43-run $(S43_RUN)) $(if $(LOOPS),--loops $(LOOPS))
+
 # The demonstration outside its gate. Both targets are one runner, one loop and one visit: the
 # operation is the only difference, and continuous is the one a deployment runs when none is
 # named. DEMO passes further arguments, for example DEMO="--loops 4" or DEMO="--scenario
@@ -201,6 +214,13 @@ demo-test:
 
 demo-show:
 	isac/bin/python scripts/show_demo.py $(RUN) $(SHOW)
+
+# The KPI stream of a deployment, read from its files: it starts no process of a visit and needs
+# no GPU. RUN names the deployment directory. Without KPI the stream that the aggregator wrote is
+# compared with the scorecards of the visits; KPI="--read" prints one line per record, and
+# KPI="--replay --output FILE" derives the stream again on the recorded times into a new file.
+demo-kpi:
+	PYTHONPATH=src isac/bin/python -m ocudu_cuda_isac.telemetry --run-dir $(RUN) $(if $(KPI),$(KPI),--verify)
 
 # The MPS control daemon that the launcher of Sprint 4.1 uses: its pipe and its log lie under
 # build/mps, apart from any daemon of the system.

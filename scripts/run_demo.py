@@ -26,8 +26,16 @@ visit of this file. A visit is one scenario in one loop, in a directory of its o
                file, the evaluator's own comparison of the decoded bytes, and
                src/ocudu_cuda_isac/evaluation/demo.py
   counted      again from its raw files by evaluation/recount.py, in an interpreter of its own
-  judged       launch, streams, reconciled, recount and kpi, in that order. The KPI stream is
-               built by Sprint 4.4: until then its check is reported as not_built, never as passed
+  judged       launch, streams, reconciled, recount and kpi, in that order. The last one compares
+               the counts that the KPI stream of the deployment holds of the visit with those of
+               its scorecard (Sprint 4.4)
+
+A deployment starts one more process, once, before its first visit: the aggregator of its KPI
+stream, python -m ocudu_cuda_isac.telemetry, which follows the deployment for its lifetime and
+appends one kpi/v1 record per aggregation window to kpi.jsonl. It runs on the tool CPUs, with
+CUDA_VISIBLE_DEVICES empty, and reads the files of a visit: no process of a visit writes to it.
+--kpi off starts none. The check of a visit then derives the counts of the stream in this
+process, as a replay derives them, and says so.
 
 Everything that does not depend on the loop is prepared once, before the first visit, by the
 first four cases of the Sprint 4.1 gate: the builds against their receipts, the accepted Sprint
@@ -42,8 +50,9 @@ transition, and every visit states its share.
 
 The deployment directory must be new. It holds deployment.json (what was frozen before the first
 visit), prepare.txt, plans/, evaluation/, loops/<loop>/<scenario>/ per visit, visits.jsonl and
-loops.jsonl as they ended, manifest.json and report.txt. Nothing is graded under proposed service
-levels, and no held-out episode is read. scripts/show_demo.py reports a deployment and replays it.
+loops.jsonl as they ended, kpi.jsonl with kpi.log, manifest.json and report.txt. Nothing is graded
+under proposed service levels, and no held-out episode is read. scripts/show_demo.py reports a
+deployment and replays it.
 """
 
 import argparse
@@ -67,6 +76,9 @@ import run_m1  # noqa: E402
 from ocudu_cuda_isac.evaluation import demo  # noqa: E402
 from ocudu_cuda_isac.evaluation import deployment as dep  # noqa: E402
 from ocudu_cuda_isac.evaluation.deployment import DeploymentError  # noqa: E402
+from ocudu_cuda_isac.telemetry import aggregator as stream_aggregator  # noqa: E402
+from ocudu_cuda_isac.telemetry import kpi  # noqa: E402
+from ocudu_cuda_isac.telemetry import visit as stream_visit  # noqa: E402
 
 PROFILE = ROOT / "experiments" / "demo" / "profile.json"
 RECOUNT = ROOT / "src" / "ocudu_cuda_isac" / "evaluation" / "recount.py"
@@ -78,6 +90,9 @@ EVALUATION_DIR, TRUTH_FILE, SPECS_FILE = "evaluation", "truth.json", "specs.json
 LIVE_FILE = "live/sensor.jsonl"
 REQUEST_FILE, RECOUNT_FILE, PREPARE_FILE, REPORT_FILE = "recount.request.json", "recount.json", "prepare.txt", "report.txt"
 KNOWN_MODELS = ("cusense_cnn",)
+TELEMETRY = ROOT / "src" / "ocudu_cuda_isac" / "telemetry"
+# How long the runner waits for the aggregator to write its last record once the manifest exists.
+FEED_END_S = 30.0
 _LOADED = {}
 
 
@@ -220,8 +235,12 @@ class Bench:
     """What a deployment asks of this host: the preparation, one visit, and the release of the MPS daemon."""
 
     def __init__(self, profile_path=PROFILE, s36_run=None, s35_run=None, adapter_build=None, core_build=None,
-                 rehearsal=False, live=None, say=print):
+                 rehearsal=False, live=None, say=print, feed=None):
         self.profile_path, self.rehearsal, self.say = Path(profile_path), rehearsal, say
+        # The KPI stream: whether an aggregator runs beside the visits, its settings, its process and what the
+        # runner has read of its stream so far.
+        self.feed, self.feed_settings, self.aggregator, self.feed_facts = feed, None, None, None
+        self.stream_tail, self.stream_reduced, self.stream_labeled, self.stream_reducer = None, {}, {}, None
         self.s36_run, self.s35_run = s36_run, s35_run
         self.adapter_build, self.core_build, self.live = adapter_build, core_build, live
         self.profile = self.launch_config = self.levels = self.adapter = self.core = None
@@ -242,6 +261,12 @@ class Bench:
         self.operation, self.scenarios, self.bounds, self.gates = dep.of_profile(self.profile)
         if self.live is None:
             self.live = self.bounds["live_decisions"]
+        try:
+            self.feed_settings = kpi.settings_of(self.profile)
+        except kpi.KpiError as error:
+            raise DeploymentError(str(error)) from None
+        if self.feed is None:
+            self.feed = self.feed_settings["aggregator"]
         try:
             self.launch_config = self.gate.load_config(ROOT / self.bounds["launch_config"])
             self.levels = driver("reduction").load_config(ROOT / self.bounds["levels_config"])["service_levels"]
@@ -317,6 +342,7 @@ class Bench:
         artifact, engine = setup.artifact, None
         if setup.engine_dir is not None:
             engine = read_json(Path(setup.engine_dir) / "engine.json")
+        self._start_feed(directory)
         return {
             "rehearsal": self.rehearsal, "host": platform.node(), "machine": platform.machine(),
             "started_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -338,13 +364,106 @@ class Bench:
             "plans": {key: digest(directory / "plans" / name) for key, name in PLAN_FILES.items()},
             "schedule": measured.get("schedule"), "episodes": (measured.get("control") or {}).get("episodes"),
             "mps": measured.get("mps"), "evaluation": measured.get("evaluation"),
-            "live_decisions": bool(self.live),
+            "live_decisions": bool(self.live), "axes": self.profile["axes"], "kpi": self.feed_facts,
             "cold_start_without_lead_in": self.launch_config["pacing"].get("cold_start_without_lead_in"),
             "code": {"runner": digest(__file__), "launcher": digest(ROOT / "scripts" / "run_m1.py"),
                      "launch_gate": digest(DRIVERS["launch"]), "reduction_gate": digest(DRIVERS["reduction"]),
                      "scorecard": digest(ROOT / "src/ocudu_cuda_isac/evaluation/demo.py"), "recount": digest(RECOUNT),
-                     "deployment": digest(ROOT / "src/ocudu_cuda_isac/evaluation/deployment.py")},
+                     "deployment": digest(ROOT / "src/ocudu_cuda_isac/evaluation/deployment.py"),
+                     "stream": {path.name: digest(path) for path in sorted(TELEMETRY.glob("*.py"))}},
             "lines": grader.lines}
+
+    # ---- the KPI stream of the deployment
+    def _start_feed(self, directory):
+        """Start the aggregator of the deployment, once, before its first visit. It waits for deployment.json."""
+        cpus, mps = self.launch_config["cpus"], self.launch_config.get("mps") or {}
+        self.feed_facts = {
+            "settings": self.feed_settings, "aggregator": bool(self.feed), "stream": kpi.STREAM_FILE,
+            "evaluator_view": self.feed_settings["evaluator_view"], "cpus": cpus["tools"], "phy_cpus": cpus["receiver"],
+            "mps_pipe_dir": None if not mps.get("pipe_dir") else str(ROOT / mps["pipe_dir"]),
+            "mps_log_dir": None if not mps.get("log_dir") else str(ROOT / mps["log_dir"]), "process": None}
+        self.stream_reducer = stream_visit.Reducer(self.feed_settings["evaluator_view"] == "finished_visits")
+        if not self.feed:
+            return
+        # The aggregator is a process of its own, off the GPU and on the CPUs of the tools. The runner starts no
+        # process of a visit and none of the feed by itself: the package of the stream starts its aggregator.
+        with open(Path(directory) / kpi.LOG_FILE, "wb") as log:
+            self.aggregator, command, given = stream_aggregator.start_beside(directory, cpus["tools"], os.getpid(), log)
+        self.stream_tail = kpi.Tail(Path(directory) / kpi.STREAM_FILE)
+        self.feed_facts["process"] = {"pid": self.aggregator.pid, "command": command, "log": kpi.LOG_FILE,
+                                      "env": {"CUDA_VISIBLE_DEVICES": given["CUDA_VISIBLE_DEVICES"]},
+                                      "started_ns": time.monotonic_ns()}
+
+    def _stream_of(self, visit):
+        """What the stream holds of one visit so far: (counts, labeled counts, record number), or None."""
+        for record in self.stream_tail.read():
+            for item in record.get("reduced") or []:
+                self.stream_reduced[item["visit"]] = dict(item, seq=record["seq"])
+            for item in (record.get("evaluator") or {}).get("reduced") or []:
+                self.stream_labeled[item["visit"]] = item["counts"]
+        found = self.stream_reduced.get(visit)
+        return None if found is None else (found, self.stream_labeled.get(visit))
+
+    def kpi_check(self, ticket, card, where):
+        """Does the KPI stream of the deployment hold the counts of the scorecard of this visit?"""
+        visit, labeled, seq = ticket["visit"], None, None
+        if self.aggregator is None:
+            # No aggregator runs beside this deployment: the counts of the stream are derived here, by its own
+            # reduction of the raw files, as a replay of the deployment derives them.
+            try:
+                made = self.stream_reducer.reduce(stream_visit.request_of(where / REQUEST_FILE))
+            except kpi.KpiError as error:
+                return dep.check_result("failed", "kpi", f"the reduction of the stream cannot count the visit: {error}")
+            plain, labeled = made["counts"], made["labeled"]
+            how = ("derived in this process from the files of the visit, as a replay derives them: the aggregator of "
+                   "this deployment is off")
+        else:
+            deadline = time.monotonic() + self.feed_settings["check_timeout_s"]
+            found = self._stream_of(visit)
+            while found is None:
+                status = self.aggregator.poll()
+                if status is not None:
+                    return dep.check_result("failed", "kpi", f"the aggregator ended with status {status} before it held "
+                                            f"the visit: see {kpi.LOG_FILE} of the deployment")
+                if time.monotonic() > deadline:
+                    return dep.check_result("failed", "kpi", f"{kpi.STREAM_FILE} holds no record of the visit "
+                                            f"{self.feed_settings['check_timeout_s']:g} s after its files were named")
+                time.sleep(0.02)
+                found = self._stream_of(visit)
+            (item, labeled), seq = found, found[0]["seq"]
+            if item["counts"] is None:
+                return dep.check_result("failed", "kpi", f"the stream could not count the visit: {item['problem']}")
+            plain = item["counts"]
+            how = f"in record {seq} of {kpi.STREAM_FILE}, written by the aggregator while the deployment runs"
+            self.stream_reduced.pop(visit, None)
+            self.stream_labeled.pop(visit, None)
+        differing, compared = kpi.counts_problems(card["counts"], plain, labeled)
+        return dep.check_result(
+            "failed" if differing or not compared else "passed", "kpi",
+            "; ".join(differing[:4]) or f"the KPI stream holds the {compared} integer counts of the scorecard of this "
+                                        f"visit and agrees on every one, {how}; "
+            + (f"{len(labeled)} of them need the truth of the entries and lie in its evaluator view"
+               if labeled is not None else "the evaluator view of the feed is off, so the counts that need the truth of "
+                                           "the entries are not in the stream and are not compared"))
+
+    def finish_feed(self, timeout_s=FEED_END_S):
+        """Wait for the aggregator to write its last record, once the manifest exists. Returns what became of it."""
+        if self.aggregator is None:
+            return None
+        by = "itself"
+        try:
+            status = self.aggregator.wait(timeout=timeout_s)
+        except subprocess.TimeoutExpired:
+            by = "the runner"
+            self.aggregator.terminate()
+            try:
+                status = self.aggregator.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                self.aggregator.kill()
+                status = self.aggregator.wait()
+        made = {"pid": self.aggregator.pid, "status": status, "ended_by": by}
+        self.aggregator = None
+        return made
 
     def _evaluation(self, directory, grader):
         """The side of the evaluator: the truth of the entries, the specification of each branch, the levels."""
@@ -421,7 +540,7 @@ class Bench:
         checks, began = {}, time.monotonic()
         result = {"said": None, "card": None, "rows": None, "run_id": None, "artifact_sha256": None,
                   "scorecard_sha256": None, "figures": None, "facts": {"arm": asked["arm"], "asked": asked},
-                  "times": None, "phases": {"launch_s": None, "reduce_s": None, "recount_s": None}}
+                  "times": None, "phases": {"launch_s": None, "reduce_s": None, "recount_s": None, "kpi_s": None}}
 
         def judged():
             result["checks"] = [checks.get(name) or dep.check_result(
@@ -518,8 +637,11 @@ class Bench:
                 "; ".join(differing[:4]) or f"the second reduction names the same {len(set(mine) & set(theirs))} integer "
                                             "counts as the scorecard and agrees on every one")
         result["phases"]["recount_s"] = time.monotonic() - mark
-        checks["kpi"] = dep.check_result("not_built", "kpi", "the KPI stream is built by Sprint 4.4: whether it holds the "
-                                         f"{len(card['counts'])} counts of this scorecard is not checked yet")
+        # ---- The KPI stream of the deployment: its counts of this visit against the scorecard.
+        if checks["recount"]["state"] == "passed":
+            mark = time.monotonic()
+            checks["kpi"] = self.kpi_check(ticket, card, where)
+            result["phases"]["kpi_s"] = time.monotonic() - mark
         return judged()
 
     def streams_check(self, entry, opened, where, ticket):
@@ -580,7 +702,9 @@ class Bench:
 
     def close(self):
         """End the MPS control daemon when this deployment started it. One that answered before is left as it was."""
-        made = {"mps": self.mps_state, "mps_stopped": None}
+        made = {"mps": self.mps_state, "mps_stopped": None,
+                "kpi": None if self.aggregator is None else {"pid": self.aggregator.pid,
+                                                             "alive": self.aggregator.poll() is None}}
         if self.mps_state == "started" and self.setup is not None and self.setup.mps is not None:
             stopped, text = self.setup.mps.stop()
             made.update(mps_stopped=stopped, mps_said=text[:200])
@@ -668,6 +792,9 @@ def build_parser():
     parser.add_argument("--profile", type=Path, default=PROFILE)
     parser.add_argument("--live", choices=("on", "off"),
                         help="pass --live to sense_host with a file per visit (default: live_decisions of the profile)")
+    parser.add_argument("--kpi", choices=("on", "off"),
+                        help="start the aggregator of the KPI stream beside the visits (default: aggregator of "
+                             "kpi_stream in the profile)")
     parser.add_argument("--s36-run", type=Path, help="run directory of the accepted Sprint 3.6 gate (default: the newest)")
     parser.add_argument("--s35-run", type=Path, help="run directory of the accepted Sprint 3.5 gate (default: the one "
                                                      "the Sprint 3.6 run names)")
@@ -690,7 +817,8 @@ def main(argv=None, bench=None):
     previous = {}
     try:
         bench = bench or Bench(args.profile, args.s36_run, args.s35_run, args.adapter_build, args.core_build,
-                               args.rehearsal, None if args.live is None else args.live == "on", say).load()
+                               args.rehearsal, None if args.live is None else args.live == "on", say,
+                               None if args.kpi is None else args.kpi == "on").load()
         deployment = dep.Deployment(
             out.resolve(), args.operation or bench.operation, bench.scenarios, bench.bounds, bench, time.monotonic_ns,
             levels_status=bench.levels["status"], gates=bench.gates, selected=args.scenario, loops=args.loops,
@@ -718,6 +846,10 @@ def main(argv=None, bench=None):
     except DeploymentError as error:
         parser.exit(2, f"run_demo: {error}\n")
     finally:
+        # The aggregator ends by itself when it has seen the manifest. One that is left without one is ended.
+        finish = getattr(bench, "finish_feed", None)
+        ended = finish() if finish is not None and out.exists() and (out / dep.MANIFEST_FILE).is_file() else \
+            finish(0.5) if finish is not None else None
         for number, handler in previous.items():
             signal.signal(number, handler)
         if affinity is not None:
@@ -726,6 +858,9 @@ def main(argv=None, bench=None):
     lines = dep.report_lines(bundle)
     (out.resolve() / REPORT_FILE).write_text("\n".join(lines) + "\n", encoding="ascii")
     print("\n".join(lines), flush=True)
+    if ended is not None:
+        say(f"KPI stream: {out.resolve() / kpi.STREAM_FILE}; its aggregator ended by {ended['ended_by']} with status "
+            f"{ended['status']} (python -m ocudu_cuda_isac.telemetry --run-dir {out} --verify)")
     say(f"evidence: {out.resolve()} (python scripts/show_demo.py {out})")
     return manifest["exit_status"]
 

@@ -4,7 +4,7 @@ The contract of Sprint 4.3 (`advisor_demo`): the ordered list of scenarios, the 
 
 **Status.** Accepted on the DGX Spark `spark-ecf8` on 2026-11-30 (UTC): `make accept-s4.3` passed on its first run at commit `6c18693`, run `s43-spark-ecf8-20261130T020053Z`, on the accepted Sprint 4.2 run `s42-spark-ecf8-20261129T223630Z`: 8 of 8 cases, 22 of 22 checks, hardware gate closed, 838 unit tests with none skipped. The pass in the operation `test` ran the eight scenarios once and each functions; the operation `continuous` then ran 32 visits in four loops with three wraps, and both deployments were replayed without hardware. What is accepted is the build of the ticket. [What the accepted run measured](#what-the-accepted-run-measured) | [final choices](#final-choices) | [the final choices of Sprint 4.1 in a deployment](#the-final-choices-of-sprint-41-in-a-deployment) | [gate](#gate)
 
-**What this build is, by the sequence decided on 2026-11-29.** The runner, both operations, the unit gate, the rehearsal and the Integrate step on validation entries under the `proposed` service levels. Nothing is graded as a latency or a detection rate, the three count gates are computed and not graded, and no held-out episode is read. The KPI check of a scenario is reported as `not_built` and never as passed: Sprint 4.4 builds the stream and Sprint 4.5 the page. Sprint 4.6 calibrates on this deployment, and the graded showing on the held-out episodes follows it and closes the ticket. The gate that printed `Sprint 4.3: ACCEPTED` accepted this build, and every record of it carries `"closes_ticket": false`.
+**What this build is, by the sequence decided on 2026-11-29.** The runner, both operations, the unit gate, the rehearsal and the Integrate step on validation entries under the `proposed` service levels. Nothing is graded as a latency or a detection rate, the three count gates are computed and not graded, and no held-out episode is read. In the accepted run the KPI check of a scenario was reported as `not_built` and never as passed. Sprint 4.4 has built the stream since, and the check now passes or fails like the others ([the KPI stream of a deployment](KPI_STREAM.md)); Sprint 4.5 builds the page. Sprint 4.6 calibrates on this deployment, and the graded showing on the held-out episodes follows it and closes the ticket. The gate that printed `Sprint 4.3: ACCEPTED` accepted this build, and every record of it carries `"closes_ticket": false`.
 
 ## What the sprint adds
 
@@ -95,7 +95,7 @@ A visit then runs four steps, the same in both operations:
 3. **Counted again** from its raw files by `evaluation/recount.py`, in an interpreter of its own (`python -I`).
 4. **Judged**, check by check.
 
-The reduction runs between two visits, when no process of a visit exists, so no timed interval of a schedule contains it. It is a part of the transition, and every visit states its share under `phases` (`launch_s`, `reduce_s`, `recount_s`).
+The reduction runs between two visits, when no process of a visit exists, so no timed interval of a schedule contains it. It is a part of the transition, and every visit states its share under `phases` (`launch_s`, `reduce_s`, `recount_s` and, since Sprint 4.4, `kpi_s`: the wait for the record of the KPI stream that the check `kpi` reads, a tick of the feed at most).
 
 | File of a visit | Holds |
 |---|---|
@@ -117,9 +117,9 @@ A scenario functions when no check of its visit failed. The checks are made in t
 | `streams` | Every stream under `produces` verifies with the reader of the sprint that wrote it and holds at least one record, and no stream under `off` was written |
 | `reconciled` | The relations between the counts of the scorecard hold; the offered releases are the opportunities of the plan; no block passed its CRC with other bytes than the original, and no radio record contradicts the evaluator's comparison |
 | `recount` | The second reduction ended and agrees with the scorecard on every integer count |
-| `kpi` | Not built. Sprint 4.4 builds the stream whose counts this check compares with the scorecard |
+| `kpi` | The KPI stream of the deployment holds every integer count of the scorecard of this visit with the same value (Sprint 4.4). The runner reads the record of `kpi.jsonl` that the aggregator wrote of the visit; without an aggregator it derives the counts with the reduction of the stream. [The check](KPI_STREAM.md#counts) |
 
-A check that a later sprint builds is reported with the state `not_built`. It is listed under `not_built` of the visit and of the manifest, it is never counted as passed, and it does not make a scenario fail. Only a check of `BUILT_LATER` may carry that state: any other check that is not reported fails. When Sprint 4.4 lands, the entry leaves `BUILT_LATER` and the check decides like the others.
+A check that a later sprint builds is reported with the state `not_built`. It is listed under `not_built` of the visit and of the manifest, it is never counted as passed, and it does not make a scenario fail. Only a check of `BUILT_LATER` may carry that state: any other check that is not reported fails. The accepted run reported `kpi` that way. Sprint 4.4 built it and emptied `BUILT_LATER`: every check of a verdict now passes or fails, a visit that reports one as `not_built` is refused, and a deployment that was archived before is still read, reported and replayed as what it recorded.
 
 A check after one that failed is not made and carries the state `not_run`.
 
@@ -186,6 +186,7 @@ The graded loops keep every raw record. Of a loop that lies `raw_loops` complete
 | `plans/`, `evaluation/` | The plans of the deployment; the truth and the specifications for the evaluator |
 | `loops/<loop>/<scenario>/` | One directory per visit |
 | `visits.jsonl`, `loops.jsonl` | One line per visit and per loop, appended as each ended |
+| `kpi.jsonl`, `kpi.log` | Since Sprint 4.4: the KPI stream that the aggregator of the deployment writes, one `kpi/v1` record per half second, and what that process printed. `--kpi off` leaves both out. [The stream](KPI_STREAM.md) |
 | `manifest.json` | `demo-deployment-manifest/v1`: how it ended and why, the exit status with its rule, the loops with the graded ones and their span, every visit with its directory and its verdict, the table of scenarios, the transitions with the wraps apart, the durations, the retention with its removals, `not_built`, `open` and `"closes_ticket": false` |
 | `report.txt` | The terminal report, as `show_demo.py` prints it |
 
@@ -312,7 +313,7 @@ Where the card left a choice, the build took one, and the delivery named each as
 
 1. **One loop, two operations.** `test` and `continuous` are rows of one table of rules, and no statement compares the name of an operation. `continuous` is the default and is what is shown. A gate deploys the pass first and loops only a list in which every scenario functions.
 2. **A visit is built from accepted code.** It is launched from the specification that the Sprint 4.1 gate builds for its arm, reduced through the Sprint 4.2 gate and counted again by the second reduction. `run_demo.py` loads `tests/integration/mps_pacing.py` and `tests/integration/demo_scorecard.py` by path and holds no second implementation of a launch or a reduction. The price is a script that depends on two files under `tests/`. Moving those functions into the package is a change for a later ticket, with its own gate.
-3. **A verdict says that a scenario functions, and it grades no service level.** `launch`, `streams`, `reconciled`, `recount` and, from S4.4, `kpi`. A check that a later sprint builds is `not_built` and never passed, and the exit status of `test` says nothing about it. A visit that skipped releases functions when it reconciles: its skipped releases stay in their denominators and in its line.
+3. **A verdict says that a scenario functions, and it grades no service level.** `launch`, `streams`, `reconciled`, `recount` and, from S4.4, `kpi`. A check that a later sprint builds is `not_built` and never passed, and the exit status of `test` says nothing about it; since S4.4 no check is left in that state. A visit that skipped releases functions when it reconciles: its skipped releases stay in their denominators and in its line.
 4. **A status decides what may fail.** The list, the bounds and the gates are `proposed`. A proposed bound is measured against and reported and fails nothing. The gates read one concurrent visit of a graded loop beside its controls, never a pool, and are graded only under `calibrated` levels.
 5. **A repetition is one loop.** `--loops N` includes the warm-up loop. The 60 seconds are asked of the graded loops as a whole. All scenarios of a list replay the same entries. The roles are `graded`, `control` and `diagnostic`.
 6. **A stop is orderly, and evidence is never overwritten.** The first signal lets the visit in flight end, the second interrupts it and leaves it in no count. A deployment directory is new, a visit has a directory of its own, and the retention never touches a graded loop.
@@ -324,6 +325,6 @@ Where the card left a choice, the build took one, and the delivery named each as
 - The accepted run replays validation entries under proposed levels: no figure of it is a verdict, and no held-out episode was read.
 - A pass has no warm-up loop. The first concurrent visit of a session skipped releases once in the three sessions of 2026-11-30, and the verdict of a scenario does not ask for timeliness.
 - A build receipt binds every file of its tree. An edit of a README under `native/ocudu_adapter`, `native/obs_ring` or `native/sense_core` invalidates the build: the closing documents of Sprint 4.1 did that to the adapter, and the first deployment of this sprint refused to start until `make adapter-build-o3` had rebuilt it, to the same bytes.
-- The KPI check and the feed (S4.4), the page (S4.5) and calibrated levels and bounds (S4.6) are open, and so is the graded showing on the held-out episodes, which closes the ticket.
+- The page (S4.5) and calibrated levels and bounds (S4.6) are open, and so is the graded showing on the held-out episodes, which closes the ticket. The KPI check and the feed are built with S4.4 and wait for their gate, `make accept-s4.4`.
 - The loop interleaves the arms in time and does not randomize their position. The manifest names the scenario that precedes every visit (`transition.from`).
 - The delay-Doppler head runs on the reference runtime, and the native latency of the showing is that of the cuSense-like branch.

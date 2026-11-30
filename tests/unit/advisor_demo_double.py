@@ -117,12 +117,9 @@ class Clock:
         return self.now
 
 
-def passed(not_built=True):
-    """The checks of a visit that functions. The KPI check is not built in this sprint."""
-    made = [dep.check_result("passed", name, f"the double passed the check {name}") for name in dep.CHECKS[:-1]]
-    made.append(dep.check_result("not_built" if not_built else "passed", "kpi",
-                                 "S4.4 builds the KPI stream: this check is reported as not built"))
-    return made
+def passed():
+    """The checks of a visit that functions: every check of a verdict, each passed. Sprint 4.4 built the last one."""
+    return [dep.check_result("passed", name, f"the double passed the check {name}") for name in dep.CHECKS]
 
 
 def failing(check, detail="the double failed this check"):

@@ -12,10 +12,12 @@
 # adapter and the sensing core against their receipts, and every tool must have the bytes of the
 # accepted Sprint 4.1 run. Latencies, detection counts and the three count gates are recorded and
 # not graded: the service levels and the bounds of a deployment are proposed until Sprint 4.6
-# calibrates them, and no held-out episode is read. The KPI stream (Sprint 4.4) and the page
-# (Sprint 4.5) are not built: the gate reports their checks as not built, never as passed, and
-# the ticket closes with the graded showing after Sprint 4.6. A deployment starts an MPS control
-# daemon under build/mps when none answers, and ends the one it started.
+# calibrates them, and no held-out episode is read. The page (Sprint 4.5) is not built: the gate
+# says so and never counts it as passed, and the ticket closes with the graded showing after
+# Sprint 4.6. The KPI check of a visit is built since Sprint 4.4: it compares the counts that the
+# KPI stream holds of the visit with its scorecard and decides like the other checks, and the
+# feed of a deployment is graded by the gate of that sprint, make accept-s4.4. A deployment
+# starts an MPS control daemon under build/mps when none answers, and ends the one it started.
 set -uo pipefail
 usage() {
     echo "Usage: bash scripts/accept_s4_3.sh [--run-dir DIR] [--s42-run DIR] [--loops N] [--core-build DIR]"
@@ -294,7 +296,7 @@ record = json.load(open(sys.argv[1] + "/advisor_demo.json", encoding="utf-8"))
 if record["graded"] is not False or record["rehearsal"] is not False or record["load"]["scripted"] is not True:
     sys.exit("the record is graded, is that of a rehearsal, or names no scripted load")
 if record["closes_ticket"] is not False or not record["open"]:
-    sys.exit("the record calls the ticket closed: the KPI check, the page and the calibrated levels are not built")
+    sys.exit("the record calls the ticket closed: the page and the calibrated levels are not built")
 runs = record["deployments"]
 if set(runs) != {"test", "continuous"}:
     sys.exit("the record does not hold the pass and the loops")
@@ -307,8 +309,9 @@ visits = loop["visits"]
 if loop["operation"] != "continuous" or loop["exit_status"] != 0 or loop["loops"]["wraps"] < 2 \
         or any(item["state"] != "ended" or item["verdict"] != "functions" for item in visits):
     sys.exit("the continuous deployment wrapped less than twice, or a visit failed or was interrupted")
-if any(item["not_built"] != ["kpi"] for item in visits + once["visits"]) or loop["not_built"] != {"kpi": "S4.4 kpi_stream"}:
-    sys.exit("a check that is not built is not reported as not built by every visit, or another check is")
+if any(item["not_built"] for item in visits + once["visits"]) or loop["not_built"] or once["not_built"]:
+    sys.exit("a visit reports a check as not built: every check of a verdict is built since Sprint 4.4, and the check "
+             "kpi passes or fails")
 graded = [item for item in visits if item["role"] == "graded" and item["graded_loop"]]
 if not graded or any(item["gates"] is None or item["gates"]["verdict"] == "refused" for item in graded):
     sys.exit("a graded loop holds no concurrent visit whose gates were read beside its controls")
@@ -335,7 +338,8 @@ print("advisor_demo.json holds the pass and the loops of one runner: %d of %d sc
       "it; concurrent visits of the graded loops, pooled for this line only, %s levels: %s jobs within their release plus "
       "%d us, %d of %d blocks decoded to their original bytes, timely presence %s and false alerts %s by window, first "
       "contributing sample to decision, median / 99th percentile in us: %s / %s over %d windows against %.0f us; the "
-      "three gates of %d graded visits are %s; the check kpi is not built; \"graded\": false, \"closes_ticket\": false"
+      "three gates of %d graded visits are %s; the check kpi passed in every visit; \"graded\": false, "
+      "\"closes_ticket\": false"
       % (sum(row["verdict"] == "functions" for row in once["scenarios"]), len(names), len(visits),
          loop["loops"]["complete"], loop["loops"]["wraps"], sum(item["graded_loop"] for item in visits),
          len(loop["loops"]["graded"]), moved["largest_ms"] / 1000.0, (moved["largest_wrap_ms"] or 0.0) / 1000.0,
@@ -450,6 +454,7 @@ note "Sprint 4.3: ACCEPTED on this DGX Spark. The demonstration is deployed by o
     "its own, reduced by the scorecard of Sprint 4.2 and counted again from its raw files, and both deployments are" \
     "replayed without hardware. What is accepted is the build of the ticket, on validation entries: latencies," \
     "detection counts and the three count gates are recorded in advisor_demo.json and are not graded, because the" \
-    "service levels and the bounds of a deployment are proposed, and no held-out episode was read. The check of the" \
-    "KPI stream is reported as not built. Next: S4.4 and S4.5, the KPI stream and the page of a deployment; S4.6," \
-    "which calibrates on this deployment; and then the graded showing on the held-out episodes, which closes S4.3."
+    "service levels and the bounds of a deployment are proposed, and no held-out episode was read. The check kpi of" \
+    "every visit compared its KPI stream with its scorecard; the feed itself is graded by make accept-s4.4. Next:" \
+    "S4.5, the page of a deployment; S4.6, which calibrates on this deployment;" \
+    "and then the graded showing on the held-out episodes, which closes S4.3."

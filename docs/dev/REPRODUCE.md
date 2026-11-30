@@ -11,7 +11,7 @@ A showing of the demonstration is one deployment directory (S4.3): `deployment.j
 | `events.jsonl` | Opaque episode, absolute opportunity/sequence, cell/UE, slot and symbol, queue state, producer/consumer events, timestamps with units and domains, explicit drops/expiry |
 | `radio.jsonl` | Grant, legal RE mask, TB identifier and byte count, true CRC/error/retry, backend and PHY deadlines. S2.4 writes it as `radio/v1` records, one per planned decode, with the executed path and the readback digest of the grid. [Record](../interfaces/REPLAY_PUSCH.md#the-tool-and-what-it-writes) |
 | `decisions.jsonl` | Frozen model/algorithm, runtime entry and core build, supported output and score, input observation span, the timing marks of the core, publication time, status |
-| `kpi.jsonl` | Derived KPI windows for the live page. Never an input to a grade. Its counts must equal the offline reduction. |
+| `kpi.jsonl` | Derived KPI windows for the live page, one file per deployment since S4.4. Never an input to a grade. Its counts must equal the offline reduction, visit by visit: `python -m ocudu_cuda_isac.telemetry --run-dir DIR --verify`. |
 | `slo_calibration.json` | For any run graded against a deadline or an allowance: rule hash, sample counts, derived values, verification run and host state |
 | `offline-evaluation.json` | Post-run truth join, denominator reconciliation, errors, false alarms, timely counts, CIs and energy basis |
 | `summary.md` | Claim, stage executed, run length, limits, failed gates, figure/table source hashes |

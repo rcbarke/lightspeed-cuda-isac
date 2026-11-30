@@ -1,0 +1,30 @@
+{
+  "schema": "integration-config/kpi_stream/v1",
+  "selector": "kpi_stream",
+  "profile": "experiments/demo/profile.json",
+  "control": {
+    "advisor_demo": "advisor_demo"
+  },
+  "continuous": {
+    "loops": 4
+  },
+  "impact": {
+    "scenarios": [
+      "dsp_only",
+      "concurrent"
+    ],
+    "order": [
+      "feed_on",
+      "feed_off",
+      "live_off",
+      "live_off",
+      "feed_off",
+      "feed_on"
+    ]
+  },
+  "expect": {
+    "min_loops_after_warmup": 3,
+    "min_wraps": 2,
+    "cadence_hz": 2
+  }
+}

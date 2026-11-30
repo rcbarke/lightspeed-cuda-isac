@@ -25,8 +25,8 @@ what "continuous" runs.
   Verdict      a scenario functions when it launched with the processes and the labels its entry
                names, produced each stream it declares and none it turns off, reconciles every
                declared opportunity once, is counted alike by the second reduction, and its KPI
-               stream holds the counts of its scorecard. A check that is not built yet is
-               reported as not_built and never as passed.
+               stream holds the counts of its scorecard (Sprint 4.4). A check that a later sprint
+               builds is reported as not_built and never as passed: none is left.
   Levels       a bound of a deployment carries the status of its object. A proposed bound is
                measured against and reported, and grades nothing: Sprint 4.6 calibrates it.
   Gates        the three count gates of the showing read one visit of the graded scenario, never
@@ -109,8 +109,9 @@ REMOVABLE = {"decoded_blocks": ("native/radio/*.bin",), "record_archives": ("tai
 # The checks of a verdict, in the order they are made. The first one that failed is named.
 CHECKS = ("launch", "streams", "reconciled", "recount", "kpi")
 CHECK_STATES = ("passed", "failed", "not_built", "not_run")
-# A check that a later sprint builds may be reported as not built. No other check may.
-BUILT_LATER = {"kpi": "S4.4 kpi_stream"}
+# A check that a later sprint builds may be reported as not built. No other check may. Sprint 4.4 built the
+# last one, kpi: every check of a verdict now passes or fails, and none may be reported as not built.
+BUILT_LATER = {}
 VERDICTS = ("functions", "fails")
 ENDS = {"loops": "the declared number of loops ran", "duration": "the declared duration passed",
         "stop": "a stop was requested, and the visit in flight ended", "interrupt": "the visit in flight was "
@@ -557,9 +558,9 @@ def verdict_of(checks):
     """Does a scenario function? {"verdict", "first_failed", "not_built", "checks"} from the checks of one visit.
 
     Every check of CHECKS is required, in that order. A scenario functions when none of them
-    failed. A check that a later sprint builds may be reported as not_built: it is listed, it is
-    never counted as passed, and the ticket does not close before it exists. A check that was
-    not reported, or not run, fails.
+    failed. A check that a later sprint builds, an entry of BUILT_LATER, may be reported as
+    not_built: it is listed, it is never counted as passed, and the ticket does not close before
+    it exists. A check that was not reported, or not run, fails.
     """
     by_name = {}
     for item in checks or []:
@@ -1220,7 +1221,10 @@ def report_lines(bundle):
     lines.append("")
     lines.append("Open")
     for name in not_built:
-        lines.append(f"  The check {name} is not built ({BUILT_LATER[name]}): it is reported as not built and never as "
+        # The deployment names the sprint that builds the check: a check that is built today was not when an
+        # earlier deployment ran, and its report says what that deployment recorded.
+        later = (start.get("not_built") or {}).get(name) or BUILT_LATER.get(name) or "a later sprint"
+        lines.append(f"  The check {name} is not built ({later}): it is reported as not built and never as "
                      "passed, and it is required when the ticket closes.")
     if start["levels_status"] != "calibrated":
         lines.append(f"  The service levels are {start['levels_status']}: no latency, no detection rate and no gate is "

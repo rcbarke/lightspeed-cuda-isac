@@ -25,8 +25,9 @@ for every count, and needs the standard library only:
     Flipping one of the limiting outcomes makes its gate fail;
   * a missing control, an unknown model and inconsistent run IDs are rejected;
   * replaying a finished bundle reproduces every scorecard without hardware;
-  * a check that is not built is reported as not built and never as passed, a proposed level
-    grades nothing, and no held-out episode is read under proposed levels;
+  * every check of a verdict passes or fails: Sprint 4.4 built the last one, kpi, and none may be
+    reported as not built any more; a proposed level grades nothing, and no held-out episode is
+    read under proposed levels;
   * the tree: the files of the sprint are ASCII, the first list of the profile is what Sprint 4.1
     accepted, and the runner launches and reduces a visit with the code of the accepted gates.
 """
@@ -418,9 +419,7 @@ class ScenarioTests(Case):
             self.deploy("test", "held", scenarios=held)
         self.assertFalse((self.scratch / "held").exists())
         manifest, _, _, _ = self.deploy("test", "held", scenarios=held, levels_status="calibrated")
-        self.assertEqual((manifest["levels_status"], manifest["exit_status"], manifest["open"]),
-                         ("calibrated", 0, ["the check kpi is not built (S4.4 kpi_stream): it is reported as not built, "
-                                            "never as passed"]))
+        self.assertEqual((manifest["levels_status"], manifest["exit_status"], manifest["open"]), ("calibrated", 0, []))
         with self.assertRaisesRegex(DeploymentError, 'the status of service levels is "proposed" or "calibrated"'):
             dep.check_readable(held, "measured")
 
@@ -478,21 +477,25 @@ class ScenarioTests(Case):
 
 
 class VerdictTests(Case):
-    def test_a_scenario_functions_when_no_check_failed_and_a_check_that_is_not_built_is_never_passed(self):
+    def test_a_scenario_functions_when_no_check_failed_and_no_check_may_be_reported_as_not_built(self):
         made = dep.verdict_of(double.passed())
-        self.assertEqual((made["verdict"], made["first_failed"], made["not_built"]), ("functions", None, ["kpi"]))
+        self.assertEqual((made["verdict"], made["first_failed"], made["not_built"]), ("functions", None, []))
         self.assertEqual([(item["check"], item["state"]) for item in made["checks"]],
                          [("launch", "passed"), ("streams", "passed"), ("reconciled", "passed"), ("recount", "passed"),
-                          ("kpi", "not_built")])
-        self.assertEqual(dep.verdict_of(double.passed(not_built=False))["not_built"], [])
+                          ("kpi", "passed")])
         for check in dep.CHECKS:
             failed = dep.verdict_of(double.failing(check))
             self.assertEqual((failed["verdict"], failed["first_failed"]), ("fails", check))
-        # Only a check that a later sprint builds may be reported as not built: the others pass or fail.
-        self.assertEqual(dep.BUILT_LATER, {"kpi": "S4.4 kpi_stream"})
-        for check in dep.CHECKS[:-1]:
+        # Only a check that a later sprint builds may be reported as not built. Sprint 4.4 built the last one, the
+        # comparison of the KPI stream with the scorecard: every check passes or fails, and a visit that reports
+        # one as not built is refused.
+        self.assertEqual(dep.BUILT_LATER, {})
+        for check in dep.CHECKS:
             with self.assertRaisesRegex(DeploymentError, f"the check {check} is built: it passes or it fails"):
                 dep.check_result("not_built", check, "skipped")
+            with self.assertRaisesRegex(DeploymentError, f"the check {check} is built: it passes or it fails"):
+                dep.verdict_of(double.passed()[:-1] + [{"check": check, "state": "not_built", "detail": "later"}]
+                               if check == "kpi" else [{"check": check, "state": "not_built", "detail": "later"}])
         with self.assertRaisesRegex(DeploymentError, "a check is one of launch, streams, reconciled, recount, kpi"):
             dep.check_result("passed", "page", "shown")
         with self.assertRaisesRegex(DeploymentError, "in one of the states passed, failed, not_built, not_run"):
@@ -506,13 +509,12 @@ class VerdictTests(Case):
         self.assertEqual(dep.verdict_of(None)["first_failed"], "launch")
         with self.assertRaisesRegex(DeploymentError, "the check launch is reported twice"):
             dep.verdict_of(double.passed() + double.passed()[:1])
-        # The manifest of a deployment says that the ticket does not close on a check that is not built.
+        # The manifest of a deployment names no check that is not built, and says what keeps the ticket open.
         manifest, _, _, _ = self.deploy("test")
-        self.assertEqual((manifest["closes_ticket"], manifest["not_built"]), (False, {"kpi": "S4.4 kpi_stream"}))
+        self.assertEqual((manifest["closes_ticket"], manifest["not_built"]), (False, {}))
         self.assertEqual(manifest["open"], [
-            "the check kpi is not built (S4.4 kpi_stream): it is reported as not built, never as passed",
             "the service levels are proposed: no gate is graded and no held-out episode is read"])
-        self.assertEqual(sorted({name for item in manifest["visits"]["list"] for name in item["not_built"]}), ["kpi"])
+        self.assertEqual(sorted({name for item in manifest["visits"]["list"] for name in item["not_built"]}), [])
 
     def test_the_runner_judges_a_launch_by_what_its_entry_names(self):
         entry = double.three()["list"][2]
@@ -929,10 +931,28 @@ class BundleTests(Case):
                      "of 100 pass",
                      "      gates not_graded (the visit is of no graded loop): timely_presence 8 of 10; false_alert 2 of "
                      "10; jobs_within_allowance 99 of 100",
-                     "  concurrent (graded, arm concurrent): 3 of 3 visit(s) function",
-                     "  The check kpi is not built (S4.4 kpi_stream): it is reported as not built and never as passed"):
+                     "  concurrent (graded, arm concurrent): 3 of 3 visit(s) function"):
             self.assertIn(line, text)
         self.assertNotIn("The service levels are", text)
+        self.assertNotIn("is not built", text)
+
+    def test_a_deployment_of_before_the_stream_is_reported_as_what_it_recorded(self):
+        # A deployment that Sprint 4.3 accepted reported the check kpi as not built, with the sprint that builds it.
+        # It is read, reported and replayed as it was archived: the check is built today, and it was not then.
+        _, where = self.bundle()
+        start = json.loads((where / "deployment.json").read_text())
+        start["not_built"] = {"kpi": "S4.4 kpi_stream"}
+        (where / "deployment.json").write_text(json.dumps(start))
+        lines = [json.loads(text) for text in (where / "visits.jsonl").read_text().splitlines()]
+        for line in lines:
+            line["not_built"] = ["kpi"]
+            line["checks"][-1].update(state="not_built", detail="S4.4 builds the KPI stream")
+        (where / "visits.jsonl").write_text("".join(json.dumps(line) + "\n" for line in lines))
+        bundle = dep.open_bundle(where)
+        self.assertEqual(bundle.problems, [])
+        text = "\n".join(dep.report_lines(bundle))
+        self.assertIn("  The check kpi is not built (S4.4 kpi_stream): it is reported as not built and never as passed", text)
+        self.assertEqual({item["verdict"] for item in bundle.ended()}, {"functions"})
 
     def test_a_deployment_that_did_not_end_by_itself_is_read_without_its_manifest(self):
         _, where = self.bundle()
@@ -994,7 +1014,7 @@ class TreeTests(unittest.TestCase):
                        "self.gate.build_spec(setup, item, feed)", "gate.run_build(setup, grader)", "gate.run_control(setup, grader",
                        "gate.run_mps(setup, grader)", "gate.run_schedule(setup, grader)", "self.gate.open_launch(self.setup, item)",
                        "self.gate.reduce_launch(self.setup, item)", '"-I", str(RECOUNT)', 'process["command"] += ["--live"',
-                       'dep.check_result("not_built", "kpi"'):
+                       'checks["kpi"] = self.kpi_check(ticket, card, where)'):
             self.assertIn(needed, runner, needed)
         for refused in ("reduce_radio(", "reduce_sensing(", "sense_host_command(", "receiver_command(", "Popen("):
             self.assertNotIn(refused, runner, refused)

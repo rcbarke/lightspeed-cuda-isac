@@ -141,7 +141,7 @@ out=results/runs/<s42 run>/demo_scorecard
 python -I src/ocudu_cuda_isac/evaluation/recount.py --request "$out/recount/r0-concurrent.request.json" | python -m json.tool | head -40
 ```
 
-`counts` is also what the KPI stream of S4.4 has to equal on the same bundle. The counts of Sprint 4.1 in `mps_pacing.json` are a further reduction, by the readers of that sprint, and the driver reads them back. The gate script adds a third reader of its own: `grep` and `wc` on the raw files of one concurrent launch.
+`counts` is also what the KPI stream of S4.4 has to equal on the same bundle: the stream reduces the same names a third time, with code of its own, and the check `kpi` of a visit compares them. [Counts of the stream](KPI_STREAM.md#counts) The counts of Sprint 4.1 in `mps_pacing.json` are a further reduction, by the readers of that sprint, and the driver reads them back. The gate script adds a third reader of its own: `grep` and `wc` on the raw files of one concurrent launch.
 
 ## The record
 

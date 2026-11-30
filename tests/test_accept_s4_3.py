@@ -32,12 +32,12 @@ def record(loops=4):
     def visit(loop, name):
         graded = 1 <= loop <= 3
         return {"visit": f"{loop:04d}/{name}", "loop": loop, "scenario": name, "state": "ended", "verdict": "functions",
-                "role": "graded" if name == "concurrent" else "control", "graded_loop": graded, "not_built": ["kpi"],
+                "role": "graded" if name == "concurrent" else "control", "graded_loop": graded, "not_built": [],
                 "gates": dict(gates) if name == "concurrent" else None}
 
     def deployment(operation, count):
         visits = [visit(loop, name) for loop in range(count) for name in NAMES]
-        return {"operation": operation, "exit_status": 0, "visits": visits, "not_built": {"kpi": "S4.4 kpi_stream"},
+        return {"operation": operation, "exit_status": 0, "visits": visits, "not_built": {},
                 "scenarios": [{"scenario": name, "verdict": "functions"} for name in NAMES],
                 "loops": {"complete": count, "wraps": count - 1, "graded": [loop for loop in range(1, count)][:3]},
                 "transitions": {"largest_ms": 14200.0, "largest_wrap_ms": 13900.0, "bound_ms": 30000, "status": "proposed",
@@ -51,7 +51,7 @@ def record(loops=4):
                 "latency": {"first_sample_to_decision": {"count": 960, "p50_us": 1760.5, "p99_us": 1879.0}},
                 "deadline": {"us": 5000.0}}}}
     return {"schema": "advisor-demo/v1", "graded": False, "rehearsal": False, "closes_ticket": False,
-            "open": ["the KPI check"], "load": {"scripted": True}, "levels_status": "proposed",
+            "open": ["the page"], "load": {"scripted": True}, "levels_status": "proposed",
             "scenarios": {"list": [{"name": name} for name in NAMES]},
             "deployments": {"test": deployment("test", 1), "continuous": deployment("continuous", loops)},
             "graded_loops": {"pooled_by_scenario": {"concurrent": card}}}
@@ -212,7 +212,8 @@ class AcceptS43Tests(unittest.TestCase):
                          "2880 of 2880 blocks decoded to their original bytes, timely presence 480 of 480 and false "
                          "alerts 18 of 480 by window, first contributing sample to decision, median / 99th percentile in "
                          "us: 1760.5 / 1879.0 over 960 windows against 5000 us; the three gates of 3 graded visits are "
-                         "not_graded; the check kpi is not built; \"graded\": false, \"closes_ticket\": false")
+                         "not_graded; the check kpi passed in every visit; \"graded\": false, \"closes_ticket\": "
+                         "false")
 
         def broken(change, message):
             made = record()
@@ -233,8 +234,10 @@ class AcceptS43Tests(unittest.TestCase):
                "the continuous deployment wrapped less than twice")
         broken(lambda made: made["deployments"]["continuous"]["visits"][9].update(state="interrupted", verdict=None),
                "or a visit failed or was interrupted")
-        broken(lambda made: made["deployments"]["continuous"]["visits"][9].update(not_built=[]),
-               "a check that is not built is not reported as not built")
+        broken(lambda made: made["deployments"]["continuous"]["visits"][9].update(not_built=["kpi"]),
+               "a visit reports a check as not built: every check of a verdict is built since Sprint 4.4")
+        broken(lambda made: made["deployments"]["test"].update(not_built={"kpi": "S4.4 kpi_stream"}),
+               "a visit reports a check as not built")
         broken(lambda made: made["deployments"]["continuous"]["visits"][11].update(gates=None),
                "a graded loop holds no concurrent visit whose gates were read beside its controls")
         broken(lambda made: made["deployments"]["continuous"]["visits"][11]["gates"].update(verdict="refused"),

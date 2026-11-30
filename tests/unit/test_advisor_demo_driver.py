@@ -163,7 +163,7 @@ class DriverTests(unittest.TestCase):
                          ("pass", 8, 8, CHECKS, 0, True, "proposed", 3, False))
         self.assertTrue(grade["hardware_gate"].startswith("open: a rehearsal runs no receiver"))
         self.assertEqual((grade["operations"], grade["exit_statuses"]), (["test", "continuous"], {"test": 0, "continuous": 0}))
-        self.assertEqual(grade["not_built"], {"kpi": "S4.4 kpi_stream", "page": "S4.5 live_gui"})
+        self.assertEqual(grade["not_built"], {"page": "S4.5 live_gui"})
         self.assertEqual(tuple(dict.fromkeys(item["case"] for item in grade["results"])), CASES)
         lines = (out / "grade.txt").read_text()
         self.assertEqual(lines.count("PASS  S4.3 "), CHECKS)
@@ -177,9 +177,9 @@ class DriverTests(unittest.TestCase):
                 "continuous deployment of this gate runs 3 loops, 2 after the warm-up",
                 "python scripts/run_demo.py --operation test launched 8 visits, every scenario of the list exactly once "
                 "and in list order: " + ", ".join(NAMES),
-                "every scenario functions: 8 of 8 passed the checks launch, streams, reconciled, recount, in that order, "
-                "and the runner ended with status 0. The check kpi is not built (S4.4 kpi_stream): it is reported as "
-                "not_built for every scenario and never as passed",
+                "every scenario functions: 8 of 8 passed the checks launch, streams, reconciled, recount, kpi, in that "
+                "order, and the runner ended with status 0. No check is reported as not built: since Sprint 4.4 the check "
+                "kpi compares the counts that the KPI stream holds of a visit with its scorecard",
                 "84 of 84 released blocks of the scenarios with a receiver decoded to their original bytes",
                 "concurrent mps (producer and sensor), native on host_reference",
                 "time_slicing time_slicing, native on host_reference",
@@ -210,8 +210,8 @@ class DriverTests(unittest.TestCase):
                 "its live file keeps the 1 to 1 decisions it had published",
                 "advisor_demo.json holds both deployments with their visits"):
             self.assertIn(text, lines, text)
-        self.assertEqual(lines.count("NOTE  S4.3 continuous not built: the KPI feed of a deployment (Sprint 4.4) and the "
-                                     "page attached to it (Sprint 4.5)"), 1)
+        self.assertEqual(lines.count("NOTE  S4.3 continuous not built: the page attached to a deployment (Sprint 4.5)"), 1)
+        self.assertIn("is graded by the gate of Sprint 4.4, on the KPI stream of a deployment, and not by this one", lines)
         # ---- The pass came first, and the loops ran only behind it.
         once, loop = out / "test", out / "continuous"
         first, second = (json.loads((where / "deployment.json").read_text()) for where in (once, loop))
@@ -243,10 +243,16 @@ class DriverTests(unittest.TestCase):
         visit = json.loads((loop / "loops/0001/concurrent/visit.json").read_text())
         self.assertEqual((visit["verdict"], visit["warmup"], visit["graded_loop"], visit["not_built"], visit["role"],
                           visit["run_id"], visit["gates"]["verdict"], len(visit["episodes"])),
-                         ("functions", False, True, ["kpi"], "graded", "continuous", "not_graded", 2))
+                         ("functions", False, True, [], "graded", "continuous", "not_graded", 2))
         self.assertEqual([(check["check"], check["state"]) for check in visit["checks"]],
                          [("launch", "passed"), ("streams", "passed"), ("reconciled", "passed"), ("recount", "passed"),
-                          ("kpi", "not_built")])
+                          ("kpi", "passed")])
+        # The check kpi of a visit read the record that the aggregator of the deployment wrote of it (Sprint 4.4).
+        self.assertRegex(visit["checks"][-1]["detail"],
+                         r"the KPI stream holds the \d+ integer counts of the scorecard of this visit and agrees on every "
+                         r"one, in record \d+ of kpi\.jsonl, written by the aggregator while the deployment runs")
+        for where in (once, loop):
+            self.assertTrue((where / "kpi.jsonl").is_file() and (where / "kpi.log").is_file(), where)
         # The known answer of the model of the double: 1,706.021 us from the first contributing sample.
         self.assertAlmostEqual(visit["figures"]["sensing"]["cusense_like"]["latency_us"]["p50"], 1706.021, places=3)
         self.assertEqual((visit["counts"]["radio.releases.offered"], visit["counts"]["sensing.cusense_like.windows.timely"],
@@ -268,7 +274,7 @@ class DriverTests(unittest.TestCase):
         self.assertEqual((sorted(pooled), pooled["concurrent"]["pooled"], pooled["concurrent"]["runs"],
                           pooled["concurrent"]["radio"]["jobs"]["offered"], pooled["ai_only"]["acquisition"]),
                          (sorted(NAMES), 2, ["0001/concurrent", "0002/concurrent"], 24, "standalone_replay"))
-        self.assertEqual(len(record["open"]), 4)
+        self.assertEqual(len(record["open"]), 3)
         self.assertEqual((record["known_answers"]["compared"], record["known_answers"]["differences"]), (NAMES, []))
         self.assertEqual(json.loads((out / "manifest.json").read_text())["deployments"],
                          {"test": "test", "continuous": "continuous"})
@@ -307,8 +313,8 @@ class DriverTests(unittest.TestCase):
                      "of the graded loops, pooled for this line only, proposed levels: 24 of 24 jobs within their release "
                      "plus 500 us, 24 of 24 blocks decoded to their original bytes, timely presence ",
                      " by window, first contributing sample to decision, median / 99th percentile in us: 1706.0 / 1706.0 "
-                     "over 8 windows against 5000 us; the three gates of 2 graded visits are not_graded; the check kpi is "
-                     "not built; \"graded\": false, \"closes_ticket\": false"):
+                     "over 8 windows against 5000 us; the three gates of 2 graded visits are not_graded; the check kpi "
+                     "passed in every visit; \"graded\": false, \"closes_ticket\": false"):
             self.assertIn(said, done.stdout)
         first = gate.index("    if [[ -n \"$visit\" && -f \"$visit/visit.json\" ]]; then\n")
         third = gate[gate.index("\n", first) + 1:gate.index("        if [[ -n \"$shown\" ]] && (( ${releases:-0} > 0 )); then")]

@@ -139,6 +139,18 @@
     ],
     "counts_must_equal_scorecard": true
   },
+  "kpi_stream": {
+    "schema": "kpi-feed/v1",
+    "status": "proposed",
+    "aggregator": true,
+    "cadence_hz": 2,
+    "feed_max_age_s": 180,
+    "stale_timeout_s": 5,
+    "check_timeout_s": 20,
+    "evaluator_view": "finished_visits",
+    "gpu_period_s": 1.0,
+    "mps_period_s": 1.0
+  },
   "service_levels": {
     "status": "proposed",
     "calibration_ticket": "S4.6 slo_calibration",
