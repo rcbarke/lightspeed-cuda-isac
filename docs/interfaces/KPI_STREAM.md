@@ -2,7 +2,7 @@
 
 The contract of Sprint 4.4 (`kpi_stream`): the record `kpi/v1`, the aggregator process that follows one deployment in either operation, the three kinds of a value, how a value that is held from a finished visit is told from a stale one, the counts that have to equal the scorecard, the settings of the feed, the check `kpi` of a visit, replay and verification without hardware, and the gate. [KPI catalog and page rules](KPI.md) | [deployment](ADVISOR_DEMO.md) | [scorecard](DEMO_SCORECARD.md) | [paced clients under MPS](MPS_PACING.md) | [experiment profile](../../experiments/demo/profile.json) | [sprint card](../dev/DEVELOPMENT.md#phase-s4)
 
-**Status.** Built and rehearsed on a development host. Not yet accepted: `make accept-s4.4` ran once on the DGX Spark, run `s44-spark-ecf8-20261130T164709Z`. Its hardware part passed, 7 of 7 cases and 18 of 18 checks, and the unit suite failed in one case on a fault of the unit gate of this sprint, which is corrected. A gate is accepted in one run of every line, so it has to run again: [first run on the Spark](#first-run-on-the-spark). The unit gate, the rehearsal of the driver and the gate runner pass on a host without a GPU; what that host cannot show is listed under [what a development host showed](#what-a-development-host-showed). The choices of the build that go beyond the card are listed under [choices to confirm](#choices-to-confirm) and are final only with the acceptance.
+**Status.** Accepted on the DGX Spark `spark-ecf8` on 2026-11-30 (UTC): `make accept-s4.4` passed at commit `e8facf3`, run `s44-spark-ecf8-20261130T192532Z`, with 33 gate lines passed, one note and none failed, 7 of 7 cases and 18 of 18 checks, hardware gate closed and 890 unit tests: [accepted on the Spark](#accepted-on-the-spark). The gate grades that the stream counts what the scorecard counts and that the feed has no fault. What the accepted records say beyond that is recorded and not graded: [where the time of a window goes](#where-the-time-of-a-window-goes), and [gaps of the consumer beside the aggregator](#consumer-gaps-beside-the-aggregator), which S4.6 has to explain. A first run of the gate failed in the unit suite on a fault of the unit gate of this sprint: [first run on the Spark](#first-run-on-the-spark). The choices of the build that go beyond the card are final with this acceptance: [choices](#choices-to-confirm).
 
 **What this build is.** The stream is derived. The raw records of a visit stay the evidence, the scorecard of Sprint 4.2 stays the reduction that a gate grades from, and no latency and no detection rate is graded from the stream. What the gate of this sprint grades is that the stream counts what the scorecard counts, visit by visit, and that the feed of a deployment has no fault. The page that reads the stream is Sprint 4.5.
 
@@ -217,9 +217,104 @@ The rehearsal runs the real runner, the real aggregator as a process of its own 
 
 **What that host cannot show.** It has no `nvidia-smi` and no `nvidia-cuda-mps-control`: the GPU and MPS samplers are `null` with their reason in every record, and the rehearsal asks nothing of them. The launcher double announces no schedule, so a live transition is timed from the end of a launch. A visit of the double takes a second, so no age and no transition comes near a bound. The inventory of a double names two client PIDs of its own. Service times are those of the double, so the impact case shows only that its arms run. All of this is what `make accept-s4.4` is for.
 
+## Accepted on the Spark
+
+`make accept-s4.4` passed on `spark-ecf8` on 2026-11-30 (UTC) at commit `e8facf3`, run `s44-spark-ecf8-20261130T192532Z`: 34 gate lines, 33 passed and one is the note of the impact case, none failed and none was skipped; 7 of 7 cases and 18 of 18 checks with the hardware gate closed; 890 unit tests with none skipped, the unit gate with 36 cases and the rehearsal of the driver with 7. The adapter and the sensing core verified against their receipts and nothing was built. The gate took 31 minutes, of which the driver on hardware took ten.
+
+| Reading | Value |
+|---|---|
+| Control | The accepted Sprint 4.3 run `s43-spark-ecf8-20261130T020053Z`, 8 of 8 cases and 22 of 22 checks. Its 75,953 files are unchanged |
+| The pass | 8 visits beside the aggregator, each functions on five checks, the check `kpi` on a record of the live stream. 152 records, 18 of the phase `starting`, the last the only one of the phase `ended` |
+| The loops | 32 visits in 4 loops with 3 wraps, each functions. 611 records, no fault and no stale record |
+| Largest figures against their bounds | A held value 77.0 s old against 180 s, a transition of 9.0 s against 30 s, a visit of 11.5 s against 120 s |
+| Always measurements | From record 64 on, inside the warm-up loop, each of 546 records holds a radio value and a value of both sensing branches, through 3 wraps. In 578 records the scenario in effect does not produce a branch, and its value is marked `off` |
+| Counts | 80 entries of `kpi_parity.json`, every one equal: the live stream, the replay and the scorecard for the 40 visits of the gate, the replay and the scorecard for the 40 visits of the Sprint 4.3 run. 29 to 145 names per visit, 3,220 integers in the continuous deployment, 26,880 offered releases among them |
+| Live decisions | The stream read every line of the live file of 20 visits as it was appended, 4,925 decisions |
+| Samplers | The GPU in 610 of 611 records, the MPS client list in 608, the PHY CPU set in 610. The GB10 reports no memory figure: it is `null` and named in `not_reported` |
+| The aggregator | In none of the 136 and 538 inventories of the two deployments; on the CPUs 0-2 and 10-14 and on none of 5-9 and 15-19; no visible device and no CUDA library; 4.54 s of CPU in 305.5 s, 1.49 percent of one CPU |
+| Replay | Four deployments in 0.4 s to 1.6 s each, without hardware. The 151,823 files of the four deployments are unchanged |
+| A third reader | `grep` and `wc` on `0001/concurrent` find 960 releases, 960 decoded records and 960 decision lines of which 320 are scored: the counts of record 216 of the stream |
+
+**The impact case, recorded and not graded.** Medians of one pass in us, two passes per arm, in the order `feed_on`, `feed_off`, `live_off`, `live_off`, `feed_off`, `feed_on`:
+
+| Figure | `feed_on` | `feed_off` | `live_off` | On against off, in the mean | Two passes of one arm differ by up to |
+|---|---|---|---|---|---|
+| `dsp_only`, PUSCH service | 177.3 and 181.6 | 172.3 and 174.2 | 180.3 and 175.5 | +6.2 | 4.8 |
+| `concurrent`, PUSCH service | 181.6 and 180.9 | 176.7 and 177.8 | 192.7 and 177.2 | +4.0 | 15.5 |
+| `concurrent`, cuSense boundary | 148.2 and 146.2 | 146.9 and 148.1 | 248.0 and 142.8 | -0.3 | 105.2 |
+
+In `dsp_only` the arm beside the aggregator lies 6.2 us above the arm without it, which is more than the 4.8 us that two passes of one arm differ by; the first run gave 8.3 us beside 8.2 us. `dsp_only` starts no sensor, so `feed_off` and `live_off` are one configuration there, and against its four passes the arm beside the aggregator lies 3.9 us higher in this run and 6.4 us in the first. The session moves more than that: every arm of `dsp_only` is about 12 us faster in this run than in the first, and the full visits of this run are 8.9 us faster than those of the Sprint 4.3 run in the mean of seven scenarios, where those of the first run were level with it. A cost of the aggregator of a few microseconds on the median of the PUSCH service is neither shown nor excluded by six passes in a fixed order. One pass without the aggregator and without the live file, `02-live_off`, was disturbed by itself: 39 of 960 jobs of its `concurrent` visit ended beyond the allowance, two windows closed as a gap of the ring, and the inference took 153.0 us in the median where the other passes took 98 us.
+
+**Jobs beyond the allowance of 500 us, by session.** The pass and the loops of this run: 299 of 33,600 jobs, 0.89 percent, in each of the seven scenarios with a receiver. The same visits of the Sprint 4.3 run, without the aggregator: 52 of 33,600, 0.15 percent, all in the fault scenarios and in `time_slicing`. Within this run the short passes without the aggregator have more of them than those beside it: 88 of 7,680 against 26 of 3,840. The share follows the session and not the aggregator, and a level for it needs more than one session.
+
+## Where the time of a window goes
+
+A decision line carries the time of every stage of its window, and the release line of a slot carries the job of the receiver, so the latency of a window is the sum of steps that belong to four owners. This is the cuSense-like branch on the native runtime beside the receiver, `concurrent`, in the three graded loops of the accepted run: 960 windows in three visits, none late. The median is that of the three visits, and the last column is the largest 99th percentile among them.
+
+| Owner | Step | Median, us | 99th percentile, us |
+|---|---|---|---|
+| Air time | First sample to last sample of the window, three uplink slots | 1,354.4 | 1,354.4 |
+| Air time | Last sample to the end of its slot, where the job of the slot is released | 71.4 | 71.4 |
+| RAN | Release to the start of the decode | 9.2 | 13.6 |
+| RAN | PUSCH service: the CUDA PUSCH processor, from the start of the decode to its callback | 177.8 | 291.8 |
+| Transport | Callback to the estimate record ready | 0.8 | 0.8 |
+| Transport | Publication of the record on the ring | 4.2 | 4.7 |
+| Transport | The consumer sees the record | 0.2 | 0.5 |
+| Transport | The window is complete and is submitted | 5.2 | 7.0 |
+| ISAC | Ingest of the window on the device | 20.3 | 174.6 |
+| ISAC | The kernels of the window: mean, clutter, normalizer | 6.2 | 12.0 |
+| ISAC | The model on the TensorRT engine | 98.2 | 209.8 |
+| ISAC | Detector and publication of the decision | 16.0 | 25.6 |
+| | First sample to decision | 1,764.2 | 2,086.0 |
+
+| Owner | Median, us | Share of the latency | Share after the last sample |
+|---|---|---|---|
+| Air time, set by the frame structure | 1,425.8 | 80.8 percent | 17.4 percent |
+| RAN, the PUSCH chain | 187.0 | 10.6 percent | 45.7 percent |
+| Transport between the two | 10.4 | 0.6 percent | 2.5 percent |
+| ISAC, the sensing chain | 140.7 | 8.0 percent | 34.4 percent |
+
+The largest of the 960 windows took 2,315.5 us against a proposed deadline of 5,000 us. The steps are medians of their own, so their sum, 1,763.9 us, is not exactly the median of the latency.
+
+**What the other scenarios add.** Without MPS, in `time_slicing`, the ingest takes 96.9 us where it takes 20.3 us under MPS, and the window 1,840.0 us. In `ai_only` the sensor reads archived estimates without a receiver: 1,498.1 us, the acquisition and 144 us behind it. The reference runtime does the work of the sensing chain in 1,839.5 us where the native core takes 140.7 us, after waiting 366.4 us for the window: 3,826.0 us in the median, and 7 to 9 of its 312 windows of a visit are late.
+
+**What the records do not split.** The PUSCH service is one figure. The tap delivers the estimate after the receiver's `pusch_e2e_process_full_gpu_optimized` has returned, so the share of the channel estimator inside the 177.8 us is not timed, and a window starts its sensing after the whole decode although its estimate exists earlier. A mark inside the receiver would time it, and S4.6 decides whether to add one.
+
+**Work beside a window, in no step above.**
+
+| Work | Where it runs | What it takes |
+|---|---|---|
+| The live line of a decision | In the loop of the sensor, after the publication time of the decision: the line is formatted and appended to the live file with one `write` before the records are released and the ring is polled again | In no latency of its own window. It is the one file operation inside the loop of a timed process |
+| The aggregator | A process of its own on the CPUs of the tools | A tick every 500 ms: 1.7 ms in the median while a schedule runs, 13.4 ms at its 99th percentile, and up to 104 ms in a transition, where it reduces the visit that ended. 1.49 percent of one CPU |
+| A visit around its schedule | The runner and the launcher | A `concurrent` visit takes 11.1 s, of which the schedule of 960 releases takes 1.6 s: 10.3 s in the launch with the start of the processes, the engine, the warm-up, the lead-in and the drain, 0.38 s for the scorecard, 0.15 s for the second count, 0.29 s for the check `kpi`. 8.9 s pass from the end of one schedule to the start of the next |
+
+## Consumer gaps beside the aggregator
+
+The consumer of the estimate ring spins, and it sees a record 0.2 us after its publication in the median. A gap is a window whose last record waited more than 100 us for that. Counted over every visit with the native sensor of the accepted run, of the pass that was started by hand on the same day and of the accepted Sprint 4.3 run:
+
+| | Visits | Scored windows | Visits with a gap over 1 ms | Largest wait of a record | Late windows |
+|---|---|---|---|---|---|
+| Beside the aggregator | 20 | 6,386 | 4 | 5,425.2 us | 2 |
+| Without it | 19 | 6,078 | 0 | 35.2 us | 0 |
+
+| Visit | Wait of the last record, us | Latency of the window, us | State | After the start of a tick, ms |
+|---|---|---|---|---|
+| The pass, `0000/time_slicing` | 5,425.2 | 7,449.6 | late | 8.6 |
+| The pass by hand, `0000/concurrent` | 4,258.0 | 6,098.9 | late | 62.4 |
+| The loops, `0002/time_slicing` | 2,579.6 | 4,444.3 | timely | 13.0 |
+| The pass by hand, `0000/ai_only` | 1,343.5 | 2,877.3 | timely | 121.3 |
+| The pass by hand, `0000/ai_only` | 690.7 | 2,231.4 | timely | 46.3 |
+
+**What the records say.** In each of the five windows the PUSCH job, the ingest, the kernels and the model took what they take in the median: the time was lost before the sensor looked at the ring. No tick of the aggregator overlaps a gap, and each gap begins 8.6 to 121.3 ms after the start of one. Ticks are 500 ms apart, so five waits that had nothing to do with them would all begin that soon after one in 8 of 10,000 cases. A line of `nvidia-smi` arrived in the half second of the gap in two of the five cases and an MPS query ran in the tick before it in two, so neither sampler is common to them. Four visits of 20 against none of 19 is 0.06 in Fisher's exact test, one-sided. Both late windows of the native sensor are among them, and no window of that sensor was late without the aggregator.
+
+**What is not established.** The cause. Between two records the loop of the sensor makes the device calls of a record that fills a window and, after a decision, the `write` of the live line; every tick of the aggregator reads that live file, reads `/proc` and the thermal zones, and appends its own record. Which of these stalls the loop, or whether the loop is taken off its CPU, is not in the records that were read. The lines of the records that fill a window carry their times as well, so the decision files of the five visits say whether the loop stopped before the first slot of the window or between its last two. S4.6 starts there and traces the thread of the sensor: [requirements](../dev/DEVELOPMENT.md#phase-s4).
+
+**What it means for the stream.** The gate of this sprint grades counts and the faults of the feed, and both hold. The aim of the feed is that it leaves the timed processes alone, and for the tail of the sensing latency these records do not show that. Until S4.6 has explained the gaps, a late window of a deployment beside the aggregator is read with this section, and `--kpi off` runs a deployment without it.
+
+
 ## First run on the Spark
 
-`make accept-s4.4` ran on `spark-ecf8` on 2026-11-30 (UTC) at commit `4f27a4c`, run `s44-spark-ecf8-20261130T164709Z`, and ended `NOT ACCEPTED`. Of its 34 gate lines 32 passed, one is the note of the impact case, and one failed: the unit suite, in 1 of 888 cases. A gate is accepted in one run of every line, so what follows is recorded and is no acceptance.
+`make accept-s4.4` ran on `spark-ecf8` on 2026-11-30 (UTC) at commit `4f27a4c`, run `s44-spark-ecf8-20261130T164709Z`, and ended `NOT ACCEPTED`. Of its 34 gate lines 32 passed, one is the note of the impact case, and one failed: the unit suite, in 1 of 888 cases. A gate is accepted in one run of every line, so what follows is recorded and is no acceptance. The evidence directory of that run is no longer on the host: the figures of this section are from its `summary.txt`, its gate log and the records of its driver, as they were read on the day.
 
 **The failure.** `unit.test_presence_head` starts the reference sensor of Sprint 3.4 as a process and compares the device it warmed up on with the device of the test. The process reported `cpu`, the test `cuda`.
 
@@ -264,11 +359,11 @@ The rehearsal runs the real runner, the real aggregator as a process of its own 
 
 The seven differences have a mean of -0.03 us and lie between -1.5 and +3.4 us. The five visits of one scenario span 3 to 16 us within one run. Counting the short passes as well, 47 of 37,440 jobs ended beyond the allowance of 500 us beside the aggregator and 53 of 41,280 without it, 0.13 percent each. Two runs are two sessions, so this is an observation on archived records and no graded comparison: at the resolution of these runs the aggregator moves neither the service time nor the share of jobs within the allowance.
 
-**One reading that is open.** Beside the aggregator the native sensor scored 5,440 windows in 17 visits and one of them was late: in `0000/concurrent` of the pass, 319 timely of 320. A pass that was started by hand before the gate, `demo-spark-ecf8-20261130T164422Z`, has one late window in the same visit. Without the aggregator, 6,080 scored windows in 19 visits have none. Two visits of eight against none of nine is no rate and separates nothing (Fisher's exact test gives 0.21). It is recorded because it is the one figure of the run that points at the question this case asks, and because both late windows lie in the fourth visit of a pass. The decision lines of the visit carry the stage marks of every window and the stream carries the time of every GPU sample, so the late window can be laid beside what the aggregator did in its half second.
+**One late window.** `0000/concurrent` of the pass of that run counted 319 timely windows of 320 and one late one, and a pass started by hand before it, `demo-spark-ecf8-20261130T164422Z`, one in the same visit. The accepted run and its records say where that time went: [gaps of the consumer beside the aggregator](#consumer-gaps-beside-the-aggregator).
 
 ## Choices to confirm
 
-These go beyond the card or read it one way where it allows two. They are final with the acceptance.
+These go beyond the card or read it one way where it allows two. They are final with the acceptance of 2026-11-30.
 
 1. **The stream counts a visit with code of its own.** It reads the raw files that `recount.request.json` names and shares no code with the scorecard or the second reduction. The alternative, reading the counts out of `scorecard.json`, would make the parity of the gate a comparison of a file with itself.
 2. **The evaluator view is on for finished visits, and apart.** Counts that need the truth are joined only after a visit has ended and lie under `evaluator`. `--evaluator off` leaves the truth unopened.
