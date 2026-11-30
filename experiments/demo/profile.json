@@ -1,6 +1,7 @@
 {
   "status": "proposed_advisor_acceptance_profile",
   "mode": "one_spark_mps",
+  "operation": "continuous",
   "axes": {
     "source": "pusch_dmrs",
     "ue": "replayed_cfr",
@@ -161,13 +162,346 @@
     ],
     "aim": "comparable performance in software, judged as S1.2 judged the DeepSig Table II timing"
   },
+  "deployment": {
+    "schema": "demo-deployment-bounds/v1",
+    "status": "proposed",
+    "warmup_loops": 1,
+    "graded_loops": 3,
+    "graded_span_min_s": 60,
+    "transition_max_ms": 30000,
+    "visit_max_s": 120,
+    "max_consecutive_failed_visits": 3,
+    "retention": {
+      "raw_loops": 8,
+      "removes": [
+        "decoded_blocks",
+        "record_archives"
+      ]
+    },
+    "live_decisions": true,
+    "launch_config": "configs/integration/mps_pacing.json",
+    "levels_config": "configs/integration/demo_scorecard.json"
+  },
+  "scenarios": {
+    "schema": "demo-scenarios/v1",
+    "status": "proposed",
+    "list": [
+      {
+        "name": "dsp_only",
+        "arm": "dsp_only",
+        "role": "control",
+        "axes": {
+          "gpu_sharing": "mps_default",
+          "sensor_release": "immediate",
+          "fault": "none",
+          "runtime": {
+            "cusense_like": "off",
+            "delay_doppler": "off"
+          },
+          "input_stage": {
+            "cusense_like": "off",
+            "delay_doppler": "off"
+          }
+        },
+        "episodes": {
+          "group": "validation",
+          "pairs": 20
+        },
+        "streams": {
+          "produces": [
+            "radio"
+          ],
+          "off": [
+            "o2",
+            "o3",
+            "feed",
+            "decisions.cusense_like",
+            "decisions.delay_doppler"
+          ]
+        },
+        "replays": null,
+        "controls": []
+      },
+      {
+        "name": "capture_only",
+        "arm": "capture_only",
+        "role": "control",
+        "axes": {
+          "gpu_sharing": "mps_default",
+          "sensor_release": "immediate",
+          "fault": "none",
+          "runtime": {
+            "cusense_like": "off",
+            "delay_doppler": "off"
+          },
+          "input_stage": {
+            "cusense_like": "off",
+            "delay_doppler": "off"
+          }
+        },
+        "episodes": {
+          "group": "validation",
+          "pairs": 20
+        },
+        "streams": {
+          "produces": [
+            "radio",
+            "o2",
+            "o3"
+          ],
+          "off": [
+            "feed",
+            "decisions.cusense_like",
+            "decisions.delay_doppler"
+          ]
+        },
+        "replays": null,
+        "controls": []
+      },
+      {
+        "name": "ai_only",
+        "arm": "ai_only",
+        "role": "control",
+        "axes": {
+          "gpu_sharing": "mps_default",
+          "sensor_release": "immediate",
+          "fault": "none",
+          "runtime": {
+            "cusense_like": "native",
+            "delay_doppler": "off"
+          },
+          "input_stage": {
+            "cusense_like": "o3_executed",
+            "delay_doppler": "off"
+          }
+        },
+        "episodes": {
+          "group": "validation",
+          "pairs": 20
+        },
+        "streams": {
+          "produces": [
+            "feed",
+            "decisions.cusense_like"
+          ],
+          "off": [
+            "radio",
+            "o2",
+            "o3",
+            "decisions.delay_doppler"
+          ]
+        },
+        "replays": "capture_only",
+        "controls": []
+      },
+      {
+        "name": "concurrent",
+        "arm": "concurrent",
+        "role": "graded",
+        "axes": {
+          "gpu_sharing": "mps_default",
+          "sensor_release": "immediate",
+          "fault": "none",
+          "runtime": {
+            "cusense_like": "native",
+            "delay_doppler": "reference"
+          },
+          "input_stage": {
+            "cusense_like": "o3_executed",
+            "delay_doppler": "o2_pilot_ls"
+          }
+        },
+        "episodes": {
+          "group": "validation",
+          "pairs": 20
+        },
+        "streams": {
+          "produces": [
+            "radio",
+            "o2",
+            "o3",
+            "decisions.cusense_like",
+            "decisions.delay_doppler"
+          ],
+          "off": [
+            "feed"
+          ]
+        },
+        "replays": null,
+        "controls": [
+          "dsp_only",
+          "capture_only",
+          "ai_only"
+        ]
+      },
+      {
+        "name": "reference_runtime",
+        "arm": "concurrent_reference",
+        "role": "control",
+        "axes": {
+          "gpu_sharing": "mps_default",
+          "sensor_release": "immediate",
+          "fault": "none",
+          "runtime": {
+            "cusense_like": "reference",
+            "delay_doppler": "off"
+          },
+          "input_stage": {
+            "cusense_like": "o3_executed",
+            "delay_doppler": "off"
+          }
+        },
+        "episodes": {
+          "group": "validation",
+          "pairs": 20
+        },
+        "streams": {
+          "produces": [
+            "radio",
+            "o2",
+            "o3",
+            "decisions.cusense_like"
+          ],
+          "off": [
+            "feed",
+            "decisions.delay_doppler"
+          ]
+        },
+        "replays": null,
+        "controls": []
+      },
+      {
+        "name": "time_slicing",
+        "arm": "concurrent",
+        "role": "control",
+        "axes": {
+          "gpu_sharing": "time_slicing",
+          "sensor_release": "immediate",
+          "fault": "none",
+          "runtime": {
+            "cusense_like": "native",
+            "delay_doppler": "reference"
+          },
+          "input_stage": {
+            "cusense_like": "o3_executed",
+            "delay_doppler": "o2_pilot_ls"
+          }
+        },
+        "episodes": {
+          "group": "validation",
+          "pairs": 20
+        },
+        "streams": {
+          "produces": [
+            "radio",
+            "o2",
+            "o3",
+            "decisions.cusense_like",
+            "decisions.delay_doppler"
+          ],
+          "off": [
+            "feed"
+          ]
+        },
+        "replays": null,
+        "controls": []
+      },
+      {
+        "name": "consumer_exit",
+        "arm": "concurrent",
+        "role": "diagnostic",
+        "axes": {
+          "gpu_sharing": "mps_default",
+          "sensor_release": "immediate",
+          "fault": "consumer_exit",
+          "runtime": {
+            "cusense_like": "native",
+            "delay_doppler": "reference"
+          },
+          "input_stage": {
+            "cusense_like": "o3_executed",
+            "delay_doppler": "o2_pilot_ls"
+          }
+        },
+        "episodes": {
+          "group": "validation",
+          "pairs": 20
+        },
+        "streams": {
+          "produces": [
+            "radio",
+            "o2",
+            "o3",
+            "decisions.delay_doppler"
+          ],
+          "off": [
+            "feed",
+            "decisions.cusense_like"
+          ]
+        },
+        "replays": null,
+        "controls": []
+      },
+      {
+        "name": "consumer_restart",
+        "arm": "concurrent",
+        "role": "diagnostic",
+        "axes": {
+          "gpu_sharing": "mps_default",
+          "sensor_release": "immediate",
+          "fault": "consumer_restart",
+          "runtime": {
+            "cusense_like": "native",
+            "delay_doppler": "reference"
+          },
+          "input_stage": {
+            "cusense_like": "o3_executed",
+            "delay_doppler": "o2_pilot_ls"
+          }
+        },
+        "episodes": {
+          "group": "validation",
+          "pairs": 20
+        },
+        "streams": {
+          "produces": [
+            "radio",
+            "o2",
+            "o3",
+            "decisions.delay_doppler"
+          ],
+          "off": [
+            "feed",
+            "decisions.cusense_like"
+          ]
+        },
+        "replays": null,
+        "controls": []
+      }
+    ]
+  },
   "paired_runs": {
+    "repetition": "one loop of the continuous operation: every scenario once, in list order",
     "repetitions": 3,
-    "duration_seconds": 60,
+    "graded_loops_span_at_least_seconds": 60,
     "score_each_concurrent_repetition": true,
     "held_out_episodes_reused_across_repetitions": true
   },
   "illustrative_demo_gates": {
+    "schema": "demo-gates/v1",
+    "status": "proposed",
+    "branch": "cusense_like",
+    "scope": "episodes",
+    "present_episodes": 10,
+    "absent_episodes": 10,
+    "min_timely_positives": 8,
+    "max_false_alerts": 2,
+    "min_jobs_within_allowance": {
+      "numerator": 99,
+      "denominator": 100
+    },
+    "absent_missing": "inconclusive_if_unobserved_could_change_the_verdict",
+    "band": "inconclusive_if_the_bounds_straddle_the_limit",
     "held_out_present_episodes": 10,
     "held_out_absent_episodes": 10,
     "scored_windows_per_episode": 1,
@@ -176,7 +510,9 @@
     "minimum_fraction_phy_jobs_within_configured_allowance": 0.99,
     "absent_missing_rule": "Report valid absent decisions. Mark inconclusive if unobserved alerts could change the false-alarm verdict.",
     "position_error_rule": "Report mean, median and 90th percentile in metres with the eligible count. Recorded beside the cuSense reference and not graded.",
-    "deadline_rule": "Gates use the calibrated values of S4.6, never the starting proposals."
+    "deadline_rule": "Gates use the calibrated values of S4.6, never the starting proposals.",
+    "band_rule": "A window in the band of the threshold is counted as published and carries its bounds. A gate whose bounds lie on both sides of its limit is inconclusive.",
+    "read_from": "jobs.within_allowance, timely_presence and false_alert of the scorecard of one concurrent visit, never of a pool, and only under calibrated service levels"
   },
   "must_record": [
     "actual_legal_allocations",
@@ -197,7 +533,11 @@
     "page_attachment_and_viewer_location",
     "o3_parity_and_patch_hash",
     "slo_calibration_run_and_rule_hash",
-    "cusense_reference_comparison"
+    "cusense_reference_comparison",
+    "operation_and_scenario_list_hash",
+    "visit_directories_and_verdicts",
+    "transitions_with_wraps_apart",
+    "retention_and_removals"
   ],
   "ue_realization": {
     "entry": "replayed_cfr",

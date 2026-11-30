@@ -1,0 +1,26 @@
+{
+  "schema": "integration-config/advisor_demo/v1",
+  "selector": "advisor_demo",
+  "profile": "experiments/demo/profile.json",
+  "control": {
+    "demo_scorecard": "demo_scorecard",
+    "mps_pacing": "mps_pacing"
+  },
+  "continuous": {
+    "loops": 4
+  },
+  "known_answers": {
+    "dsp_only": "r0-dsp_only",
+    "capture_only": "r0-capture_only",
+    "ai_only": "r0-ai_only",
+    "concurrent": "r0-concurrent",
+    "reference_runtime": "reference-0",
+    "time_slicing": "time_slicing-0",
+    "consumer_exit": "consumer_exit-0",
+    "consumer_restart": "consumer_restart-0"
+  },
+  "expect": {
+    "min_loops_after_warmup": 3,
+    "min_wraps": 2
+  }
+}
