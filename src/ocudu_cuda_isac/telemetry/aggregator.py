@@ -12,12 +12,14 @@ record of the window in which that happens is the last one: its phase is "ended"
 verdict of every scenario, and a reader waits for nothing behind it. A signal ends the stream
 the same way, and so does the end of the process that started it (--parent).
 
-It uses the CPU only. It sets CUDA_VISIBLE_DEVICES to the empty string for itself, so that no
-CUDA context can exist in it, and its last record says whether it maps a CUDA library. The two
-tools of the driver that its samplers start get the environment of the deployment instead.
-With --cpus it places itself on those CPUs, outside the PHY CPU set, and reads the placement
-back. It opens every file of the deployment for reading, and one file for writing: its
-stream, which it never overwrites.
+It uses the CPU only. The process sets CUDA_VISIBLE_DEVICES to the empty string for itself
+before it follows, so that no CUDA context can exist in it, and its last record says whether
+it maps a CUDA library. The two tools of the driver that its samplers start get the
+environment of the deployment instead. With --cpus the process places itself on those CPUs,
+outside the PHY CPU set, and its last record reads the placement back. Both are acts of the
+process, in isolate(), which main() calls and nothing else does: follow_deployment() changes
+neither the environment nor the CPUs of the process that calls it. It opens every file of the
+deployment for reading, and one file for writing: its stream, which it never overwrites.
 
 A replay derives the stream of a finished deployment from the same files on their recorded
 times, without sampling the host, into a file that the caller names. Its counts are those of
@@ -108,23 +110,34 @@ def evaluator_of(settings, evaluator):
     return settings["evaluator_view"] == "finished_visits" if evaluator is None else bool(evaluator)
 
 
-def follow_deployment(directory, output=None, settings=None, evaluator=None, cpus=None, phy_cpus=None,
-                      mps_pipe_dir=None, mps_log_dir=None, wait_s=120.0, parent=None, clock=time.monotonic_ns,
-                      sleep=time.sleep, samplers=None, say=None, stopped=None, overrides=None):
-    """Follow one deployment until it ends and write its stream. Returns the summary of the last record.
+def isolate(cpus=None):
+    """Make the calling process an aggregator: without a GPU, and on the CPUs it is given.
 
-    stopped is a callable that says whether the feed was asked to end, or None. Raises KpiError
-    when no deployment appears in the directory within wait_s, or when the stream exists.
+    These are the two acts of the aggregator that change a process, and what a process is given
+    its children inherit. main() calls this once, before it follows a deployment, and nothing
+    else does. A caller that follows a deployment inside a process of its own, as a test does,
+    keeps its environment and its CPUs.
     """
-    directory = Path(directory)
     os.environ["CUDA_VISIBLE_DEVICES"] = ""
-    applied = None
     if cpus:
         wanted = host_samplers.parse_cpus(cpus)
         try:
             os.sched_setaffinity(0, [cpu for cpu in wanted if cpu in os.sched_getaffinity(0)] or wanted)
         except (AttributeError, OSError, ValueError):
             pass
+
+
+def follow_deployment(directory, output=None, settings=None, evaluator=None, phy_cpus=None, mps_pipe_dir=None,
+                      mps_log_dir=None, wait_s=120.0, parent=None, clock=time.monotonic_ns, sleep=time.sleep,
+                      samplers=None, say=None, stopped=None, overrides=None):
+    """Follow one deployment until it ends and write its stream. Returns the summary of the last record.
+
+    stopped is a callable that says whether the feed was asked to end, or None. Raises KpiError
+    when no deployment appears in the directory within wait_s, or when the stream exists. It
+    changes nothing of the process that calls it: the cost in its last record reads the CPUs,
+    the CUDA_VISIBLE_DEVICES and the mapped libraries of that process as they are.
+    """
+    directory = Path(directory)
     try:
         applied = sorted(os.sched_getaffinity(0))
     except (AttributeError, OSError):
@@ -361,8 +374,9 @@ def main(argv=None):
 
             for number in (signal.SIGINT, signal.SIGTERM):
                 signal.signal(number, stop)
-            ended = follow_deployment(args.run_dir, args.output, None, evaluator, args.cpus, args.phy_cpus,
-                                      args.mps_pipe_dir, args.mps_log_dir, args.wait_s, args.parent, say=say,
+            isolate(args.cpus)
+            ended = follow_deployment(args.run_dir, args.output, None, evaluator, args.phy_cpus, args.mps_pipe_dir,
+                                      args.mps_log_dir, args.wait_s, args.parent, say=say,
                                       stopped=lambda: bool(asked), overrides=overrides)
     except KpiError as error:
         parser.exit(2, f"telemetry: {error}\n")

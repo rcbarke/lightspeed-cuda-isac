@@ -14,6 +14,8 @@ reason in every record, and nothing of it is a showing.
   * a count of a scorecard that differs from the stream fails the parity of the replay and
     names the count with both values;
   * a stale record fails the feed, and a record without a sensing value fails the measurements;
+  * the note of the impact case gives the difference of two arms beside the most that two
+    passes of one arm differ by, on the medians of the first run of the gate on the Spark;
   * the driver refuses an output directory that exists, a run that is no Sprint 4.3 run and a
     configuration it cannot read, and a control that did not pass blocks every case behind it.
 
@@ -30,6 +32,7 @@ from pathlib import Path
 import shutil
 import sys
 import tempfile
+import types
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -126,6 +129,44 @@ class Arguments:
     rehearsal, loops, adapter_build, core_build, s43_run = True, None, None, None, None
 
 
+class Passes:
+    """The short passes of a recorded session in place of deployments: no process runs.
+
+    deploy() leaves what the impact case reads of a pass: the scorecard of each scenario with the
+    median it had in that pass, and what the deployment was prepared with.
+    """
+
+    def __init__(self, out, config, service, boundary, failing=()):
+        self.out, self.config, self.bundles = Path(out), config, {}
+        self.service, self.boundary, self.failing, self.passes = service, boundary, failing, 0
+
+    def deploy(self, name, extra):
+        arm, position = name.split("-", 1)[1], self.passes
+        self.passes += 1
+        if arm in self.failing:
+            return 1
+        visits = []
+        for scenario in self.config["impact"]["scenarios"]:
+            card = {"radio": {"backends": {"cuda": {"service": {"p50_us": self.service[scenario][position], "p99_us": 250.0,
+                                                                "count": 960},
+                                                    "outcomes": {"decoded": 960}, "scheduled": 960}},
+                              "jobs": {"within_allowance": {"numerator": 960, "denominator": 960}, "states": {"skipped": 0}}}}
+            if scenario in self.boundary:
+                times = {"p50_us": self.boundary[scenario][position], "p99_us": 400.0, "count": 320}
+                card["sensing"] = {"cusense_like": {"windows": {"states": {"timely": 320}, "eligible": 320},
+                                                    "latency": {"sensor_boundary": times, "post_window": times,
+                                                                "first_sample_to_decision": times}}}
+            where = self.out / name / "loops/0000" / scenario
+            where.mkdir(parents=True)
+            (where / DRIVER.dep.CARD_FILE).write_text(json.dumps(card))
+            visits.append({"scenario": scenario, "directory": f"loops/0000/{scenario}", "verdict": "functions",
+                           "first_failed": None})
+        self.bundles[name] = types.SimpleNamespace(
+            manifest={}, directory=self.out / name, ended=lambda: visits,
+            start={"prepared": {"kpi": {"aggregator": arm == "feed_on"}, "live_decisions": arm != "live_off"}})
+        return 0
+
+
 class DriverTests(unittest.TestCase):
     def setUp(self):
         if PROBLEM is not None:
@@ -209,7 +250,8 @@ class DriverTests(unittest.TestCase):
         self.assertEqual(lines.count("NOTE  S4.4 continuous rehearsal: this host has no GPU and no MPS daemon"), 1)
         self.assertEqual(lines.count("NOTE  S4.4 impact recorded and not graded, 1 pass(es) per arm, in us and in records: "
                                      "dsp_only: PUSCH service, median in us, aggregator on 250.0, off 250.0, and without "
-                                     "the live file 250.0"), 1)
+                                     "the live file 250.0; feed_on against feed_off +0.0 in the mean, and no arm ran "
+                                     "twice, so no two passes of one arm are compared"), 1)
         self.assertIn("concurrent: the ring of the estimates, with the live file and without it: deepest 0 against 0 "
                       "records, dropped for lack of a free record 0 against 0, reclaimed 0 against 0", lines)
         # ---- The streams of the two deployments, as a reader of the page will find them.
@@ -269,6 +311,12 @@ class DriverTests(unittest.TestCase):
         arms = record["impact"]["arms"]
         self.assertEqual((sorted(arms), record["impact"]["order"], arms["feed_on"]["runs"]),
                          (["feed_off", "feed_on", "live_off"], ["feed_on", "feed_off", "live_off"], ["impact/00-feed_on"]))
+        self.assertEqual([(item["scenario"], item["figure"], item["arms"], item["difference"], item["spread"])
+                          for item in record["impact"]["comparisons"]],
+                         [("dsp_only", "radio.service_us.p50", ["feed_on", "feed_off"], 0.0, None),
+                          ("concurrent", "radio.service_us.p50", ["feed_on", "feed_off"], 0.0, None),
+                          ("concurrent", "sensing.boundary_us.p50", ["feed_off", "live_off"], 0.0, None),
+                          ("concurrent", "sensing.boundary_us.p50", ["feed_on", "feed_off"], 0.0, None)])
         figures = arms["live_off"]["by_scenario"]["concurrent"][0]
         self.assertEqual((figures["radio"]["decoded"], figures["radio"]["service_us"]["p50"], figures["sensing"]["windows"],
                           figures["ring"]["dropped"], figures["ring"]["max_depth"]), ([12, 12], 250.0, [4, 4], 0, 0))
@@ -437,6 +485,64 @@ class DriverTests(unittest.TestCase):
                          (1, "fail", 0, ["comparison.json", "grade.json", "grade.txt", "manifest.json"]))
         self.assertIn("holds no Sprint 4.3 run that is graded pass with a closed gate", run["failed"][0])
         self.assertEqual(len(run["failed"]), 7)
+
+    def test_the_impact_note_gives_a_difference_beside_what_one_arm_differs_from_itself(self):
+        # The medians of the six short passes of the first run of this gate on the Spark, in the order they ran:
+        # feed_on, feed_off, live_off, live_off, feed_off, feed_on.
+        config = json.loads((ROOT / "configs/integration/kpi_stream.json").read_text(encoding="ascii"))
+        setup = Passes(self.scratch / "out", config,
+                       {"dsp_only": [192.56, 185.22, 184.58, 192.80, 184.64, 193.91],
+                        "concurrent": [193.07, 190.18, 192.64, 192.59, 191.59, 190.34]},
+                       {"concurrent": [151.3, 152.5, 154.1, 153.5, 156.2, 152.0]})
+        grader = DRIVER.Grade()
+        with contextlib.redirect_stdout(io.StringIO()):
+            measured = DRIVER.run_impact(setup, grader)
+        self.assertEqual((setup.passes, [item["passed"] for item in grader.results]), (6, [True]))
+        note = grader.lines[-1]
+        self.assertTrue(note.startswith("NOTE  S4.4 impact recorded and not graded, 2 pass(es) per arm"), note)
+        # dsp_only starts no sensor, so feed_off and live_off ran one configuration, and its two passes without the
+        # live file are 8.2 us apart. The aggregator on against off is 8.3 us: read by itself that is a cost of the
+        # aggregator, and beside the 8.2 us it is what the session moved without any change.
+        self.assertIn("dsp_only: PUSCH service, median in us, aggregator on 192.6 and 193.9, off 185.2 and 184.6, and "
+                      "without the live file 184.6 and 192.8; feed_on against feed_off +8.3 in the mean, and two passes of "
+                      "one arm differ by up to 8.2. ", note)
+        self.assertIn("concurrent: PUSCH service, median in us, aggregator on 193.1 and 190.3, off 190.2 and 191.6, and "
+                      "without the live file 192.6 and 192.6; feed_on against feed_off +0.8 in the mean, and two passes of "
+                      "one arm differ by up to 2.7. ", note)
+        self.assertRegex(note, r"concurrent: cuSense boundary, median in us, with the live file 152\.5 and 156\.2 and "
+                               r"without it 154\.1 and 153\.5; beside the aggregator 151\.3 and 152\.0; feed_off against "
+                               r"live_off \+0\.[56] in the mean, feed_on against feed_off -2\.7 in the mean, and two passes "
+                               r"of one arm differ by up to 3\.7\. ")
+        self.assertTrue(note.endswith("Two passes of one arm bound what a session moves by itself: a difference between "
+                                      "two arms that is no larger is not resolved by these passes"), note[-200:])
+        found = {(item["scenario"], item["figure"], tuple(item["arms"])): item for item in measured["comparisons"]}
+        self.assertEqual(len(found), 4)
+        for key, difference, spread in ((("dsp_only", "radio.service_us.p50", ("feed_on", "feed_off")), 8.305, 8.22),
+                                        (("concurrent", "radio.service_us.p50", ("feed_on", "feed_off")), 0.82, 2.73),
+                                        (("concurrent", "sensing.boundary_us.p50", ("feed_off", "live_off")), 0.55, 3.7),
+                                        (("concurrent", "sensing.boundary_us.p50", ("feed_on", "feed_off")), -2.7, 3.7)):
+            self.assertEqual(found[key]["unit"], "us")
+            self.assertAlmostEqual(found[key]["difference"], difference, places=6, msg=key)
+            self.assertAlmostEqual(found[key]["spread"], spread, places=6, msg=key)
+        # One pass per arm, as a rehearsal runs them, compares no two passes of one arm, and says so.
+        once = dict(config, impact=dict(config["impact"], order=["feed_on", "feed_off", "live_off"]))
+        short, grader = Passes(self.scratch / "once", once, setup.service, {}), DRIVER.Grade()
+        with contextlib.redirect_stdout(io.StringIO()):
+            measured = DRIVER.run_impact(short, grader)
+        self.assertIn("feed_on against feed_off +7.3 in the mean, and no arm ran twice, so no two passes of one arm are "
+                      "compared", grader.lines[-1])
+        self.assertNotIn("cuSense boundary", grader.lines[-1])
+        self.assertEqual([item["spread"] for item in measured["comparisons"]], [None, None])
+        # An arm whose passes failed has no figure, which is no difference of zero: the case fails and says which.
+        lost, grader = Passes(self.scratch / "lost", config, setup.service, setup.boundary, ("feed_off",)), DRIVER.Grade()
+        with contextlib.redirect_stdout(io.StringIO()):
+            measured = DRIVER.run_impact(lost, grader)
+        self.assertEqual((grader.results[0]["passed"], grader.results[0]["detail"]),
+                         (False, "impact/01-feed_off: the pass ended with status 1; impact/04-feed_off: the pass ended "
+                                 "with status 1"))
+        self.assertIn("feed_on against feed_off without a figure, and two passes of one arm differ by up to 8.2",
+                      grader.lines[-1])
+        self.assertEqual(measured["comparisons"], [])
 
     def test_the_configuration_of_the_gate_names_the_loops_and_the_arms(self):
         config = DRIVER.load_config(ROOT / "configs/integration/kpi_stream.json")

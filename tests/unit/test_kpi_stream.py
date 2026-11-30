@@ -29,6 +29,10 @@ records that the test writes itself and on a recorded deployment of the bench do
   * a visit that was interrupted is in no count;
   * the two sources of a feed, a directory as it grows and a finished deployment on its
     recorded times, give the same counts, and the aggregator writes into its own file only;
+  * the process of the aggregator gives up the GPU and takes its CPUs by itself, and a caller
+    that follows a deployment inside its own process keeps its environment and its CPUs. Every
+    case of this file ends with that comparison: the cases of the other sprints run after
+    these in one process, and what a process is given its children inherit;
   * the check of a visit compares the counts of the stream with its scorecard, name by name;
   * the tree: the files of the sprint are ASCII, the aggregator imports the standard library
     and nothing else of this checkout, and the settings of the feed are those of the profile.
@@ -42,11 +46,13 @@ import json
 import os
 from pathlib import Path
 import random
+import re
 import subprocess
 import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
@@ -71,11 +77,25 @@ Run, BLOCK, THRESHOLD = scorecard_tests.Run, scorecard_tests.BLOCK, scorecard_te
 WINDOW = 500_000_000
 
 
+def process_state():
+    """What no case may change of the process that runs it: (environment, CPUs)."""
+    try:
+        cpus = sorted(os.sched_getaffinity(0))
+    except (AttributeError, OSError):
+        cpus = None
+    return dict(os.environ), cpus
+
+
 class Case(unittest.TestCase):
     def setUp(self):
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
         self.scratch = Path(scratch.name)
+        # A case leaves its process as it found it. The suite runs the cases of every sprint in one process, these
+        # before those of the sensor, and a child inherits what its process holds: an empty CUDA_VISIBLE_DEVICES
+        # left behind here starts the sensor of a later case without its GPU.
+        found = process_state()
+        self.addCleanup(lambda: self.assertEqual(process_state(), found, "the case changed the process that ran it"))
 
     def recording(self, name="demo", **options):
         """A finished deployment of the double with the live files of its sensors: (directory, manifest)."""
@@ -738,14 +758,8 @@ class FeedTests(Case):
         self.assertEqual(host.commands[0][2]["CUDA_MPS_PIPE_DIRECTORY"], "/run/mps/pipe")
         # The tools of the driver get the environment of the deployment, as its launcher gives it to them: the empty
         # CUDA_VISIBLE_DEVICES is that of the aggregator alone.
-        kept = os.environ.get("CUDA_VISIBLE_DEVICES")
-        os.environ["CUDA_VISIBLE_DEVICES"] = ""
-        try:
+        with mock.patch.dict(os.environ, {"CUDA_VISIBLE_DEVICES": ""}):
             self.assertNotIn("CUDA_VISIBLE_DEVICES", samplers.Samplers(host=double.Host()).env)
-        finally:
-            os.environ.pop("CUDA_VISIBLE_DEVICES")
-            if kept is not None:
-                os.environ["CUDA_VISIBLE_DEVICES"] = kept
         self.assertEqual(len(host.commands), 2)  # one reading of the client list per period, not one per tick
         self.assertIsNone(first["cpu"]["value"])
         self.assertEqual(first["cpu"]["reason"], "the first reading of /proc/stat gives no interval yet")
@@ -948,16 +962,8 @@ class SourceTests(Case):
         clock = double.Clock()
         host = double.Host()
         said = []
-        kept = os.environ.get("CUDA_VISIBLE_DEVICES")
-        try:
-            ended = aggregator.follow_deployment(directory, clock=clock, sleep=clock.sleep, say=said.append,
-                                                 samplers=samplers.Samplers(host=host))
-            # It can create no CUDA context: the variable is empty for it.
-            self.assertEqual(os.environ["CUDA_VISIBLE_DEVICES"], "")
-        finally:
-            os.environ.pop("CUDA_VISIBLE_DEVICES", None)
-            if kept is not None:
-                os.environ["CUDA_VISIBLE_DEVICES"] = kept
+        ended = aggregator.follow_deployment(directory, clock=clock, sleep=clock.sleep, say=said.append,
+                                             samplers=samplers.Samplers(host=host))
         after = sorted((str(path.relative_to(directory)), path.stat().st_size, path.stat().st_mtime_ns)
                        for path in directory.rglob("*") if path.is_file() and path.name != kpi.STREAM_FILE)
         self.assertEqual(before, after)
@@ -968,11 +974,13 @@ class SourceTests(Case):
         self.assertEqual(({record["source"] for record in stream.records}, stream.records[-1]["phase"],
                           ended["reason"], ended["visits"]["counted"]), ({"live"}, "ended", "manifest", 4))
         cost = stream.ended["cost"]
-        self.assertEqual((cost["cuda_visible_devices"], cost["pid"], cost["records"]), ("", os.getpid(), len(stream.records)))
-        # Whether a process maps a CUDA library is read from its own memory map. The process of this test is the
-        # one that followed, and another test of its session may have loaded a library; an aggregator that the
-        # runner starts is a process of its own, and the rehearsal of the driver reads False from its last record.
-        self.assertEqual(cost["maps_cuda"], aggregator.maps_cuda())
+        self.assertEqual((cost["pid"], cost["records"]), (os.getpid(), len(stream.records)))
+        # Following is a call of the library here, and the process that followed is the one of this test. The cost
+        # reads that process as it is: its variable, its CPUs and its memory map, in which another test of the
+        # session may have loaded a library. Nothing of it was changed, which the end of every case compares. An
+        # aggregator is a process of its own: the next case starts one and reads its last record.
+        self.assertEqual((cost["cuda_visible_devices"], cost["cpus"], cost["maps_cuda"]),
+                         (os.environ.get("CUDA_VISIBLE_DEVICES"), process_state()[1], aggregator.maps_cuda()))
         plain = ("7f10a0000000-7f10a0021000 r--p 00000000 fd:01 1052 /usr/lib/x86_64-linux-gnu/libc.so.6\n"
                  "7f10a0400000-7f10a0421000 r-xp 00000000 fd:01 2001 /usr/lib/python3.12/lib-dynload/_json.cpython-312.so\n"
                  "7ffd4a5f1000-7ffd4a612000 rw-p 00000000 00:00 0 [stack]\n")
@@ -998,6 +1006,29 @@ class SourceTests(Case):
         self.assertEqual((stopped["reason"], stopped["records"], stopped["deployment"], stopped["visits"]["started"],
                           stopped["visits"]["counted"]), ("signal", 1, None, 1, 0))
         self.assertEqual(kpi.open_stream(grown.directory / kpi.STREAM_FILE).problems, [])
+
+    def test_the_process_gives_up_the_gpu_and_takes_its_cpus_by_itself(self):
+        directory, _ = self.recording()
+        # It is started as by hand on a host with a GPU: the variable names a device. No tool of the driver is on
+        # its path, so the case reads the same on every host.
+        empty = self.scratch / "no-tools"
+        empty.mkdir()
+        cpu = process_state()[1][-1]
+        out = self.scratch / "followed.jsonl"
+        done = subprocess.run([sys.executable, "-m", "ocudu_cuda_isac.telemetry", "--run-dir", str(directory), "--output",
+                               str(out), "--cpus", str(cpu), "--parent", str(os.getpid())],
+                              capture_output=True, text=True, timeout=300,
+                              env=dict(os.environ, PYTHONPATH=str(ROOT / "src"), CUDA_VISIBLE_DEVICES="0", PATH=str(empty)))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertRegex(done.stdout, r"telemetry: \d+ record\(s\) in .*followed\.jsonl; the stream ended by manifest; 6 "
+                                      r"visit\(s\) counted, 0 interrupted")
+        stream = kpi.open_stream(out)
+        cost = stream.ended["cost"]
+        self.assertEqual((stream.problems, aggregator.parity(directory, stream)[1]), ([], []))
+        self.assertNotEqual(cost["pid"], os.getpid())
+        self.assertEqual((cost["cuda_visible_devices"], cost["maps_cuda"], cost["cpus"]), ("", False, [cpu]))
+        self.assertTrue(all(record["system"]["gpu"]["value"] is None and record["system"]["gpu"]["reason"]
+                            for record in stream.records))
 
     def test_the_process_replays_and_verifies_a_deployment_without_hardware(self):
         directory, _ = self.recording()
@@ -1280,6 +1311,22 @@ class TreeTests(unittest.TestCase):
                        "start_new_session=True", 'os.environ["CUDA_VISIBLE_DEVICES"] = ""', "os.sched_setaffinity(0,",
                        "os.O_EXCL | os.O_APPEND"):
             self.assertIn(needed, source)
+        # What changes the process that runs it is in one function of the package, isolate(), and the package calls
+        # it once, in main(): a function that a caller may use in its own process changes neither its environment
+        # nor its CPUs nor its directory.
+        changes = re.compile(r"os\.environ\[[^\]]+\]\s*=[^=]|os\.environ\.(?:update|setdefault|pop|clear)\(|"
+                             r"os\.(?:putenv|unsetenv|sched_setaffinity|chdir|nice|setpriority)\(")
+        for path in sorted(self.PACKAGE.glob("*.py")):
+            text = path.read_text(encoding="ascii")
+            tree = ast.parse(text)
+            inside = sum(len(changes.findall(ast.get_source_segment(text, node))) for node in tree.body
+                         if isinstance(node, ast.FunctionDef) and node.name == "isolate")
+            self.assertEqual((len(changes.findall(text)), inside), (2, 2) if path.name == "aggregator.py" else (0, 0),
+                             path.name)
+            callers = [function.name for function in ast.walk(tree) if isinstance(function, ast.FunctionDef)
+                       for node in ast.walk(function)
+                       if isinstance(node, ast.Call) and getattr(node.func, "id", getattr(node.func, "attr", None)) == "isolate"]
+            self.assertEqual(callers, ["main"] if path.name == "aggregator.py" else [], path.name)
         # It opens one file for writing: its stream. Every other open of the package reads.
         for path in sorted(self.PACKAGE.glob("*.py")):
             text = path.read_text(encoding="ascii")

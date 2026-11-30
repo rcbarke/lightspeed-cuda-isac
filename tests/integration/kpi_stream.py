@@ -27,7 +27,8 @@ the replayed stream and the scorecard of Sprint 4.2. Seven cases, each graded on
                device and without a CUDA library; its CPU cost is archived
   impact       short passes of two scenarios in one session, with the aggregator on and off and
                with the live file of the sensor on and off: PUSCH service times, the cuSense
-               boundary and the ring accounts of each arm, recorded and not graded
+               boundary and the ring accounts of each arm, and each difference of two arms
+               beside the most that two passes of one arm differ by; recorded and not graded
   records      kpi_stream.json and kpi_parity.json: the feed of both deployments with its bounds,
                the parity of every visit, the inventory, the cost and the arms, and what is open
 
@@ -922,6 +923,30 @@ def run_impact(setup, grader):
     def said(values):
         return " and ".join(f"{value:.1f}" for value in values) or "none"
 
+    compared = []
+
+    def against(scenario, group, field, *pairs):
+        """One arm against another in the mean, beside the most that two passes of one arm differ by.
+
+        The median of two passes is no distribution. What the passes can say is whether two arms
+        differ by more than one arm differs from itself, so the two figures are recorded side
+        by side, and neither is graded. An arm that ran once has no spread.
+        """
+        values = {arm: medians(arm, scenario, group, field) for arm in ARMS}
+        spreads = [max(found) - min(found) for found in values.values() if len(found) > 1]
+        parts = []
+        for first, second in pairs:
+            if not values[first] or not values[second]:
+                parts.append(f"{first} against {second} without a figure")
+                continue
+            compared.append({"scenario": scenario, "figure": f"{group}.{field}.p50", "unit": "us", "arms": [first, second],
+                             "difference": sum(values[first]) / len(values[first])
+                             - sum(values[second]) / len(values[second]),
+                             "spread": max(spreads) if spreads else None})
+            parts.append(f"{first} against {second} {compared[-1]['difference']:+.1f} in the mean")
+        return ", ".join(parts) + ", and " + (f"two passes of one arm differ by up to {max(spreads):.1f}" if spreads else
+                                              "no arm ran twice, so no two passes of one arm are compared")
+
     grader.check(name, "arms", not wrong and len(runs) == len(plan["order"]),
                  f"{len(runs)} short passes of {', '.join(plan['scenarios'])} ran in one session in the order "
                  f"{', '.join(plan['order'])}, each from the specification of the deployment and each scenario of each "
@@ -934,12 +959,14 @@ def run_impact(setup, grader):
         lines.append(f"{scenario}: PUSCH service, median in us, aggregator on "
                      f"{said(medians('feed_on', scenario, 'radio', 'service_us'))}, off "
                      f"{said(medians('feed_off', scenario, 'radio', 'service_us'))}, and without the live file "
-                     f"{said(medians('live_off', scenario, 'radio', 'service_us'))}")
+                     f"{said(medians('live_off', scenario, 'radio', 'service_us'))}; "
+                     f"{against(scenario, 'radio', 'service_us', ('feed_on', 'feed_off'))}")
         if medians("feed_off", scenario, "sensing", "boundary_us") or medians("live_off", scenario, "sensing", "boundary_us"):
             lines.append(f"{scenario}: cuSense boundary, median in us, with the live file "
                          f"{said(medians('feed_off', scenario, 'sensing', 'boundary_us'))} and without it "
                          f"{said(medians('live_off', scenario, 'sensing', 'boundary_us'))}; beside the aggregator "
-                         f"{said(medians('feed_on', scenario, 'sensing', 'boundary_us'))}")
+                         f"{said(medians('feed_on', scenario, 'sensing', 'boundary_us'))}; "
+                         f"{against(scenario, 'sensing', 'boundary_us', ('feed_off', 'live_off'), ('feed_on', 'feed_off'))}")
             rings = {arm: [found["ring"] for found in arms[arm]["by_scenario"][scenario]
                            if found is not None and found["ring"] is not None] for arm in ARMS}
             def counted(arm, key):
@@ -955,8 +982,9 @@ def run_impact(setup, grader):
                           + ". ".join(lines) + ". A decision line carries "
                           "no time at which the records of its window were released, so the hold of the records after a "
                           "decision is read where the ring counts it: the deepest it got, what it dropped and what it "
-                          "reclaimed. Two passes of one arm bound what a session moves by itself")
-    return {"order": plan["order"], "scenarios": plan["scenarios"], "arms": arms, "runs": runs}
+                          "reclaimed. Two passes of one arm bound what a session moves by itself: a difference between "
+                          "two arms that is no larger is not resolved by these passes")
+    return {"order": plan["order"], "scenarios": plan["scenarios"], "arms": arms, "runs": runs, "comparisons": compared}
 
 
 def run_records(setup, grader, measured):

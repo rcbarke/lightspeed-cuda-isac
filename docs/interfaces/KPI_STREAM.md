@@ -2,7 +2,7 @@
 
 The contract of Sprint 4.4 (`kpi_stream`): the record `kpi/v1`, the aggregator process that follows one deployment in either operation, the three kinds of a value, how a value that is held from a finished visit is told from a stale one, the counts that have to equal the scorecard, the settings of the feed, the check `kpi` of a visit, replay and verification without hardware, and the gate. [KPI catalog and page rules](KPI.md) | [deployment](ADVISOR_DEMO.md) | [scorecard](DEMO_SCORECARD.md) | [paced clients under MPS](MPS_PACING.md) | [experiment profile](../../experiments/demo/profile.json) | [sprint card](../dev/DEVELOPMENT.md#phase-s4)
 
-**Status.** Built and rehearsed on a development host. Not yet accepted: `make accept-s4.4` has not run on the DGX Spark. The unit gate, the rehearsal of the driver and the gate runner pass on a host without a GPU; what that host cannot show is listed under [what a development host showed](#what-a-development-host-showed). The choices of the build that go beyond the card are listed under [choices to confirm](#choices-to-confirm) and are final only with the acceptance.
+**Status.** Built and rehearsed on a development host. Not yet accepted: `make accept-s4.4` ran once on the DGX Spark, run `s44-spark-ecf8-20261130T164709Z`. Its hardware part passed, 7 of 7 cases and 18 of 18 checks, and the unit suite failed in one case on a fault of the unit gate of this sprint, which is corrected. A gate is accepted in one run of every line, so it has to run again: [first run on the Spark](#first-run-on-the-spark). The unit gate, the rehearsal of the driver and the gate runner pass on a host without a GPU; what that host cannot show is listed under [what a development host showed](#what-a-development-host-showed). The choices of the build that go beyond the card are listed under [choices to confirm](#choices-to-confirm) and are final only with the acceptance.
 
 **What this build is.** The stream is derived. The raw records of a visit stay the evidence, the scorecard of Sprint 4.2 stays the reduction that a gate grades from, and no latency and no detection rate is graded from the stream. What the gate of this sprint grades is that the stream counts what the scorecard counts, visit by visit, and that the feed of a deployment has no fault. The page that reads the stream is Sprint 4.5.
 
@@ -19,7 +19,7 @@ The contract of Sprint 4.4 (`kpi_stream`): the record `kpi/v1`, the aggregator p
 | `scripts/run_demo.py` | Starts the aggregator of a deployment before its first visit (`--kpi on\|off`, default: the profile) and makes the check `kpi` of every visit |
 | `src/ocudu_cuda_isac/evaluation/deployment.py` | `BUILT_LATER` is empty: every check of a verdict passes or fails |
 | `experiments/demo/profile.json` | The object `kpi_stream`: the settings of the feed, with the status `proposed` |
-| `tests/unit/test_kpi_stream.py` | The unit gate: 35 cases on the standard library alone |
+| `tests/unit/test_kpi_stream.py` | The unit gate: 36 cases on the standard library alone |
 | `tests/integration/kpi_stream.py`, `configs/integration/kpi_stream.json` | The driver of the gate and its configuration: seven cases, 18 checks |
 | `tests/unit/test_kpi_stream_driver.py` | The rehearsal of the driver on a host without a GPU |
 | `scripts/accept_s4_4.sh`, `tests/test_accept_s4_4.py` | The gate runner `make accept-s4.4` and its checks |
@@ -162,7 +162,7 @@ The object `kpi_stream` of `experiments/demo/profile.json`. The deployment freez
 
 ## The aggregator
 
-1. It uses the CPU only. The runner starts it with `CUDA_VISIBLE_DEVICES` set to the empty string, it sets the variable again for itself, and its last record says whether it maps a CUDA library. It is no MPS client and no GPU compute process. The two tools of the driver that its samplers start, `nvidia-smi` and `nvidia-cuda-mps-control`, get the environment of the deployment as the launcher of Sprint 4.1 gives it to them, without that empty variable, and create no context either. GPU figures come from `nvidia-smi`: one for the lifetime of the feed, which prints a line per period and is read through a pseudo-terminal, so that no line waits in a buffer, and which is started again when it ends. The sample is that of the last GPU the driver lists: the Spark has one.
+1. It uses the CPU only. The runner starts it with `CUDA_VISIBLE_DEVICES` set to the empty string, the process sets the variable again for itself before it follows, and its last record says whether it maps a CUDA library. It is no MPS client and no GPU compute process. Setting the variable and taking its CPUs are acts of the process: they are in `isolate()`, which `main()` calls and nothing else does. `follow_deployment()` changes neither the environment nor the CPUs of a process that calls it, and its last record reads both as they are. The two tools of the driver that its samplers start, `nvidia-smi` and `nvidia-cuda-mps-control`, get the environment of the deployment as the launcher of Sprint 4.1 gives it to them, without that empty variable, and create no context either. GPU figures come from `nvidia-smi`: one for the lifetime of the feed, which prints a line per period and is read through a pseudo-terminal, so that no line waits in a buffer, and which is started again when it ends. The sample is that of the last GPU the driver lists: the Spark has one.
 2. It runs on the CPUs of the tools of `configs/integration/mps_pacing.json` (`0-2,10-14`), outside the PHY CPU set (`5-9,15-19`), and reads its placement back.
 3. It opens every file of the deployment for reading and one file for writing: `kpi.jsonl`, created new and never overwritten. `kpi.log` beside it is opened by the runner for what the aggregator prints.
 4. It is a session of its own, so a signal to the runner at a terminal does not end the stream before its last record. It ends by itself when the manifest exists, or when its runner is gone.
@@ -201,7 +201,7 @@ The gate runner then reads both records with the standard library alone, counts 
 
 **A count that disagrees with the scorecard fails the gate, and so does a fault of the feed.** The settings of the feed and the bounds of a deployment are `proposed`, and for a transition and a visit a proposed bound fails nothing in the manifest of a deployment. In this gate a stale record fails: the card asks for a feed without one.
 
-**The impact case.** `feed_on` runs the aggregator and the live file, `feed_off` the live file without the aggregator, and `live_off` neither, which is the specification that Sprint 4.1 accepted. Aggregator on against off compares the PUSCH service times; the live file on against off compares the cuSense boundary, the decodes of the receiver and the ring of the estimates. Every arm runs twice and mirrored, so that what a session moves by itself lies on both sides of a difference. A decision line carries no time at which the records of its window were released, so the hold of the records after a decision is read where the ring counts it: the deepest it got, what it dropped for lack of a free record and what it reclaimed.
+**The impact case.** `feed_on` runs the aggregator and the live file, `feed_off` the live file without the aggregator, and `live_off` neither, which is the specification that Sprint 4.1 accepted. Aggregator on against off compares the PUSCH service times; the live file on against off compares the cuSense boundary, the decodes of the receiver and the ring of the estimates. Every arm runs twice and mirrored, so that what a session moves by itself lies on both sides of a difference. The note of the case gives each difference of two arms in the mean beside the most that two passes of one arm differ by, and `kpi_stream.json` holds both under `impact.comparisons`: a difference that is no larger than that spread is not resolved by six passes. `dsp_only` starts no sensor, so its arms `feed_off` and `live_off` run one configuration, and what they differ by is what the session moved without any change. A decision line carries no time at which the records of its window were released, so the hold of the records after a decision is read where the ring counts it: the deepest it got, what it dropped for lack of a free record and what it reclaimed.
 
 ## What a development host showed
 
@@ -209,13 +209,62 @@ A host with two cores, no GPU, no MPS daemon and no receiver, on 2026-11-30.
 
 | Gate | Result |
 |---|---|
-| `python tests/unit/test_kpi_stream.py -v` | 35 cases, standard library only, also under Python 3.11 and 3.12 |
+| `python tests/unit/test_kpi_stream.py -v` | 36 cases, standard library only, also under Python 3.11 and 3.12 |
 | `python tests/unit/test_kpi_stream_driver.py -v` | The driver as a rehearsal: 7 of 7 cases, 18 of 18 checks, hardware gate open |
 | `python -m unittest tests.test_accept_s4_4 -v` | 8 cases on the gate runner |
 
 The rehearsal runs the real runner, the real aggregator as a process of its own and the real `sense_host` of the host twin on the launcher double, on a stand-in for the Sprint 4.3 run that the driver of that sprint produces in the same rehearsal. It ran the pass of eight scenarios and 24 visits in three loops with two wraps beside the aggregator. Every visit passed its check `kpi` on a record of the live stream. The four deployments were replayed, and `kpi_parity.json` has 56 entries, every one equal. The feed counted no fault. From record 6 on, inside the warm-up loop, every one of 36 records holds a radio value and a value of both sensing branches, through both wraps. The aggregator used 0.12 s of CPU in 21.5 s, half a percent of one CPU, with a tick of 1.8 ms in the median, was in no client list of the double and mapped no CUDA library.
 
 **What that host cannot show.** It has no `nvidia-smi` and no `nvidia-cuda-mps-control`: the GPU and MPS samplers are `null` with their reason in every record, and the rehearsal asks nothing of them. The launcher double announces no schedule, so a live transition is timed from the end of a launch. A visit of the double takes a second, so no age and no transition comes near a bound. The inventory of a double names two client PIDs of its own. Service times are those of the double, so the impact case shows only that its arms run. All of this is what `make accept-s4.4` is for.
+
+## First run on the Spark
+
+`make accept-s4.4` ran on `spark-ecf8` on 2026-11-30 (UTC) at commit `4f27a4c`, run `s44-spark-ecf8-20261130T164709Z`, and ended `NOT ACCEPTED`. Of its 34 gate lines 32 passed, one is the note of the impact case, and one failed: the unit suite, in 1 of 888 cases. A gate is accepted in one run of every line, so what follows is recorded and is no acceptance.
+
+**The failure.** `unit.test_presence_head` starts the reference sensor of Sprint 3.4 as a process and compares the device it warmed up on with the device of the test. The process reported `cpu`, the test `cuda`.
+
+**Its cause was in this sprint.** `follow_deployment()` set `CUDA_VISIBLE_DEVICES` to the empty string in the process that called it. The unit gate of this sprint called it inside the process of the suite and put the variable back after the first of four calls only. The suite runs its files in one process and in the order of their names, `test_kpi_stream` before `test_presence_head`, and a child inherits the environment of its process: every process that a later case started saw a host without a GPU. A development host has no GPU to lose, so the unit gate, the rehearsal and the suite passed there. The aggregator of a deployment was not involved: it is a process of its own, and `start_beside()` gives the variable to that process alone.
+
+**The correction.** The two acts that change a process, the variable and the placement on CPUs, are in `isolate()`, which `main()` calls before it follows and nothing else calls. `follow_deployment()` changes nothing of its caller. Every case of the unit gate ends by comparing the environment and the CPUs of its process with what it found. One case starts the aggregator as a process with a device named in the variable and reads the empty string, no CUDA library and its one CPU from its last record. The tree case allows a change of the process in `isolate()` alone. The earlier behavior fails two cases of the unit gate.
+
+**What the hardware part recorded.** The driver runs in a process of its own, after the unit suite, and the failure did not reach it.
+
+| Reading | Value |
+|---|---|
+| Driver | 7 of 7 cases, 18 of 18 checks, hardware gate closed |
+| Stream of the pass | 153 records over 8 visits, 18 of them of the phase `starting` |
+| Stream of the loops | 609 records over 32 visits and 3 wraps, no fault and no stale record. From record 64 on, inside the warm-up loop, each of 544 records holds a radio value and a value of both sensing branches |
+| Largest figures against their bounds | A held value 77.0 s old against 180 s, a transition of 9.0 s against 30 s, a visit of 11.5 s against 120 s |
+| Counts | 80 entries of `kpi_parity.json`, every one equal: the live stream, the replay and the scorecard for the 40 visits of the gate, the replay and the scorecard for the 40 visits of the accepted Sprint 4.3 run. 3,220 integers compared in the continuous deployment |
+| Samplers | `nvidia-smi` and `nvidia-cuda-mps-control` answered the aggregator. The GB10 reports no memory figure: it is `null` and named in `not_reported` |
+| The aggregator | In none of the 136 and 538 inventories of the two deployments; on the CPUs 0-2 and 10-14 and on none of 5-9 and 15-19; 4.53 s of CPU in 304.5 s, 1.49 percent of one CPU; a tick of 1.92 ms in the median and 105.7 ms at most |
+| Replay | Four deployments in 0.4 s to 1.6 s each, without hardware. The 75,953 files of the control are unchanged |
+
+**What the impact case of that run resolves.** Medians of one pass in us, two passes per arm:
+
+| Figure | `feed_on` | `feed_off` | `live_off` | On against off, in the mean | Two passes of one arm differ by up to |
+|---|---|---|---|---|---|
+| `dsp_only`, PUSCH service | 192.6 and 193.9 | 185.2 and 184.6 | 184.6 and 192.8 | +8.3 | 8.2 |
+| `concurrent`, PUSCH service | 193.1 and 190.3 | 190.2 and 191.6 | 192.6 and 192.6 | +0.8 | 2.7 |
+| `concurrent`, cuSense boundary | 151.3 and 152.0 | 152.5 and 156.2 | 154.1 and 153.5 | -2.7 | 3.7 |
+
+`dsp_only` starts no sensor, so `feed_off` and `live_off` ran one configuration there, and its two passes without the live file lie 8.2 us apart: as far as the arm beside the aggregator lies from the arm without it. No difference of the case is larger than what one arm differs from itself by, so six passes resolve none. The note of that run printed the medians alone, which reads as a cost of 8 us; the note now prints both figures.
+
+**The same question on the full visits of two runs.** The pass and the four loops of this run ran beside the aggregator. Those of the accepted Sprint 4.3 run, `s43-spark-ecf8-20261130T020053Z`, ran without it on the same day, with the same `pilot_ls` (`844aa4be0802`) and the same `sense_host` (`167d62d180a5`). The median of the PUSCH service time of a visit, as the visit lines of `kpi-stream.log` and `advisor-demo.log` print it, over the five visits of a scenario in each run, in us:
+
+| Scenario | Beside the aggregator, median (lowest to highest) | Without it, median (lowest to highest) | Difference |
+|---|---|---|---|
+| `dsp_only` | 184.5 (181.2 to 189.2) | 185.9 (178.0 to 193.6) | -1.4 |
+| `capture_only` | 190.1 (184.9 to 190.8) | 190.3 (178.9 to 192.7) | -0.2 |
+| `concurrent` | 192.0 (189.7 to 192.9) | 190.8 (190.6 to 195.3) | +1.2 |
+| `reference_runtime` | 192.0 (185.3 to 194.8) | 188.6 (184.7 to 193.6) | +3.4 |
+| `time_slicing` | 184.0 (180.6 to 185.8) | 184.8 (183.1 to 187.2) | -0.8 |
+| `consumer_exit` | 185.8 (185.4 to 191.1) | 187.3 (186.4 to 190.0) | -1.5 |
+| `consumer_restart` | 189.7 (185.0 to 192.8) | 190.6 (186.2 to 192.9) | -0.9 |
+
+The seven differences have a mean of -0.03 us and lie between -1.5 and +3.4 us. The five visits of one scenario span 3 to 16 us within one run. Counting the short passes as well, 47 of 37,440 jobs ended beyond the allowance of 500 us beside the aggregator and 53 of 41,280 without it, 0.13 percent each. Two runs are two sessions, so this is an observation on archived records and no graded comparison: at the resolution of these runs the aggregator moves neither the service time nor the share of jobs within the allowance.
+
+**One reading that is open.** Beside the aggregator the native sensor scored 5,440 windows in 17 visits and one of them was late: in `0000/concurrent` of the pass, 319 timely of 320. A pass that was started by hand before the gate, `demo-spark-ecf8-20261130T164422Z`, has one late window in the same visit. Without the aggregator, 6,080 scored windows in 19 visits have none. Two visits of eight against none of nine is no rate and separates nothing (Fisher's exact test gives 0.21). It is recorded because it is the one figure of the run that points at the question this case asks, and because both late windows lie in the fourth visit of a pass. The decision lines of the visit carry the stage marks of every window and the stream carries the time of every GPU sample, so the late window can be laid beside what the aggregator did in its half second.
 
 ## Choices to confirm
 
