@@ -311,6 +311,8 @@ The consumer of the estimate ring spins, and it sees a record 0.2 us after its p
 
 **What it means for the stream.** The gate of this sprint grades counts and the faults of the feed, and both hold. The aim of the feed is that it leaves the timed processes alone, and for the tail of the sensing latency these records do not show that. Until S4.6 has explained the gaps, a late window of a deployment beside the aggregator is read with this section, and `--kpi off` runs a deployment without it.
 
+**Counted again with the page (Sprint 4.5, 2026-12-01).** The accepted run of Sprint 4.5 holds four gaps in 8,607 windows and the pass by hand before it a fifth, 297.7 to 3,537.3 us, one of them a late window. They begin 121.9 to 424.3 ms after the start of the last tick, across the half second between two ticks: the relation above did not repeat. Read with the tool of that sprint, the steps behind the wait are slower than the median of their visit in all five, the model 103.4 to 103.5 us against 98.1 to 98.2 us. The same holds for the two gaps of the accepted run above: the ingest takes 117.2 and 127.9 us against 95.2 and 97.4 us, and the model once 206.6 us against 94.2 us. Those steps are small beside a wait of milliseconds, which is what the paragraph above weighs, and they are not at their median: a thread that was taken off its CPU looks like that. [The tail beside the page](LIVE_GUI.md#the-tail-beside-the-page)
+
 
 ## First run on the Spark
 
