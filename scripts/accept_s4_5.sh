@@ -361,8 +361,10 @@ print(json.load(open(sys.argv[1], encoding="ascii"))["viewer"]["port"])' configs
             "running. The gate plays two recorded streams first. When a line below says that a deployment waits for a" \
             "page, open http://127.0.0.1:$shown_port/?viewer=remote in a browser on that machine, once, and leave it open" \
             "until the gate ends: it attaches by itself to every later deployment. Close every page of this gate on" \
-            "this host: the gate says when to open one here, and when to close it. A deployment waits" \
-            "${viewer_wait:-600} s for its browser and deploys nothing without one."
+            "this host, and quit its browser if nothing else needs it: a browser that is open on this host is a graphics" \
+            "client of the GPU in every arm, and the arms then cannot show what the one on this host adds. The gate says" \
+            "when to open a page here, and when to close it. A deployment waits ${viewer_wait:-600} s for its browser" \
+            "and deploys nothing without one."
     fi
     # The lines that ask for a hand and the lines of a deployment that waits are shown as they come.
     "$python" tests/integration/live_gui.py --config configs/integration/live_gui.json --s44-run "$s44_run" \

@@ -2,7 +2,7 @@
 
 Sprint 4.5, selector `live_gui`. [Ticket](../dev/DEVELOPMENT.md#phase-s4) | [KPI catalog and the rules of the page](KPI.md) | [the stream it reads](KPI_STREAM.md)
 
-**Status.** Built on 2026-11-30 (UTC) and not yet accepted. The unit gate and the driver as a rehearsal pass on a development host. `make accept-s4.5` has not run on the DGX Spark: nothing below is a figure of that host unless it says so, and the screenshots of the gate do not exist yet.
+**Status.** Built on 2026-11-30 (UTC) and not yet accepted. The unit gate and the driver as a rehearsal pass on a development host. On 2026-12-01 the unit gate, the tests of the gate runner and eight of the nine cases of the rehearsal passed on the Spark; the ninth failed on an expectation of the case and not of the driver, and is corrected: [first run of the rehearsal on the Spark](#first-run-of-the-rehearsal-on-the-spark). `make accept-s4.5` has not run on the DGX Spark: nothing below is a figure of that host unless it says so, and the screenshots of the gate do not exist yet.
 
 **What this build is.** One static page and one small server. The page shows a deployment of `scripts/run_demo.py` while it runs, in either operation, and a recorded stream afterwards. The server reads `kpi.jsonl`, the stream of Sprint 4.4, and nothing that a timed process writes. Everything on the page is derived from that stream: the raw records of a visit stay the evidence, the scorecard of Sprint 4.2 stays the reduction that a gate grades from, and no latency and no detection rate is graded from the page.
 
@@ -20,7 +20,7 @@ Sprint 4.5, selector `live_gui`. [Ticket](../dev/DEVELOPMENT.md#phase-s4) | [KPI
 | `experiments/demo/profile.json` | `kpi_page.server`: the settings of the page server, `proposed` |
 | `tests/unit/test_live_gui.py`, `tests/unit/live_gui_double.py` | The unit gate, 39 cases on the standard library, and its doubles |
 | `tests/integration/live_gui.py`, `configs/integration/live_gui.json` | The driver of the hardware gate and its configuration |
-| `tests/unit/test_live_gui_driver.py` | The same driver as a rehearsal on stand-in controls, 9 cases |
+| `tests/unit/test_live_gui_driver.py` | The same driver as a rehearsal on stand-in controls, 10 cases. Nothing of it is read from a tool of its host: the launcher, the browser that draws and the listing of the GPU are doubles |
 | `scripts/accept_s4_5.sh`, `tests/test_accept_s4_5.py` | The gate runner `make accept-s4.5` and its checks |
 | `Makefile` | `accept-s4.5`, `demo-page`, `gui`, `gui-replay`, `gui-fixture`, `gui-screens` |
 
@@ -193,10 +193,10 @@ These pictures are drawings of recorded frames, made after the deployment. They 
 
 **By hand.** Two browsers, each opened when the gate says so, in lines that begin with `HAND`:
 
-1. Before the gate: on the second machine, `ssh -N -L 8765:127.0.0.1:8765 <spark>`. Close every page of the gate on the Spark.
+1. Before the gate: on the second machine, `ssh -N -L 8765:127.0.0.1:8765 <spark>`. Close every page of the gate on the Spark, and quit its browser if nothing else needs it. A browser that is open on the Spark is a graphics client of the GB10 in every arm, and the arms then cannot show what the arm on the Spark adds.
 2. When the first deployment says that it waits for a page: open `http://127.0.0.1:8765/?viewer=remote` on the second machine, once. Leave it open until the gate ends. It attaches by itself to every later deployment that takes it.
 3. When an arm on this host says that it waits: open `http://127.0.0.1:8765/?viewer=local` in a browser on the Spark. Leave it open for the second arm on this host.
-4. When the gate says so: close that page. The next deployment waits until it has stopped asking.
+4. When the gate says so: close that page, and quit the browser again. The next deployment waits until the page has stopped asking.
 
 A deployment waits 600 s for its browser. `LOCAL_BROWSER="<command>"` lets the gate start and end the browser of step 3 and 4: the command gets the address as its last argument and has to stay in the foreground until it is ended.
 
@@ -227,7 +227,7 @@ Behind the driver the gate runner reads the records with the standard library al
 
 For every visit of every arm: the median and the 99th percentile of the PUSCH service time; the cuSense boundary; the late windows as the scorecard counts them; and the waits. A wait is the time from the publication of the last record of a scored window on the ring to the moment the sensor saw it, `marks.t_notify_ns - t_publish_ns` of its decision line. A gap window is one that waited more than 100 us, and those over 1 ms are counted apart. Medians are compared over the visits behind the warm-up loop, the tail over every visit. Each difference of two arms stands beside the most that two visits of one arm differ by: a difference that is no larger is not resolved.
 
-Behind each deployment the driver reads `nvidia-smi -q` once, while the browser of the arm is still open, and records the clients of the GPU with their type. A browser on the Spark is expected to add graphics clients.
+Behind each deployment the driver reads `nvidia-smi -q` once, while the browser of the arm is still open, and records the clients of the GPU with their type. The note names the graphics clients that the arm on the Spark lists and the arm without a page does not, and `graphics_clients_added_on_this_host` of the file holds them. A browser on the Spark is expected to be one. On 2026-12-01 the desktop of the Spark listed six graphics clients before any page was open, a browser among them: with that browser left open, the arm on the Spark adds none.
 
 ## What a development host showed
 
@@ -240,6 +240,32 @@ On 2026-11-30, on two cores without a GPU. None of it is a showing.
 - The screens of the rehearsed loops were drawn by that Chromium: ten pages, ten pictures.
 
 What that host cannot show: a browser through an SSH tunnel, what the process lookup sees of one, a browser on the GB10 with its graphics clients, a service time of the receiver, and whether a page moves the tail of the sensing latency.
+
+## First run of the rehearsal on the Spark
+
+On 2026-12-01, on the commit of the build, before the gate. `make accept-s4.5` has not run.
+
+| Command | Result on the Spark |
+|---|---|
+| `scripts/native_adapter.py verify --o3`, `scripts/native_core.py verify --build-dir build/sense-core` | Both verify. The patch changed no build |
+| `tests/unit/test_live_gui.py -v` | 39 cases, OK, 13.3 s |
+| `tests/test_accept_s4_5.py` | 9 cases, OK |
+| `tests/unit/test_live_gui_driver.py -v` | 9 cases in 219 s: 8 OK, 1 FAIL |
+
+**What failed.** `test_a_rehearsal_grades_every_case_and_leaves_the_hardware_gate_open`. The driver passed its rehearsal there, 8 of 8 cases and 22 of 22 checks. The case then compared the note of the impact arms with the sentence `this host gave no reading, nvidia-smi -q did not run`.
+
+**Root cause.** The case asserted what the development host is. The driver reads the clients of the GPU behind each arm with `nvidia-smi -q`. A development host has no such tool, so there the note says that no reading was taken, and the case expected exactly that sentence; a second assertion of the same case expected `graphics_clients` to be null. The Spark has the tool. The driver read it, parsed it and listed six graphics clients behind each arm: Xorg, firefox, gnome-shell, gnome-text-editor, nautilus and xdg-desktop-portal-gnome. The record was right and the expectation was wrong. It is the fault of the first run of Sprint 4.4 in another place: a unit case that depends on its host, which a host without a GPU cannot show.
+
+**Reproduced.** On the development host, with a program named `nvidia-smi` on the search path of the driver that prints such a listing, the case of the build fails with the same sentence. With the fix it passes with and without that program.
+
+**The fix.**
+
+- A rehearsal reads no listing tool of its host. `drive()` of the test replaces `gpu_clients` of the driver with a double, `Listing` of `tests/unit/live_gui_double.py`, as it replaces the launcher and the browser that draws. The double answers behind each arm: the two graphics clients of a desktop, and a browser as a third one behind the arm on the host. The case counts the readings, three.
+- What the readings say is a function of the driver now, `clients_said()` with `clients_added()`. A new case words it for a host without a listing, for the Spark as it was on this day, for the gate with a browser behind its arms on the host only, and for a tool that did not answer behind one arm.
+- Three more expectations of the failed case depended on the timing or the paths of a host. They are loosened to what is fixed: every frame is sent or named as unsent, where the case required that none was left unsent; the first visit is counted in one of the first three records, where it required record 1; and the files of the server are compared as resolved paths.
+- The note of a run with stand-ins says that a reader stood in place of the browser of each arm, where it said that the browser was still open.
+
+**What the Spark added.** `nvidia-smi -q` answers on the GB10 and the driver parses it as it is. The desktop of the Spark held a browser as a graphics client before any page of the gate was open. With that browser left open the three arms list the same clients and cannot show what a page on the Spark adds. The gate therefore tells the person to quit it between the arms, the note names the clients that the arm on the host lists and the arm without a page does not, and `gui_impact.json` holds them as `graphics_clients_added_on_this_host`.
 
 ## Choices to confirm
 

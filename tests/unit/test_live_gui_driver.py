@@ -17,6 +17,10 @@ and no browser, and nothing of it is a showing.
     named by the function of the driver that reads them;
   * the windows whose last record waited for the consumer are counted from the decision lines of
     a visit, and the clients of the GPU are read from the listing of the driver;
+  * a rehearsal reads no listing tool of its host: a double answers behind each arm, so the case
+    is the same on a host with a GPU and on one without, and what the readings say is worded
+    for a host without a listing, for one whose desktop holds a browser in every arm, and for
+    one where the arm on the host adds it;
   * a deployment whose viewer never attaches deploys nothing, fails its case and blocks the
     cases behind it;
   * the driver refuses an output directory that exists, a run that is no Sprint 4.4 run, a
@@ -95,10 +99,16 @@ def settings_of():
     return settings
 
 
-def drive(scratch, name="out", settings=None, profile=None, extra=(), s44_run=None, browser="draws"):
-    """One run of the driver as a rehearsal, on the doubles of the Sprint 4.3 rehearsal."""
+def drive(scratch, name="out", settings=None, profile=None, extra=(), s44_run=None, browser="draws", listing=None):
+    """One run of the driver as a rehearsal, on the doubles of the Sprint 4.3 rehearsal.
+
+    Nothing of the run is read from a tool of this host: the launcher, the browser that draws and
+    the listing of the GPU are doubles, so the run is the same on a development host and on the
+    DGX Spark.
+    """
     out, config = Path(scratch) / name, Path(scratch) / f"{name}-config.json"
     settings = copy.deepcopy(settings or settings_of())
+    listing = listing or double.Listing(settings["impact"]["order"])
     path = Path(scratch) / f"{name}-profile.json"
     path.write_text(json.dumps(profile or STAGE.CASE43.profile))
     settings["profile"] = str(path)
@@ -106,14 +116,15 @@ def drive(scratch, name="out", settings=None, profile=None, extra=(), s44_run=No
     arguments = ["--config", str(config), "--s44-run", str(s44_run or S44_RUN), "--output-dir", str(out), "--rehearsal",
                  "--core-build", str(STAGE.STAGE.STAGE.STAGE.BUILD), *extra]
     said, errors, status = io.StringIO(), io.StringIO(), None
-    with STAGE.CASE43.doubles(), named_browser(scratch, name, browser), contextlib.redirect_stdout(said), \
+    with STAGE.CASE43.doubles(), named_browser(scratch, name, browser), \
+            mock.patch.object(DRIVER, "gpu_clients", listing), contextlib.redirect_stdout(said), \
             contextlib.redirect_stderr(errors):
         try:
             status = DRIVER.main(arguments)
         except SystemExit as stop:
             status = stop.code
     made = {"status": status, "out": out, "said": said.getvalue(), "errors": errors.getvalue(), "grade": None,
-            "failed": None}
+            "failed": None, "listing": listing}
     if (out / "grade.json").is_file():
         made["grade"] = json.loads((out / "grade.json").read_text())
         made["failed"] = [f"{item['case']} {item['check']}: {item['detail']}" for item in made["grade"]["results"]
@@ -281,7 +292,10 @@ class DriverTests(unittest.TestCase):
                      "the tail, over every visit of an arm with its warm-up loop: page_off 0 of 12 scored windows whose "
                      "last record waited more than 100 us for the consumer, in 0 of 3 visits, 0 of them over 1 ms, the "
                      "largest 0.4 us, and 0 late window(s)",
-                     "the clients of the GPU: this host gave no reading, nvidia-smi -q did not run",
+                     "the graphics clients of the GPU, as nvidia-smi -q lists them behind each deployment, with a reader "
+                     "in place of the browser of each arm: page_off 2 (Xorg, gnome-shell); page_remote 2 (Xorg, "
+                     "gnome-shell); page_local 3 (Xorg, firefox, gnome-shell); the arm on this host lists firefox, which "
+                     "the arm without a page does not",
                      "A wait of the last record is the time from its publication on the ring to the moment the sensor "
                      "saw it, from the marks of the decision lines"):
             self.assertIn(text, lines, text)
@@ -317,15 +331,21 @@ class DriverTests(unittest.TestCase):
                           "gui/index.html", ["s44-continuous", "s44-test"]))
         for key, item in record["deployments"].items():
             shown, server = item["shown"], item["server"]
-            self.assertEqual((shown["chain"]["equal"], shown["chain"]["coalesced"], shown["chain"]["emitted"],
+            # A tick sends the newest frame, so a host that was busy for a tick leaves a frame unsent: what is fixed
+            # is that every frame was sent or is named, not that none was left.
+            self.assertEqual((shown["chain"]["equal"], shown["chain"]["emitted"] + shown["chain"]["coalesced"],
                               shown["null_frames"], shown["empty_frames"], shown["unmarked"], shown["greyed_frames"],
                               shown["final"], shown["table_final"], server["ended"], server["files_written"],
                               server["process"]["cuda_visible_devices"], server["process"]["maps_cuda"]),
-                             (True, 0, shown["frames"], 0, 0, 0, 0, True, True, True, [], "", False), key)
+                             (True, shown["frames"], 0, 0, 0, 0, True, True, True, [], "", False), key)
             self.assertEqual(shown["chain"]["sha256"], shown["chain"]["regenerated_sha256"])
-            self.assertEqual(server["files_read"], [str(ROOT / "gui/index.html"), str(out / key / "kpi.jsonl")])
+            self.assertEqual([str(Path(path).resolve()) for path in server["files_read"]],
+                             [str((ROOT / "gui/index.html").resolve()), str((out / key / "kpi.jsonl").resolve())])
+        # The record in which the first visit is counted depends on how fast the host launches it: it is one of the
+        # first, and the wraps and the boundaries follow from the list alone.
         loops = record["deployments"]["continuous"]["shown"]
-        self.assertEqual((loops["wraps"], loops["scenario_boundaries"], loops["first_visit_seq"]), (1, 15, 1))
+        self.assertEqual((loops["wraps"], loops["scenario_boundaries"]), (1, 15))
+        self.assertIn(loops["first_visit_seq"], (1, 2, 3))
         process = record["inventory"]["processes"]["continuous"]
         self.assertNotIn(process["pid"], process["clients"] + process["compute"] + process["launched"])
         self.assertEqual(process["clients"], [4701, 4703])
@@ -334,10 +354,15 @@ class DriverTests(unittest.TestCase):
         self.assertEqual((impact["schema"], impact["graded"], impact["rehearsal"], impact["operation"], impact["loops"],
                           impact["order"], impact["gap_us"], sorted(impact["arms"]), len(impact["runs"])),
                          ("gui-impact/v1", False, True, "continuous", 3, ARMS, 100, sorted(ARMS), 3))
+        # The listing was read once behind each arm, from the double and not from a tool of this host.
+        desktop = ["Xorg", "gnome-shell"]
         self.assertEqual([(run["arm"], run["page"]["server"], run["page"]["viewers"], len(run["visits"]),
                            run["graphics_clients"]) for run in impact["runs"]],
-                         [("page_off", False, [], 6, None), ("page_remote", True, ["remote"], 6, None),
-                          ("page_local", True, ["local"], 6, None)])
+                         [("page_off", False, [], 6, desktop), ("page_remote", True, ["remote"], 6, desktop),
+                          ("page_local", True, ["local"], 6, ["Xorg", "firefox", "gnome-shell"])])
+        self.assertEqual((run["listing"].calls, impact["graphics_clients_added_on_this_host"],
+                          [item["pid"] for item in impact["runs"][2]["gpu_clients"]["clients"]]),
+                         (3, ["firefox"], ["3312", "3540", "4102"]))
         arm = impact["arms"]["page_local"]
         self.assertEqual((arm["viewer"], arm["runs"], arm["visits"], arm["visits_with_a_sensor"], arm["windows"],
                           arm["gap_windows"], arm["over_1_ms"], arm["late_windows"], arm["service_p50_us"],
@@ -531,6 +556,59 @@ class DriverTests(unittest.TestCase):
 
         self.assertIn("nvidia-smi -q did not run: FileNotFoundError", DRIVER.gpu_clients(run=missing)["reason"])
 
+    def test_the_readings_of_the_listing_are_worded_for_the_host_they_come_from(self):
+        def runs_of(readings):
+            return [{"arm": arm, "gpu_clients": reading, "graphics_clients": DRIVER.graphics_of(reading)}
+                    for arm, reading in readings]
+
+        def on(arms, silent=(), browser_everywhere=False):
+            listing = double.Listing(arms, silent)
+            made = []
+            for arm in arms:
+                reading = listing()
+                if browser_everywhere and reading["clients"] is not None and arm != "page_local":
+                    pid, kind, name, memory = double.Listing.BROWSER
+                    reading["clients"].append({"pid": pid, "type": kind, "name": name, "used_gpu_memory": memory})
+                made.append((arm, reading))
+            return runs_of(made)
+
+        # A development host: no listing tool, so no arm has a reading, and the note says why.
+        none = {"clients": None, "reason": "nvidia-smi -q did not run: FileNotFoundError: nvidia-smi"}
+        runs = runs_of([(arm, dict(none)) for arm in ARMS])
+        self.assertEqual((DRIVER.clients_said(runs, True), DRIVER.clients_added(runs)),
+                         ("the clients of the GPU: this host gave no reading, nvidia-smi -q did not run: "
+                          "FileNotFoundError: nvidia-smi", None))
+        # The DGX Spark in its rehearsal of 2026-12-01: the desktop held a browser already, in every arm. The arm on
+        # the host then adds no client, and the note says that too.
+        runs = on(ARMS, browser_everywhere=True)
+        self.assertEqual((DRIVER.clients_said(runs, True), DRIVER.clients_added(runs)),
+                         ("the graphics clients of the GPU, as nvidia-smi -q lists them behind each deployment, with a "
+                          "reader in place of the browser of each arm: page_off 3 (Xorg, firefox, gnome-shell); "
+                          "page_remote 3 (Xorg, firefox, gnome-shell); page_local 3 (Xorg, firefox, gnome-shell); the arm "
+                          "on this host lists no client that the arm without a page does not", []))
+        # The gate with its browsers: two deployments per arm, and the browser of the host is open behind its arms only.
+        order = ["page_off", "page_remote", "page_local", "page_local", "page_remote", "page_off"]
+        runs = on(order)
+        self.assertEqual((DRIVER.clients_said(runs, False), DRIVER.clients_added(runs)),
+                         ("the graphics clients of the GPU, as nvidia-smi -q lists them behind each deployment, while the "
+                          "browser of its arm is still open: page_off 2 (Xorg, gnome-shell) and 2 (Xorg, gnome-shell); "
+                          "page_remote 2 (Xorg, gnome-shell) and 2 (Xorg, gnome-shell); page_local 3 (Xorg, firefox, "
+                          "gnome-shell) and 3 (Xorg, firefox, gnome-shell); the arm on this host lists firefox, which the "
+                          "arm without a page does not", ["firefox"]))
+        # A tool that did not answer behind one arm: that arm has no reading, and nothing is concluded without the
+        # two arms that are compared.
+        runs = on(ARMS, silent=("page_off",))
+        self.assertEqual((DRIVER.clients_said(runs, True), DRIVER.clients_added(runs)),
+                         ("the graphics clients of the GPU, as nvidia-smi -q lists them behind each deployment, with a "
+                          "reader in place of the browser of each arm: page_off no reading; page_remote 2 (Xorg, "
+                          "gnome-shell); page_local 3 (Xorg, firefox, gnome-shell)", None))
+        # A host without a graphics client, and a gate that ran no arm.
+        empty = runs_of([(arm, {"clients": [{"pid": "9001", "type": "C", "name": "pilot_ls"}], "reason": None})
+                         for arm in ARMS])
+        self.assertIn("page_off 0 (none); page_remote 0 (none); page_local 0 (none); the arm on this host lists no client",
+                      DRIVER.clients_said(empty, False))
+        self.assertEqual(DRIVER.clients_said([], False), "the clients of the GPU: no deployment ran")
+
     def test_screens_without_a_picture_fail_the_gate_and_png_off_leaves_it_open(self):
         run = passing()
         bundles = {key: bundle_of(run, key) for key in ("continuous", "test")}
@@ -669,8 +747,9 @@ class DriverTests(unittest.TestCase):
                       "every later deployment that takes it", said[0])
         self.assertIn("live_gui: HAND  the next deployment takes a page on this host, the one that runs the gate. When it "
                       "says that it waits, open http://127.0.0.1:8765/?viewer=local in a browser here", said[1])
-        self.assertIn("live_gui: HAND  now close the page http://127.0.0.1:8765/?viewer=local on this host. The next "
-                      "deployment waits until it has stopped asking", said[2])
+        self.assertIn("live_gui: HAND  now close the page http://127.0.0.1:8765/?viewer=local on this host, and quit its "
+                      "browser if nothing else needs it: a browser that stays open stays a graphics client of the GPU. The "
+                      "next deployment waits until the page has stopped asking", said[2])
         self.assertEqual(viewers.describe()["remote"],
                          f"a browser on a second machine, through ssh -N -L 8765:127.0.0.1:8765 {DRIVER.platform.node()}")
         # A command that the driver starts for the arm on this host is given the address, and is ended behind it.

@@ -13,6 +13,8 @@
                with the ID of the last frame it holds, reads what it gets and asks again when
                the server is gone, refuses it or has ended its stream, as the page does
   browser()    a program that stands in for a browser without a display: it writes a picture
+  Listing      what a driver reads of the clients of the GPU behind each arm, in place of the
+               listing tool of the host: the same on a host with a GPU and on one without
 
 It is not a test module: discovery skips it.
 """
@@ -211,6 +213,33 @@ class Tab(threading.Thread):
     def stop(self):
         self.stopped.set()
         self.join(timeout=5)
+
+
+class Listing:
+    """The clients of a GPU as a driver reads them behind each of its arms, in place of nvidia-smi -q.
+
+    A rehearsal must be the same on every host. A development host has no listing tool, and the
+    DGX Spark has one that names the graphics clients of its desktop: a case that reads the tool
+    of its host passes on one of them. This double answers for both. The desktop holds two
+    graphics clients throughout, and the browser of the host is a third one behind an arm that
+    shows the page on the host. An arm named in silent gives no reading, as a tool that did not
+    answer. calls counts the readings.
+    """
+
+    DESKTOP = (("3312", "G", "/usr/lib/xorg/Xorg", "172 MiB"), ("3540", "G", "/usr/bin/gnome-shell", "201 MiB"))
+    BROWSER = ("4102", "G", "/snap/firefox/5187/usr/lib/firefox/firefox", "388 MiB")
+
+    def __init__(self, arms, silent=()):
+        self.arms, self.silent, self.calls = list(arms), set(silent), 0
+
+    def __call__(self):
+        arm = self.arms[min(self.calls, len(self.arms) - 1)] if self.arms else None
+        self.calls += 1
+        if arm in self.silent:
+            return {"clients": None, "reason": "the double of the listing gave no reading behind this arm"}
+        rows = self.DESKTOP + ((self.BROWSER,) if arm == "page_local" else ())
+        return {"clients": [{"pid": pid, "type": kind, "name": name, "used_gpu_memory": memory}
+                            for pid, kind, name, memory in rows], "reason": None}
 
 
 def browser(directory, works=True):

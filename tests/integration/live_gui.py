@@ -397,8 +397,9 @@ class Viewers:
                          f"{self.address('local')} on this host now")
         elif self.kind == "browser" and "local" in self.told:
             self.told.discard("local")
-            self._hand("closed", f"now close the page {self.address('local')} on this host. The next deployment waits "
-                                 "until it has stopped asking")
+            self._hand("closed", f"now close the page {self.address('local')} on this host, and quit its browser if "
+                                 "nothing else needs it: a browser that stays open stays a graphics client of the GPU. The "
+                                 "next deployment waits until the page has stopped asking")
 
     def facts(self):
         return {name: {"attached": tab.attached, "frames": tab.frames, "refused": tab.refused}
@@ -438,6 +439,40 @@ def graphics_of(reading):
     if reading is None or reading.get("clients") is None:
         return None
     return sorted({Path(str(item.get("name", "?"))).name for item in reading["clients"] if "G" in str(item.get("type", ""))})
+
+
+def clients_added(runs):
+    """The graphics clients that an arm on this host lists and the arm without a page does not, or None without both."""
+    listed = {arm: [run["graphics_clients"] for run in runs if run["arm"] == arm and run["graphics_clients"] is not None]
+              for arm in ("page_local", "page_off")}
+    if not listed["page_local"] or not listed["page_off"]:
+        return None
+    return sorted({name for found in listed["page_local"] for name in found}
+                  - {name for found in listed["page_off"] for name in found})
+
+
+def clients_said(runs, stand_in):
+    """What the readings of the GPU listing say of the arms, in one sentence of the note. Recorded, not graded.
+
+    A reading is what this host answers behind a deployment, whatever the host is: a development
+    host has no listing, and a host with a desktop lists its graphics clients in every arm. What
+    an arm on this host adds is the difference to the arm without a page.
+    """
+    if not runs:
+        return "the clients of the GPU: no deployment ran"
+    drawn = {arm: [run["graphics_clients"] for run in runs if run["arm"] == arm] for arm in ARMS}
+    if all(found is None for item in drawn.values() for found in item):
+        return "the clients of the GPU: this host gave no reading, " + str((runs[0]["gpu_clients"] or {}).get("reason"))
+    added = clients_added(runs)
+    return ("the graphics clients of the GPU, as nvidia-smi -q lists them behind each deployment, "
+            + ("with a reader in place of the browser of each arm" if stand_in else
+               "while the browser of its arm is still open")
+            + ": " + "; ".join(f"{arm} " + " and ".join("no reading" if found is None else
+                                                         f"{len(found)} ({', '.join(found) or 'none'})" for found in item)
+                               for arm, item in drawn.items() if item)
+            + ("" if added is None else
+               f"; the arm on this host lists {', '.join(added)}, which the arm without a page does not" if added else
+               "; the arm on this host lists no client that the arm without a page does not"))
 
 
 class Setup:
@@ -1255,16 +1290,7 @@ def run_impact(setup, grader):
                              f"{item['visits_with_a_sensor']} visits, {item['over_1_ms']} of them over 1 ms, the largest "
                              + ("none" if item["largest_wait_us"] is None else f"{item['largest_wait_us']:.1f} us")
                              + f", and {item['late_windows']} late window(s)" for arm, item in tails.items()))
-    drawn = {arm: [run["graphics_clients"] for run in runs if run["arm"] == arm] for arm in ARMS}
-    if any(found is not None for item in drawn.values() for found in item):
-        lines.append("the graphics clients of the GPU, as nvidia-smi -q lists them behind each deployment, while the "
-                     "browser of its arm is still open: "
-                     + "; ".join(f"{arm} " + " and ".join("no reading" if found is None else
-                                                          f"{len(found)} ({', '.join(found) or 'none'})" for found in item)
-                                 for arm, item in drawn.items()))
-    else:
-        lines.append("the clients of the GPU: this host gave no reading, " + str((runs[0]["gpu_clients"] or {}).get("reason"))
-                     if runs else "the clients of the GPU: no deployment ran")
+    lines.append(clients_said(runs, setup.stand_in))
     if runs:
         grader.note(name, f"recorded and not graded, {len(runs) // len(ARMS)} deployment(s) per arm, in us: "
                           + ". ".join(lines) + ". Two visits of one arm bound what a session moves by itself: a "
@@ -1279,7 +1305,7 @@ def run_impact(setup, grader):
                       "whose last record waited more than gap_us from its publication on the ring to the moment the "
                       "sensor saw it (marks.t_notify_ns - t_publish_ns of its decision line); a late window is one that "
                       "the scorecard of its visit counts as late. Nothing of this file is graded",
-              "arms": arms, "runs": runs, "comparisons": compared}
+              "arms": arms, "runs": runs, "comparisons": compared, "graphics_clients_added_on_this_host": clients_added(runs)}
     write_json(setup.out / IMPACT_FILE, record)
     setup.impact = record
     return {"order": plan["order"], "scenarios": plan["scenarios"], "arms": arms, "comparisons": compared,
