@@ -39,7 +39,7 @@ Nothing flows backwards. The server never talks to the aggregator, the aggregato
 
 ## Show the page
 
-The page server always runs on the host of the deployment and binds to `127.0.0.1`. A browser reaches it on that host or through an SSH tunnel. Remote and local say where the browser runs, and the address of the page says which of the two it is.
+The page server always runs on the host of the deployment and binds to `127.0.0.1`. A browser reaches it on that host or through an SSH tunnel. Remote and local say where the browser runs, and the address of the page says which of the two it is. `./start-demo.sh remote` and `./start-demo.sh local`, at the top of the checkout, wrap the two commands below: they deploy in the background, print the tunnel with the address of the host and the address of the page, and `./stop-demo.sh` ends the deployment. [The three scripts](../../README.md#build-start-and-stop-the-demonstration)
 
 | | Remote | Local |
 |---|---|---|

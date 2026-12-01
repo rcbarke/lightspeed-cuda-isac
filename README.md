@@ -8,6 +8,20 @@ Receiver-aware integrated sensing and communication on CUDA-accelerated OCUDU. T
 
 The page of the demonstration as the accepted deployment showed it on 2026-12-01: the CUDA PUSCH receiver and the native sensing core as two MPS clients on one GB10, a presence decision 1,764.6 us in the median after the first sample of its window, that latency split into air time, RAN and ISAC, and the directory of this repository behind every stage. [How to show it](#live-page-of-a-deployment-sprint-45-accepted) | [what the picture is](#sprint-45-accepted) | [the page](docs/interfaces/LIVE_GUI.md)
 
+## Run the demonstration
+
+Three scripts at the top of the checkout wrap the targets of the Makefile that build, deploy and end the demonstration on a DGX Spark. They are the shortest way from a clone to the page above.
+
+```bash
+git clone https://github.com/rcbarke/ocudu-cuda-isac.git
+cd ocudu-cuda-isac
+./build-demo.sh            # once per checkout: builds what is missing and skips what is there
+./start-demo.sh remote     # deploys in the background, prints the SSH tunnel and the address of the page (or: local)
+./stop-demo.sh             # the visit in flight ends, the deployment closes and names its evidence
+```
+
+`build-demo.sh` creates the `isac` environment, fetches the pinned sources and builds the patched CUDA receiver, its adapter and the native sensing core. On a checkout that is built it changes nothing, and `--force` builds the adapter and the core again. `start-demo.sh remote` is for a browser on a second machine, `start-demo.sh local` for one on the desktop of the Spark. A deployment also replays three recorded inputs that no build makes: the accepted Sprint 3.6 run with its TensorRT engine, the Sprint 3.5 run with the frozen model, and the episode set. The scripts run no gate: `build-demo.sh` says whether the inputs are on the host and which gates measure them. [Options, and what each script wraps](#build-start-and-stop-the-demonstration)
+
 **Start with [docs/dev/DEVELOPMENT.md](docs/dev/DEVELOPMENT.md).** It contains the phase order, every sprint's component contract, isolated test, integration prerequisites and acceptance evidence.
 
 ## CURRENT STATUS
@@ -997,9 +1011,44 @@ The first command is the unit gate and needs the standard library only. The seco
 ```bash
 # What a run left on a host, in one small file to send: ~/results-summary.zip
 isac/bin/python summarize_demo_results.py results/runs/<gate run or deployment> ...
+# Everything the host holds, for a review: ~/all-results-summary.zip
+isac/bin/python summarize_all_results.py
 ```
 
-`summarize_demo_results.py` reads gate runs and deployments and changes nothing: the records of the gate, what each page server printed, the time of a window by owner for every visit, the waits of the consumer, the late windows, the stream by phase and the screens. The tables of the performance validation above were read with it.
+`summarize_demo_results.py` reads gate runs and deployments and changes nothing: the records of the gate, what each page server printed, the time of a window by owner for every visit, the waits of the consumer, the late windows, the stream by phase and the screens. The tables of the performance validation above were read with it. `summarize_all_results.py` takes no run: it finds every gate run, every demonstration and every episode set of the host, reads the run of record of each sprint and each deployment, and writes `digest.md` for a person and `summary.json` for a program into one file. It is what a review of the whole project is given.
+
+### Build, start and stop the demonstration
+
+```bash
+./build-demo.sh                  # build what is missing; status 0 when a deployment can start
+./build-demo.sh --check          # build nothing and list what is there
+./build-demo.sh --force          # build the adapter and the sensing core again (--jobs N for the native builds)
+
+./start-demo.sh remote           # the browser runs on a second machine: prints the tunnel and the address of the page
+./start-demo.sh local            # the browser runs on the desktop of the Spark
+./start-demo.sh remote --test    # one pass that ends by itself on the table of verdicts
+./start-demo.sh remote --loops 4 --wait 600 --ssh cuda-isac@130.127.199.11 -- --scenario concurrent
+
+./stop-demo.sh                   # as one Ctrl-C of make demo: the visit in flight ends and no other one starts
+./stop-demo.sh --now             # interrupt the visit in flight as well
+
+python tests/test_demo_scripts.py -v
+```
+
+The three scripts add no function: each wraps targets of the Makefile, in the order a host needs them, and looks before it acts. `--help` of each names its options and its statuses.
+
+| Script | What it wraps | What it looks at first |
+|---|---|---|
+| `build-demo.sh` | `make env`, `make hydrate`, `make env-full` and `make core-env` under the constraints of `environments/`, `make native-build-o3`, `make adapter-build-o3`, `make core-build TENSORRT=on` | Each product: the environment, the pins of the sources, the imports, the receipt of the patched receiver against the patch series, `native_adapter.py verify --o3` and `native_core.py verify`. A step whose product is there is skipped, so a second call builds nothing |
+| `start-demo.sh` | `make demo-page` with `--gui-viewer remote` or `local`, `--gui-wait 300` and a new directory `results/runs/demo-<host>-<time>`, in a session of its own with its output in `build/demo/<deployment>.log` | `build-demo.sh --check`, and a deployment of this checkout that runs already: one deployment at a time |
+| `stop-demo.sh` | The signal that Ctrl-C gives the runner, and `make mps-stop` for a daemon that an interrupted deployment left | `build/demo/current`, which names the deployment that `start-demo.sh` started. Without one it does nothing |
+
+- **What no build makes.** A deployment replays the accepted Sprint 3.6 run with its TensorRT engine, the Sprint 3.5 run it names with the frozen model and its split, and the episode set under `data/episodes`. Only the gates measure them (`make accept-s3.5`, `make accept-s3.6`, after the gates before them), and the three scripts run no gate. `build-demo.sh` ends with status 3 when everything is built and an input is missing, and names it. On the Spark of this project they are there.
+- **What is never built here.** `--force` leaves the patched receiver in `build/ocudu-spark-o3` as it is: the accepted runs name the bytes of the tools that are built against it, and it is built only when it is missing or the series of `patches/ocudu` changed. The unpatched build `build/ocudu-spark` of `make native-build`, whose receipt the later gates read, is not touched.
+- **The address of the tunnel.** `start-demo.sh remote` prints the tunnel with this account and the source address of the default route of the host, which needs no name service. The tunnel of the Spark of this project is `ssh -N -L 8765:127.0.0.1:8765 cuda-isac@130.127.199.11`, and `--ssh USER@ADDRESS` or `DEMO_SSH` in the environment names an address that the route does not give.
+- **What a start waits for.** `start-demo.sh` returns when the runner has prepared the deployment, which takes its checks of the builds and of the recorded inputs, and prints the commands of the page then. A check that fails is printed with the last lines of the log, nothing is deployed and the status is 1. The deployment then waits up to 300 s for a page of the kind it was started for and deploys nothing without one. `--wait SECONDS` changes that, and `--wait 0` deploys at once. A second `start-demo.sh` starts nothing and prints the commands of the page again.
+- **Ending.** `stop-demo.sh` sends the runner one signal, waits until the visit in flight has ended and the runner has written the manifest, and prints the directory of the deployment with the command that reads it. After 120 s (`--timeout`), or with `--now`, it sends the second signal, which interrupts the visit. A deployment that still waits for its page has deployed nothing: it is ended at once, with the MPS daemon that its preparation started.
+- **The test.** `tests/test_demo_scripts.py` runs the three scripts with the Makefile of the checkout in a scratch checkout whose builders and runner are doubles: the order of the steps, the skips, `--force`, the refusals, the commands that are printed, and the two ways a deployment ends. It needs no compiler and no GPU and runs with the unit suite.
 
 ## Repository map
 
@@ -1016,6 +1065,8 @@ isac/bin/python summarize_demo_results.py results/runs/<gate run or deployment> 
 | [scripts](scripts/), [tests](tests/) and [CI](.github/workflows/portable.yml) | Environment, pin and acceptance gates, portable regressions and the hosted CPU checks |
 | [gui](gui/index.html) | The live page of a deployment (S4.5): one static file that a page server of `src/ocudu_cuda_isac/page` serves and fills. [Page contract](docs/interfaces/LIVE_GUI.md) |
 | [summarize_demo_results.py](summarize_demo_results.py) | A reader for the evidence of gate runs and deployments on a host: standard library, read-only, one small file to send. It imports nothing of the checkout |
+| [summarize_all_results.py](summarize_all_results.py) | A reader for everything a host holds: the run of record of every sprint, every demonstration and the episode sets, without a run as an argument. Standard library, read-only, one small file to send. It loads `summarize_demo_results.py` from its own directory for the time of a window by owner |
+| [build-demo.sh](build-demo.sh), [start-demo.sh](start-demo.sh) and [stop-demo.sh](stop-demo.sh) | The demonstration in three commands: wrappers of the Makefile targets that build what a deployment needs, deploy it in the background with its live page and the commands that open the page, and end it. They run no gate. [How](#build-start-and-stop-the-demonstration) |
 | [native/obs_ring](native/obs_ring/README.md) | The observation record `obs/v1` and the ring `obs-ring/v1` between the receiver and a sensor on one host (S3.2): C++17 on the CPU with no OCUDU include, a producer, a consumer, the consumer tool `obs_tail` and the producer of known records `obs_feed`. [Observation contract](docs/interfaces/OBSERVATION.md) |
 | [native/sense_core](native/sense_core/README.md) | The native sensing core that every timed sensing stage runs in (S3.6 built; S6.12 and S6.13 add to it): the cuSense front end as CUDA kernels with a host twin, a TensorRT engine host, the sensor process `sense_host` and the Python binding. [Contract](docs/interfaces/SENSE_CORE.md), [code levels](docs/architecture/RUNTIME.md) |
 
