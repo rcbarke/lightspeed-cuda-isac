@@ -1,6 +1,6 @@
 # KPI stream and live page
 
-The demonstration shows its radio, sensing and system KPIs on one browser page. The page reads a derived stream. The run's raw records remain the evidence, and no gate grades from the page. Tickets: [S4.4 `kpi_stream` and S4.5 `live_gui`](../dev/DEVELOPMENT.md#phase-s4). The stream is built with S4.4 and its contract is [the KPI stream of a deployment](KPI_STREAM.md): the record as it is written, the kinds of a value, the faults of a feed, the counts and the gate. This page keeps the catalog and the rules of the page.
+The demonstration shows its radio, sensing and system KPIs on one browser page. The page reads a derived stream. The run's raw records remain the evidence, and no gate grades from the page. Tickets: [S4.4 `kpi_stream` and S4.5 `live_gui`](../dev/DEVELOPMENT.md#phase-s4). The stream is built with S4.4 and its contract is [the KPI stream of a deployment](KPI_STREAM.md): the record as it is written, the kinds of a value, the faults of a feed, the counts and the gate. The page and its server are built with S4.5 and their contract is [the live page of a deployment](LIVE_GUI.md): what the page shows, the frame it is sent, the server, the screens and the gate. This page keeps the catalog and the rules of the page.
 
 ## Data path
 
@@ -21,7 +21,7 @@ python scripts/serve_gui.py --replay results/runs/<run-id>    # afterwards, reco
 python scripts/serve_gui.py --fixture                         # S0.3 smoke outputs, before S2 exists
 ```
 
-The two commands of the aggregator are built with S4.4: a deployment of `scripts/run_demo.py` starts its aggregator by itself, and `--verify`, `--replay` and `--read` read a finished deployment without hardware. [Run it](KPI_STREAM.md#run-it) The commands of the server are build contracts of S4.5 and become runnable when that patch lands.
+The two commands of the aggregator are built with S4.4: a deployment of `scripts/run_demo.py` starts its aggregator by itself, and `--verify`, `--replay` and `--read` read a finished deployment without hardware. [Run it](KPI_STREAM.md#run-it) The commands of the server are built with S4.5: a deployment starts its page server with `--gui on`, and `--replay` and `--fixture` serve the page without hardware. [Run it](LIVE_GUI.md#run-it)
 
 **What exists (S4.1 and S4.2).** The three file names of the table are the names of this contract. A launch of `scripts/run_m1.py` writes them as follows: `radio.jsonl` is `native/radio/radio.jsonl`; `events.jsonl` stands for the releases of `native/pacing/releases.jsonl`, the lead-in of `native/pacing/lead_in.jsonl` and the accounts of the two rings, `native/ring/publications.jsonl` and `native/estimate/captures.jsonl` with their `ring.json`; and `decisions.jsonl` is `sensor/decisions.jsonl` of the cuSense-like branch and `delay-doppler/decisions.jsonl` of the reference branch. The tools of the timed path write these files when a launch ends, `pilot_ls` after its drain and `sense_host` when it exits, so that no write lies in a timed loop. `sense_host --live FILE` appends each decision after its publication time. The counts that the stream must equal, by name, are those of the accepted scorecard. [Paced clients under MPS](MPS_PACING.md) | [the scorecard](DEMO_SCORECARD.md)
 
@@ -52,7 +52,7 @@ One JSON object per line, one line per aggregation window (0.5 s by default). Th
 | `system` | Host and GPU samples, each a `live` value, and the ring accounts |
 | `visits`, `scenarios`, `feed` | The tally of the deployment, a row per scenario, and the faults and largest figures of the feed |
 | `reduced`, `visit_ended` | The integer counts of a visit, once, and its verdict with the counts of its loop and of the deployment, once |
-| `maps` | Optional delay-Doppler map, location map and receiver-estimate magnitude, each downsampled to at most 64 by 64 values, at most twice per second. Not built with S4.4 |
+| `maps` | Optional delay-Doppler map, location map and receiver-estimate magnitude, each downsampled to at most 64 by 64 values, at most twice per second. Not built with S4.4, and the page of S4.5 draws none |
 | `evaluator` | Present with the evaluator view on, for finished visits only: presence by label, position error, and the counts that need the truth |
 | `ended` | Last record only: the verdict of every scenario, the counts, the feed beside its bounds and the cost of the aggregator |
 
@@ -89,6 +89,8 @@ Quantiles use the nearest-rank rule and always carry their sample count. The cou
 | Timeline | Score, service time and drops | The last 60 s, with arm changes and overload marked | `kpi.jsonl` |
 
 **Where the stream of S4.4 holds a KPI.** `visit`: CRC pass, payload match, goodput, PUSCH service time, allowance misses, cold start and resident fraction under `radio`; timely, late, dropped and missing, the sensing latency with its parts, the native latency by the cuSense boundary and the inference time under `sensing.<branch>`; drops and what became of a record after its publication under `system.ring`. `live`: the presence score with its decision and the cuSense boundary of the visit in flight under `sensing.live`, and the MPS clients, the GPU and the PHY CPU load under `system`. Evaluator view: detections and false alarms. Not in the stream: the estimate magnitude, the parity with the observer, the two maps and the copy time of the ring. The header comes from `axes` and the timeline from the records themselves.
+
+**What the page of S4.5 shows of the catalog.** Every row whose KPI the stream holds: the radio panel, the sensing panel with a card per branch and the decisions of the visit in flight, the system panel and the timeline. The header comes from `axes` of the first record: it shows the service levels with the status that the profile declares, `proposed` until S4.6, and no commit and no calibration run, which the stream does not carry. The panel of the receiver estimate shows the account of the estimate ring and says that the magnitude, the parity and the two maps are not drawn. Two parts of the page are not rows of this catalog and are made of values that the stream holds: the latency of one sensing window split by owner (air time, RAN, ISAC and what is not split), and the path of one observation with the directory of this repository that holds the code of each stage. The page prints `n/a` for a value that nothing has measured before the first visit, and never after it. [What the page shows](LIVE_GUI.md#what-the-page-shows)
 
 Three tiles at the top summarize the page for a first-time viewer: the radio is decoding correctly, the sensing decision and its latency against the deadline, and the change in PUSCH service time between the DSP-only and the concurrent arm.
 

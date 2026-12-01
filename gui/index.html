@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Receiver-conditioned ISAC on CUDA-OCUDU</title>
+<!--
+  Live KPI page of a deployment (Sprint 4.5, selector live_gui). One static file, no build step,
+  nothing fetched from outside the host. It draws one gui-frame/v1 object as it is: every string
+  and every mark comes from the frame, which src/ocudu_cuda_isac/page/frame.py makes of one kpi/v1
+  record. The page decides nothing about a figure. It decides how a frame is laid out.
+
+    served      scripts/serve_gui.py sends the frames as server-sent events on /events
+    snapshot    scripts/serve_gui.py - -snapshot puts one frame in place of the mark below, and the
+                page then draws that frame and connects to nothing
+
+  ?viewer=remote or ?viewer=local says where the viewer is, ?theme=light or ?theme=dark fixes the
+  theme, ?evaluator=1 opens the evaluator overlay where the server sends one.
+-->
+<style>
+:root {
+  color-scheme: light;
+  --plane: #eef1f4; --sheet: #ffffff; --ink: #16202b; --ink-2: #566270; --ink-3: #8792a0;
+  --rule: #dde3ea; --rule-2: #c3ccd6; --wash: #f5f7f9;
+  --ran: #257de0; --isac: #f47230; --air: #b9c1cb; --rest: #dfe4ea; --on-fill: #ffffff; --on-air: #16202b;
+  --good: #0aac23; --good-ink: #006c10; --warning: #fbb315; --critical: #dc3c3d; --critical-ink: #b3262b;
+  --stale-wash: rgba(220, 60, 61, 0.07);
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Ubuntu", "Cantarell", "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --plane: #0e1216; --sheet: #171c22; --ink: #e9edf2; --ink-2: #a0abb8; --ink-3: #74808d;
+    --rule: #2a323c; --rule-2: #3b4652; --wash: #1c232b;
+    --ran: #338ced; --isac: #e76624; --air: #56616e; --rest: #333c47; --on-fill: #ffffff; --on-air: #e9edf2;
+    --good: #0aac23; --good-ink: #53c556; --warning: #fbb315; --critical: #dc3c3d; --critical-ink: #f0787a;
+    --stale-wash: rgba(220, 60, 61, 0.12);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --plane: #0e1216; --sheet: #171c22; --ink: #e9edf2; --ink-2: #a0abb8; --ink-3: #74808d;
+  --rule: #2a323c; --rule-2: #3b4652; --wash: #1c232b;
+  --ran: #338ced; --isac: #e76624; --air: #56616e; --rest: #333c47; --on-fill: #ffffff; --on-air: #e9edf2;
+  --good: #0aac23; --good-ink: #53c556; --warning: #fbb315; --critical: #dc3c3d; --critical-ink: #f0787a;
+  --stale-wash: rgba(220, 60, 61, 0.12);
+}
+* { box-sizing: border-box; }
+html { font-size: 15px; }
+body { margin: 0; background: var(--plane); color: var(--ink); font-family: var(--sans); line-height: 1.4;
+  -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+.app { display: grid; grid-template-columns: 21.5rem minmax(0, 1fr); gap: 1.25rem; padding: 1.25rem; max-width: 124rem;
+  margin: 0 auto; align-items: start; }
+
+/* ---- the rail: what this is, where the deployment is, and the order of its scenarios */
+.rail { position: sticky; top: 1.25rem; display: flex; flex-direction: column; gap: 1.1rem; padding: 0.35rem 0.25rem 0 0.25rem; }
+.rail h1 { font-size: 1.6rem; line-height: 1.14; font-weight: 680; letter-spacing: -0.012em; text-wrap: balance; }
+.rail .repo { font-size: 0.93rem; color: var(--ink-2); margin-top: 0.4rem; }
+.rail .sub { font-size: 0.93rem; color: var(--ink-2); max-width: 34ch; }
+.badge { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 640; font-size: 1.02rem; }
+.badge svg { width: 0.8rem; height: 0.8rem; flex: none; }
+.badge-detail { font-size: 0.82rem; color: var(--ink-2); margin-top: 0.15rem; max-width: 36ch; }
+.link { font-size: 0.82rem; color: var(--ink-2); margin-top: 0.15rem; }
+.link.lost { color: var(--critical-ink); font-weight: 600; }
+.facts { display: grid; grid-template-columns: auto 1fr; column-gap: 0.9rem; row-gap: 0.12rem; font-size: 0.9rem; }
+.facts dt { color: var(--ink-2); }
+.facts dd { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.setup li, .notes li { font-size: 0.82rem; color: var(--ink-2); margin-top: 0.22rem; }
+.notes li { color: var(--ink); border-left: 3px solid var(--warning); padding-left: 0.55rem; }
+.rail h2 { font-size: 0.93rem; font-weight: 640; }
+.caption { font-size: 0.8rem; color: var(--ink-2); margin-top: 0.1rem; }
+.program { margin-top: 0.5rem; border-top: 1px solid var(--rule-2); }
+.program li { display: grid; grid-template-columns: 1.5rem 1fr auto; column-gap: 0.4rem; padding: 0.42rem 0.3rem 0.42rem 0.2rem;
+  border-bottom: 1px solid var(--rule); font-size: 0.86rem; align-items: baseline; }
+.program .n { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.program .name { font-weight: 600; overflow-wrap: anywhere; }
+.program .fig { grid-column: 2 / 4; color: var(--ink-2); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+.program li.current { background: var(--sheet); border-radius: 6px; border-bottom-color: transparent;
+  box-shadow: inset 3px 0 0 var(--ink); }
+.program li.current .name::after { content: "  in effect"; font-weight: 400; color: var(--ink-2); }
+.program li.next .name::after { content: "  next"; font-weight: 400; color: var(--ink-3); }
+.verdict { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; white-space: nowrap; }
+.verdict svg { width: 0.72rem; height: 0.72rem; }
+.tally, .feedline { font-size: 0.8rem; color: var(--ink-2); }
+.rail button { font: inherit; font-size: 0.82rem; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule-2);
+  border-radius: 6px; padding: 0.3rem 0.6rem; cursor: pointer; }
+.rail button:focus-visible, details summary:focus-visible { outline: 2px solid var(--ran); outline-offset: 2px; }
+
+/* ---- the sheet */
+.sheet { background: var(--sheet); border-radius: 10px; padding: 1.3rem 1.6rem 1.6rem; min-width: 0; }
+.sheet > section + section { margin-top: 1.35rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+.sheet h2 { font-size: 1.02rem; font-weight: 660; }
+.held { font-size: 0.78rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem; }
+.now .where { font-size: 1.18rem; font-weight: 660; }
+.now .what { color: var(--ink-2); }
+.now .differs { flex-basis: 100%; font-size: 0.8rem; color: var(--ink-2); }
+.ended { flex-basis: 100%; font-weight: 600; }
+
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.tile .label { font-size: 0.86rem; color: var(--ink-2); }
+.tile .value { font-size: 2.05rem; font-weight: 660; line-height: 1.12; letter-spacing: -0.01em; margin-top: 0.1rem; }
+.tile .sub { font-size: 0.82rem; color: var(--ink-2); margin-top: 0.2rem; max-width: 52ch; }
+.tile .held { margin-top: 0.15rem; }
+.tone-null .value, .tone-null > dd > .text, td.tone-null { color: var(--ink-3); font-weight: 500; }
+.tile.tone-warn .value::after, .tile.tone-bad .value::after { content: ""; display: inline-block; width: 0.9rem; height: 0.9rem;
+  margin-left: 0.5rem; background: var(--warning); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.tile.tone-bad .value::after { background: var(--critical); }
+.tone-off .value, .tone-off > dd > .text { color: var(--ink-2); }
+.mark { display: inline-block; width: 0.62rem; height: 0.62rem; margin-right: 0.35rem; vertical-align: baseline; }
+
+/* ---- the window by owner */
+.lede { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 1.1rem; margin-top: 0.35rem; }
+.hero { font-size: 3.3rem; font-weight: 680; line-height: 1.02; letter-spacing: -0.02em; }
+.lede .about { color: var(--ink-2); font-size: 0.93rem; max-width: 78ch; }
+.bar { display: flex; gap: 2px; height: 28px; margin-top: 0.8rem; }
+.bar .seg { border-radius: 4px; min-width: 2px; display: flex; align-items: center; padding: 0 8px; font-size: 0.8rem;
+  font-weight: 600; white-space: nowrap; overflow: visible; font-variant-numeric: tabular-nums; cursor: default; }
+.seg.air { background: var(--air); color: var(--on-air); }
+.seg.ran { background: var(--ran); color: var(--on-fill); }
+.seg.isac { background: var(--isac); color: var(--on-fill); }
+.seg.rest { background: var(--rest); color: var(--on-air); }
+.seg:hover, .seg:focus-visible { filter: brightness(1.07); outline: none; box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3px var(--ink-2); }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+th { text-align: left; font-weight: 500; color: var(--ink-2); padding: 0.3rem 0.8rem 0.3rem 0; border-bottom: 1px solid var(--rule-2); }
+td { padding: 0.3rem 0.8rem 0.3rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.legend { margin-top: 0.7rem; }
+.legend td:first-child { white-space: nowrap; }
+.swatch { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 3px; margin-right: 0.45rem; vertical-align: -0.06rem; }
+.swatch.air { background: var(--air); } .swatch.ran { background: var(--ran); } .swatch.isac { background: var(--isac); }
+.swatch.rest { background: var(--rest); }
+.compare { margin-top: 1rem; display: grid; grid-template-columns: minmax(9rem, 24rem) minmax(0, 1fr) max-content; column-gap: 0.9rem;
+  row-gap: 0.42rem; align-items: center; font-size: 0.86rem; }
+.compare .name { font-variant-numeric: tabular-nums; }
+.compare .name.show { font-weight: 650; }
+.compare .name small { display: block; color: var(--ink-2); font-size: 0.76rem; font-weight: 400; }
+.track { position: relative; height: 8px; }
+.track .thin { display: flex; gap: 2px; height: 8px; position: absolute; left: 0; top: 0; }
+.thin .seg { border-radius: 4px; min-width: 2px; height: 8px; }
+.track .deadline { position: absolute; top: -5px; bottom: -5px; width: 1px; background: var(--ink-2); }
+.compare .total { font-variant-numeric: tabular-nums; text-align: right; }
+.axisnote { grid-column: 2 / 3; display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--ink-2);
+  font-variant-numeric: tabular-nums; }
+.notsplit { margin-top: 0.7rem; font-size: 0.8rem; color: var(--ink-2); max-width: 110ch; }
+.notsplit li + li { margin-top: 0.15rem; }
+
+/* ---- the path of one observation */
+.path { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.7rem; counter-reset: stage; }
+.path li { counter-increment: stage; border-top: 3px solid var(--ink); padding-top: 0.45rem; font-size: 0.82rem; min-width: 0; }
+.path li::before { content: counter(stage); display: block; color: var(--ink-3); font-size: 0.76rem; font-variant-numeric: tabular-nums; }
+.path li.upstream { border-top-color: var(--rule-2); }
+.path li.ran { border-top-color: var(--ran); }
+.path li.isac { border-top-color: var(--isac); }
+.path b { display: block; font-weight: 640; font-size: 0.86rem; line-height: 1.22; }
+.path .who { display: block; color: var(--ink-2); font-size: 0.76rem; margin-top: 0.2rem; overflow-wrap: anywhere; }
+.path .who.own { color: var(--ink); }
+.path .fig { display: block; margin-top: 0.35rem; font-variant-numeric: tabular-nums; font-weight: 600; }
+.path .fig.tone-null { color: var(--ink-3); font-weight: 500; }
+.path .figsub { display: block; color: var(--ink-2); font-size: 0.74rem; }
+.plane { margin-top: 0.6rem; font-size: 0.8rem; color: var(--ink-2); }
+
+/* ---- the four panels */
+.panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1.9fr) minmax(0, 1.1fr); gap: 1.6rem; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.4rem; }
+.cards.one { grid-template-columns: minmax(0, 1fr); }
+.panel { min-width: 0; position: relative; }
+.panel h3 { font-size: 0.86rem; font-weight: 640; margin-top: 0.75rem; }
+.panel .runtime { font-size: 0.78rem; color: var(--ink-2); }
+.rows { margin-top: 0.4rem; }
+.rows > div { padding: 0.36rem 0; border-bottom: 1px solid var(--rule); }
+.rows dt { font-size: 0.8rem; color: var(--ink-2); }
+.rows dd .text { font-size: 1.02rem; font-weight: 620; font-variant-numeric: tabular-nums; }
+.rows dd .sub { display: block; font-size: 0.76rem; color: var(--ink-2); }
+.tone-warn > dd > .text::after, .tone-bad > dd > .text::after { content: ""; display: inline-block; width: 0.55rem; height: 0.55rem;
+  margin-left: 0.4rem; background: var(--warning); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.tone-bad > dd > .text::after { background: var(--critical); }
+.muted .rows dd .text { color: var(--ink-2); }
+.note { margin-top: 0.5rem; font-size: 0.78rem; color: var(--ink-2); }
+.stale { background: var(--stale-wash); outline: 0.6rem solid var(--stale-wash); border-radius: 2px; }
+.stale .rows dd .text, .stale .value { color: var(--ink-3); }
+.stale-flag { display: none; font-size: 0.8rem; font-weight: 640; color: var(--critical-ink); margin-top: 0.2rem; }
+.stale .stale-flag { display: block; }
+.overlay { margin-top: 0.8rem; padding-top: 0.6rem; border-top: 2px solid var(--ink); }
+
+/* ---- the timeline */
+.plot { position: relative; margin-top: 0.5rem; }
+.plot svg { display: block; width: 100%; overflow: visible; }
+.plot text { font-family: var(--sans); font-size: 11px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.plot .title { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.plot .grid { stroke: var(--rule); stroke-width: 1; }
+.plot .base { stroke: var(--rule-2); stroke-width: 1; }
+.plot .boundary { stroke: var(--rule-2); stroke-width: 1; }
+.plot .wrap { stroke: var(--ink-2); stroke-width: 1.5; }
+.plot .threshold { stroke: var(--ink-2); stroke-width: 1; }
+.plot .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.plot .cross { stroke: var(--ink); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--sheet); border: 1px solid var(--rule-2); border-radius: 6px;
+  padding: 0.4rem 0.6rem; font-size: 0.8rem; box-shadow: 0 4px 14px rgba(10, 20, 30, 0.14); min-width: 13rem; display: none; z-index: 2; }
+.tip b { font-variant-numeric: tabular-nums; }
+.tip .k { display: inline-block; width: 0.9rem; height: 2px; vertical-align: middle; margin-right: 0.4rem; }
+.keys { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; font-size: 0.78rem; color: var(--ink-2); margin-top: 0.35rem; }
+.keys svg { width: 0.8rem; height: 0.8rem; vertical-align: -0.1rem; margin-right: 0.3rem; }
+details { margin-top: 0.5rem; font-size: 0.82rem; }
+details summary { cursor: pointer; color: var(--ink-2); }
+.totals { font-size: 0.86rem; color: var(--ink-2); }
+
+@media (max-width: 1500px) { .path { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 0.9rem; }
+  .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); } #panel-sensing { grid-column: 1 / 3; grid-row: 2; } }
+@media (max-width: 1050px) { .app { grid-template-columns: minmax(0, 1fr); } .rail { position: static; }
+  .tiles { grid-template-columns: minmax(0, 1fr); gap: 1rem; } .hero { font-size: 2.5rem; } }
+@media (max-width: 640px) { .app { padding: 0.7rem; } .sheet { padding: 1rem; } .panels { grid-template-columns: minmax(0, 1fr); }
+  #panel-sensing { grid-column: auto; grid-row: auto; } .cards { grid-template-columns: minmax(0, 1fr); }
+  .path { grid-template-columns: repeat(2, minmax(0, 1fr)); } .compare { grid-template-columns: minmax(0, 1fr); } }
+@media print { body { background: #fff; } .rail { position: static; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="Deployment">
+    <div>
+      <h1 id="title">Receiver-conditioned ISAC on CUDA-OCUDU</h1>
+      <p class="repo" id="repo">ocudu-cuda-isac</p>
+    </div>
+    <p class="sub" id="subtitle">One DGX Spark. The CUDA PUSCH receiver and a native sensing core run as two MPS clients, and the core reads the receiver's own channel estimate.</p>
+    <div>
+      <div class="badge" id="badge" role="status"></div>
+      <p class="badge-detail" id="badge-detail"></p>
+      <p class="link" id="link"></p>
+    </div>
+    <dl class="facts" id="facts"></dl>
+    <ul class="setup" id="setup"></ul>
+    <ul class="notes" id="notes"></ul>
+    <section aria-label="Scenarios">
+      <h2 id="program-title">Scenarios</h2>
+      <p class="caption" id="program-caption"></p>
+      <ol class="program" id="program"></ol>
+      <p class="tally" id="tally" style="margin-top:0.5rem"></p>
+    </section>
+    <p class="feedline" id="feedline"></p>
+    <div id="controls"></div>
+  </aside>
+
+  <main class="sheet" id="sheet">
+    <section class="now" id="now" aria-label="Scenario in effect"></section>
+
+    <section id="verdicts" hidden aria-label="Table of verdicts">
+      <h2>Table of verdicts</h2>
+      <p class="caption" id="verdicts-caption"></p>
+      <table id="verdicts-table" style="margin-top:0.5rem"></table>
+    </section>
+
+    <section class="tiles" id="tiles" aria-label="Headline figures"></section>
+
+    <section id="window" aria-label="Latency of a sensing window by owner">
+      <h2 id="window-title">One sensing window, first contributing sample to decision</h2>
+      <div id="window-body"></div>
+    </section>
+
+    <section aria-label="Path of one observation">
+      <h2>The path of one observation, and whose code runs it</h2>
+      <p class="caption">A stage under a strong rule is built in this repository. The receiver is the pinned upstream one, changed by one read-only patch.</p>
+      <ol class="path">
+        <li class="upstream"><b>Ray-traced channel episode</b>
+          <span class="who">Offline. Sionna RT, upstream, with the episode set of <span class="own">src/ocudu_cuda_isac/episodes</span></span>
+          <span class="fig">No UE attached</span><span class="figsub">a radar CFR applied at the receiver stands in for a UE, a 5GC and a PRACH procedure</span></li>
+        <li><b>Channel application at receiver ingress</b>
+          <span class="who own" data-path="native/ocudu_adapter/replay">This repository: native/ocudu_adapter/replay</span>
+          <span class="fig" data-fig="ingress"></span><span class="figsub" data-figsub="ingress"></span></li>
+        <li><b>Paced PUSCH dispatch</b>
+          <span class="who own" data-path="native/ocudu_adapter/receiver">This repository: native/ocudu_adapter/receiver and pacing</span>
+          <span class="fig" data-fig="dispatch"></span><span class="figsub" data-figsub="dispatch"></span></li>
+        <li class="upstream ran"><b>CUDA PUSCH processor</b>
+          <span class="who" data-path="ext/ocudu-deepsig-cuda-inline">Upstream, pinned: DeepSig CUDA-OCUDU. No kernel changed</span>
+          <span class="fig" data-fig="pusch"></span><span class="figsub" data-figsub="pusch"></span></li>
+        <li><b>Estimate tap, the receiver's own estimate (O3)</b>
+          <span class="who own" data-path="patches/ocudu">This repository: patches/ocudu, one read-only receiver patch, and native/ocudu_adapter/observer</span>
+          <span class="fig" data-fig="tap"></span><span class="figsub" data-figsub="tap"></span></li>
+        <li><b>Observation ring between the two processes</b>
+          <span class="who own" data-path="native/obs_ring">This repository: native/obs_ring. One writer, first in first out, no system call in the producer</span>
+          <span class="fig" data-fig="ring"></span><span class="figsub" data-figsub="ring"></span></li>
+        <li class="isac"><b>Native sensing core</b>
+          <span class="who own" data-path="native/sense_core">This repository: native/sense_core. CUDA kernels and a TensorRT engine in sense_host</span>
+          <span class="fig" data-fig="core"></span><span class="figsub" data-figsub="core"></span></li>
+        <li><b>Presence decision and location</b>
+          <span class="who own" data-path="src/ocudu_cuda_isac/sensing">This repository: src/ocudu_cuda_isac/sensing defines and trains what the core runs</span>
+          <span class="fig" data-fig="decision"></span><span class="figsub" data-figsub="decision"></span></li>
+      </ol>
+      <p class="plane">Outside every timed path, on the CPU only: the aggregator of the KPI stream, <span data-path="src/ocudu_cuda_isac/telemetry">src/ocudu_cuda_isac/telemetry</span>, and this page, <span data-path="src/ocudu_cuda_isac/page">src/ocudu_cuda_isac/page</span> with <span data-path="gui">gui</span>. The page reads the stream and nothing that a timed process writes.</p>
+    </section>
+
+    <section class="panels" id="panels" aria-label="Panels">
+      <div class="panel" id="panel-radio"></div>
+      <div class="panel" id="panel-estimate"></div>
+      <div class="panel" id="panel-sensing"></div>
+      <div class="panel" id="panel-system"></div>
+    </section>
+
+    <section id="panel-timeline" class="panel" aria-label="Timeline">
+      <h2 id="timeline-title">Timeline</h2>
+      <p class="stale-flag" id="timeline-stale"></p>
+      <div class="plot" id="plot"><svg id="plot-svg" role="img" aria-label="Presence score, PUSCH service time and dropped estimates over the last minute"></svg><div class="tip" id="tip"></div></div>
+      <div class="keys" id="keys"></div>
+      <details id="timeline-table"><summary>Show the timeline as a table</summary><div id="timeline-rows"></div></details>
+    </section>
+
+    <section class="totals" id="totals" aria-label="Since the start"></section>
+  </main>
+</div>
+<!--FRAME-->
+<script>
+"use strict";
+(function () {
+  var params = new URLSearchParams(location.search);
+  var theme = params.get("theme");
+  if (theme === "light" || theme === "dark") { document.documentElement.setAttribute("data-theme", theme); }
+  var viewer = params.get("viewer");
+  var overlay = params.get("evaluator") === "1";
+  var latest = null, hoverT = null, source = null, retry = null, sinceEvent = null, lastId = "", ended = false;
+  var NS = "http://www.w3.org/2000/svg";
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) { node.className = cls; }
+    if (text !== undefined && text !== null) { node.textContent = text; }
+    return node;
+  }
+  function svg(tag, attrs, text) {
+    var node = document.createElementNS(NS, tag);
+    for (var key in attrs) { node.setAttribute(key, attrs[key]); }
+    if (text !== undefined) { node.textContent = text; }
+    return node;
+  }
+  function clear(node) { while (node.firstChild) { node.removeChild(node.firstChild); } return node; }
+  function shape(kind, color) {
+    // A status never rides on color alone: each tone has a shape of its own beside its word.
+    var s = svg("svg", { viewBox: "0 0 12 12", "aria-hidden": "true" });
+    if (kind === "good") { s.appendChild(svg("circle", { cx: 6, cy: 6, r: 5, fill: color || "var(--good)" })); }
+    else if (kind === "critical") { s.appendChild(svg("rect", { x: 1, y: 1, width: 10, height: 10, fill: color || "var(--critical)" })); }
+    else if (kind === "warning") { s.appendChild(svg("path", { d: "M6 0.5 L11.5 11 L0.5 11 Z", fill: color || "var(--warning)" })); }
+    else { s.appendChild(svg("circle", { cx: 6, cy: 6, r: 4.2, fill: "none", stroke: "var(--ink-2)", "stroke-width": 1.6 })); }
+    return s;
+  }
+
+  // ---- the rail
+  function renderRail(frame) {
+    var head = frame.header;
+    $("title").textContent = head.title;
+    $("repo").textContent = head.repository;
+    $("subtitle").textContent = head.subtitle;
+    var badge = clear($("badge"));
+    badge.appendChild(shape(head.badge.tone));
+    badge.appendChild(el("span", null, head.badge.text));
+    $("badge-detail").textContent = head.badge.detail || "";
+    var facts = clear($("facts"));
+    head.facts.forEach(function (fact) { facts.appendChild(el("dt", null, fact.label)); facts.appendChild(el("dd", null, fact.text)); });
+    var setup = clear($("setup"));
+    head.setup.forEach(function (line) { setup.appendChild(el("li", null, line)); });
+    var notes = clear($("notes"));
+    head.notes.forEach(function (line) { notes.appendChild(el("li", null, line)); });
+    var program = clear($("program"));
+    var plan = frame.program;
+    $("program-caption").textContent = plan ? plan.caption : "";
+    $("tally").textContent = plan ? plan.tally : "";
+    (plan ? plan.rows : []).forEach(function (row) {
+      var item = el("li", row.current ? "current" : row.next ? "next" : null);
+      item.appendChild(el("span", "n", String(row.position)));
+      item.appendChild(el("span", "name", row.name));
+      var verdict = el("span", "verdict");
+      if (row.verdict) { verdict.appendChild(shape(row.verdict.tone)); verdict.appendChild(el("span", null, row.verdict.text)); }
+      item.appendChild(verdict);
+      item.appendChild(el("span", "fig", row.what));
+      if (row.first_failed) { item.appendChild(el("span", "fig", "first failed check: " + row.first_failed)); }
+      if (row.brief) { item.appendChild(el("span", "fig", row.brief)); }
+      item.title = row.visit ? "newest visit " + row.visit + ", " + row.age : "not visited yet";
+      program.appendChild(item);
+    });
+    var feed = frame.feed || {};
+    $("feedline").textContent = feed.text || "";
+    var controls = clear($("controls"));
+    if (frame.evaluator_view) {
+      var button = el("button", null, overlay ? "Hide the evaluator view" : "Show the evaluator view");
+      button.type = "button";
+      button.setAttribute("aria-pressed", overlay ? "true" : "false");
+      button.addEventListener("click", function () { overlay = !overlay; render(latest); });
+      controls.appendChild(button);
+    }
+  }
+
+  // ---- the scenario in effect, the table of verdicts and the tiles
+  function renderNow(frame) {
+    var now = clear($("now"));
+    var scenario = frame.header.scenario;
+    if (frame.waiting || !scenario) {
+      now.appendChild(el("span", "where", frame.waiting ? "No record yet" : "No scenario yet"));
+      now.appendChild(el("span", "what", (frame.feed || {}).text || ""));
+      return;
+    }
+    now.appendChild(el("span", "where", scenario.position + " of " + scenario.of + ": " + scenario.name));
+    now.appendChild(el("span", "what", scenario.what + (scenario.role ? " (" + scenario.role + ")" : "")));
+    now.appendChild(el("span", "held", "phase " + frame.phase + (scenario.next ? ", then " + scenario.next : "")));
+    if (scenario.differs && scenario.differs.length) {
+      now.appendChild(el("span", "differs", "Differs from the first scenario in " + scenario.differs.join("; ")));
+    }
+    if (frame.header.ended) { now.appendChild(el("span", "ended", frame.header.ended.text)); }
+  }
+  function renderVerdicts(frame) {
+    var section = $("verdicts"), plan = frame.program;
+    if (!plan || !plan.table_final) { section.hidden = true; return; }
+    section.hidden = false;
+    $("verdicts-caption").textContent = plan.caption + ". " + plan.tally + ".";
+    $("program-caption").textContent = plan.tally;
+    var table = clear($("verdicts-table"));
+    var head = el("tr");
+    ["", "Scenario", "Verdict", "Visits", "Counts and medians of its newest visit", "First check that failed"].forEach(function (name) {
+      head.appendChild(el("th", null, name));
+    });
+    table.appendChild(head);
+    plan.rows.forEach(function (row) {
+      var line = el("tr");
+      line.appendChild(el("td", "num", String(row.position)));
+      var name = el("td"); name.appendChild(el("b", null, row.name)); name.appendChild(el("div", "held", row.what)); line.appendChild(name);
+      var verdict = el("td");
+      if (row.verdict) { var mark = el("span", "verdict"); mark.appendChild(shape(row.verdict.tone)); mark.appendChild(el("span", null, row.verdict.text)); verdict.appendChild(mark); }
+      else { verdict.textContent = "not visited"; verdict.className = "tone-null"; }
+      line.appendChild(verdict);
+      line.appendChild(el("td", "num", row.visits + " (" + row.functions + " function, " + row.fails + " fail)"));
+      line.appendChild(el("td", null, row.figures.map(function (figure) { return figure.label + " " + figure.text; }).join("; ") || "none"));
+      line.appendChild(el("td", row.first_failed ? null : "tone-null", row.first_failed || "none"));
+      table.appendChild(line);
+    });
+  }
+  function heldLine(held) { return held && held.text ? el("p", "held", held.text) : null; }
+  function renderTiles(frame) {
+    var tiles = clear($("tiles"));
+    (frame.tiles || []).forEach(function (tile) {
+      var box = el("div", "tile tone-" + tile.tone);
+      box.appendChild(el("p", "label", tile.label));
+      box.appendChild(el("p", "value", tile.value));
+      box.appendChild(el("p", "sub", tile.sub));
+      var where = heldLine(tile.held); if (where) { box.appendChild(where); }
+      tiles.appendChild(box);
+    });
+  }
+
+  // ---- one sensing window by owner
+  function segments(parts, total, cls) {
+    var bar = el("div", cls);
+    parts.forEach(function (part) {
+      if (!(part.us > 0)) { return; }
+      var seg = el("div", "seg " + part.key);
+      seg.style.flex = (part.us / total) + " 1 0";
+      seg.title = part.owner + ": " + part.text + ", " + part.share_text + " of the latency";
+      seg.setAttribute("data-label", part.owner + " " + part.text);
+      seg.tabIndex = cls === "bar" ? 0 : -1;
+      bar.appendChild(seg);
+    });
+    return bar;
+  }
+  function fitLabels(bar) {
+    // A label is printed inside a part only where it fits with its padding. The table below holds every value.
+    Array.prototype.forEach.call(bar.children, function (seg) {
+      var probe = el("span", null, seg.getAttribute("data-label"));
+      seg.appendChild(probe);
+      if (probe.offsetWidth + 16 > seg.clientWidth) {
+        probe.textContent = seg.getAttribute("data-label").replace(/^[^0-9]*/, "");
+        if (probe.offsetWidth + 16 > seg.clientWidth) { seg.removeChild(probe); seg.style.padding = "0"; }
+      }
+    });
+  }
+  function renderWindow(frame) {
+    var body = clear($("window-body")), win = frame.window;
+    if (!win) { body.appendChild(el("p", "caption", "This deployment runs no sensing branch.")); return; }
+    $("window-title").textContent = "One sensing window, first contributing sample to decision: " + win.title;
+    if (win.empty) {
+      var lede0 = el("div", "lede tone-null");
+      lede0.appendChild(el("span", "hero", win.empty.text));
+      lede0.appendChild(el("span", "about", win.empty.reason));
+      body.appendChild(lede0);
+      return;
+    }
+    var show = win.showcase;
+    var lede = el("div", "lede");
+    lede.appendChild(el("span", "hero", show.total_text));
+    lede.appendChild(el("span", "about", "Median of " + show.count.toLocaleString("en-US") + " windows in " + show.scenario + " (" + show.what +
+      "), 99th percentile " + show.p99_text + ", largest " + show.max_text + "; " + show.timely + " in time against a deadline of " +
+      win.deadline_text + ". " + show.held.charAt(0).toUpperCase() + show.held.slice(1) + "."));
+    body.appendChild(lede);
+    var sum = show.parts.reduce(function (acc, part) { return acc + part.us; }, 0);
+    var bar = segments(show.parts, sum, "bar");
+    bar.setAttribute("role", "img");
+    bar.setAttribute("aria-label", show.parts.map(function (part) { return part.owner + " " + part.text; }).join(", "));
+    body.appendChild(bar);
+    fitLabels(bar);
+    var table = el("table", "legend");
+    var head = el("tr");
+    [["Owner", ""], ["What is timed", ""], ["Median", "num"], ["Share of the latency", "num"], ["Share after the last sample", "num"]].forEach(function (col) {
+      head.appendChild(el("th", col[1], col[0]));
+    });
+    table.appendChild(head);
+    var what = {};
+    win.legend.forEach(function (item) { what[item.key] = item.what; });
+    show.parts.forEach(function (part) {
+      var line = el("tr");
+      var owner = el("td"); owner.appendChild(el("span", "swatch " + part.key)); owner.appendChild(document.createTextNode(part.owner)); line.appendChild(owner);
+      line.appendChild(el("td", null, what[part.key] || ""));
+      line.appendChild(el("td", "num", part.text));
+      line.appendChild(el("td", "num", part.share_text));
+      line.appendChild(el("td", "num", part.after_share_text || "set by the frame"));
+      table.appendChild(line);
+    });
+    body.appendChild(table);
+    if (show.note) { body.appendChild(el("p", "note", "Of this visit: " + show.note + ".")); }
+    // Every scenario that runs the branch, on one axis that ends at the deadline or at the largest median.
+    var compare = el("div", "compare");
+    win.rows.forEach(function (row) {
+      var name = el("div", "name" + (row === show || row.scenario === show.scenario ? " show" : ""));
+      name.appendChild(document.createTextNode(row.scenario));
+      name.appendChild(el("small", null, row.held + (row.old ? ", older than the bound of the feed" : "") + (row.note ? "; " + row.note : "")));
+      compare.appendChild(name);
+      var track = el("div", "track");
+      var rowSum = row.parts.reduce(function (acc, part) { return acc + part.us; }, 0);
+      var thin = segments(row.parts, rowSum, "thin");
+      thin.style.width = (100 * rowSum / win.scale_us) + "%";
+      track.appendChild(thin);
+      if (win.deadline_us) { var rule = el("div", "deadline"); rule.style.left = (100 * win.deadline_us / win.scale_us) + "%"; track.appendChild(rule); }
+      track.title = row.parts.map(function (part) { return part.owner + " " + part.text; }).join(", ");
+      compare.appendChild(track);
+      compare.appendChild(el("div", "total", row.total_text + (row.late ? ", " + row.late + " late" : "")));
+    });
+    compare.appendChild(el("div"));
+    var axis = el("div", "axisnote");
+    axis.appendChild(el("span", null, "0, the first contributing sample"));
+    axis.appendChild(el("span", null, win.deadline_us && win.deadline_us >= win.scale_us ? "deadline " + win.deadline_text : Math.round(win.scale_us).toLocaleString("en-US") + " us"));
+    compare.appendChild(axis);
+    compare.appendChild(el("div"));
+    body.appendChild(compare);
+    var list = el("ul", "notsplit");
+    win.not_split.forEach(function (line) { list.appendChild(el("li", null, line)); });
+    body.appendChild(list);
+  }
+  function renderPath(frame) {
+    var path = frame.path || {};
+    Array.prototype.forEach.call(document.querySelectorAll("[data-fig]"), function (node) {
+      var figure = path[node.getAttribute("data-fig")];
+      node.textContent = figure ? figure.text : "";
+      node.className = "fig" + (figure && figure.tone !== "value" ? " tone-" + figure.tone : "");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-figsub]"), function (node) {
+      var figure = path[node.getAttribute("data-figsub")];
+      node.textContent = figure && figure.sub ? figure.sub : "";
+    });
+  }
+
+  // ---- the panels
+  function rows(list) {
+    var dl = el("dl", "rows");
+    (list || []).forEach(function (row) {
+      var line = el("div", "tone-" + row.tone);
+      line.appendChild(el("dt", null, row.label));
+      var dd = el("dd");
+      dd.appendChild(el("span", "text", row.text));
+      if (row.sub) { dd.appendChild(el("span", "sub", row.sub)); }
+      if (row.held && row.held.text && row.held.text !== row.sub) { dd.appendChild(el("span", "sub", row.held.text)); }
+      line.appendChild(dd);
+      dl.appendChild(line);
+    });
+    return dl;
+  }
+  function panelHead(node, panel) {
+    clear(node);
+    node.className = "panel" + (panel.stale ? " stale" : "");
+    node.appendChild(el("h2", null, panel.title));
+    node.appendChild(el("p", "stale-flag", panel.stale ? "Stale: " + panel.stale_detail : ""));
+  }
+  function renderPanels(frame) {
+    var panels = frame.panels;
+    ["radio", "estimate", "sensing", "system"].forEach(function (name) { clear($("panel-" + name)); });
+    if (!panels) { return; }
+    var radio = $("panel-radio");
+    panelHead(radio, panels.radio);
+    var where = heldLine(panels.radio.held); if (where) { radio.appendChild(where); }
+    if (panels.radio.tone === "off") { radio.classList.add("muted"); }
+    radio.appendChild(rows(panels.radio.rows));
+    var estimate = $("panel-estimate");
+    panelHead(estimate, panels.estimate);
+    estimate.appendChild(rows(panels.estimate.rows));
+    (panels.estimate.notes || []).forEach(function (line) { estimate.appendChild(el("p", "note", line)); });
+    var sensing = $("panel-sensing");
+    panelHead(sensing, panels.sensing);
+    var branches = panels.sensing.branches || [];
+    var cards = el("div", "cards" + (branches.length < 2 ? " one" : ""));
+    branches.forEach(function (card) {
+      var box = el("div", card.tone === "off" ? "muted" : null);
+      box.appendChild(el("h3", null, card.title));
+      if (card.runtime) { box.appendChild(el("p", "runtime", card.runtime + (card.input ? ", " + card.input : ""))); }
+      var held = heldLine(card.held); if (held) { box.appendChild(held); }
+      box.appendChild(rows(card.rows));
+      cards.appendChild(box);
+    });
+    sensing.appendChild(cards);
+    if (panels.sensing.live) {
+      sensing.appendChild(el("h3", null, "Sensor of the visit in flight"));
+      var live = rows(panels.sensing.live.rows);
+      live.className = "rows cards" + (panels.sensing.live.rows.length < 2 ? " one" : "");
+      sensing.appendChild(live);
+    }
+    if (overlay && panels.sensing.evaluator) {
+      var truth = el("div", "overlay");
+      truth.appendChild(el("h3", null, "Evaluator view: joined to the truth after the decisions were logged"));
+      panels.sensing.evaluator.cards.forEach(function (card) {
+        truth.appendChild(el("p", "runtime", (card.title || card.key) + (card.held && card.held.text ? ", " + card.held.text : "")));
+        truth.appendChild(rows(card.rows));
+      });
+      sensing.appendChild(truth);
+    }
+    var system = $("panel-system");
+    panelHead(system, panels.system);
+    system.appendChild(rows(panels.system.rows));
+  }
+
+  // ---- the timeline: three strips on one time axis, each with a scale of its own
+  var COLORS = { score: "var(--isac)", service: "var(--ran)", drops: "var(--ink-2)" };
+  function finite(value) { return typeof value === "number" && isFinite(value); }
+  function renderTimeline(frame) {
+    var panel = frame.panels && frame.panels.timeline;
+    var plot = clear($("plot-svg")), keys = clear($("keys"));
+    var section = $("panel-timeline");
+    section.className = "panel" + (panel && panel.stale ? " stale" : "");
+    $("timeline-stale").textContent = panel && panel.stale ? "Stale: " + panel.stale_detail : "";
+    if (!panel) { $("timeline-title").textContent = "Timeline"; plot.setAttribute("height", 0); return; }
+    $("timeline-title").textContent = panel.title;
+    var width = Math.max($("plot").clientWidth, 320), left = 4, right = 118, top = 62, strip = 66, gap = 30;
+    var height = top + panel.series.length * (strip + gap) + 4;
+    plot.setAttribute("viewBox", "0 0 " + width + " " + height);
+    plot.setAttribute("height", height);
+    var span = panel.span_s, inner = width - left - right;
+    function x(t) { return left + (t + span) / span * inner; }
+    // Marks across all strips: a change of scenario, and a wrap from the last scenario to the first.
+    var lastLabel = -1e9, lastWrap = -1e9;
+    panel.marks.forEach(function (mark) {
+      if (mark.t < -span) { return; }
+      var at = x(mark.t);
+      if (mark.kind === "scenario") {
+        plot.appendChild(svg("line", { x1: at, x2: at, y1: 20, y2: height - 22, "class": "boundary" }));
+        if (at - lastLabel > 92) { plot.appendChild(svg("text", { x: at + 4, y: 30 }, mark.text)); lastLabel = at; }
+      } else if (mark.kind === "wrap") {
+        plot.appendChild(svg("line", { x1: at, x2: at, y1: 2, y2: height - 22, "class": "wrap" }));
+        if (at - lastWrap > 60) { plot.appendChild(svg("text", { x: at + 4, y: 12, "class": "title" }, "wrap, " + mark.text)); lastWrap = at; }
+      }
+    });
+    panel.series.forEach(function (series, index) {
+      var y0 = top + index * (strip + gap), values = panel[series.key], known = values.filter(finite);
+      plot.appendChild(svg("text", { x: left, y: y0 - 6, "class": "title" }, series.title));
+      plot.appendChild(svg("line", { x1: left, x2: left + inner, y1: y0 + strip, y2: y0 + strip, "class": "base" }));
+      if (!known.length) {
+        plot.appendChild(svg("text", { x: left + 6, y: y0 + strip / 2 + 4 }, "no value in the last " + span + " s"));
+        return;
+      }
+      var low = Math.min.apply(null, known), high = Math.max.apply(null, known);
+      if (series.key === "score" && finite(panel.threshold)) { low = Math.min(low, panel.threshold); high = Math.max(high, panel.threshold); }
+      // A count starts at zero. A score and a time are read by their change, so their scale follows the values.
+      if (series.key === "drops") { low = Math.min(low, 0); }
+      if (high - low < 1e-9) { high = low + 1; }
+      var pad = (high - low) * 0.12;
+      low -= series.key === "drops" ? 0 : pad; high += pad;
+      function y(value) { return y0 + strip - (value - low) / (high - low) * strip; }
+      plot.appendChild(svg("line", { x1: left, x2: left + inner, y1: y(high - pad), y2: y(high - pad), "class": "grid" }));
+      plot.appendChild(svg("text", { x: left + inner + 6, y: y(high - pad) + 4 }, (high - pad).toLocaleString("en-US", { maximumFractionDigits: 1 }) + " " + series.unit));
+      if (series.key === "score") {
+        if (finite(panel.threshold)) {
+          plot.appendChild(svg("line", { x1: left, x2: left + inner, y1: y(panel.threshold), y2: y(panel.threshold), "class": "threshold" }));
+          plot.appendChild(svg("text", { x: left + inner + 6, y: y(panel.threshold) + 4 }, "threshold " + panel.threshold.toFixed(2)));
+        }
+        values.forEach(function (value, i) {
+          if (!finite(value)) { return; }
+          var present = panel.present[i];
+          plot.appendChild(svg("circle", { cx: x(panel.t[i]), cy: y(value), r: 4.5, fill: present ? COLORS.score : "var(--sheet)",
+            stroke: present ? "var(--sheet)" : COLORS.score, "stroke-width": 2 }));
+        });
+        panel.marks.forEach(function (mark) {
+          if (mark.kind !== "crossing" || !finite(panel.threshold)) { return; }
+          var cx = x(mark.t), cy = y(panel.threshold);
+          plot.appendChild(svg("path", { d: "M" + cx + " " + (cy - 7) + " L" + (cx + 6) + " " + cy + " L" + cx + " " + (cy + 7) + " L" + (cx - 6) + " " + cy + " Z",
+            fill: "var(--ink)", stroke: "var(--sheet)", "stroke-width": 2 }));
+        });
+      } else {
+        var d = "", pen = false, lastValue = null, lastX = null;
+        values.forEach(function (value, i) {
+          if (!finite(value)) { pen = false; return; }
+          var px = x(panel.t[i]), py = y(value);
+          d += (pen ? " H" + px + " V" + py : " M" + px + " " + py);
+          pen = true; lastValue = value; lastX = px;
+        });
+        plot.appendChild(svg("path", { d: d, "class": "line", stroke: COLORS[series.key] }));
+        if (lastValue !== null) {
+          plot.appendChild(svg("circle", { cx: lastX, cy: y(lastValue), r: 4, fill: COLORS[series.key], stroke: "var(--sheet)", "stroke-width": 2 }));
+          if (Math.abs(y(lastValue) - y(high - pad)) > 13) {
+            plot.appendChild(svg("text", { x: left + inner + 6, y: y(lastValue) + 4 }, lastValue.toLocaleString("en-US", { maximumFractionDigits: 1 }) + " " + series.unit));
+          }
+        }
+        if (series.key === "drops") {
+          panel.marks.forEach(function (mark) {
+            if (mark.kind !== "overload") { return; }
+            var cx = x(mark.t), cy = y0 + strip - 3;
+            var tri = svg("path", { d: "M" + cx + " " + (cy - 11) + " L" + (cx + 6.5) + " " + cy + " L" + (cx - 6.5) + " " + cy + " Z", fill: "var(--warning)", stroke: "var(--sheet)", "stroke-width": 2 });
+            tri.appendChild(svg("title", {}, mark.text));
+            plot.appendChild(tri);
+          });
+        }
+      }
+    });
+    var axisY = height - 8;
+    [-span, -span * 0.75, -span * 0.5, -span * 0.25, 0].forEach(function (t) {
+      plot.appendChild(svg("text", { x: x(t), y: axisY, "text-anchor": t === 0 ? "end" : t === -span ? "start" : "middle" }, t === 0 ? "now" : Math.round(-t) + " s ago"));
+    });
+    panel.marks.forEach(function (mark) {
+      if (mark.kind !== "stale") { return; }
+      var at = x(mark.t);
+      plot.appendChild(svg("rect", { x: at - 1.5, y: top - 6, width: 3, height: height - top - 16, fill: "var(--critical)" }));
+      plot.appendChild(svg("text", { x: at + 5, y: height - 26, "class": "title" }, "stale: " + mark.text));
+    });
+    plot.appendChild(svg("line", { id: "cross", x1: 0, x2: 0, y1: top - 6, y2: height - 22, "class": "cross", visibility: "hidden" }));
+    plot._x = x; plot._inner = inner; plot._left = left;
+    function key(kind, text) { var item = el("span"); item.appendChild(kind); item.appendChild(document.createTextNode(text)); keys.appendChild(item); }
+    var filled = svg("svg", { viewBox: "0 0 12 12", "aria-hidden": "true" }); filled.appendChild(svg("circle", { cx: 6, cy: 6, r: 4.5, fill: COLORS.score }));
+    var hollow = svg("svg", { viewBox: "0 0 12 12", "aria-hidden": "true" }); hollow.appendChild(svg("circle", { cx: 6, cy: 6, r: 3.6, fill: "none", stroke: COLORS.score, "stroke-width": 1.8 }));
+    var diamond = svg("svg", { viewBox: "0 0 12 12", "aria-hidden": "true" }); diamond.appendChild(svg("path", { d: "M6 0.5 L11 6 L6 11.5 L1 6 Z", fill: "var(--ink)" }));
+    key(filled, "decided present"); key(hollow, "decided absent"); key(diamond, "the decision changed: the score crossed its threshold");
+    key(shape("warning"), "a visit ended with jobs beyond the allowance or with lost records");
+    if (hoverT !== null) { hover(hoverT); }
+    if ($("timeline-table").open) { renderTimelineTable(panel); }
+  }
+  function renderTimelineTable(panel) {
+    var box = clear($("timeline-rows")), table = el("table"), head = el("tr");
+    ["Record", "Seconds ago", "Score (logit)", "Decision", "PUSCH service, median (us)", "Estimates dropped", "Marks"].forEach(function (name) { head.appendChild(el("th", null, name)); });
+    table.appendChild(head);
+    for (var i = panel.t.length - 1; i >= 0 && i >= panel.t.length - 40; i--) {
+      var line = el("tr"), seq = panel.seq[i];
+      var said = panel.marks.filter(function (mark) { return mark.seq === seq; }).map(function (mark) { return mark.kind + ": " + mark.text; }).join("; ");
+      [String(seq), (-panel.t[i]).toFixed(1), finite(panel.score[i]) ? panel.score[i].toFixed(3) : "none", panel.present[i] === null ? "none" : panel.present[i] ? "present" : "absent",
+        finite(panel.service[i]) ? panel.service[i].toFixed(1) : "none", finite(panel.drops[i]) ? String(panel.drops[i]) : "none", said].forEach(function (text, column) {
+        line.appendChild(el("td", column < 6 && column !== 3 ? "num" : null, text));
+      });
+      table.appendChild(line);
+    }
+    box.appendChild(table);
+  }
+  function hover(t) {
+    var panel = latest && latest.panels && latest.panels.timeline, plot = $("plot-svg"), tip = $("tip"), cross = document.getElementById("cross");
+    if (!panel || !panel.t.length || t === null || !cross) { tip.style.display = "none"; return; }
+    var best = 0;
+    panel.t.forEach(function (value, i) { if (Math.abs(value - t) < Math.abs(panel.t[best] - t)) { best = i; } });
+    var at = plot._x(panel.t[best]);
+    cross.setAttribute("x1", at); cross.setAttribute("x2", at); cross.setAttribute("visibility", "visible");
+    clear(tip);
+    tip.appendChild(el("div", "held", "Record " + panel.seq[best] + ", " + (-panel.t[best]).toFixed(1) + " s ago"));
+    [["score", finite(panel.score[best]) ? panel.score[best].toFixed(3) + (panel.present[best] ? ", present" : ", absent") : "no decision in this window", "presence score"],
+      ["service", finite(panel.service[best]) ? panel.service[best].toFixed(1) + " us" : "none", "PUSCH service, median of the newest visit"],
+      ["drops", finite(panel.drops[best]) ? String(panel.drops[best]) : "none", "estimates dropped in the newest visit"]].forEach(function (item) {
+      var line = el("div");
+      var k = el("span", "k"); k.style.background = COLORS[item[0]]; line.appendChild(k);
+      line.appendChild(el("b", null, item[1])); line.appendChild(document.createTextNode(" " + item[2]));
+      tip.appendChild(line);
+    });
+    panel.marks.forEach(function (mark) { if (mark.seq === panel.seq[best]) { tip.appendChild(el("div", "held", mark.kind + ": " + mark.text)); } });
+    tip.style.display = "block";
+    var boxWidth = $("plot").clientWidth;
+    tip.style.left = Math.min(Math.max(at + 12, 0), boxWidth - tip.offsetWidth - 4) + "px";
+    tip.style.top = "8px";
+  }
+  $("plot").addEventListener("pointermove", function (event) {
+    var plot = $("plot-svg"), panel = latest && latest.panels && latest.panels.timeline;
+    if (!panel || !plot._x) { return; }
+    var rect = plot.getBoundingClientRect();
+    var fraction = (event.clientX - rect.left - plot._left) / plot._inner;
+    hoverT = Math.min(0, Math.max(-panel.span_s, fraction * panel.span_s - panel.span_s));
+    hover(hoverT);
+  });
+  $("plot").addEventListener("pointerleave", function () {
+    hoverT = null; $("tip").style.display = "none";
+    var cross = document.getElementById("cross"); if (cross) { cross.setAttribute("visibility", "hidden"); }
+  });
+  $("timeline-table").addEventListener("toggle", function () { if (latest && latest.panels) { renderTimelineTable(latest.panels.timeline); } });
+
+  // ---- one frame on the screen
+  function render(frame) {
+    if (!frame) { return; }
+    latest = frame;
+    renderRail(frame); renderNow(frame); renderVerdicts(frame); renderTiles(frame); renderWindow(frame); renderPath(frame);
+    renderPanels(frame); renderTimeline(frame);
+    $("totals").textContent = frame.feed && frame.feed.totals ? frame.feed.totals.text + "." : "";
+    document.title = frame.header.title + (frame.seq === null ? "" : " - record " + frame.seq);
+  }
+  window.addEventListener("resize", function () { if (latest) { renderWindow(latest); renderTimeline(latest); } });
+
+  // ---- where frames come from
+  function link(text, lost) { var node = $("link"); node.textContent = text; node.className = "link" + (lost ? " lost" : ""); }
+  // The one request of the page is for the events. It says where the viewer is, and which event the page holds, so
+  // that a server of the same stream sends what is behind it and one whose stream ended sends nothing.
+  function connect() {
+    if (retry) { clearTimeout(retry); retry = null; }
+    var query = [];
+    if (viewer === "remote" || viewer === "local") { query.push("viewer=" + viewer); }
+    if (lastId) { query.push("after=" + encodeURIComponent(lastId)); }
+    var url = "events" + (query.length ? "?" + query.join("&") : "");
+    source = new EventSource(url);
+    source.addEventListener("open", function () {
+      if (!ended) { link("Connected to the server of this page" + (viewer ? " as a " + viewer + " viewer" : ""), false); }
+    });
+    source.addEventListener("frame", function (event) {
+      sinceEvent = Date.now();
+      var frame = JSON.parse(event.data);
+      if (event.lastEventId) { lastId = event.lastEventId; }
+      if (ended && !frame.final) { link("Connected to the server of this page" + (viewer ? " as a " + viewer + " viewer" : ""), false); }
+      ended = !!frame.final;
+      render(frame);
+      if (frame.final) {
+        // The last frame of a stream stays on the screen, and the page waits for no further event of that stream.
+        // It asks now and then whether its address serves another one, as the next deployment of a session does.
+        source.close();
+        link("The stream ended: this is its last frame. The page follows the next stream that this address serves", false);
+        retry = setTimeout(connect, 3000);
+      }
+    });
+    source.addEventListener("error", function () {
+      if (!ended) { link("No events from the server of this page: it is gone, or it takes viewers of another kind. The last frame stays on the screen, and the page asks again", true); }
+      if (source.readyState === 2) { retry = setTimeout(connect, 3000); }
+    });
+  }
+  if (window.FRAME) {
+    render(window.FRAME);
+    link("A page of one record, " + (window.FRAME.seq === null ? "none" : window.FRAME.seq) + ": it is connected to nothing", false);
+  } else if (window.EventSource) {
+    link("Connecting", false);
+    connect();
+  } else {
+    link("This browser has no EventSource: the page cannot follow a stream", true);
+  }
+})();
+</script>
+</body>
+</html>

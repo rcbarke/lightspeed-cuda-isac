@@ -38,7 +38,7 @@ the replayed stream and the scorecard of Sprint 4.2. Seven cases, each graded on
 The output directory must be new. The exit status is 0 only when every check of every case
 passed. The stream is derived: no latency and no detection rate is graded from it. What the gate
 grades is that the stream counts what the scorecard counts and that the feed of a deployment has
-no fault. The page that reads the stream is Sprint 4.5.
+no fault. The page that reads the stream is built with Sprint 4.5 and graded by its gate.
 """
 
 import argparse
@@ -78,9 +78,10 @@ EXPECT_FIELDS = {"min_loops_after_warmup", "min_wraps", "cadence_hz"}
 ARMS = {"feed_on": ("--kpi", "on", "--live", "on"), "feed_off": ("--kpi", "off", "--live", "on"),
         "live_off": ("--kpi", "off", "--live", "off")}
 SAMPLERS_ON_HARDWARE = ("gpu", "mps", "cpu", "memory")
-OPEN = ("the page attached to a deployment: Sprint 4.5 builds it on this stream",
+OPEN = ("the page attached to a deployment: Sprint 4.5 built it on this stream, and the gate of that sprint attaches "
+        "it",
         "the maps of a record (estimate magnitude, location map, delay-Doppler map) and the parity of the two "
-        "estimates: the stream carries none, and Sprint 4.5 decides what the page draws",
+        "estimates: the stream carries none, and the page of Sprint 4.5 draws none",
         "calibrated settings of the feed: Sprint 4.6 calibrates feed_max_age_s and the bounds of a deployment on this "
         "deployment",
         "a feed of the radio side inside a visit: it needs a writer beside the paced loop and belongs to the "
@@ -1015,7 +1016,7 @@ def run_records(setup, grader, measured):
                    "of_this_gate": parity.get("of_this_gate"), "with_live_stream": parity.get("with_live_stream"),
                    "deployments": parity.get("deployments")},
         "replay": measured.get("replay"), "inventory": measured.get("inventory"), "impact": measured.get("impact"),
-        "not_built": {"page": "S4.5 live_gui"}, "open": list(OPEN), "closes_ticket": True,
+        "not_built": {}, "open": list(OPEN), "closes_ticket": True,
         "load": {"scripted": True, "core_network": "none: no UE, no 5GC and no PRACH procedure is attached"}}
     write_json(setup.out / RECORD_FILE, record)
     whole = set(streams) == {"test", "continuous"} and parity.get("equal") is True and (setup.out / PARITY_FILE).is_file()
@@ -1114,7 +1115,7 @@ def main(argv=None):
              "exit_statuses": setup.statuses, "loops": setup.loops,
              "feed_status": None if setup.settings is None else setup.settings["status"],
              "graded_latency": "none: the stream is derived, and no latency and no detection rate is graded from it",
-             "not_built": {"page": "S4.5 live_gui"}, "open": list(OPEN), "results": grader.results}
+             "not_built": {}, "open": list(OPEN), "results": grader.results}
     write_json(out / "grade.json", grade)
     write_json(out / "comparison.json", measured)
     (out / "grade.txt").write_text("\n".join(grader.lines) + "\n", encoding="ascii")

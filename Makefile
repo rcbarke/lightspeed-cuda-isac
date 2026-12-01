@@ -1,5 +1,5 @@
 PYTHON ?= python3
-.PHONY: help env pins hydrate test smoke check env-full accept-s0 accept-s1 accept-s1.1 accept-s1.2 accept-s2 accept-s2.1 accept-s2.2 accept-s2.3 accept-s2.4 accept-s3.1 accept-s3.2 accept-s3.3 accept-s3.4 accept-s3.5 accept-s3.6 accept-s4.1 accept-s4.2 accept-s4.3 accept-s4.4 accept-s5.2 demo demo-test demo-show demo-kpi mps-start mps-status mps-stop native-deps native-build native-build-o3 adapter-build adapter-build-o3 core-env core-env-tensorrt core-probe core-build core-build-host episode-pair episode-set paper-baseline spark-baseline
+.PHONY: help env pins hydrate test smoke check env-full accept-s0 accept-s1 accept-s1.1 accept-s1.2 accept-s2 accept-s2.1 accept-s2.2 accept-s2.3 accept-s2.4 accept-s3.1 accept-s3.2 accept-s3.3 accept-s3.4 accept-s3.5 accept-s3.6 accept-s4.1 accept-s4.2 accept-s4.3 accept-s4.4 accept-s4.5 accept-s5.2 demo demo-test demo-page demo-show demo-kpi gui gui-replay gui-fixture gui-screens mps-start mps-status mps-stop native-deps native-build native-build-o3 adapter-build adapter-build-o3 core-env core-env-tensorrt core-probe core-build core-build-host episode-pair episode-set paper-baseline spark-baseline
 
 help:
 	@echo "make env             Create the local isac virtual environment"
@@ -29,6 +29,12 @@ help:
 	@echo "make accept-s4.2     Reduce the accepted Sprint 4.1 run to the scorecard of the demonstration, offline: join releases, completions, decisions and evaluator-only truth by opportunity, count every launch a second time from its raw files, write demo_scorecard.json, grade and archive (S41_RUN=)"
 	@echo "make accept-s4.3     Deploy the demonstration with scripts/run_demo.py on the scenarios of experiments/demo/profile.json: first the operation test, every scenario once with its verdict, then the operation continuous, loops through the list with the wrap, each visit reduced by the scorecard and counted again, replay both without hardware, grade and archive (S42_RUN=, LOOPS=)"
 	@echo "make accept-s4.4     Deploy the demonstration in both operations beside the aggregator of the KPI stream (python -m ocudu_cuda_isac.telemetry), compare the live stream, the stream derived again in replay and the scorecard of every visit, require a feed without a stale record, show that the aggregator is off the GPU, grade and archive (S43_RUN=, LOOPS=)"
+	@echo "make accept-s4.5     Deploy the demonstration in both operations with the live page attached from a second machine, replay the streams of the accepted Sprint 4.4 run through the page server, regenerate every frame from kpi.jsonl, archive a page of every scenario, of a wrap and of the table of verdicts, measure the arms page off, remote and local, grade and archive. Two browsers are opened by hand when the gate says so (S44_RUN=, LOOPS=, WAIT=seconds, PORT=, LOCAL_BROWSER=command; VIEWERS=stand-in and PNG=off run it without a person or a browser and leave the gate open)"
+	@echo "make demo-page       Deploy the demonstration in the operation continuous with the server of the live page beside it: open http://127.0.0.1:8765/ (DEMO=\"--loops 4 --gui-viewer remote\")"
+	@echo "make gui             Serve the live page of a deployment that runs, by hand (RUN=results/runs/demo-..., GUI=\"--port 8766\")"
+	@echo "make gui-replay      Serve the page on the recorded stream of a finished deployment, without hardware (RUN=results/runs/demo-..., GUI=\"--speed 4 --operation test\")"
+	@echo "make gui-fixture     Serve the page on the smoke outputs of Sprint 0.3, without a deployment"
+	@echo "make gui-screens     Write one page per scenario of a finished deployment, with a picture of each where this host has a browser (RUN=results/runs/demo-..., OUT=DIR)"
 	@echo "make demo            Deploy the demonstration in the operation continuous: loop through the scenarios until Ctrl-C (DEMO=\"--loops 4\", DEMO=\"--scenario concurrent --duration 600\")"
 	@echo "make demo-test       Deploy the demonstration in the operation test: every scenario once, exit status 0 only when each functions (DEMO=\"--scenario concurrent\")"
 	@echo "make demo-show       Report a finished deployment from its files, without hardware (RUN=results/runs/demo-..., SHOW=\"--verify counts\")"
@@ -200,6 +206,21 @@ accept-s4.3:
 accept-s4.4:
 	bash scripts/accept_s4_4.sh $(if $(S43_RUN),--s43-run $(S43_RUN)) $(if $(LOOPS),--loops $(LOOPS))
 
+# Sprint 4.5 gate: the live page of a deployment. The gate verifies the adapter and the sensing
+# core that Sprint 4.1 accepted and builds nothing. It plays the streams of the accepted Sprint 4.4
+# run, the newest or S44_RUN, through the page server without hardware, then deploys the
+# demonstration in the operation test and in the operation continuous with LOOPS loops, each with
+# the page server beside it and a page attached from a second machine, regenerates every frame
+# that the server sent from kpi.jsonl, archives a page of every scenario, of a wrap and of the
+# table of verdicts, and measures short deployments with the page off, remote and local. It asks
+# for a browser at three points and waits WAIT seconds for each. PNG=off archives the pages
+# without pictures. Nothing is graded from the page. There is no rehearsal target:
+# tests/unit/test_live_gui_driver.py rehearses the driver on a host without a GPU.
+accept-s4.5:
+	bash scripts/accept_s4_5.sh $(if $(S44_RUN),--s44-run $(S44_RUN)) $(if $(LOOPS),--loops $(LOOPS)) \
+	    $(if $(PNG),--png $(PNG)) $(if $(WAIT),--viewer-wait $(WAIT)) $(if $(VIEWERS),--viewers $(VIEWERS)) \
+	    $(if $(PORT),--port $(PORT)) $(if $(LOCAL_BROWSER),--local-browser "$(LOCAL_BROWSER)")
+
 # The demonstration outside its gate. Both targets are one runner, one loop and one visit: the
 # operation is the only difference, and continuous is the one a deployment runs when none is
 # named. DEMO passes further arguments, for example DEMO="--loops 4" or DEMO="--scenario
@@ -214,6 +235,29 @@ demo-test:
 
 demo-show:
 	isac/bin/python scripts/show_demo.py $(RUN) $(SHOW)
+
+# The live page. demo-page is the deployment that is shown, with the page server beside it: it
+# prints the address to open, on this host or through an SSH tunnel. The other three serve the page
+# by hand and deploy nothing: gui follows a deployment that runs, gui-replay plays the recorded
+# stream of a finished one and wraps from its last record to its first, and gui-fixture plays the
+# smoke outputs of Sprint 0.3. Each binds to localhost and ends with Ctrl-C. GUI passes further
+# arguments, for example GUI="--speed 4" or GUI="--evaluator on". gui-screens writes the page of
+# every scenario of a finished deployment into the new directory OUT, with a picture of each
+# where this host has a browser.
+demo-page:
+	isac/bin/python scripts/run_demo.py --gui on $(DEMO)
+
+gui:
+	isac/bin/python scripts/serve_gui.py --live $(RUN) $(GUI)
+
+gui-replay:
+	isac/bin/python scripts/serve_gui.py --replay $(RUN) $(GUI)
+
+gui-fixture:
+	isac/bin/python scripts/serve_gui.py --fixture $(GUI)
+
+gui-screens:
+	isac/bin/python scripts/serve_gui.py --replay $(RUN) --screens $(OUT) $(GUI)
 
 # The KPI stream of a deployment, read from its files: it starts no process of a visit and needs
 # no GPU. RUN names the deployment directory. Without KPI the stream that the aggregator wrote is

@@ -186,7 +186,7 @@ class DriverTests(unittest.TestCase):
         self.assertEqual((grade["operations"], grade["exit_statuses"], grade["not_built"]),
                          (["test", "continuous"], {"test": 0, "continuous": 0, "impact/00-feed_on": 0,
                                                    "impact/01-feed_off": 0, "impact/02-live_off": 0},
-                          {"page": "S4.5 live_gui"}))
+                          {}))
         self.assertEqual(tuple(dict.fromkeys(item["case"] for item in grade["results"])), CASES)
         lines = (out / "grade.txt").read_text()
         self.assertEqual(lines.count("PASS  S4.4 "), CHECKS)

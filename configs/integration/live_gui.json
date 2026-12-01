@@ -1,0 +1,39 @@
+{
+  "schema": "integration-config/live_gui/v1",
+  "selector": "live_gui",
+  "profile": "experiments/demo/profile.json",
+  "control": {
+    "kpi_stream": "kpi_stream"
+  },
+  "continuous": {
+    "loops": 4
+  },
+  "viewer": {
+    "port": 8765,
+    "wait_s": 600
+  },
+  "replay": {
+    "speed": 4
+  },
+  "impact": {
+    "scenarios": [
+      "dsp_only",
+      "concurrent"
+    ],
+    "loops": 2,
+    "gap_us": 100,
+    "order": [
+      "page_off",
+      "page_remote",
+      "page_local",
+      "page_local",
+      "page_remote",
+      "page_off"
+    ]
+  },
+  "expect": {
+    "min_loops_after_warmup": 3,
+    "min_wraps": 2,
+    "display_hz_max": 10
+  }
+}

@@ -37,6 +37,14 @@ CUDA_VISIBLE_DEVICES empty, and reads the files of a visit: no process of a visi
 --kpi off starts none. The check of a visit then derives the counts of the stream in this
 process, as a replay derives them, and says so.
 
+With --gui on a deployment starts a second process of that kind, before anything else: the
+server of the live page, python -m ocudu_cuda_isac.page, which reads kpi.jsonl and no file that a
+process of a visit writes, and sends one frame per record to the browsers that attach to it. It
+binds to localhost, runs on the tool CPUs with CUDA_VISIBLE_DEVICES empty and writes no file:
+gui.log holds what it prints. --gui-viewer says which viewers it takes, remote or local, and
+--gui-wait makes the deployment wait for one before its first visit. What attached, and from
+where, is in the manifest of the deployment under bench.page.
+
 Everything that does not depend on the loop is prepared once, before the first visit, by the
 first four cases of the Sprint 4.1 gate: the builds against their receipts, the accepted Sprint
 3.6 run with its engine and the Sprint 3.5 run with its artifact and its entries, the MPS control
@@ -50,7 +58,8 @@ transition, and every visit states its share.
 
 The deployment directory must be new. It holds deployment.json (what was frozen before the first
 visit), prepare.txt, plans/, evaluation/, loops/<loop>/<scenario>/ per visit, visits.jsonl and
-loops.jsonl as they ended, kpi.jsonl with kpi.log, manifest.json and report.txt. Nothing is graded
+loops.jsonl as they ended, kpi.jsonl with kpi.log, gui.log of a page server, manifest.json and
+report.txt. Nothing is graded
 under proposed service levels, and no held-out episode is read. scripts/show_demo.py reports a
 deployment and replays it.
 """
@@ -76,6 +85,7 @@ import run_m1  # noqa: E402
 from ocudu_cuda_isac.evaluation import demo  # noqa: E402
 from ocudu_cuda_isac.evaluation import deployment as dep  # noqa: E402
 from ocudu_cuda_isac.evaluation.deployment import DeploymentError  # noqa: E402
+from ocudu_cuda_isac.page import server as page_server  # noqa: E402
 from ocudu_cuda_isac.telemetry import aggregator as stream_aggregator  # noqa: E402
 from ocudu_cuda_isac.telemetry import kpi  # noqa: E402
 from ocudu_cuda_isac.telemetry import visit as stream_visit  # noqa: E402
@@ -93,6 +103,11 @@ KNOWN_MODELS = ("cusense_cnn",)
 TELEMETRY = ROOT / "src" / "ocudu_cuda_isac" / "telemetry"
 # How long the runner waits for the aggregator to write its last record once the manifest exists.
 FEED_END_S = 30.0
+PAGE = ROOT / "src" / "ocudu_cuda_isac" / "page"
+# How long the runner waits for the page server to listen, for it to send the last frame of a deployment, and
+# how long no viewer of another kind may have knocked before a deployment that waits for a viewer starts.
+PAGE_START_S, PAGE_END_S, PAGE_QUIET_S = 15.0, 10.0, 8.0
+PAGE_VIEWERS = ("any", "remote", "local")
 _LOADED = {}
 
 
@@ -235,8 +250,14 @@ class Bench:
     """What a deployment asks of this host: the preparation, one visit, and the release of the MPS daemon."""
 
     def __init__(self, profile_path=PROFILE, s36_run=None, s35_run=None, adapter_build=None, core_build=None,
-                 rehearsal=False, live=None, say=print, feed=None):
+                 rehearsal=False, live=None, say=print, feed=None, page=None, page_port=None, page_viewer="any",
+                 page_wait_s=0.0, page_evaluator=None, page_quiet_s=None):
         self.profile_path, self.rehearsal, self.say = Path(profile_path), rehearsal, say
+        # The live page: whether its server runs beside the visits, where it listens, which viewers it takes and
+        # how long a deployment waits for one, its settings, its process and what the runner knows of it.
+        self.page, self.page_port, self.page_viewer, self.page_wait_s = page, page_port, page_viewer, page_wait_s
+        self.page_evaluator, self.page_settings, self.page_process, self.page_facts = page_evaluator, None, None, None
+        self.page_quiet_s = PAGE_QUIET_S if page_quiet_s is None else page_quiet_s
         # The KPI stream: whether an aggregator runs beside the visits, its settings, its process and what the
         # runner has read of its stream so far.
         self.feed, self.feed_settings, self.aggregator, self.feed_facts = feed, None, None, None
@@ -267,6 +288,17 @@ class Bench:
             raise DeploymentError(str(error)) from None
         if self.feed is None:
             self.feed = self.feed_settings["aggregator"]
+        try:
+            self.page_settings = page_server.settings_of(self.profile)
+        except kpi.KpiError as error:
+            raise DeploymentError(str(error)) from None
+        if self.page is None:
+            self.page = self.page_settings["start"]
+        if self.page and not self.feed:
+            raise DeploymentError("--gui on needs the KPI stream of the deployment: the page reads kpi.jsonl, which the "
+                                  "aggregator writes, and --kpi off starts none")
+        if self.page_viewer not in PAGE_VIEWERS:
+            raise DeploymentError("--gui-viewer is one of: " + ", ".join(PAGE_VIEWERS))
         try:
             self.launch_config = self.gate.load_config(ROOT / self.bounds["launch_config"])
             self.levels = driver("reduction").load_config(ROOT / self.bounds["levels_config"])["service_levels"]
@@ -310,6 +342,8 @@ class Bench:
     def prepare(self, directory):
         gate, grader = self.gate, Lines(self.say)
         directory = Path(directory)
+        # The page server starts first, so that a viewer can attach while the deployment is prepared.
+        self._start_page(directory)
         setup = self.setup = gate.Setup(self.launch_config, directory, self.adapter, self.core, self.rehearsal)
         cases = (("build", lambda: gate.run_build(setup, grader)),
                  ("control", lambda: gate.run_control(setup, grader, self.s36_run and Path(self.s36_run).resolve(),
@@ -342,6 +376,7 @@ class Bench:
         artifact, engine = setup.artifact, None
         if setup.engine_dir is not None:
             engine = read_json(Path(setup.engine_dir) / "engine.json")
+        self._await_viewer()
         self._start_feed(directory)
         return {
             "rehearsal": self.rehearsal, "host": platform.node(), "machine": platform.machine(),
@@ -365,13 +400,142 @@ class Bench:
             "schedule": measured.get("schedule"), "episodes": (measured.get("control") or {}).get("episodes"),
             "mps": measured.get("mps"), "evaluation": measured.get("evaluation"),
             "live_decisions": bool(self.live), "axes": self.profile["axes"], "kpi": self.feed_facts,
+            "page": self.page_facts,
             "cold_start_without_lead_in": self.launch_config["pacing"].get("cold_start_without_lead_in"),
             "code": {"runner": digest(__file__), "launcher": digest(ROOT / "scripts" / "run_m1.py"),
                      "launch_gate": digest(DRIVERS["launch"]), "reduction_gate": digest(DRIVERS["reduction"]),
                      "scorecard": digest(ROOT / "src/ocudu_cuda_isac/evaluation/demo.py"), "recount": digest(RECOUNT),
                      "deployment": digest(ROOT / "src/ocudu_cuda_isac/evaluation/deployment.py"),
-                     "stream": {path.name: digest(path) for path in sorted(TELEMETRY.glob("*.py"))}},
+                     "stream": {path.name: digest(path) for path in sorted(TELEMETRY.glob("*.py"))},
+                     "page": dict({path.name: digest(path) for path in sorted(PAGE.glob("*.py"))},
+                                  **{"index.html": digest(page_server.PAGE_FILE)})},
             "lines": grader.lines}
+
+    # ---- the live page of the deployment
+    def _start_page(self, directory):
+        """Start the server of the live page, once, before anything of the deployment. It waits for kpi.jsonl."""
+        settings, cpus = self.page_settings, self.launch_config["cpus"]
+        evaluator = settings["evaluator_overlay"] if self.page_evaluator is None else bool(self.page_evaluator)
+        self.page_facts = {"settings": settings, "server": bool(self.page), "viewer": self.page_viewer,
+                           "wait_s": self.page_wait_s, "evaluator_overlay": evaluator, "cpus": cpus["tools"],
+                           "reads": kpi.STREAM_FILE, "process": None, "waited": None}
+        if not self.page:
+            return
+        port = settings["port"] if self.page_port is None else self.page_port
+        # The server is a process of its own, off the GPU and on the CPUs of the tools. The package of the page
+        # starts it: the runner starts no process by itself.
+        with open(Path(directory) / page_server.LOG_FILE, "wb") as log:
+            self.page_process, command, given = page_server.start_beside(
+                directory, cpus["tools"], os.getpid(), log, port, settings["bind"], evaluator, self.page_viewer)
+        deadline, said = time.monotonic() + PAGE_START_S, []
+        while not said:
+            said = page_server.said_of(Path(directory) / page_server.LOG_FILE, "listening")
+            if said:
+                break
+            if self.page_process.poll() is not None or time.monotonic() > deadline:
+                status = self.page_process.poll()
+                self.finish_page(0.5)
+                raise DeploymentError(f"the page server did not start on {settings['bind']}:{port} (status {status}): "
+                                      f"see {page_server.LOG_FILE} of the deployment. Another server may hold the port")
+            time.sleep(0.05)
+        self.page_port = said[0]["port"]
+        where = "" if self.page_viewer == "any" else f"?viewer={self.page_viewer}"
+        self.page_facts["process"] = {
+            "pid": self.page_process.pid, "command": command, "log": page_server.LOG_FILE,
+            "env": {"CUDA_VISIBLE_DEVICES": given["CUDA_VISIBLE_DEVICES"]}, "bind": said[0]["bind"],
+            "port": self.page_port, "loopback": said[0]["loopback"], "started_ns": time.monotonic_ns(),
+            "url": f"http://127.0.0.1:{self.page_port}/{where}",
+            "tunnel": f"ssh -N -L {self.page_port}:127.0.0.1:{self.page_port} {platform.node()}"}
+        self.say(f"page: {self.page_facts['process']['url']} on this host; from a second machine, "
+                 f"{self.page_facts['process']['tunnel']} and the same address there")
+
+    def _await_viewer(self):
+        """Wait for a viewer of the kind this deployment takes, when it was told to. Raises DeploymentError."""
+        if self.page_process is None or not self.page_wait_s:
+            return
+        wanted, began = self.page_viewer, time.monotonic()
+        self.say(f"page: waiting up to {self.page_wait_s:g} s for a page to attach"
+                 + ("" if wanted == "any" else f" that says it is {wanted}, and for every other page to be closed")
+                 + f": open {self.page_facts['process']['url']}")
+        told = None
+        while True:
+            status = page_server.status_of(self.page_port)
+            attached = [item for item in status.get("attachments") or [] if item["state"] == "attached"
+                        and wanted in ("any", item["declared"])]
+            # A page of another kind that is still open asks again every few seconds and is refused. The server
+            # has to have listened for the quiet time, and no such page may have been refused within it. A page
+            # on a second machine that asks a server which takes local pages draws nothing here: it is counted
+            # and holds nothing up.
+            knocked = [at for kind, at in (status.get("last_refused_ns") or {}).items()
+                       if not (wanted == "local" and kind == "remote")]
+            listened = (status.get("process") or {}).get("wall_s") or 0.0
+            quiet = wanted == "any" or (listened >= self.page_quiet_s and all(
+                (status["now_ns"] - at) / 1e9 >= self.page_quiet_s for at in knocked))
+            if attached and quiet:
+                waited = time.monotonic() - began
+                self.page_facts["waited"] = {"s": waited, "attached": len(attached), "refused": status.get("refused")}
+                self.say(f"page: {len(attached)} viewer(s) attached after {waited:.1f} s: "
+                         + ", ".join(f"{item['declared']} from {item['peer']}" for item in attached))
+                return
+            if attached and not quiet and told != "close":
+                told = "close"
+                self.say("page: a page of another kind keeps asking for this server: close it, or the arm is not what "
+                         "it says")
+            if time.monotonic() - began > self.page_wait_s or self.page_process.poll() is not None:
+                problem = status.get("problem") or (
+                    "a page of another kind kept asking for the server" if attached else "no such page attached")
+                # Nothing is deployed, so nothing of this deployment is left behind: neither the page server nor
+                # an MPS daemon that its preparation started.
+                self.finish_page(0.5)
+                self._stop_mps()
+                raise DeploymentError(f"the deployment was told to wait for a viewer, and after {self.page_wait_s:g} s "
+                                      f"{problem}: nothing was deployed")
+            time.sleep(0.25)
+
+    def page_record(self):
+        """What the manifest of a deployment says of its page: whether one was attached, and from where."""
+        if self.page_process is None:
+            return {"server": False, "attached": False, "viewers": [], "viewer": "none",
+                    "said": "no page server ran beside this deployment"}
+        status = page_server.status_of(self.page_port)
+        if "problem" in status:
+            return {"server": True, "attached": None, "viewers": [], "viewer": "unknown", "problem": status["problem"]}
+        seen = status.get("attachments") or []
+        viewers = sorted({item["declared"] for item in seen})
+        return {"server": True, "pid": status["pid"], "bind": status["bind"], "port": status["port"],
+                "loopback": status["loopback"], "attached": bool(seen), "viewers": viewers,
+                "viewer": "+".join(viewers) or "none", "expect": status["expect"], "refused": status["refused"],
+                "attachments": seen, "frames": status["frames"], "records": status["records"],
+                "dropped": status["dropped"], "evaluator": status["evaluator"], "files_read": status["files_read"],
+                "files_written": status["files_written"], "process": status["process"],
+                "said": f"{len(seen)} page(s) attached to the server of this deployment"
+                        + ("" if not seen else ", from " + " and ".join(viewers))}
+
+    def finish_page(self, timeout_s=PAGE_END_S):
+        """Let the page server send the last frame of the deployment, then end it. Returns what became of it."""
+        if self.page_process is None:
+            return None
+        deadline, last = time.monotonic() + timeout_s, None
+        while self.page_process.poll() is None and time.monotonic() < deadline:
+            last = page_server.status_of(self.page_port)
+            if last.get("ended") or "problem" in last:
+                break
+            time.sleep(0.1)
+        by = "itself"
+        if self.page_process.poll() is None:
+            by = "the runner"
+            self.page_process.terminate()
+            try:
+                self.page_process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                self.page_process.kill()
+                self.page_process.wait()
+        made = {"pid": self.page_process.pid, "status": self.page_process.returncode, "ended_by": by,
+                "sent_the_last_frame": bool((last or {}).get("ended")),
+                "attached": None if last is None or "problem" in last else last.get("attached"),
+                "viewers": None if last is None or "problem" in last else last.get("declared")}
+        self.page_process = None
+        return made
 
     # ---- the KPI stream of the deployment
     def _start_feed(self, directory):
@@ -704,11 +868,19 @@ class Bench:
         """End the MPS control daemon when this deployment started it. One that answered before is left as it was."""
         made = {"mps": self.mps_state, "mps_stopped": None,
                 "kpi": None if self.aggregator is None else {"pid": self.aggregator.pid,
-                                                             "alive": self.aggregator.poll() is None}}
+                                                             "alive": self.aggregator.poll() is None},
+                "page": self.page_record()}
+        stopped, text = self._stop_mps()
+        if text is not None:
+            made.update(mps_stopped=stopped, mps_said=text)
+        return made
+
+    def _stop_mps(self):
+        """End the MPS daemon that this deployment started: (stopped, what it said), or (None, None) for one it did not."""
         if self.mps_state == "started" and self.setup is not None and self.setup.mps is not None:
             stopped, text = self.setup.mps.stop()
-            made.update(mps_stopped=stopped, mps_said=text[:200])
-        return made
+            return stopped, text[:200]
+        return None, None
 
 
 def launch_check(entry, launch, rehearsal):
@@ -795,6 +967,19 @@ def build_parser():
     parser.add_argument("--kpi", choices=("on", "off"),
                         help="start the aggregator of the KPI stream beside the visits (default: aggregator of "
                              "kpi_stream in the profile)")
+    parser.add_argument("--gui", choices=("on", "off"),
+                        help="start the server of the live page beside the visits (default: start of kpi_page.server "
+                             "in the profile)")
+    parser.add_argument("--gui-port", type=int, help="port of the page server (default: the profile; 0 takes a free one)")
+    parser.add_argument("--gui-viewer", choices=PAGE_VIEWERS, default="any",
+                        help="take only pages that say where they are, with ?viewer=remote or ?viewer=local")
+    parser.add_argument("--gui-wait", type=float, default=0.0, metavar="SECONDS",
+                        help="before the first visit, wait this long for such a page to attach, and deploy nothing "
+                             "without one")
+    parser.add_argument("--gui-quiet", type=float, metavar="SECONDS",
+                        help=f"with --gui-wait: how long no page of another kind may have asked (default {PAGE_QUIET_S:g})")
+    parser.add_argument("--gui-evaluator", choices=("on", "off"),
+                        help="send the evaluator overlay to the page (default: the profile)")
     parser.add_argument("--s36-run", type=Path, help="run directory of the accepted Sprint 3.6 gate (default: the newest)")
     parser.add_argument("--s35-run", type=Path, help="run directory of the accepted Sprint 3.5 gate (default: the one "
                                                      "the Sprint 3.6 run names)")
@@ -818,7 +1003,10 @@ def main(argv=None, bench=None):
     try:
         bench = bench or Bench(args.profile, args.s36_run, args.s35_run, args.adapter_build, args.core_build,
                                args.rehearsal, None if args.live is None else args.live == "on", say,
-                               None if args.kpi is None else args.kpi == "on").load()
+                               None if args.kpi is None else args.kpi == "on",
+                               None if args.gui is None else args.gui == "on", args.gui_port, args.gui_viewer,
+                               args.gui_wait, None if args.gui_evaluator is None else args.gui_evaluator == "on",
+                               args.gui_quiet).load()
         deployment = dep.Deployment(
             out.resolve(), args.operation or bench.operation, bench.scenarios, bench.bounds, bench, time.monotonic_ns,
             levels_status=bench.levels["status"], gates=bench.gates, selected=args.scenario, loops=args.loops,
@@ -850,6 +1038,9 @@ def main(argv=None, bench=None):
         finish = getattr(bench, "finish_feed", None)
         ended = finish() if finish is not None and out.exists() and (out / dep.MANIFEST_FILE).is_file() else \
             finish(0.5) if finish is not None else None
+        # The page server sends the last frame of the stream, which the aggregator has just written, and is ended.
+        finish = getattr(bench, "finish_page", None)
+        shown = None if finish is None else finish() if ended is not None else finish(0.5)
         for number, handler in previous.items():
             signal.signal(number, handler)
         if affinity is not None:
@@ -861,6 +1052,12 @@ def main(argv=None, bench=None):
     if ended is not None:
         say(f"KPI stream: {out.resolve() / kpi.STREAM_FILE}; its aggregator ended by {ended['ended_by']} with status "
             f"{ended['status']} (python -m ocudu_cuda_isac.telemetry --run-dir {out} --verify)")
+    if shown is not None:
+        page = (manifest.get("bench") or {}).get("page") or {}
+        say(f"page: its server ended by {shown['ended_by']} with status {shown['status']}, "
+            + ("after it sent the last frame of the stream" if shown["sent_the_last_frame"] else
+               "before it sent the last frame of the stream")
+            + f"; {page.get('said', 'the manifest holds no record of it')} (python scripts/serve_gui.py --replay {out})")
     say(f"evidence: {out.resolve()} (python scripts/show_demo.py {out})")
     return manifest["exit_status"]
 

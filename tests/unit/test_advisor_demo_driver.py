@@ -163,7 +163,7 @@ class DriverTests(unittest.TestCase):
                          ("pass", 8, 8, CHECKS, 0, True, "proposed", 3, False))
         self.assertTrue(grade["hardware_gate"].startswith("open: a rehearsal runs no receiver"))
         self.assertEqual((grade["operations"], grade["exit_statuses"]), (["test", "continuous"], {"test": 0, "continuous": 0}))
-        self.assertEqual(grade["not_built"], {"page": "S4.5 live_gui"})
+        self.assertEqual(grade["not_built"], {})
         self.assertEqual(tuple(dict.fromkeys(item["case"] for item in grade["results"])), CASES)
         lines = (out / "grade.txt").read_text()
         self.assertEqual(lines.count("PASS  S4.3 "), CHECKS)
@@ -210,7 +210,8 @@ class DriverTests(unittest.TestCase):
                 "its live file keeps the 1 to 1 decisions it had published",
                 "advisor_demo.json holds both deployments with their visits"):
             self.assertIn(text, lines, text)
-        self.assertEqual(lines.count("NOTE  S4.3 continuous not built: the page attached to a deployment (Sprint 4.5)"), 1)
+        self.assertEqual(lines.count("NOTE  S4.3 continuous not attached by this gate: the page of a deployment is built "
+                                     "since Sprint 4.5, and the gate of that sprint attaches it from a second machine"), 1)
         self.assertIn("is graded by the gate of Sprint 4.4, on the KPI stream of a deployment, and not by this one", lines)
         # ---- The pass came first, and the loops ran only behind it.
         once, loop = out / "test", out / "continuous"

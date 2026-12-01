@@ -187,6 +187,7 @@ The graded loops keep every raw record. Of a loop that lies `raw_loops` complete
 | `loops/<loop>/<scenario>/` | One directory per visit |
 | `visits.jsonl`, `loops.jsonl` | One line per visit and per loop, appended as each ended |
 | `kpi.jsonl`, `kpi.log` | Since Sprint 4.4: the KPI stream that the aggregator of the deployment writes, one `kpi/v1` record per half second, and what that process printed. `--kpi off` leaves both out. [The stream](KPI_STREAM.md) |
+| `gui.log` | Since Sprint 4.5, with `--gui on`: what the page server of the deployment printed, one JSON line for its start, for every viewer that attached, was refused or went away, and for its end. The server writes no file itself. `bench.page` of the manifest records whether a page was attached and where its viewer said it is. [The page](LIVE_GUI.md) |
 | `manifest.json` | `demo-deployment-manifest/v1`: how it ended and why, the exit status with its rule, the loops with the graded ones and their span, every visit with its directory and its verdict, the table of scenarios, the transitions with the wraps apart, the durations, the retention with its removals, `not_built`, `open` and `"closes_ticket": false` |
 | `report.txt` | The terminal report, as `show_demo.py` prints it |
 
@@ -325,6 +326,6 @@ Where the card left a choice, the build took one, and the delivery named each as
 - The accepted run replays validation entries under proposed levels: no figure of it is a verdict, and no held-out episode was read.
 - A pass has no warm-up loop. The first concurrent visit of a session skipped releases once in the three sessions of 2026-11-30, and the verdict of a scenario does not ask for timeliness.
 - A build receipt binds every file of its tree. An edit of a README under `native/ocudu_adapter`, `native/obs_ring` or `native/sense_core` invalidates the build: the closing documents of Sprint 4.1 did that to the adapter, and the first deployment of this sprint refused to start until `make adapter-build-o3` had rebuilt it, to the same bytes.
-- The page (S4.5) and calibrated levels and bounds (S4.6) are open, and so is the graded showing on the held-out episodes, which closes the ticket. The KPI check and the feed are built with S4.4 and wait for their gate, `make accept-s4.4`.
+- Calibrated levels and bounds (S4.6) are open, and so is the graded showing on the held-out episodes, which closes the ticket. The KPI check and the feed are built and accepted with S4.4. The page is built with S4.5 and waits for its gate, `make accept-s4.5`: a deployment starts its page server with `--gui on`, and this gate does not attach it.
 - The loop interleaves the arms in time and does not randomize their position. The manifest names the scenario that precedes every visit (`transition.from`).
 - The delay-Doppler head runs on the reference runtime, and the native latency of the showing is that of the cuSense-like branch.

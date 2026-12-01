@@ -4,7 +4,7 @@ The contract of Sprint 4.4 (`kpi_stream`): the record `kpi/v1`, the aggregator p
 
 **Status.** Accepted on the DGX Spark `spark-ecf8` on 2026-11-30 (UTC): `make accept-s4.4` passed at commit `e8facf3`, run `s44-spark-ecf8-20261130T192532Z`, with 33 gate lines passed, one note and none failed, 7 of 7 cases and 18 of 18 checks, hardware gate closed and 890 unit tests: [accepted on the Spark](#accepted-on-the-spark). The gate grades that the stream counts what the scorecard counts and that the feed has no fault. What the accepted records say beyond that is recorded and not graded: [where the time of a window goes](#where-the-time-of-a-window-goes), and [gaps of the consumer beside the aggregator](#consumer-gaps-beside-the-aggregator), which S4.6 has to explain. A first run of the gate failed in the unit suite on a fault of the unit gate of this sprint: [first run on the Spark](#first-run-on-the-spark). The choices of the build that go beyond the card are final with this acceptance: [choices](#choices-to-confirm).
 
-**What this build is.** The stream is derived. The raw records of a visit stay the evidence, the scorecard of Sprint 4.2 stays the reduction that a gate grades from, and no latency and no detection rate is graded from the stream. What the gate of this sprint grades is that the stream counts what the scorecard counts, visit by visit, and that the feed of a deployment has no fault. The page that reads the stream is Sprint 4.5.
+**What this build is.** The stream is derived. The raw records of a visit stay the evidence, the scorecard of Sprint 4.2 stays the reduction that a gate grades from, and no latency and no detection rate is graded from the stream. What the gate of this sprint grades is that the stream counts what the scorecard counts, visit by visit, and that the feed of a deployment has no fault. The page that reads the stream is built with Sprint 4.5: [the live page of a deployment](LIVE_GUI.md).
 
 ## What the sprint adds
 
@@ -34,7 +34,7 @@ The sprint changes no native source. The adapter and the sensing core are those 
 | 1 | Receiver and sensor of a visit (the two MPS clients), started by `scripts/run_m1.py` | Plans, the ring | The files of a launch under `loops/<loop>/<scenario>/`, and `live/sensor.jsonl` as each decision is published |
 | 2 | Runner, `scripts/run_demo.py` | The files of the launch | `launch.json`, `scorecard.json`, `recount.request.json`, the line of `visits.jsonl` |
 | 3 | Aggregator, `python -m ocudu_cuda_isac.telemetry` | All of the above, and the host samplers | `kpi.jsonl` of the deployment, and nothing else |
-| 4 | Page (Sprint 4.5) | `kpi.jsonl` | The screen |
+| 4 | Page server and page (Sprint 4.5, [contract](LIVE_GUI.md)) | `kpi.jsonl` | The screen |
 
 The receiver and the sensor never write to the aggregator. They append to their own files, so a stalled aggregator cannot slow a radio job. The aggregator finds what a visit wrote through `recount.request.json`, the object that names the raw files of the visit for the second reduction.
 
@@ -110,7 +110,7 @@ One JSON object per line, one line per aggregation window, 0.5 s by default. A r
 
 **Phases.** `starting` until the first visit of the deployment is counted: the radio and sensing values are `null` with that reason. `running` while a launch is in flight. `transition` between the end of a launch and the start of the next. `ended` in the last record, once: it holds the verdict of every scenario, and a reader waits for nothing behind it. A signal and the end of the runner end the stream the same way, with their reason.
 
-**Not in a record.** `maps` of the [KPI contract](KPI.md) is optional and is not built: the stream carries no estimate magnitude, no location map, no delay-Doppler map and no parity of the two estimates. Sprint 4.5 decides what the page draws.
+**Not in a record.** `maps` of the [KPI contract](KPI.md) is optional and is not built: the stream carries no estimate magnitude, no location map, no delay-Doppler map and no parity of the two estimates. The page of Sprint 4.5 draws none of them and says so.
 
 ## In `continuous` the feed always shows measurements
 

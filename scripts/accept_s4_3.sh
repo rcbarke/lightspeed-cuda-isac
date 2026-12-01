@@ -12,8 +12,9 @@
 # adapter and the sensing core against their receipts, and every tool must have the bytes of the
 # accepted Sprint 4.1 run. Latencies, detection counts and the three count gates are recorded and
 # not graded: the service levels and the bounds of a deployment are proposed until Sprint 4.6
-# calibrates them, and no held-out episode is read. The page (Sprint 4.5) is not built: the gate
-# says so and never counts it as passed, and the ticket closes with the graded showing after
+# calibrates them, and no held-out episode is read. The page of a deployment is built since
+# Sprint 4.5 and is attached by the gate of that sprint, not by this one: the gate says so and
+# never counts it as passed, and the ticket closes with the graded showing after
 # Sprint 4.6. The KPI check of a visit is built since Sprint 4.4: it compares the counts that the
 # KPI stream holds of the visit with its scorecard and decides like the other checks, and the
 # feed of a deployment is graded by the gate of that sprint, make accept-s4.4. A deployment

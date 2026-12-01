@@ -41,8 +41,9 @@ those runs. Eight cases, each graded on its own:
 
 The output directory must be new. The exit status is 0 only when every check of every case
 passed. No latency and no detection rate is graded: the service levels are proposed until Sprint
-4.6 calibrates them, and no held-out episode is read. The page (Sprint 4.5) is not built: the
-gate says so and never counts it as passed. The KPI check of a visit is built since Sprint 4.4
+4.6 calibrates them, and no held-out episode is read. The page of a deployment is built since
+Sprint 4.5 and is attached by the gate of that sprint, not by this one: the gate says so and
+never counts it as passed. The KPI check of a visit is built since Sprint 4.4
 and decides like the others; the feed of a deployment is graded by the gate of that sprint.
 """
 
@@ -77,7 +78,7 @@ DRIVER_DIRS = ("demo_scorecard", "mps_pacing", "sense_core", "cusense_frontend",
 # The counts of a scorecard that the offered schedule and the entries fix before a run.
 FIXED = ("radio.releases.offered", "radio.lead_in.decodes")
 FIXED_ENDS = (".scheduled", ".offered_bits", ".windows.eligible", ".target_present.eligible", ".target_absent.eligible")
-OPEN = ("the page attached to a deployment: Sprint 4.5 builds it",
+OPEN = ("the page attached to a deployment: Sprint 4.5 built it, and the gate of that sprint attaches it",
         "calibrated service levels and bounds: Sprint 4.6 calibrates on this deployment",
         "the graded showing on the held-out episodes, which closes the ticket: after Sprint 4.6")
 
@@ -482,8 +483,9 @@ def run_continuous(setup, grader):
                  f"the graded loops span {span} s of {least:g} s, or a visit of a graded loop lost a raw record: "
                  f"{', '.join((pruned + raw)[:3])}")
     tools_check(setup, grader, name, bundle)
-    grader.note(name, "not built: the page attached to a deployment (Sprint 4.5), which is required when this ticket "
-                      "closes. Whether the feed showed measurements at every tick after the first visit is graded by "
+    grader.note(name, "not attached by this gate: the page of a deployment is built since Sprint 4.5, and the gate of "
+                      "that sprint attaches it from a second machine; it is required when this ticket closes. "
+                      "Whether the feed showed measurements at every tick after the first visit is graded by "
                       "the gate of Sprint 4.4, on the KPI stream of a deployment, and not by this one")
     return {"status": status, "loops": loops["complete"], "wraps": loops["wraps"], "visits": len(visits),
             "transitions": {key: moved[key] for key in ("count", "wraps", "largest_ms", "largest_wrap_ms", "bound_ms",
@@ -801,7 +803,7 @@ def main(argv=None):
              "scenarios_sha256": None if setup.scenarios is None else dep.sha256_of(setup.scenarios),
              "graded_latency": "none: the service levels and the bounds of a deployment are proposed until Sprint 4.6 "
                                "calibrates them",
-             "not_built": dict(dep.BUILT_LATER, page="S4.5 live_gui"), "closes_ticket": False, "open": list(OPEN),
+             "not_built": dict(dep.BUILT_LATER), "closes_ticket": False, "open": list(OPEN),
              "results": grader.results}
     write_json(out / "grade.json", grade)
     write_json(out / "comparison.json", measured)

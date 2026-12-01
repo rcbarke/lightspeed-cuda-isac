@@ -137,7 +137,18 @@
       "page_remote",
       "page_local"
     ],
-    "counts_must_equal_scorecard": true
+    "counts_must_equal_scorecard": true,
+    "server": {
+      "schema": "kpi-page/v1",
+      "status": "proposed",
+      "start": false,
+      "bind": "127.0.0.1",
+      "port": 8765,
+      "display_hz_max": 10,
+      "timeline_s": 60,
+      "evaluator_overlay": false,
+      "frame_schema": "gui-frame/v1"
+    }
   },
   "kpi_stream": {
     "schema": "kpi-feed/v1",
