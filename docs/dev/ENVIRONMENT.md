@@ -70,7 +70,7 @@ make hydrate
 python scripts/check_pins.py --worktrees > "$run_dir/sources.txt"
 ```
 
-`make hydrate` also fetches the two reference sources, with their Git LFS objects left as pointer files. The worktree check above covers the three dependencies, which is all that the simulation and native gates need. [Reference sources](../../ext/README.md#reference-sources)
+`make hydrate` also fetches the four reference sources, with their Git LFS objects left as pointer files. The worktree check above covers the three dependencies, which is all that the simulation and native gates need. [Reference sources](../../ext/README.md#reference-sources)
 
 **Install.** The pinned Sionna 2.2.0 package declares Python ≥3.11, torch ≥2.9.1, NumPy ≥2.2.6, SciPy ≥1.15.3, h5py ≥3.15.1, matplotlib ≥3.10.8 and importlib-resources ≥6.5.2. The pinned RT 2.2.0 package requires Mitsuba 3.9.1 and Dr.Jit 1.5.0. Pip resolves the full declared dependency lists. Read each checkout's top-level `pyproject.toml` for the effective constraints. On a GPU host, provision a torch distribution supporting the actual GPU SM, Python ABI, CPU architecture and driver. On a CPU-only host select a CPU torch wheel if desired. Install a compatible locally staged torch wheel with `python -m pip install /path/to/compatible-torch.whl` before the full bootstrap, or use the vendor's pip command for that host. Record the wheel or index and its version. [PyTorch platform selector](https://pytorch.org/get-started/locally/)
 

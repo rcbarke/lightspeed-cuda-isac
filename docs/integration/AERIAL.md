@@ -73,7 +73,7 @@ The adapter in `adapters/aerial_ocudu/` is a dApp whose logic is the native core
 
 ## Pinned reference sources
 
-Both NVIDIA repositories are pinned in `ext/lock.json` as reference sources and fetched as submodules. They are read. Nothing builds or installs them in the `isac` environment, and no gate of the DeepSig-OCUDU ladder depends on them. [Fetch and verify](../../ext/README.md#reference-sources)
+The NVIDIA repositories below are pinned in `ext/lock.json` as reference sources and fetched as submodules. They are read. Nothing builds or installs them in the `isac` environment, and no gate of the DeepSig-OCUDU ladder depends on them. [Fetch and verify](../../ext/README.md#reference-sources)
 
 | In `ext/aerial-cuda-accelerated-ran` (tag 26.2.0) | Content | Used by |
 |---|---|---|
@@ -89,6 +89,17 @@ Both NVIDIA repositories are pinned in `ext/lock.json` as reference sources and 
 | `dapps/docs/data_representation.md` | Element order and type of every shared-memory stream | The `aerial_hest_c64` and `aerial_iq_fp16` layouts of the [observation contract](../interfaces/OBSERVATION.md#payload-layouts) |
 | `dapps/applications/` | Three PRB-power dApps: embedded Python, Triton C API and Triton gRPC | The dApp structure and its license notice. No cuSense dApp, checkpoint or native engine is in this release. |
 | `dapps/applications/*/deps/` | The versions the dApps install, among them TensorRT 10.14.1.48.post1 for CUDA 13 and pybind11 2.13 or later | The starting point for the pins of S3.6. The Spark accepted S3.6 with TensorRT 11.5.0.63 from its system packages, and the pin follows that run |
+
+| In `ext/aerial-isac-sdk` (v1.1.0) | Content | Used by |
+|---|---|---|
+| `src/aerial_isac/pipeline/e3_trace.py`, `gen_srs_trace.py`, `docs/generating-traces.md` | A writer of E3 replay traces and a generator that modulates a closed-form or Sionna RT channel onto the SRS comb. Trace version 0x010200, shared-memory layout 0x010100. SRS I/Q only, one cell and one UE | The counterpart of `scripts/export_e3_trace.py` in the S11.2 rehearsal, which writes the PUSCH metric and channel-estimate streams instead |
+| `docs/replaying-traces-with-e3agent-standalone.md`, `docs/running-ota-with-oai.md` | The procedure that replays a trace through the standalone E3 Agent into a dApp, and the same dApp over the air | The S11.2 rehearsal and its live run |
+| `dapps/isac-dapp-001/`, `dapps/isac-dapp-002/` | Two C++ dApps on uplink SRS I/Q with an in-process Triton C API engine and a web visualizer: range-Doppler and power delay profile for one UE, and detections fused into multistatic tracks for every UE of the cell | The structure of a sensing dApp beside the three PRB-power dApps. No cuSense dApp or localization checkpoint is in this release, so arm A of S11.4 stays a reproduction from the paper |
+| `src/aerial_isac/sensing/` | The sensing algorithms on plain arrays, in NumPy with a PyTorch mirror in `torch_ops.py`: the SRS pilot, timing and phase corrections, clutter suppression, range-Doppler, peak search, multilateration and tracking | A second numerical reference beside Sionna's ISAC utilities for the transforms and the clutter step of S6.2 and S6.12, and the SRS pilot for the optional SRS source of S6.9 |
+| `examples/` | Notebooks and Sionna RT scenarios on Sionna and Sionna RT 2.2.0, the releases pinned here, among them angle of arrival by beamforming and MUSIC on one bistatic link | Conventions to compare with S6.3. The notebooks are not run in `isac` |
+| `src/aerial_isac/pipeline/neural_mti/` | NeuralMTI, a learned clutter suppressor in early access, with its training tools. The v0.1.0 checkpoint is downloaded from Hugging Face on first use | Not used |
+
+The SDK was released after the two trees above were pinned. Its release notes name Aerial CUDA-Accelerated RAN 26-2.1 and Sample Apps 1.2.1 as the versions it was validated with, and the pins here are 26.2.0 and v1.2.0. The standalone agent of the pinned 26.2.0 tree declares trace version 0x010100 in `cuPHY-CP/e3agent-standalone/include/replay_format.hpp`, and the SDK writes 0x010200. A trace of the SDK or of its dataset therefore needs the agent of 26-2.1 or later, and whether the pinned agent reads it is not verified. S11.2 writes its own trace in the format of the pinned tree, so the rehearsal does not depend on this. Moving the Aerial pin is a separate change.
 
 The Aerial tree tracks about 400 MB of test vectors and engines with Git LFS. `make hydrate` leaves them as pointer files. The standalone agent is built in its own container from the pinned tree, never in `isac`. The sample applications' changelog notes that the 26.2 standalone agent exits in synthetic mode when its example configuration names a replay file that does not exist.
 

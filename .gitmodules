@@ -17,3 +17,6 @@
 [submodule "ext/aerial-framework"]
 	path = ext/aerial-framework
 	url = https://github.com/NVIDIA/aerial-framework.git
+[submodule "ext/aerial-isac-sdk"]
+	path = ext/aerial-isac-sdk
+	url = https://github.com/NVIDIA/aerial-isac-sdk.git

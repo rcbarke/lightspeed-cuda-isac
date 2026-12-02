@@ -62,6 +62,16 @@
       "role": "reference only: real-time PUSCH pipeline, JAX to TensorRT lowering, runtime task scheduling and emulated 7.2x fronthaul for the Sprint 10 port; never built or installed in isac",
       "archive_sha256": "fff519f2a97c6e976f254ab21788fa61cb8048d068c0848c944fd8d2244af1ba",
       "snapshot_manifest_sha256": "15274e533be9070ec8798255f397005dbb37324d936de32c88783f33c9d6898d"
+    },
+    {
+      "name": "aerial-isac-sdk",
+      "path": "ext/aerial-isac-sdk",
+      "url": "https://github.com/NVIDIA/aerial-isac-sdk.git",
+      "commit": "c8c4f2ceadddccd744165030de7ed379a9ad0db8",
+      "source_ref": "v1.1.0",
+      "role": "reference only: SRS sensing library, detection and tracking pipeline, two SRS dApps and the writer of E3 replay traces from Sionna RT channels, read for the Sprint 11 dApp port and the classical comparators; never built or installed in isac",
+      "archive_sha256": "75875d5a857ef100df5eb802290669958fa1bcee2d8100deda8e27cf7a9d09e8",
+      "snapshot_manifest_sha256": "71ec86061704732ea26127b632607df0619860dc48631f7253f6fd7bfe4c7614"
     }
   ]
 }

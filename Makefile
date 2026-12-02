@@ -4,7 +4,7 @@ PYTHON ?= python3
 help:
 	@echo "make env             Create the local isac virtual environment"
 	@echo "make check           Run the portable tests and four-opportunity replay"
-	@echo "make hydrate         Fetch the locked external Git worktrees: three dependencies, two reference sources"
+	@echo "make hydrate         Fetch the locked external Git worktrees: three dependencies, four reference sources"
 	@echo "make env-full        Install the pinned Sionna and RT sources in isac"
 	@echo "make accept-s0       Run every Sprint 0 gate and archive the evidence (BACKENDS=\"cpu cuda\")"
 	@echo "make native-deps     Install the missing OCUDU development libraries with apt-get (safe to repeat)"
