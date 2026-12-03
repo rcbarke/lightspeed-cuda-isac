@@ -1,8 +1,9 @@
 PYTHON ?= python3
-.PHONY: help env pins hydrate test smoke check env-full accept-s0 accept-s1 accept-s1.1 accept-s1.2 accept-s2 accept-s2.1 accept-s2.2 accept-s2.3 accept-s2.4 accept-s3.1 accept-s3.2 accept-s3.3 accept-s3.4 accept-s3.5 accept-s3.6 accept-s4.1 accept-s4.2 accept-s4.3 accept-s4.4 accept-s4.5 accept-s5.2 demo demo-test demo-page demo-show demo-kpi gui gui-replay gui-fixture gui-screens mps-start mps-status mps-stop native-deps native-build native-build-o3 adapter-build adapter-build-o3 core-env core-env-tensorrt core-probe core-build core-build-host episode-pair episode-set paper-baseline spark-baseline
+.PHONY: help env relink pins hydrate test smoke check env-full accept-s0 accept-s1 accept-s1.1 accept-s1.2 accept-s2 accept-s2.1 accept-s2.2 accept-s2.3 accept-s2.4 accept-s3.1 accept-s3.2 accept-s3.3 accept-s3.4 accept-s3.5 accept-s3.6 accept-s4.1 accept-s4.2 accept-s4.3 accept-s4.4 accept-s4.5 accept-s5.2 demo demo-test demo-page demo-show demo-kpi gui gui-replay gui-fixture gui-screens mps-start mps-status mps-stop native-deps native-build native-build-o3 adapter-build adapter-build-o3 core-env core-env-tensorrt core-probe core-build core-build-host episode-pair episode-set paper-baseline spark-baseline
 
 help:
 	@echo "make env             Create the local isac virtual environment"
+	@echo "make relink          After the checkout directory was renamed or moved: link its former path to it, so that isac, the builds and the runs made there are used as they are (FROM=)"
 	@echo "make check           Run the portable tests and four-opportunity replay"
 	@echo "make hydrate         Fetch the locked external Git worktrees: three dependencies, four reference sources"
 	@echo "make env-full        Install the pinned Sionna and RT sources in isac"
@@ -54,6 +55,10 @@ help:
 
 env:
 	bash scripts/bootstrap_env.sh core
+
+# Builds, isac and the records of a run name the absolute path they were made at. Nothing here names it.
+relink:
+	$(PYTHON) scripts/checkout_path.py --link $(if $(FROM),--from $(FROM))
 
 env-full:
 	bash scripts/bootstrap_env.sh full

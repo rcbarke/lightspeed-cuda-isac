@@ -2,6 +2,8 @@
 
 Start at the repository root. Use one local `isac/` virtual environment per checkout on each machine. Python packages and the native launchers belong under that environment. Linux drivers, development headers, the CUDA toolkit, and the compiler are host prerequisites. CMake writes platform-specific objects under `build/`. Recreate the venv and build products when moving to another architecture.
 
+**A checkout that is renamed or moved on its host.** No file of the repository names the directory of the checkout or an absolute path. What is made in a checkout does: Python writes the path into `isac/`, CMake into every build directory, Git into the worktree of the patched receiver, and the records of a run bind the paths of what they consumed with their hashes. After `mv` all of them name the former path. They are not relocated and no record is rewritten. `make relink` reads the former path from `isac/pyvenv.cfg` and the CMake caches under `build/` and leaves a symbolic link to the checkout there, so every recorded path resolves again and nothing is built or measured a second time. `make relink FROM=/former/path` adds a path that only runs name. `./build-demo.sh` refuses a moved checkout until the link exists, before it would build anything again. The link can go once the environment and the builds were made again in the new place and no accepted run of the former one is consumed.
+
 | Host role | S0 profile | Evidence required before using that host |
 |---|---|---|
 | Component developer or CPU CI | `core` | Isolated interpreter, editable project import, component tests. NumPy enables the tensor-contract tests. |

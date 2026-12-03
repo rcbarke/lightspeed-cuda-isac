@@ -24,17 +24,35 @@ therefore decided here, where a unit case can read it:
            scenario from the record that showed it, with its visit and its age
 
 A frame is a function of the records of the stream up to its own and of nothing else: no clock
-and no file is read here. Standard library only, and the record contract of the stream.
+and no file is read here. The one exception is the name of the repository under the title. No file
+of the code holds it: it is read once, when this module loads, from the "Repository:" field at the
+head of the top-level README. Standard library only, and the record contract of the stream.
 """
 
 from collections import deque
+from pathlib import Path
+import re
 
 from ..telemetry import kpi
 
 SCHEMA = "gui-frame/v1"
 MODES = ("live", "replay", "fixture")
 TITLE = "Receiver-conditioned ISAC on CUDA-OCUDU"
-REPOSITORY = "ocudu-cuda-isac"
+README, README_HEAD = Path(__file__).resolve().parents[3] / "README.md", 8
+
+
+def repository(readme=README):
+    """The name of the repository as the head of the README gives it, or the name of the checkout directory."""
+    try:
+        with open(readme, encoding="utf-8") as stream:
+            head = "".join(line for _, line in zip(range(README_HEAD), stream))
+    except (OSError, ValueError):
+        head = ""
+    named = re.search(r"\*\*Repository:\*\*\s*`([A-Za-z0-9._-]+)`", head)
+    return named.group(1) if named else Path(readme).resolve().parent.name
+
+
+REPOSITORY = repository()
 NULL = "n/a"
 TIMELINE_S = 60.0
 PANELS = ("radio", "estimate", "sensing", "system", "timeline")

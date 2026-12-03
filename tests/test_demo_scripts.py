@@ -270,6 +270,7 @@ class DemoScriptTests(unittest.TestCase):
             shutil.copy(ROOT / name, self.root / name)
             (self.root / name).chmod(0o755)
         shutil.copy(ROOT / "Makefile", self.root / "Makefile")
+        shutil.copy(ROOT / "scripts/checkout_path.py", self.root / "scripts/checkout_path.py")
         doubles = {"scripts/bootstrap_env.sh": BOOTSTRAP.replace("@PYTHON@", sys.executable), "bin/git": GIT,
                    "scripts/check_pins.py": PINS, "scripts/native_ocudu.py": OCUDU, "scripts/native_adapter.py": ADAPTER,
                    "scripts/native_core.py": CORE, "scripts/run_m1.py": M1, "scripts/run_demo.py": RUNNER,
@@ -463,6 +464,36 @@ class DemoScriptTests(unittest.TestCase):
         self.assertIn("./start-demo.sh remote", done.stdout)
         self.assertEqual(self.builds(), before)
         done = self.run_script("build-demo.sh", "--check")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(self.rows(done.stdout), dict.fromkeys(ROWS, "ok"))
+        self.assertEqual(self.builds(), before)
+
+    def test_a_checkout_that_was_renamed_is_refused_until_its_former_path_is_linked(self):
+        self.inputs()
+        self.assertEqual(self.run_script("build-demo.sh").returncode, 0)
+        before = self.builds()
+        # The environment says where it was made, as venv writes it, and the checkout is renamed.
+        (self.root / "isac/pyvenv.cfg").write_text(f"command = {sys.executable} -m venv --prompt isac {self.root}/isac\n")
+        self.assertEqual(self.run_script("build-demo.sh", "--check").returncode, 0)
+        made, self.root = self.root, self.root.with_name("renamed")
+        made.rename(self.root)
+        self.env["PATH"] = f"{self.root / 'bin'}{os.pathsep}{os.environ['PATH']}"
+        for arguments in (("--check",), (), ("--force",)):
+            done = self.run_script("build-demo.sh", *arguments)
+            self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+            self.assertIn(f"this checkout was made at {made} and is now at {self.root}", done.stderr)
+            self.assertIn("nothing was checked or built. After 'make relink', run this script again.", done.stderr)
+            self.assertEqual(self.rows(done.stdout), {})
+        done = self.run_script("start-demo.sh", "local")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("make relink", done.stderr)
+        self.assertIn("nothing was deployed", done.stderr)
+        self.assertEqual(self.builds(), before)
+        # One link, and what was built is found as it is: nothing is built again.
+        done = subprocess.run(["make", "relink"], cwd=self.root, capture_output=True, text=True, timeout=60, env=self.env)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(made.resolve(), self.root)
+        done = self.run_script("build-demo.sh")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(self.rows(done.stdout), dict.fromkeys(ROWS, "ok"))
         self.assertEqual(self.builds(), before)

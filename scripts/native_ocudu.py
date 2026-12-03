@@ -623,7 +623,7 @@ def checked_build(build, run, gpu, pin):
     cache = build / "CMakeCache.txt"
     if (stamp["commit"] != pin or stamp["machine"] != "spark" or
         stamp["cuda_arch"] != gpu["compute_capability"].replace(".", "") or
-        stamp["source"] != str(SOURCE) or stamp["binary_sha256"] != digest(build / TEST) or
+        Path(stamp["source"]).resolve() != SOURCE.resolve() or stamp["binary_sha256"] != digest(build / TEST) or
         stamp["cache_sha256"] != digest(cache)):
         raise ValueError("Build identity changed. Rebuild using scripts/build_ocudu.sh.")
     shutil.copyfile(cache, run / cache.name)

@@ -1315,7 +1315,19 @@ class TreeTests(unittest.TestCase):
             self.assertTrue(data.isascii(), relative)
             if name and name.lower() != "ocudu-cuda-isac":
                 self.assertNotIn(name.lower(), data.decode("ascii").lower(), relative)
-        self.assertEqual((frames.TITLE, frames.REPOSITORY), ("Receiver-conditioned ISAC on CUDA-OCUDU", "ocudu-cuda-isac"))
+        # The name of the repository is in no file of the page either: the frame takes it from the head of the
+        # README, so a repository that is renamed changes that one line.
+        head = (ROOT / "README.md").read_text(encoding="utf-8").splitlines()[:frames.README_HEAD]
+        named = [line.split("**Repository:** `")[1].split("`")[0] for line in head if "**Repository:** `" in line]
+        self.assertEqual(len(named), 1)
+        self.assertEqual((frames.TITLE, frames.REPOSITORY), ("Receiver-conditioned ISAC on CUDA-OCUDU", named[0]))
+        self.assertEqual(frames.waiting("live", "a stream")["header"]["repository"], named[0])
+        with tempfile.TemporaryDirectory() as scratch:
+            other = Path(scratch) / "some-checkout" / "README.md"
+            other.parent.mkdir()
+            self.assertEqual(frames.repository(other), "some-checkout")
+            other.write_text("# A title\n\n**Index terms:** one. **Repository:** `a-name_1.x`.\n", encoding="utf-8")
+            self.assertEqual(frames.repository(other), "a-name_1.x")
         # The gates of the earlier sprints keep their lines: this sprint adds a gate and the targets of the page.
         make = (ROOT / "Makefile").read_text(encoding="ascii")
         for line in ("accept-s4.4:\n\tbash scripts/accept_s4_4.sh $(if $(S43_RUN),--s43-run $(S43_RUN)) "

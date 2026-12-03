@@ -42,6 +42,9 @@ model and its split) and the episode set that the split names under data/episode
 This script runs no gate: it says whether the inputs are on the host, and which gates
 measure them when they are not.
 
+A checkout whose directory was renamed or moved after it was built is refused until
+'make relink' links its former path to it: what was built and recorded names that path.
+
 Status: 0 ready to deploy, 1 a step failed or is not built, 2 usage,
         3 everything is built and a recorded input is missing.
 
@@ -73,6 +76,13 @@ while (( $# )); do
     shift
 done
 if (( check && force )); then usage >&2; exit 2; fi
+
+# A checkout that was renamed or moved after it was built: isac, the builds and the recorded inputs
+# name the path they were made at. Nothing is built again for that: one link makes them resolve.
+if ! moved=$("${PYTHON:-python3}" scripts/checkout_path.py 2>&1); then
+    while IFS= read -r line; do say "$line" >&2; done <<< "$moved"
+    fail "nothing was checked or built. After 'make relink', run this script again."
+fi
 
 # ---------------------------------------------------------------- what is there
 have_environment() { [[ -x $python && -f isac/pyvenv.cfg ]]; }

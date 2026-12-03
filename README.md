@@ -13,8 +13,8 @@ The page of the demonstration as the accepted deployment showed it on 2026-12-01
 Three scripts at the top of the checkout wrap the targets of the Makefile that build, deploy and end the demonstration on a DGX Spark. They are the shortest way from a clone to the page above.
 
 ```bash
-git clone https://github.com/rcbarke/ocudu-cuda-isac.git
-cd ocudu-cuda-isac
+git clone https://github.com/rcbarke/lightspeed-cuda-isac.git
+cd lightspeed-cuda-isac
 ./build-demo.sh            # once per checkout: builds what is missing and skips what is there
 ./start-demo.sh remote     # deploys in the background, prints the SSH tunnel and the address of the page (or: local)
 ./stop-demo.sh             # the visit in flight ends, the deployment closes and names its evidence
@@ -685,8 +685,8 @@ Use Linux with Python 3.11 or newer, `venv`, Git, GNU Make and Bash. The first i
 A core host runs the component tests and the replay fixture. It needs no GPU and no upstream source.
 
 ```bash
-git clone https://github.com/rcbarke/ocudu-cuda-isac.git
-cd ocudu-cuda-isac
+git clone https://github.com/rcbarke/lightspeed-cuda-isac.git
+cd lightspeed-cuda-isac
 make env
 source isac/bin/activate
 python scripts/verify_environment.py --profile core

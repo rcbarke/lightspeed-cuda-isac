@@ -118,7 +118,7 @@ python scripts/serve_gui.py --replay DIR --snapshot 216 --output one.html  # one
 
 ## What the page shows
 
-The page is labeled by what this repository built. Its title is "Receiver-conditioned ISAC on CUDA-OCUDU", with the repository name under it, and the working name of the project appears nowhere on it.
+The page is labeled by what this repository built. Its title is "Receiver-conditioned ISAC on CUDA-OCUDU", with the repository name under it. No file of the page holds that name: `frame.py` reads it once from the `Repository:` field at the head of the top-level `README.md`, so a repository that is renamed changes that one line. The working name of the project is in no file of the page.
 
 | Part | Content |
 |---|---|

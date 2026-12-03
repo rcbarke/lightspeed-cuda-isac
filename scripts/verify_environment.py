@@ -45,7 +45,8 @@ def check_isolation(venv):
     command = settings.get("command")
     if command and not created_here(command, venv):
         raise ValueError(f"{venv} was created at another path and a virtual environment "
-                         f"cannot be relocated. {RECREATE}")
+                         f"cannot be relocated. {RECREATE} To keep it and what was built with it "
+                         "after the checkout was renamed or moved, run 'make relink'.")
 
 
 def check_search_path(venv, root, entries=None, stdlib=None):
