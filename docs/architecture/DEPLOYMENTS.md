@@ -1,6 +1,6 @@
 # Deployment and measurement plan
 
-All three modes replay the same held-out uplink episodes through the same receiver and sensing pipeline. Mode 1 is the first Spark milestone and is completed for every ablation before Modes 2 and 3 begin. Aerial Framework and Aerial-OCUDU over the air follow. [Build order](../dev/DEVELOPMENT.md#build-order) · [Aerial ports](../integration/AERIAL.md) Hardware timings, successful UE decoding, link rates and resource isolation require measurements from the named machines. The portable replay fixture can be exercised before any of that equipment is available.
+All three modes replay the same held-out uplink episodes through the same receiver and sensing pipeline. Mode 1 is the first Spark milestone and is completed for every ablation before the other two begin. Mode 3, the station in the lab, comes next, and Mode 2 last, because its second Spark is on loan. Aerial Framework runs on all three, and Aerial's L1 follows over the air. [Order of the work](../dev/DEVELOPMENT_DIGITAL_TWIN.md#build-order-and-what-a-stage-may-assume) · [Aerial ports](../integration/AERIAL.md) Hardware timings, successful UE decoding, link rates and resource isolation require measurements from the named machines. The portable replay fixture can be exercised before any of that equipment is available.
 
 | Mode | Placement of communications and sensing | Observation handoff | Question |
 |---|---|---|---|

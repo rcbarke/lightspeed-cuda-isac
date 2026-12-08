@@ -449,7 +449,7 @@ class DemoScriptTests(unittest.TestCase):
                      f"make core-build PYTHON={self.root}/isac/bin/python TENSORRT=on\n",
                      "no accepted Sprint 3.6 run with its engine under results/runs",
                      "which this script does not run", "make accept-s3.5", "make accept-s3.6",
-                     "docs/dev/DEVELOPMENT.md"):
+                     "docs/dev/DEVELOPMENT_DEMO.md"):
             self.assertIn(word, done.stdout)
         self.assertNotIn("ready", done.stdout)
 

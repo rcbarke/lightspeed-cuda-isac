@@ -152,7 +152,7 @@ explain_inputs() {
     say "inputs are measured on this host by the gates of the sprints, which this script does not run:"
     say "  make accept-s3.5   the frozen location model, its split and the episode set that it names"
     say "  make accept-s3.6   the TensorRT engine of that model"
-    say "Each gate needs the accepted runs before it. docs/dev/DEVELOPMENT.md has the order."
+    say "Each gate needs the accepted runs before it. docs/dev/DEVELOPMENT_DEMO.md has the order."
 }
 
 # ---------------------------------------------------------------- --check: nothing changes

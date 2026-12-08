@@ -1,6 +1,6 @@
 # The live page of a deployment
 
-Sprint 4.5, selector `live_gui`. [Ticket](../dev/DEVELOPMENT.md#phase-s4) | [KPI catalog and the rules of the page](KPI.md) | [the stream it reads](KPI_STREAM.md)
+Sprint 4.5, selector `live_gui`. [Ticket](../dev/DEVELOPMENT_DEMO.md#phase-s4) | [KPI catalog and the rules of the page](KPI.md) | [the stream it reads](KPI_STREAM.md)
 
 **Status.** Accepted on the DGX Spark `spark-ecf8` on 2026-12-01 (UTC): `make accept-s4.5` passed at commit `37b2a68`, run `s45-spark-ecf8-20261201T181418Z`, on its first run, 8 of 8 cases and 22 of 22 checks with its hardware gate closed. [Accepted on the Spark](#accepted-on-the-spark) | [performance validation](#performance-validation) | [the tail beside the page](#the-tail-beside-the-page) | [how the page is shown](#show-the-page). The sprint was built on 2026-11-30. Before the gate one case of the rehearsal failed on the Spark, on an expectation of the case and not of the driver, and was corrected: [first run of the rehearsal on the Spark](#first-run-of-the-rehearsal-on-the-spark). The choices of the ticket are final with the acceptance. The settings of the page server keep the status `proposed`.
 

@@ -2,7 +2,10 @@
 
 | Read this | Use it for |
 |---|---|
-| [Development plan](dev/DEVELOPMENT.md) | Sprint order, code ownership, unit/integration failures, gates and evidence |
+| [Development plan](dev/DEVELOPMENT.md) | Where each sprint is: the index of the three plan documents below, with every ticket and its stage |
+| [Demonstration plan](dev/DEVELOPMENT_DEMO.md) | The accepted record of Sprints 0 to 4.5: sprint order, code ownership, unit/integration failures, gates and evidence, and the rules that every ticket follows |
+| [Digital twin plan](dev/DEVELOPMENT_DIGITAL_TWIN.md) | Paper 1: the sprints after the demonstration in the order of their work, on one Spark, the GB300 and two Sparks, with the rules that keep the demonstration deployable |
+| [Over-the-air plan](dev/DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md) | Paper 2: Aerial's L1 on the bench, under emulated radios and UEs and end to end over the air, with what moves from the twin and what stays |
 | [Environment](dev/ENVIRONMENT.md) and [native baseline](dev/NATIVE_BASELINE.md) | Install project and pinned sources, verify each runtime and reproduce the one-layer paper result |
 | [Advisor demonstration](demo/ADVISOR_DEMO.md) | Three-minute walkthrough, run order, decisions and exclusions from demo claims |
 | [DGX Spark runbook](demo/SPARK.md) | Reproduce upstream CUDA-OCUDU with versioned commands |

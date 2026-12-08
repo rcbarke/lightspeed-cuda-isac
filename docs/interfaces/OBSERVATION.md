@@ -1,6 +1,6 @@
 # Observation record, ring and view
 
-An observation is one receiver-side estimate or grid with the metadata a sensing stage may see. It leaves the receiver through one record format, whatever carries it, and it reaches the sensing core as one view, whatever host produced it. This page fixes the record, the shared-memory ring that carries it between two processes on one host, and the view the native core consumes. Tickets: [S3.1, S3.2, S3.6](../dev/DEVELOPMENT.md#phase-s3), [S5.2, S5.5](../dev/DEVELOPMENT.md#phase-s5), [S7](../dev/DEVELOPMENT.md#phase-s7), [S8.1](../dev/DEVELOPMENT.md#phase-s8), [S10.2](../dev/DEVELOPMENT.md#phase-s10) and [S11.2](../dev/DEVELOPMENT.md#phase-s11). [Code levels](../architecture/RUNTIME.md)
+An observation is one receiver-side estimate or grid with the metadata a sensing stage may see. It leaves the receiver through one record format, whatever carries it, and it reaches the sensing core as one view, whatever host produced it. This page fixes the record, the shared-memory ring that carries it between two processes on one host, and the view the native core consumes. Tickets: [S3.1, S3.2, S3.6](../dev/DEVELOPMENT_DEMO.md#phase-s3), [S5.2](../dev/DEVELOPMENT_DEMO.md#phase-s5), [S5.5](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s5-5), [S7](../dev/DEVELOPMENT_DIGITAL_TWIN.md#stage-t7), [S8.1](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s8-1), [S10.2](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s10-2) and [S11.2](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s11-2). [Code levels](../architecture/RUNTIME.md)
 
 ## One record, several carriers
 
@@ -155,7 +155,7 @@ A `device` view lets an adapter hand over a buffer with no copy. The in-process 
 
 ## Decisions
 
-The core returns a decision record, which `sense_host` appends to `decisions.jsonl`. Beside the fields of the [shared interfaces](../dev/DEVELOPMENT.md#interfaces-shared-across-tickets) it names the `runtime` entry, the engine backend, the plan with the hash of each unit, the core build from `isac-core.json`, and the timing marks of [RUNTIME.md](../architecture/RUNTIME.md#timing-boundaries). The Python sensor of the `reference` runtime writes the same record.
+The core returns a decision record, which `sense_host` appends to `decisions.jsonl`. Beside the fields of the [shared interfaces](../dev/DEVELOPMENT_DEMO.md#interfaces-shared-across-tickets) it names the `runtime` entry, the engine backend, the plan with the hash of each unit, the core build from `isac-core.json`, and the timing marks of [RUNTIME.md](../architecture/RUNTIME.md#timing-boundaries). The Python sensor of the `reference` runtime writes the same record.
 
 ## What the unit tests show
 

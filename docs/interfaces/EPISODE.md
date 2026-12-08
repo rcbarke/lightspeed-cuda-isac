@@ -1,6 +1,6 @@
 # Channel episodes on the grant's coordinates
 
-Sprint 2.2 (`episode_pair`) generates the channel that the receiver sees: a matched pair of the same scene without and with a moving target, evaluated on the subcarriers, symbol times and antenna order of an uplink grant schedule. It also exports the demonstration episode set from the same module. Every axis is read from the grant record that Sprint 2.1 accepted. [Sprint card](../dev/DEVELOPMENT.md#phase-s2) | [grant record](GRANT.md) | [diagnostic exporter](RT_EXPORT.md)
+Sprint 2.2 (`episode_pair`) generates the channel that the receiver sees: a matched pair of the same scene without and with a moving target, evaluated on the subcarriers, symbol times and antenna order of an uplink grant schedule. It also exports the demonstration episode set from the same module. Every axis is read from the grant record that Sprint 2.1 accepted. [Sprint card](../dev/DEVELOPMENT_DEMO.md#phase-s2) | [grant record](GRANT.md) | [diagnostic exporter](RT_EXPORT.md)
 
 ## Run it
 

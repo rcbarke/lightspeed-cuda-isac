@@ -1,6 +1,6 @@
 # Native sensing core
 
-The contract of `native/sense_core/` as Sprint 3.6 built it: the C API, the plan of the cuSense-like branch, the engine directory, the sensor process and the files it writes. The reference of every unit named here is `src/ocudu_cuda_isac/sensing/cusense.py`. [Code levels and the native core](../architecture/RUNTIME.md) | [observation contract](OBSERVATION.md) | [reference of the branch](CUSENSE_FRONTEND.md) | [sprint card](../dev/DEVELOPMENT.md#phase-s3)
+The contract of `native/sense_core/` as Sprint 3.6 built it: the C API, the plan of the cuSense-like branch, the engine directory, the sensor process and the files it writes. The reference of every unit named here is `src/ocudu_cuda_isac/sensing/cusense.py`. [Code levels and the native core](../architecture/RUNTIME.md) | [observation contract](OBSERVATION.md) | [reference of the branch](CUSENSE_FRONTEND.md) | [sprint card](../dev/DEVELOPMENT_DEMO.md#phase-s3)
 
 **Status.** Accepted on the DGX Spark `spark-ecf8` on 2026-11-22 (UTC): run `s36-spark-ecf8-20261122T194723Z` at commit `58e29c7`, eight of eight cases, 34 of 34 checks, hardware gate closed. [What the Spark run closed](#what-the-spark-run-closed)
 

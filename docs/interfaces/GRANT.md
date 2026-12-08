@@ -1,6 +1,6 @@
 # Grant record and transmit reference
 
-Sprint 2.1 (`grant_fixture`) fixes one legal uplink grant as a record that every later ticket reads: the original transport block, the identities, the allocation, the DM-RS and the transmit grid. `src/ocudu_cuda_isac/episodes/grant.py` validates the record and derives its indices with the standard library only. The transmit grid comes from two independent references, the pinned OCUDU transmit chain and Sionna NR, which must agree before the grid is archived. [Sprint card](../dev/DEVELOPMENT.md#phase-s2) | [OCUDU source map](../integration/OCUDU.md)
+Sprint 2.1 (`grant_fixture`) fixes one legal uplink grant as a record that every later ticket reads: the original transport block, the identities, the allocation, the DM-RS and the transmit grid. `src/ocudu_cuda_isac/episodes/grant.py` validates the record and derives its indices with the standard library only. The transmit grid comes from two independent references, the pinned OCUDU transmit chain and Sionna NR, which must agree before the grid is archived. [Sprint card](../dev/DEVELOPMENT_DEMO.md#phase-s2) | [OCUDU source map](../integration/OCUDU.md)
 
 ## Run it
 

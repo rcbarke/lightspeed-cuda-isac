@@ -1,6 +1,6 @@
 # Code levels and the native sensing core
 
-This project measures real-time sensing beside a CUDA receiver on DGX systems. Every sensing stage whose latency, deadline, contention or energy is reported executes as a CUDA kernel or a TensorRT engine, in a process that holds no Python interpreter. Python and PyTorch define each stage, train the models and serve as the reference that the compiled code is checked against. This page fixes which code lives at which level, how one sensing core runs beside DeepSig-OCUDU and inside the Aerial ports, and which run supports which claim. Tickets: [S3.2, S3.6](../dev/DEVELOPMENT.md#phase-s3), [S6.12, S6.13](../dev/DEVELOPMENT.md#phase-s6), [S10.1](../dev/DEVELOPMENT.md#phase-s10) and [S11.2](../dev/DEVELOPMENT.md#phase-s11).
+This project measures real-time sensing beside a CUDA receiver on DGX systems. Every sensing stage whose latency, deadline, contention or energy is reported executes as a CUDA kernel or a TensorRT engine, in a process that holds no Python interpreter. Python and PyTorch define each stage, train the models and serve as the reference that the compiled code is checked against. This page fixes which code lives at which level, how one sensing core runs beside DeepSig-OCUDU and inside the Aerial ports, and which run supports which claim. Tickets: [S3.2, S3.6](../dev/DEVELOPMENT_DEMO.md#phase-s3), [S6.12, S6.13](../dev/DEVELOPMENT_DIGITAL_TWIN.md#stage-t3), [S10.1](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s10-1) and [S11.2](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s11-2).
 
 ## Levels
 
@@ -15,7 +15,7 @@ This project measures real-time sensing beside a CUDA receiver on DGX systems. E
 | Offline | Episodes, evaluation, calibration | `src/ocudu_cuda_isac/episodes/`, `evaluation/` | Python, Sionna, Sionna RT | Never in a slot loop | Moves unchanged |
 | Tooling | Gates, launchers, KPI stream, page | `scripts/`, `gui/`, `src/ocudu_cuda_isac/telemetry/` | Python, shell | Outside every timed path | Moves unchanged |
 
-Of the 55 tickets in the plan, one changes receiver source (S5.2). Sensing is never written into the receiver's `lib/phy/cuda`: that directory does not exist on Aerial-OCUDU, so code placed there is the one part of the project that cannot be carried over. It would also put sensing inside the slot deadline and remove the two-client layout that M1 to M3 measure. [Process layout](#process-layout)
+Of the 67 tickets in the three plan documents, one changes receiver source (S5.2). Sensing is never written into the receiver's `lib/phy/cuda`: that directory does not exist on Aerial-OCUDU, so code placed there is the one part of the project that cannot be carried over. It would also put sensing inside the slot deadline and remove the two-client layout that M1 to M3 measure. [Process layout](#process-layout)
 
 The reference system is built the same way. In the pinned Aerial tree (`ext/aerial-cuda-accelerated-ran`, tag 26.2.0) the L1 only exports the estimate:
 
@@ -29,7 +29,7 @@ The sensing application is a separate process. The tree holds no cuSense code, a
 
 ## Process layout
 
-On every DeepSig-OCUDU placement the receiver and the sensor are two processes, joined by one first-in, first-out ring per observation stream. On one Spark they are two clients of one MPS server. The alternative is one process, with the sensing kernels and the TensorRT engine on a stream of the receiver's own CUDA context. It is built once, on the staged harness, as the control cell of S5.5, and is not a deployment of this project. The layout was reviewed on 2026-11-21 against the published systems below and confirmed for the demonstration and for the papers. Tickets: [S3.2, S3.6](../dev/DEVELOPMENT.md#phase-s3), [S4.1](../dev/DEVELOPMENT.md#phase-s4), [S5.5](../dev/DEVELOPMENT.md#phase-s5).
+On every DeepSig-OCUDU placement the receiver and the sensor are two processes, joined by one first-in, first-out ring per observation stream. On one Spark they are two clients of one MPS server. The alternative is one process, with the sensing kernels and the TensorRT engine on a stream of the receiver's own CUDA context. It is built once, on the staged harness, as the control cell of S5.5, and is not a deployment of this project. The layout was reviewed on 2026-11-21 against the published systems below and confirmed for the demonstration and for the papers. Tickets: [S3.2, S3.6](../dev/DEVELOPMENT_DEMO.md#phase-s3), [S4.1](../dev/DEVELOPMENT_DEMO.md#phase-s4), [S5.5](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s5-5).
 
 | Question | Two processes under MPS | One process, sensing on a stream of the receiver's context |
 |---|---|---|
@@ -146,7 +146,7 @@ Names are the entries of the [ablation axes](ABLATIONS.md). The reference column
 | `reference` | PyTorch and NumPy in a Python process, reading the ring through the standard-library reader | Correctness, training and accuracy endpoints. Its latency is recorded with this label. It supports no deadline, contention, energy or comparison statement. |
 | `fused_trt` | The front end and the model lowered into one TensorRT engine, run by the same host (S10.1) | The Aerial Framework lowering route, and the comparison of a compiled graph with hand-written kernels |
 
-The engine backend is recorded beside the runtime: `tensorrt`, or `libtorch` where a host has no TensorRT build for its CUDA stack. A fallback is named in the manifest and is never silent.
+The engine backend is recorded beside the runtime: `tensorrt`, or `libtorch` where a host has no TensorRT build for its CUDA stack. A fallback is named in the manifest and is never silent. A chain that this project did not write is no entry of this axis: the baseline of S6.15 runs as it was released, on the axis `chain`, and its latency is recorded with the name of its own runtime.
 
 The demonstration (milestone D) runs `native` for its graded cuSense-like branch, with the TensorRT backend, and shows that latency beside the same pipeline on `reference`. It requires the TensorRT backend, so the probe of S3.6 runs first, and a host without a TensorRT build for its CUDA stack blocks the native showing. The delay-Doppler branch of the demonstration stays on `reference`, on the CPU, until S6.12 gives it native units, so that the receiver and `sense_host` are the only two CUDA clients of the timed arms.
 
@@ -160,7 +160,8 @@ These entries mirror the serving options that the cuSense paper compares on one 
 | DeepSig-OCUDU on two Sparks | `sense_host`, from socket or verbs frames | Pinned host memory | S7.1, S7.2 |
 | DeepSig-OCUDU staged harness, in-process control cell | `pilot_ls_inproc`, from the receiver's estimate buffer | Device memory | S5.5 |
 | Standalone E3 Agent on the Spark (port rehearsal) | The dApp adapter, from E3 shared memory | Host shared memory | S11.2, built in M1 |
-| Aerial Framework | The pipeline adapter, from the inner receiver's estimate | Device memory | S10.2 |
+| Aerial Framework, layout `module` | The pipeline adapter, from the inner receiver's estimate | Device memory | S10.2 |
+| Aerial Framework, layout `export` | `sense_host`, from the ring, the bridge or the frames that the adapter publishes to | Host shared memory or pinned host memory | S10.2, S10.4 |
 | Aerial-OCUDU over the air | The dApp adapter, from E3 shared memory | Host shared memory | S11.2 |
 
 Rebuilt per host: the binary for the GPU's architecture, the engines, the background template, the normalization and the calibrated service levels. Unchanged: the source, the registry, the record schemas, the unit vectors and the parity tests.
@@ -199,6 +200,7 @@ The port is rehearsed before any Aerial hardware exists. The pinned Aerial tree 
 | A receiver stage or a training domain changes detection | Paired records. Either runtime, when the parity file shows the same decisions. | S6.7 |
 | One sensing core runs beside DeepSig-OCUDU and on the Aerial stacks | The link test, the same vectors on each host, equal decisions from the ring and from the standalone E3 Agent, then the live runs | S3.6, S11.2, S10.2, S10.3 |
 | Performance is comparable with cuSense | A `native` run, both latency boundaries, every difference listed, published figures beside and not graded | S3.6, S11.4 |
+| This project's chain improves on a published SRS baseline | The baseline run unmodified from its pin, with the proof that the installed code is the pin. Both chains on the same SRS observations at one operating point fixed by one rule, and the paired comparison that the protocol froze. A latency of the baseline names its own runtime and is recorded beside a `native` run. | S6.15, S6.7, S9.4 |
 | Energy per timely estimate | `native` runs with the power boundary of the placement | S9.2 |
 
 Three rules follow. A latency, deadline, contention or energy statement cites a run whose `runtime` is `native` and whose every stage has a native unit. An accuracy statement may cite either runtime when the parity file of that plan shows decision agreement, and otherwise names the runtime that produced it. A portability statement cites the rehearsal and the live run of the host it names.

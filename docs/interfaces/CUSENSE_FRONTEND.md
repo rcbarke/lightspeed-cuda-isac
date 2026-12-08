@@ -91,7 +91,7 @@ Both run the same stream, the same clutter step and the same model entry: the mo
 | `invalid` | fewer than `min_valid_fraction` of the elements hold a sample, or the slots disagree on their steps |
 | `rejected` | the record is no input of the specification |
 
-A window identifier is `epoch/episode key/period`. A history never spans two episodes or two epochs. A window is complete when its last record is pushed, and nothing later is waited for. A stream reads 30 named fields of a header (`INPUT_FIELDS`), the validity bits and the payload, and not the cell, the UE, the grant, the digest or the host block. A record carries no label, no split and no position. No digest is taken while a stream reads or a model decides: `seal()` and `seal_decisions()` take the hashes after the last record, as [no checksum runs in a timed path](../dev/DEVELOPMENT.md#requirements-and-where-they-are-built).
+A window identifier is `epoch/episode key/period`. A history never spans two episodes or two epochs. A window is complete when its last record is pushed, and nothing later is waited for. A stream reads 30 named fields of a header (`INPUT_FIELDS`), the validity bits and the payload, and not the cell, the UE, the grant, the digest or the host block. A record carries no label, no split and no position. No digest is taken while a stream reads or a model decides: `seal()` and `seal_decisions()` take the hashes after the last record, as [no checksum runs in a timed path](../dev/DEVELOPMENT_DEMO.md#requirements-and-where-they-are-built).
 
 ## The model entry `cusense_cnn`
 

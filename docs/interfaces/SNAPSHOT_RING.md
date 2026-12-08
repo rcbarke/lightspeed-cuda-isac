@@ -1,6 +1,6 @@
 # Observations on the ring, and the timed path
 
-Sprint 3.2, selector `snapshot_ring`. This page states what the sprint built, what it corrected in the observer of Sprint 3.1, the plan and the files of a run, and how the sprint is accepted. The record, the ring and the view are fixed in the [observation contract](OBSERVATION.md). Tickets: [S3.2](../dev/DEVELOPMENT.md#phase-s3), [requirement of 2026-11-21](../dev/DEVELOPMENT.md#added-by-the-first-observer-run-of-2026-11-21), [process layout](../architecture/RUNTIME.md#process-layout).
+Sprint 3.2, selector `snapshot_ring`. This page states what the sprint built, what it corrected in the observer of Sprint 3.1, the plan and the files of a run, and how the sprint is accepted. The record, the ring and the view are fixed in the [observation contract](OBSERVATION.md). Tickets: [S3.2](../dev/DEVELOPMENT_DEMO.md#phase-s3), [requirement of 2026-11-21](../dev/DEVELOPMENT_DEMO.md#added-by-the-first-observer-run-of-2026-11-21), [process layout](../architecture/RUNTIME.md#process-layout).
 
 **Status.** Accepted on the DGX Spark `spark-ecf8` on 2026-11-21 (UTC), run `s32-spark-ecf8-20261121T204425Z`: 52 gate lines, 10 of 10 cases and 40 of 40 checks, hardware gate closed. In the mode `timed` the tap takes 11.0 us in the mean and 18.7 us at most, against 1,472 us in the mode `audit` and a ceiling of 150 us. [Accepted run](#accepted-run)
 

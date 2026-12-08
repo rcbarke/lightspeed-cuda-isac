@@ -1,6 +1,6 @@
 # Paced clients under MPS
 
-The contract of Sprint 4.1 (`mps_pacing`): the paced plan of the staged harness, the release rule, the files a paced run writes, the launcher `scripts/run_m1.py` with its arms, the proof of the label MPS, the contention controls and the record `mps_pacing.json`. [Process layout and contention](../architecture/RUNTIME.md#process-layout) | [observation contract](OBSERVATION.md) | [ring](SNAPSHOT_RING.md) | [native sensing core](SENSE_CORE.md) | [sprint card](../dev/DEVELOPMENT.md#phase-s4)
+The contract of Sprint 4.1 (`mps_pacing`): the paced plan of the staged harness, the release rule, the files a paced run writes, the launcher `scripts/run_m1.py` with its arms, the proof of the label MPS, the contention controls and the record `mps_pacing.json`. [Process layout and contention](../architecture/RUNTIME.md#process-layout) | [observation contract](OBSERVATION.md) | [ring](SNAPSHOT_RING.md) | [native sensing core](SENSE_CORE.md) | [sprint card](../dev/DEVELOPMENT_DEMO.md#phase-s4)
 
 **Status.** Accepted on the DGX Spark `spark-ecf8` on 2026-11-23 (UTC): `make accept-s4.1` passed at commit `ed0354d`, run `s41-spark-ecf8-20261123T222740Z`, with the lead-in and with the rule of the scores: 12 of 12 cases, 45 of 45 checks, hardware gate closed. That run is the reference of this sprint, and every figure quoted from Sprint 4.1 is its figure. [What the accepted run measured](#what-the-accepted-run-measured)
 

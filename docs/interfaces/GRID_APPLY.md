@@ -1,6 +1,6 @@
 # Channel application into the receiver grid
 
-Sprint 2.3 (`grid_apply`) is the first native component that touches the receiver's input. It applies the stored channel and noise of an episode to the transmit grid of each grant, with the grid gain of the entry, writes the result through the writer of the pinned OCUDU resource grid and reads it back. Sprint 2.4 hands that grid to the PUSCH processors. [Sprint card](../dev/DEVELOPMENT.md#phase-s2) | [grant record](GRANT.md) | [episode entry](EPISODE.md) | [fixture contract](REPLAY.md)
+Sprint 2.3 (`grid_apply`) is the first native component that touches the receiver's input. It applies the stored channel and noise of an episode to the transmit grid of each grant, with the grid gain of the entry, writes the result through the writer of the pinned OCUDU resource grid and reads it back. Sprint 2.4 hands that grid to the PUSCH processors. [Sprint card](../dev/DEVELOPMENT_DEMO.md#phase-s2) | [grant record](GRANT.md) | [episode entry](EPISODE.md) | [fixture contract](REPLAY.md)
 
 ## Run it
 
