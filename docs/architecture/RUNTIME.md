@@ -15,7 +15,7 @@ This project measures real-time sensing beside a CUDA receiver on DGX systems. E
 | Offline | Episodes, evaluation, calibration | `src/ocudu_cuda_isac/episodes/`, `evaluation/` | Python, Sionna, Sionna RT | Never in a slot loop | Moves unchanged |
 | Tooling | Gates, launchers, KPI stream, page | `scripts/`, `gui/`, `src/ocudu_cuda_isac/telemetry/` | Python, shell | Outside every timed path | Moves unchanged |
 
-Of the 67 tickets in the three plan documents, one changes receiver source (S5.2). Sensing is never written into the receiver's `lib/phy/cuda`: that directory does not exist on Aerial-OCUDU, so code placed there is the one part of the project that cannot be carried over. It would also put sensing inside the slot deadline and remove the two-client layout that M1 to M3 measure. [Process layout](#process-layout)
+Of the 67 tickets of the plan, one changes receiver source (S5.2). Sensing is never written into the receiver's `lib/phy/cuda`: that directory does not exist on Aerial-OCUDU, so code placed there is the one part of the project that cannot be carried over. It would also put sensing inside the slot deadline and remove the two-client layout that M1 to M3 measure. [Process layout](#process-layout)
 
 The reference system is built the same way. In the pinned Aerial tree (`ext/aerial-cuda-accelerated-ran`, tag 26.2.0) the L1 only exports the estimate:
 

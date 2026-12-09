@@ -1,4 +1,4 @@
-"""Check the plan of the project: three documents under docs/dev and the index that says where each sprint is.
+"""Check the plan of the project: four documents under docs/dev and the index that says where each sprint is.
 
 Until 2026-12-07 the plan was one file, docs/dev/DEVELOPMENT.md. It is now the record of the demonstration, the
 digital twin study and the over-the-air evaluation, and DEVELOPMENT.md is their index. A ticket keeps its ID
@@ -11,6 +11,12 @@ implementation index, the order of their work: its steps count upward, each name
 starts from a later step, every card of the document is held by a step, and the index of the plan names the steps
 of each ticket. And every card that the single plan held still opens with the lines it had on 2026-12-01: a
 requirement is added to behind them, and is never rewritten or dropped.
+
+Since 2026-12-09 the plan is four documents. The workshop paper was cut out of the twin document as a document of
+its own, with an implementation index I-01 to I-17. It holds no card: each of its steps is a lean pass of tickets
+whose cards stay in the twin document. Checked here: its steps count upward and each has a section, it starts only
+from steps of the twin that are accepted, every ticket it names has its card in the twin document, and that card
+says, in a bullet of that date, which steps hold its pass, so that what a pass leaves out stays a requirement.
 """
 
 import hashlib
@@ -24,7 +30,8 @@ INDEX = DEV / "DEVELOPMENT.md"
 DEMO = DEV / "DEVELOPMENT_DEMO.md"
 TWIN = DEV / "DEVELOPMENT_DIGITAL_TWIN.md"
 OTA = DEV / "DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md"
-PLAN = (INDEX, DEMO, TWIN, OTA)
+WS = DEV / "DEVELOPMENT_INFOCOM_WS.md"
+PLAN = (INDEX, DEMO, WS, TWIN, OTA)
 
 # The cards that the demonstration built and accepted. They stay in its record.
 BUILT = ("S0.1", "S0.2", "S0.3", "S1.1", "S1.2", "S2.1", "S2.2", "S2.3", "S2.4", "S3.1", "S3.2", "S3.3", "S3.4",
@@ -40,12 +47,14 @@ NAMED = re.compile(r"DEVELOPMENT[A-Z_]*\.md")
 ROW = re.compile(r"^\| (S\d+\.\d+) \| \[[^\]]+\]\(([^)#]+)#([^)]+)\) \|", re.M)
 # A step of an implementation index: its index, its stage, the tickets it holds, what it builds, the steps it
 # starts from, what closes it and the date of its acceptance.
-STEP = re.compile(r"^\| ((?:DT|OTA)-\d\d) \|")
-STEP_NAME = re.compile(r"(?:DT|OTA)-\d\d")
+STEP = re.compile(r"^\| ((?:DT|OTA|I)-\d\d) \|")
+STEP_NAME = re.compile(r"\b(?:DT|OTA|I)-\d\d\b")
 TICKET = re.compile(r"S\d+\.\d+")
 HELD = re.compile(r"^\| (S\d+\.\d+) \| \[[^\]]+\]\([^)]+\) \| [^|]+ \| [^|]+ \|([^|]*)\|", re.M)
 # The tickets whose card is in the twin document and which the over-the-air document performs a second time.
 AGAIN = ("S4.6", "S5.6", "S9.1", "S9.2", "S9.3", "S9.4", "S9.5", "S11.2")
+# The bullet by which a card of the twin document names its pass in the workshop document.
+PASS = "- **Pass in the workshop paper (2026-12-09).**"
 # The lines that each card had in the single plan of 2026-12-01, docs/dev/DEVELOPMENT.md at commit 94af03b, as the
 # split of 2026-12-07 carried them: how many, and the first sixteen digits of the SHA-256 of those lines joined by
 # line feeds. They are the first lines of the card wherever it is now, 335 in all. One of them, in S5.5, differs
@@ -173,12 +182,13 @@ class PlanDocumentTests(unittest.TestCase):
             text = path.read_text(encoding="utf-8")
             if name and name.lower() != "ocudu-cuda-isac":
                 self.assertNotIn(name.lower(), text.lower(), path.name)
-        for path in (INDEX, Path(__file__)):
+        for path in (INDEX, WS, Path(__file__)):
             self.assertTrue(path.read_bytes().isascii(), path.name)
 
     def test_every_ticket_has_one_card_and_the_index_says_where_it_is(self):
         held = {path: self.cards(path) for path in (DEMO, TWIN, OTA)}
         self.assertEqual(self.cards(INDEX), set(), "the index holds no card")
+        self.assertEqual(self.cards(WS), set(), "the workshop document holds passes: a card stays where it is")
         for first, second in ((DEMO, TWIN), (DEMO, OTA), (TWIN, OTA)):
             self.assertEqual(held[first] & held[second], set(), f"{first.name} and {second.name} share a card")
         everything = held[DEMO] | held[TWIN] | held[OTA]
@@ -248,14 +258,19 @@ class PlanDocumentTests(unittest.TestCase):
 
     def test_an_implementation_index_orders_the_work_of_each_document(self):
         everything = self.cards(DEMO) | self.cards(TWIN) | self.cards(OTA)
-        held, known = {}, set()
-        for path, family, letter, earlier in ((TWIN, "DT", "T", ()), (OTA, "OTA", "H", ("DT",))):
-            text, rows, named = path.read_text(encoding="utf-8"), steps(path), set()
+        # The documents in the order of the project, which is the order of the column Index of the plan.
+        families = ((WS, "I", "W"), (TWIN, "DT", "T"), (OTA, "OTA", "H"))
+        rows = {path: steps(path) for path, _, _ in families}
+        known = {cells[0] for found in rows.values() for cells in found}
+        accepted = {cells[0] for found in rows.values() for cells in found if len(cells) == 7 and cells[6]}
+        held, named = {}, {}
+        for path, family, letter in families:
+            text, named[path] = path.read_text(encoding="utf-8"), set()
             self.assertIn("implementation-index", anchors(path), path.name)
-            self.assertTrue(rows, f"{path.name} holds no implementation index")
-            for place, cells in enumerate(rows, 1):
+            self.assertTrue(rows[path], f"{path.name} holds no implementation index")
+            for place, cells in enumerate(rows[path], 1):
                 self.assertEqual(len(cells), 7, cells[0])
-                index, stage, tickets, what, starts, closes, accepted = cells
+                index, stage, tickets, what, starts, closes, done = cells
                 self.assertEqual(index, f"{family}-{place:02d}", "the indexes count upward without a gap")
                 self.assertRegex(stage, rf"^{letter}\d$", index)
                 self.assertIn(f'<a id="stage-{stage.lower()}"></a>', text, f"{index}: {stage} is no stage")
@@ -266,30 +281,58 @@ class PlanDocumentTests(unittest.TestCase):
                 for other in STEP_NAME.findall(starts):
                     if other.startswith(family + "-"):
                         self.assertLess(int(other[-2:]), place, f"{index} starts from {other}, which is built later")
-                    else:
-                        self.assertIn(other.split("-")[0], earlier, f"{index} starts from {other}")
-                        self.assertIn(other, known, f"{index} starts from {other}, which is no step")
+                        continue
+                    self.assertIn(other, known, f"{index} starts from {other}, which is no step")
+                    self.assertTrue(other.startswith("DT-") and path != TWIN, f"{index} starts from {other}")
+                    if path == WS:
+                        # The workshop paper is built from the present tree.
+                        self.assertIn(other, accepted, f"{index} starts from {other}, which is not accepted")
                 self.assertTrue(what and starts and closes, f"{index} has an empty cell")
-                self.assertRegex(accepted, r"^(\d{4}-\d\d-\d\d)?$", index)
-                named |= set(found)
+                self.assertRegex(done, r"^(\d{4}-\d\d-\d\d)?$", index)
+                named[path] |= set(found)
                 for ticket in found:
                     held.setdefault(ticket, []).append(index)
-            known |= {cells[0] for cells in rows}
-            self.assertEqual(self.cards(path) - named, set(), f"{path.name}: cards that no step of its index holds")
+            if path != WS:
+                self.assertEqual(self.cards(path) - named[path], set(),
+                                 f"{path.name}: cards that no step of its index holds")
             if path == OTA:
-                self.assertLessEqual(set(AGAIN), named, "a ticket that is performed a second time has no step")
-            # A step that the prose of a document names exists.
-            for name in set(STEP_NAME.findall(text)):
-                if name.startswith(family + "-"):
-                    self.assertIn(name, known, f"{path.name} names {name}")
+                self.assertLessEqual(set(AGAIN), named[path], "a ticket that is performed a second time has no step")
         self.assertIn("DT-01", known)
+        # A step that the prose of a document names exists.
         for path in PLAN:
             self.assertLessEqual(set(STEP_NAME.findall(path.read_text(encoding="utf-8"))), known, path.name)
-        # The index of the plan names, for every ticket, the steps that hold it, in their order.
+        # The index of the plan names, for every ticket, the steps that hold it: by document, and in each by order.
         listed = dict(HELD.findall(INDEX.read_text(encoding="utf-8")))
         self.assertEqual(set(listed), everything)
         for ticket in sorted(everything):
             self.assertEqual(listed[ticket].strip(), ", ".join(held.get(ticket, [])), ticket)
+
+    def test_a_step_of_the_workshop_paper_is_a_pass_of_cards_that_stay_in_the_twin(self):
+        text, found = WS.read_text(encoding="utf-8"), steps(WS)
+        sections = re.findall(r"^### (I-\d\d) ", text, re.M)
+        self.assertEqual(sections, [cells[0] for cells in found], "every step has one section, in the order of the index")
+        for index in sections:
+            self.assertIn(f'<a id="{index.lower()}"></a>', text, index)
+        cards, passes = card_lines(TWIN), {}
+        for cells in found:
+            for ticket in TICKET.findall(cells[2]):
+                passes.setdefault(ticket, set()).add(cells[0])
+        self.assertTrue(passes)
+        for ticket, held in sorted(passes.items()):
+            self.assertIn(ticket, cards, f"{ticket} has a pass in the workshop document and no card in the twin")
+            said = [line for line in cards[ticket] if line.startswith(PASS)]
+            self.assertEqual(len(said), 1, f"the card of {ticket} names its pass in one bullet")
+            self.assertIn(WS.name, said[0], ticket)
+            self.assertLessEqual(held, set(STEP_NAME.findall(said[0])),
+                                 f"the card of {ticket} does not name every step that holds its pass")
+        # A card that names a pass has one.
+        for ticket, lines in cards.items():
+            if any(line.startswith(PASS) for line in lines):
+                self.assertIn(ticket, passes, f"the card of {ticket} names a pass that no step holds")
+        # What a pass leaves out is listed where a reader of either document looks for it.
+        for name in ("scope", "left-to-the-twin", "the-lean-gate", "rules-of-the-study", "resolved-at-the-pins"):
+            self.assertIn(name, anchors(WS), name)
+        self.assertIn("workshop-passes", anchors(TWIN))
 
     def test_every_card_of_the_single_plan_keeps_the_lines_it_had(self):
         now = {}

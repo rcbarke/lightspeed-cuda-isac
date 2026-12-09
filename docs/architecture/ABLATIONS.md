@@ -1,6 +1,6 @@
 # Ablation axes and the port contract
 
-Every factor that a paper varies is an axis. Every option on an axis is a registry entry with a name, one module and one unit test. A run names one entry per axis. A comparison changes one axis and holds the rest. This page lists the axes, where each entry is built and what each host can supply. The tickets are in the three plan documents, and the [index](../dev/DEVELOPMENT.md#every-ticket) says which holds each.
+Every factor that a paper varies is an axis. Every option on an axis is a registry entry with a name, one module and one unit test. A run names one entry per axis. A comparison changes one axis and holds the rest. This page lists the axes, where each entry is built and what each host can supply. The tickets are in the plan documents, and the [index](../dev/DEVELOPMENT.md#every-ticket) says which holds each and which steps build it.
 
 ## Axes and entries
 
