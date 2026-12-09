@@ -72,13 +72,9 @@ Your hypotheses are considerably more focused than the full experiment registry.
 
 You already have the essential comparison:
 
-$$
-Y=g(HX+W),
-\qquad
-Z_2=\operatorname{LS}_{\mathrm{pilots}}(Y),
-\qquad
-Z_3=\mathcal{R}_{\mathrm{estimate}}(Y).
-$$
+```math
+Y=g(HX+W), \qquad Z_2=\mathrm{LS}_{\mathrm{pilots}}(Y), \qquad Z_3=\mathcal{R}_{\mathrm{estimate}}(Y).
+```
 
 Here, $Z_2$ is the pilot-LS observation and $Z_3$ is the estimate actually produced by the executed receiver.
 
@@ -296,14 +292,9 @@ For architecture comparisons, I would use a common sensing deadline $D$, common 
 
 Your primary endpoint can remain:
 
-$$
-P_{\mathrm{timely}}(D)
-=
-\Pr\!\left[
-\text{correct sensing decision and }L\le D
-\mid \text{target present}
-\right],
-$$
+```math
+P_{\mathrm{timely}}(D) = \mathrm{Pr}\!\left[ \text{correct sensing decision and }L\le D \mid \text{target present} \right],
+```
 
 where $L$ starts at the first contributing sample and ends at publication.
 
