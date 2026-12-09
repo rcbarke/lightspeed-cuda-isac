@@ -72,15 +72,15 @@ Your hypotheses are considerably more focused than the full experiment registry.
 
 You already have the essential comparison:
 
-\[
+$$
 Y=g(HX+W),
 \qquad
 Z_2=\operatorname{LS}_{\mathrm{pilots}}(Y),
 \qquad
 Z_3=\mathcal{R}_{\mathrm{estimate}}(Y).
-\]
+$$
 
-Here, \(Z_2\) is the pilot-LS observation and \(Z_3\) is the estimate actually produced by the executed receiver.
+Here, $Z_2$ is the pilot-LS observation and $Z_3$ is the estimate actually produced by the executed receiver.
 
 The scientific issue is that interpolation, filtering, precision, and representation can change the structures a sensing algorithm uses. Processing that helps demodulation may also improve sensing through denoising, or alter weak-target signatures. **The direction should be measured.**
 
@@ -292,20 +292,20 @@ The distributed Spark arm can be a selected subset using the same frozen sensing
 
 ### Use one application deadline across placements
 
-For architecture comparisons, I would use a common sensing deadline \(D\), common correctness criteria, and a common false-alarm operating point.
+For architecture comparisons, I would use a common sensing deadline $D$, common correctness criteria, and a common false-alarm operating point.
 
 Your primary endpoint can remain:
 
-\[
+$$
 P_{\mathrm{timely}}(D)
 =
 \Pr\!\left[
 \text{correct sensing decision and }L\le D
 \mid \text{target present}
 \right],
-\]
+$$
 
-where \(L\) starts at the first contributing sample and ends at publication.
+where $L$ starts at the first contributing sample and ends at publication.
 
 Report it beside radio BLER, correctly decoded payload rate, and radio deadline misses. Late or missing sensing results stay in the denominator.
 
