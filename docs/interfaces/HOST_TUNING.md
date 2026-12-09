@@ -1,6 +1,6 @@
 # Host state and tuning ledger
 
-Sprint 5.6, selector `host_tuning_slo`, first pass, built on 2026-12-09 with [Sprint 5.1](DU_GRANTS.md) in implementation index DT-02. The first pass is two tools with their unit vectors. It records the state of the Spark once as it is and tunes nothing. The second pass is in stage T8: the tuning itself, the repeated Table II row and the calibration. [Card](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s5-6)
+Sprint 5.6, selector `host_tuning_slo`, first pass, built on 2026-12-09 with [Sprint 5.1](DU_GRANTS.md) in implementation index DT-02. The first pass is two tools with their unit vectors. It records the state of the Spark once as it is and tunes nothing. It closed with DT-02 on 2026-12-09: the accepted gate of Sprint 5.1 ran the unit gates of both tools in its twin suite, recorded the state `a524f90f6c43a13a` of `spark-ecf8`, which the quiet-host check called not quiet, and checked the ledger, which holds no line. The second pass is in stage T8: the tuning itself, the repeated Table II row and the calibration. [Card](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s5-6)
 
 Every run from stage T1 on carries its host state, and every build acceptance can write down what it saw of performance.
 

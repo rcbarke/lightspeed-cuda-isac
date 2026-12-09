@@ -86,7 +86,7 @@ One command ran every unit test until this sprint. It had reached 25 minutes on 
 | Suite | Modules | Runs | Command |
 |---|---|---|---|
 | Twin | Every test module that `tests/suites.json` does not list: the unit gate of the guard, the gate runner, the suite tests, the plan documents, and every test that a later sprint adds | With every patch, and in the hosted workflow with `make check` | `make test` |
-| Demonstration | The 69 modules that `tests/suites.json` lists: the 68 that Sprints 0 to 4.5 and 5.2 left beside the test of the plan documents, and the rehearsal of the driver of this gate | At the end of a stage, in the gate of this sprint, in a job of its own in the hosted workflow, and when `static` says that it is owed | `make test-demo` |
+| Demonstration | The 69 modules that `tests/suites.json` lists: the 68 that Sprints 0 to 4.5 and 5.2 left beside the test of the plan documents, and the rehearsal of the driver of this gate | At the end of a stage, in the gate of this sprint, in a job of its own in the hosted workflow, and in the gate of a ticket for a file that a deployment runs or that the suite tests | `make test-demo` |
 
 `make test-all` runs both, as `make test` did. `python scripts/run_tests.py --list` prints the modules of each suite with their test functions, `--module FILE` runs one module of a suite, and a module is loaded as `python -m unittest discover -s tests` loads it. A module that is not listed is of the twin suite, so a new test needs no entry. `make` puts a `PYTHON` of its command line into the environment of the tests as it was typed, and a test of the demonstration starts that interpreter from a scratch directory: the runner therefore makes a relative name such as `isac/bin/python` absolute, and keeps its links. The gates of the earlier sprints keep their own lines and still run the whole suite when they are run again.
 
@@ -96,9 +96,11 @@ One command ran every unit test until this sprint. It had reached 25 minutes on 
 |---|---|---|
 | Not owed | Every file that a deployment runs and the suite covers has the bytes of its last pass on this host | `PASS`. It runs again at the end of the stage |
 | Not owed, documents changed | Only the Makefile, a document or the workflow changed, which tests of the suite read and no deployment runs | `PASS`, and the files are named |
-| Owed | A shared tool was touched, a native file was added, or this host holds no receipt | `NOTE`: run `make test-demo` before the patch is accepted |
+| Owed | A shared tool was touched, a native file was added, or this host holds no receipt | `NOTE`, with the files. The gate of a ticket sorts them: see below |
 
 **Who runs what.** A ticket runs `python scripts/demo_guard.py static` and `make test`, and its gate runs `static` first, `built` after its builds and `deployed` last. The end of a stage runs `make test-demo` on the DGX Spark with the interpreter of the environment and without a skip; it needs no GPU and holds nothing of the host, so it runs while other work goes on. A stage is not closed while `static` reports the suite as owed there. The steps are in [the index of the plan](../dev/DEVELOPMENT.md#two-unit-suites), and the rule is G9.
+
+**What the gate of a ticket does with `owed` (since Sprint 5.1, 2026-12-09).** `static` says `owed` for every watched file with other bytes than at the last pass of the suite, and it counts every file of a native tree among them, the directories that the study adds included. No deployment runs such a file and no test of the suite reads it, so the gate of a ticket sorts what the note names. For a file that the study added under `native/`, and for a build list or a README of a native tree that gained lines, the gate rebuilds the adapters whose receipts bind the tree and has `built` compare the tools of the demonstration with the record, as rule G3 asks; it writes a `NOTE` and leaves the suite to the end of the stage. For any other file, and on a host without a receipt, the suite runs in the gate before the patch is accepted. The guard is unchanged and goes on saying `owed` until the suite has passed on the bytes of the tree. The gate of Sprint 5.1 was the first to sort: 13 files, the suite not run, 4 min 55 s where its first run took 31 min. [What the gate of a ticket tests](../dev/DEVELOPMENT.md#what-the-gate-of-a-ticket-tests)
 
 A gate that would otherwise run the suite reads the receipt strictly: `python scripts/run_tests.py --suite demo --current --complete` ends with status 0 only when the last pass ran on the bytes of every file of this tree, a document included, and skipped nothing.
 
@@ -230,7 +232,7 @@ The tree holds the record, so the gate finds it in force, writes none, and check
 
 ## Open
 
-- The tag `demo-baseline-1` on a tree that holds the record. `static` prints a note until it is set.
-- A full pass of the demonstration suite on the Spark on the bytes behind the fix of the runner, before S5.1 is accepted.
+- Closed on 2026-12-09: the tag `demo-baseline-1` is set on the Spark. The gate of Sprint 5.1 printed the line `tag` of `static` as a pass: the tag holds the record `84546392ec4da16a`.
+- Closed on 2026-12-09: the demonstration suite passed on the Spark at 12:49:53 UTC, in the first run of the gate of Sprint 5.1, on the bytes of the runner behind its fix. Its receipt names that pass, and no shared tool has changed since. The suite is owed again for the files that Sprint 5.1 added under `native/`: it runs when stage T1 ends, and the stage is not closed before.
 - The NOTE of the gate and its usage text say about 15 minutes for the suite. They are corrected with the next change of `scripts/accept_s4_7.sh`, which is a shared file.
 - The tripwires are proposed. Stage T8 calibrates the service levels, and until then every median is recorded and not graded.
