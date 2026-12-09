@@ -1,10 +1,13 @@
 PYTHON ?= python3
-.PHONY: help env relink pins hydrate test smoke check env-full accept-s0 accept-s1 accept-s1.1 accept-s1.2 accept-s2 accept-s2.1 accept-s2.2 accept-s2.3 accept-s2.4 accept-s3.1 accept-s3.2 accept-s3.3 accept-s3.4 accept-s3.5 accept-s3.6 accept-s4.1 accept-s4.2 accept-s4.3 accept-s4.4 accept-s4.5 accept-s5.2 demo demo-test demo-page demo-show demo-kpi gui gui-replay gui-fixture gui-screens mps-start mps-status mps-stop native-deps native-build native-build-o3 adapter-build adapter-build-o3 core-env core-env-tensorrt core-probe core-build core-build-host episode-pair episode-set paper-baseline spark-baseline
+.PHONY: help env relink pins hydrate test test-demo test-all smoke check env-full accept-s0 accept-s1 accept-s1.1 accept-s1.2 accept-s2 accept-s2.1 accept-s2.2 accept-s2.3 accept-s2.4 accept-s3.1 accept-s3.2 accept-s3.3 accept-s3.4 accept-s3.5 accept-s3.6 accept-s4.1 accept-s4.2 accept-s4.3 accept-s4.4 accept-s4.5 accept-s4.7 accept-s5.2 demo-guard demo demo-test demo-page demo-show demo-kpi gui gui-replay gui-fixture gui-screens mps-start mps-status mps-stop native-deps native-build native-build-o3 adapter-build adapter-build-o3 core-env core-env-tensorrt core-probe core-build core-build-host episode-pair episode-set paper-baseline spark-baseline
 
 help:
 	@echo "make env             Create the local isac virtual environment"
 	@echo "make relink          After the checkout directory was renamed or moved: link its former path to it, so that isac, the builds and the runs made there are used as they are (FROM=)"
-	@echo "make check           Run the portable tests and four-opportunity replay"
+	@echo "make check           Check the source pins, run the twin suite and the four-opportunity replay"
+	@echo "make test            Run the twin suite: the tests of the study, with the guard that compares the tree with the committed baseline of the demonstration. It runs with every patch"
+	@echo "make test-demo       Run the demonstration suite: the tests of Sprints 0 to 4.5 and 5.2 that tests/suites.json lists, about 15 minutes on the DGX Spark. It runs at the end of a stage, and when make demo-guard says that it is owed"
+	@echo "make test-all        Run both suites, as make test did before Sprint 4.7"
 	@echo "make hydrate         Fetch the locked external Git worktrees: three dependencies, four reference sources"
 	@echo "make env-full        Install the pinned Sionna and RT sources in isac"
 	@echo "make accept-s0       Run every Sprint 0 gate and archive the evidence (BACKENDS=\"cpu cuda\")"
@@ -31,6 +34,8 @@ help:
 	@echo "make accept-s4.3     Deploy the demonstration with scripts/run_demo.py on the scenarios of experiments/demo/profile.json: first the operation test, every scenario once with its verdict, then the operation continuous, loops through the list with the wrap, each visit reduced by the scorecard and counted again, replay both without hardware, grade and archive (S42_RUN=, LOOPS=)"
 	@echo "make accept-s4.4     Deploy the demonstration in both operations beside the aggregator of the KPI stream (python -m ocudu_cuda_isac.telemetry), compare the live stream, the stream derived again in replay and the scorecard of every visit, require a feed without a stale record, show that the aggregator is off the GPU, grade and archive (S43_RUN=, LOOPS=)"
 	@echo "make accept-s4.5     Deploy the demonstration in both operations with the live page attached from a second machine, replay the streams of the accepted Sprint 4.4 run through the page server, regenerate every frame from kpi.jsonl, archive a page of every scenario, of a wrap and of the table of verdicts, measure the arms page off, remote and local, grade and archive. Two browsers are opened by hand when the gate says so (S44_RUN=, LOOPS=, WAIT=seconds, PORT=, LOCAL_BROWSER=command; VIEWERS=stand-in and PNG=off run it without a person or a browser and leave the gate open)"
+	@echo "make accept-s4.7     Guard the accepted demonstration: run both suites, deploy one warm-up loop and one graded loop, keep the reference records with their logits, write the baseline of the demonstration where the tree holds none, check the tree, the builds and a second deployment against it, seed three faults in a copy of the tree and on the MPS daemon, deploy once more, grade and archive"
+	@echo "make demo-guard      Compare the tree with the baseline of the demonstration, without hardware (CHECK=built: the builds and the recorded inputs; CHECK=deployed: two loops and the replay of the reference; CHECK=lock: may a run of the study start?)"
 	@echo "make demo-page       Deploy the demonstration in the operation continuous with the server of the live page beside it: open http://127.0.0.1:8765/ (DEMO=\"--loops 4 --gui-viewer remote\")"
 	@echo "make gui             Serve the live page of a deployment that runs, by hand (RUN=results/runs/demo-..., GUI=\"--port 8766\")"
 	@echo "make gui-replay      Serve the page on the recorded stream of a finished deployment, without hardware (RUN=results/runs/demo-..., GUI=\"--speed 4 --operation test\")"
@@ -72,8 +77,22 @@ hydrate: pins
 	GIT_LFS_SKIP_SMUDGE=1 git submodule update --init --checkout
 	$(PYTHON) scripts/check_pins.py --worktrees --references
 
+# The unit suite is two suites since Sprint 4.7. tests/suites.json lists the modules of the demonstration
+# suite: what Sprints 0 to 4.5 and 5.2 built, which rule G9 of docs/dev/DEVELOPMENT_DIGITAL_TWIN.md freezes,
+# and the rehearsal of its guard. Every other test module is of the twin suite. "test" runs the twin suite,
+# with every patch: its unit gate of the guard compares the tree with the committed baseline, so a patch that
+# changed a frozen file of the demonstration fails here. "test-demo" runs the demonstration suite at the end
+# of a stage, and before that when "make demo-guard" says that a file it reads has other bytes than at its
+# last pass on this host. "test-all" runs both, as "test" did. Each loads a module as
+# "python -m unittest discover -s tests" loads it.
 test:
-	PYTHONPATH=src $(PYTHON) -m unittest discover -s tests -v
+	PYTHONPATH=src $(PYTHON) scripts/run_tests.py --suite twin
+
+test-demo:
+	PYTHONPATH=src $(PYTHON) scripts/run_tests.py --suite demo
+
+test-all:
+	PYTHONPATH=src $(PYTHON) scripts/run_tests.py --suite all
 
 smoke:
 	PYTHON="$(PYTHON)" bash scripts/run_smoke.sh
@@ -225,6 +244,26 @@ accept-s4.5:
 	bash scripts/accept_s4_5.sh $(if $(S44_RUN),--s44-run $(S44_RUN)) $(if $(LOOPS),--loops $(LOOPS)) \
 	    $(if $(PNG),--png $(PNG)) $(if $(WAIT),--viewer-wait $(WAIT)) $(if $(VIEWERS),--viewers $(VIEWERS)) \
 	    $(if $(PORT),--port $(PORT)) $(if $(LOCAL_BROWSER),--local-browser "$(LOCAL_BROWSER)")
+
+# Sprint 4.7 gate: the guard of the accepted demonstration, first sprint of the digital twin study. It runs
+# both suites, the demonstration suite only where its receipt does not show a pass without a skip on the
+# bytes of this tree, verifies the builds that Sprint 4.1 accepted and builds nothing. Its driver deploys
+# three times, each time one warm-up loop and one graded loop of the operation continuous with the KPI
+# stream on and the page off: once to record, once as the control of the unchanged tree, and once after the
+# seeded faults. It writes experiments/demo/baseline.json only where the tree holds none and the gate ends
+# ACCEPTED; a tree that holds one is checked against it. No tracked file is written: a fault is seeded in a
+# copy of the tree. There is no rehearsal target: tests/unit/test_demo_guard_driver.py rehearses the driver
+# on a host without a GPU.
+accept-s4.7:
+	bash scripts/accept_s4_7.sh
+
+# The guard outside its gate, from Sprint 4.7 on the first and the last step of every gate of the study.
+# Without CHECK the tree is compared with the baseline: no hardware and no build. CHECK=built verifies the
+# builds and the recorded inputs of this host, CHECK=deployed deploys two loops and replays the reference
+# records, and CHECK=lock says whether a run of the study may start. GUARD passes further arguments, for
+# example GUARD="--record FILE".
+demo-guard:
+	isac/bin/python scripts/demo_guard.py $(or $(CHECK),static) $(GUARD)
 
 # The demonstration outside its gate. Both targets are one runner, one loop and one visit: the
 # operation is the only difference, and continuous is the one a deployment runs when none is

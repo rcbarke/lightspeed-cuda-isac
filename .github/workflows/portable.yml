@@ -1,6 +1,11 @@
-# Portable checks on a hosted CPU runner: the S0.1 environment gate, the source pins, the unit
-# suite and the replay fixture. Simulation and native gates need lab hardware and run there with
+# Portable checks on a hosted CPU runner: the S0.1 environment gate, the source pins, the two unit
+# suites and the replay fixture. Simulation and native gates need lab hardware and run there with
 # `make accept-s0` and the S1 commands in docs/dev.
+#
+# The unit suite is two suites since Sprint 4.7 (tests/suites.json). The job "check" runs the twin
+# suite, which holds the guard of the demonstration: it compares the tree with the committed
+# baseline, experiments/demo/baseline.json, and fails on a frozen file that changed. The job
+# "demonstration" runs the suite of Sprints 0 to 4.5 and 5.2 beside it, so a push loses no test.
 name: portable
 
 on:
@@ -49,7 +54,7 @@ jobs:
         if: matrix.python == '3.12'
         run: isac/bin/python -m pip install --constraint environments/full-constraints.txt numpy
 
-      - name: Check the pins, run the unit suite and replay the fixture
+      - name: Check the pins, run the twin suite and replay the fixture
         run: |
           source isac/bin/activate
           make check
@@ -61,3 +66,38 @@ jobs:
           name: core-env-python-${{ matrix.python }}
           path: build/core-env.json
           if-no-files-found: warn
+
+  demonstration:
+    name: demonstration suite on Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.11 is the declared floor. 3.12 is the lab interpreter on Ubuntu 24.04.
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      # The ext/ sources stay unfetched. These checks read the pins, not the source trees.
+      - name: Check out the parent repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select Python ${{ matrix.python }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Create the isac environment
+        run: make env
+
+      # The pinned NumPy needs Python 3.12 or newer. With it, no array-contract test is skipped.
+      - name: Install the pinned NumPy
+        if: matrix.python == '3.12'
+        run: isac/bin/python -m pip install --constraint environments/full-constraints.txt numpy
+
+      # The tests of what Sprints 0 to 4.5 and 5.2 built. Rule G9 of the plan of the study freezes them.
+      - name: Run the demonstration suite
+        run: |
+          source isac/bin/activate
+          make test-demo

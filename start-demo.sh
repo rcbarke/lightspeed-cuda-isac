@@ -6,6 +6,7 @@ set -euo pipefail
 cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
 state=build/demo/current
+study=build/study/current
 mode=remote
 wait_s=300
 ssh_target=${DEMO_SSH:-}
@@ -40,7 +41,8 @@ Options:
   -- OPTIONS          Passed to scripts/run_demo.py as they are, as: -- --scenario concurrent
 
 The deployment writes a new directory results/runs/demo-<host>-<UTC time> and its log
-build/demo/<that name>.log. One deployment runs at a time.
+build/demo/<that name>.log. One deployment runs at a time, and none while a run of
+the study holds this host: the two share the GPU, the MPS daemon and the PHY CPUs.
 
 Status: 0 the deployment was started, 1 it was not, 2 usage.
 EOF
@@ -77,6 +79,7 @@ done
 
 # ---------------------------------------------------------------- the deployment that runs
 value_of() { sed -n "s/^$1=//p" "$state" 2> /dev/null | tail -n 1 || true; }
+value_of_study() { sed -n "s/^$1=//p" "$study" 2> /dev/null | tail -n 1 || true; }
 # The process that start-demo.sh started is the make of the deployment and leads its session.
 alive() { [[ -n ${1:-} && $(ps -o args= -p "$1" 2> /dev/null) == *make\ demo-page* ]]; }
 
@@ -123,6 +126,19 @@ done
 if [[ -n $others ]]; then
     fail "a deployment of this checkout runs that these scripts did not start (process ${others% })." \
          "End it where it was started, with Ctrl-C, and start again."
+fi
+# A run of the study holds this host (rule G5 of docs/dev/DEVELOPMENT_DIGITAL_TWIN.md): the mirror of
+# the refusal that a launcher of the study gets from 'scripts/demo_guard.py lock' while a deployment
+# is live. The state names the process that holds the host and when it started, so that a later
+# process with its number holds nothing.
+if [[ -f $study ]]; then
+    holder=$(value_of_study pid)
+    began=$(value_of_study start)
+    if [[ $holder =~ ^[0-9]+$ && -r /proc/$holder/stat ]] \
+            && [[ $(sed 's/.*) //' "/proc/$holder/stat" 2> /dev/null | cut -d ' ' -f 20) == "$began" ]]; then
+        fail "a run of the study holds this host: $(value_of_study run) (process $holder, since $(value_of_study since))." \
+             "A deployment and a run of the study share the GPU: nothing was deployed. Start again when it has ended."
+    fi
 fi
 rm -f "$state"
 

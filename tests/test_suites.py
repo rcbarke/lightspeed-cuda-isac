@@ -1,0 +1,276 @@
+"""Check the two unit suites of the checkout and the runner that tells them apart, scripts/run_tests.py.
+
+Since Sprint 4.7 the test modules under tests/ are of two suites. tests/suites.json lists the
+modules of the demonstration suite, which rule G9 of the plan of the study freezes, and every
+other module is of the twin suite, which runs with every patch. Three things can go wrong and
+are checked here: a module runs in no suite or in both, a run of one suite imports or runs a
+module of the other, and a pass of the demonstration suite is taken for one on other bytes than
+it ran on. The runner is exercised on a scratch checkout with four small modules, so that this
+module, which is of the twin suite, starts no suite of this checkout. No compiler, NumPy or GPU
+is needed.
+"""
+
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from ocudu_cuda_isac.evaluation import baseline as bl  # noqa: E402
+
+RUNNER = "scripts/run_tests.py"
+COPIED = (RUNNER, "src/ocudu_cuda_isac/__init__.py", "src/ocudu_cuda_isac/evaluation/__init__.py",
+          "src/ocudu_cuda_isac/evaluation/baseline.py")
+PASSES = "import unittest\n\n\nclass {name}(unittest.TestCase):\n    def test_first(self):\n        self.assertTrue(True)\n\n" \
+         "    def test_second(self):\n        self.assertTrue(True)\n"
+MODULES = {
+    "tests/test_radio.py": PASSES.format(name="Radio"),
+    "tests/unit/__init__.py": "",
+    "tests/unit/test_sensor.py": "import sys\nfrom pathlib import Path\nimport unittest\n\n"
+                                 "sys.path.insert(0, str(Path(__file__).resolve().parent))\nimport sensor_double  # noqa: E402\n\n\n"
+                                 "class Sensor(unittest.TestCase):\n    def test_double(self):\n"
+                                 "        self.assertEqual(sensor_double.VALUE, 3)\n\n"
+                                 "    def test_name(self):\n        self.assertEqual(__name__, 'unit.test_sensor')\n",
+    "tests/unit/sensor_double.py": "VALUE = 3\n",
+    "tests/test_study.py": PASSES.format(name="Study"),
+    "tests/unit/test_ledger.py": "import os\nimport unittest\n\n\nclass Ledger(unittest.TestCase):\n    def test_path(self):\n"
+                                 "        self.assertEqual(os.environ['PYTHONPATH'].split(os.pathsep)[0], 'src')\n",
+    "tests/suites.json": json.dumps({"schema": bl.SUITES_SCHEMA,
+                                     "demonstration": ["tests/test_radio.py", "tests/unit/test_sensor.py"]}) + "\n",
+}
+
+
+class SuiteListTests(unittest.TestCase):
+    def test_every_test_module_is_of_one_suite_and_the_list_names_no_other_file(self):
+        suites = bl.load_suites(ROOT)
+        listed, found = suites["demonstration"], bl.test_modules(ROOT)
+        self.assertEqual(listed, sorted(set(listed)))
+        self.assertEqual(sorted(set(listed) - set(found)), [])
+        split = bl.suites_of(ROOT)
+        self.assertEqual(sorted(split["demo"] + split["twin"]), sorted(found))
+        self.assertEqual(set(split["demo"]) & set(split["twin"]), set())
+        # Discovery finds a module at the top of tests/ and in its packages, as unittest does, and nowhere else.
+        self.assertEqual(sorted(found),
+                         sorted(path.relative_to(ROOT).as_posix() for folder in ("tests", "tests/unit", "tests/audit")
+                                for path in (ROOT / folder).glob("test*.py")))
+        self.assertFalse(any(name.startswith(("tests/integration/", "tests/hardware/")) for name in found))
+        # The demonstration suite is what Sprints 0 to 4.5 and 5.2 left, with the rehearsal of its guard: the gate
+        # runner test of every accepted sprint, and the unit gate and the driver rehearsal of every selector.
+        for name in ("tests/test_accept_s0.py", "tests/test_accept_s4_5.py", "tests/test_accept_s5_2.py",
+                     "tests/test_demo_scripts.py", "tests/unit/test_live_gui.py", "tests/unit/test_live_gui_driver.py",
+                     "tests/audit/test_native_baseline.py", "tests/unit/test_demo_guard_driver.py"):
+            self.assertIn(name, split["demo"])
+        # What runs with every patch: this module, the plan, and the gates of the guard without hardware.
+        for name in ("tests/test_suites.py", "tests/test_plan_documents.py", "tests/unit/test_demo_guard.py",
+                     "tests/test_accept_s4_7.py"):
+            self.assertIn(name, split["twin"])
+        self.assertEqual((suites["schema"], suites["decided"]), ("test-suites/v1", "2026-12-08"))
+
+    def test_the_makefile_the_gate_and_the_hosted_workflow_run_the_suites_by_the_runner(self):
+        make = (ROOT / "Makefile").read_text(encoding="ascii")
+        for line in ("test:\n\tPYTHONPATH=src $(PYTHON) scripts/run_tests.py --suite twin\n",
+                     "test-demo:\n\tPYTHONPATH=src $(PYTHON) scripts/run_tests.py --suite demo\n",
+                     "test-all:\n\tPYTHONPATH=src $(PYTHON) scripts/run_tests.py --suite all\n", "check: pins test smoke\n"):
+            self.assertIn(line, make)
+        # The gates of Sprints 0 to 4.5 and 5.2 run every module under tests/, as they did when they were accepted.
+        for path in sorted((ROOT / "scripts").glob("accept_s*.sh")):
+            text = path.read_text(encoding="ascii")
+            if path.name == "accept_s4_7.sh":
+                self.assertIn('"$python" scripts/run_tests.py --suite twin', text)
+                self.assertIn('"$python" scripts/run_tests.py --suite demo', text)
+                self.assertNotIn("unittest discover", text)
+            else:
+                self.assertIn('"$python" -m unittest discover -s tests -v', text, path.name)
+        # The hosted workflow loses nothing: one job checks with the twin suite, another runs the demonstration suite.
+        workflow = (ROOT / ".github/workflows/portable.yml").read_text(encoding="ascii")
+        for needed in ("make check\n", "make test-demo\n"):
+            self.assertIn(needed, workflow)
+
+
+@unittest.skipUnless(shutil.which("make"), "needs make")
+class RunnerTests(unittest.TestCase):
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.root = Path(scratch.name).resolve() / "checkout"
+        for name in COPIED:
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT / name, self.root / name)
+        for name, text in MODULES.items():
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / name).write_text(text)
+        self.env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
+
+    def run_suite(self, *arguments, cwd=None):
+        return subprocess.run([sys.executable, str(self.root / RUNNER), *arguments], capture_output=True, text=True,
+                              timeout=300, cwd=cwd or self.root.parent, env=self.env)
+
+    def ran(self, done):
+        return [line.split(" ")[0] for line in done.stderr.splitlines() if " ... " in line]
+
+    def receipt(self):
+        path = self.root / bl.RECEIPT_FILE
+        return json.loads(path.read_text()) if path.is_file() else None
+
+    def test_each_suite_runs_its_modules_and_no_other_under_the_names_of_discovery(self):
+        done = self.run_suite("--list")
+        self.assertEqual((done.returncode, done.stdout),
+                         (0, "run_tests: suite demo: 2 modules, 4 test functions\n     2  tests/test_radio.py\n"
+                             "     2  tests/unit/test_sensor.py\nrun_tests: suite twin: 2 modules, 3 test functions\n"
+                             "     2  tests/test_study.py\n     1  tests/unit/test_ledger.py\n"))
+        # The twin suite is the default. It runs from any directory, with the package of the checkout on the path
+        # of the tests and of every interpreter they start, and writes no receipt.
+        done = self.run_suite()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(sorted(self.ran(done)), ["test_first", "test_path", "test_second"])
+        for needed in ("run_tests: suite twin: 2 modules, 3 tests", "(test_study.Study.test_first) ... ok",
+                       "(unit.test_ledger.Ledger.test_path) ... ok", "\nRan 3 tests in ", "\nOK\n",
+                       "run_tests: the modules that took longest: "):
+            self.assertIn(needed, done.stderr)
+        self.assertNotIn("Radio", done.stderr)
+        self.assertNotIn("Sensor", done.stderr)
+        self.assertIsNone(self.receipt())
+        # The demonstration suite: a module of a package is loaded under the name that discovery gives it, and
+        # finds the double beside it.
+        done = self.run_suite("--suite", "demo", "--quiet", cwd=self.root)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("\nRan 4 tests in ", done.stderr)
+        self.assertNotIn("Study", done.stderr)
+        done = self.run_suite("--suite", "all")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("run_tests: suite all: 4 modules, 7 tests", done.stderr)
+        self.assertIn("\nRan 7 tests in ", done.stderr)
+
+    def test_a_run_of_one_suite_imports_no_module_of_the_other(self):
+        (self.root / "tests/test_radio.py").write_text("raise SystemExit('the demonstration suite was imported')\n")
+        done = self.run_suite()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("\nRan 3 tests in ", done.stderr)
+        # A module that cannot be imported fails the suite that it is of.
+        done = self.run_suite("--suite", "demo")
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIsNone(self.receipt())
+
+    def test_a_part_of_a_suite_runs_alone_and_a_module_of_the_other_suite_is_refused(self):
+        done = self.run_suite("--suite", "demo", "--module", "tests/unit/test_sensor.py")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(sorted(self.ran(done)), ["test_double", "test_name"])
+        self.assertIsNone(self.receipt())  # a part is no pass of the suite
+        done = self.run_suite("--suite", "demo", "--module", str(self.root / "tests/test_radio.py"))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("\nRan 2 tests in ", done.stderr)
+        done = self.run_suite("--module", "tests/test_radio.py")
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("tests/test_radio.py is no test module of the suite twin", done.stderr)
+        done = self.run_suite("--suite", "none")
+        self.assertEqual(done.returncode, 2)
+
+    def test_a_suite_that_fails_or_runs_nothing_ends_with_status_1_and_leaves_no_receipt(self):
+        (self.root / "tests/test_radio.py").write_text(PASSES.format(name="Radio").replace("assertTrue(True)",
+                                                                                              "assertTrue(False)", 1))
+        done = self.run_suite("--suite", "demo")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("FAILED (failures=1)", done.stderr)
+        self.assertIsNone(self.receipt())
+        # An empty run closes nothing.
+        (self.root / "tests/suites.json").write_text(json.dumps({"schema": bl.SUITES_SCHEMA, "demonstration": [
+            "tests/test_radio.py", "tests/unit/test_sensor.py", "tests/test_study.py", "tests/unit/test_ledger.py"]}))
+        done = self.run_suite()
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("run_tests: the suite twin ran no test: an empty run closes nothing", done.stderr)
+        # A list that names a module which is gone is refused before anything runs.
+        (self.root / "tests/test_study.py").unlink()
+        done = self.run_suite("--suite", "demo")
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("tests/suites.json names tests/test_study.py, which is no test module of this checkout", done.stderr)
+
+    def test_a_pass_of_the_demonstration_suite_is_one_on_the_bytes_it_ran_on(self):
+        done = self.run_suite("--suite", "demo", "--current")
+        self.assertEqual((done.returncode, done.stdout),
+                         (1, "run_tests: the demonstration suite is owed: build/demo/suite.json holds no pass of the "
+                             "demonstration suite on this host\n"))
+        done = self.run_suite("--suite", "demo")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("run_tests: the demonstration suite passed on the bytes of this tree: 4 tests, 0 skipped", done.stderr)
+        receipt = self.receipt()
+        self.assertEqual((receipt["schema"], receipt["suite"], receipt["ran"], receipt["skipped"], receipt["modules"]),
+                         ("demo-suite-receipt/v1", "demo", 4, 0, 2))
+        self.assertEqual(sorted(receipt["files"]),
+                         ["scripts/run_tests.py", "src/ocudu_cuda_isac/__init__.py", "src/ocudu_cuda_isac/evaluation/__init__.py",
+                          "src/ocudu_cuda_isac/evaluation/baseline.py", "tests/test_radio.py", "tests/test_study.py",
+                          "tests/unit/__init__.py", "tests/unit/sensor_double.py", "tests/unit/test_ledger.py",
+                          "tests/unit/test_sensor.py"])
+        done = self.run_suite("--suite", "demo", "--current", "--complete")
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertRegex(done.stdout, r"^run_tests: the demonstration suite is not run again: it passed on the bytes of this "
+                                      r"tree on \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ: 4 tests, 0 skipped, [0-9.]+ s "
+                                      r"\(build/demo/suite\.json\)\n$")
+        # One byte of a file that the suite reads: owed, with the file. No baseline is written in this tree, so
+        # every file of a watched tree counts.
+        (self.root / "tests/unit/sensor_double.py").write_text("VALUE = 3  \n")
+        done = self.run_suite("--suite", "demo", "--current")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("is owed: tests/unit/sensor_double.py has other bytes than at its last pass on this host", done.stdout)
+        # A pass that skipped a test is a pass, and none for a gate.
+        (self.root / "tests/unit/sensor_double.py").write_text("VALUE = 3\n")
+        (self.root / "tests/test_radio.py").write_text(PASSES.format(name="Radio").replace(
+            "    def test_first", "    @unittest.skip('needs a GPU')\n    def test_first"))
+        self.assertEqual(self.run_suite("--suite", "demo").returncode, 0)
+        self.assertEqual(self.receipt()["skipped"], 1)
+        self.assertEqual(self.run_suite("--suite", "demo", "--current").returncode, 0)
+        done = self.run_suite("--suite", "demo", "--current", "--complete")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("skipped 1 of 4 tests: a gate needs a pass without a skip", done.stdout)
+        done = self.run_suite("--current")
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("--current reads the receipt of the whole demonstration suite", done.stderr)
+        # ---- A run of both suites leaves the receipt of the demonstration suite: a test of the twin is not
+        # counted in it, and one that the twin skipped does not keep a gate from taking the pass.
+        (self.root / "tests/test_radio.py").write_text(PASSES.format(name="Radio"))
+        twin = self.root / "tests/unit/test_ledger.py"
+        twin.write_text(twin.read_text() + "\n    @unittest.skip('the record is not written yet')\n"
+                                           "    def test_record(self):\n        pass\n")
+        done = self.run_suite("--suite", "all")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("OK (skipped=1)", done.stderr)
+        self.assertIn("run_tests: the demonstration suite passed on the bytes of this tree: 4 tests, 0 skipped", done.stderr)
+        self.assertEqual((self.receipt()["ran"], self.receipt()["skipped"]), (4, 0))
+        self.assertEqual(self.run_suite("--suite", "demo", "--current", "--complete").returncode, 0)
+
+    def test_with_a_baseline_only_the_files_it_lists_are_read_for_the_receipt(self):
+        (self.root / "experiments/demo").mkdir(parents=True)
+        (self.root / bl.PROFILE).write_text("{}\n")
+        shutil.copy(ROOT / "Makefile", self.root / "Makefile")
+        self.assertEqual(self.run_suite("--suite", "demo").returncode, 0)
+        record = bl.new_record(bl.collect(self.root, strict=False), None, "a scratch tree",
+                               {"utc": "2026-12-08T12:00:00Z", "host": "scratch", "commit": None})
+        bl.write_record(self.root / bl.BASELINE_FILE, record)
+        self.assertEqual(self.run_suite("--suite", "demo", "--current").returncode, 0)
+        # A test of the twin that changed, and a new file of the study, owe nothing.
+        (self.root / "tests/test_study.py").write_text(PASSES.format(name="Study") + "\n")
+        (self.root / "src/ocudu_cuda_isac/evaluation/ledger.py").write_text("NEW = 1\n")
+        self.assertEqual(self.run_suite("--suite", "demo", "--current").returncode, 0)
+        # The runner itself is a shared tool: a change of it owes the suite.
+        with open(self.root / RUNNER, "a") as stream:
+            stream.write("# changed\n")
+        done = self.run_suite("--suite", "demo", "--current")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("is owed: scripts/run_tests.py has other bytes", done.stdout)
+
+    def test_make_runs_the_runner(self):
+        shutil.copy(ROOT / "Makefile", self.root / "Makefile")
+        for target, said in (("test", "Ran 3 tests in "), ("test-demo", "Ran 4 tests in "), ("test-all", "Ran 7 tests in ")):
+            done = subprocess.run(["make", target, f"PYTHON={sys.executable}"], capture_output=True, text=True, timeout=300,
+                                  cwd=self.root, env={key: value for key, value in self.env.items()
+                                                      if key not in ("MAKEFLAGS", "MFLAGS", "MAKELEVEL")})
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            self.assertIn(said, done.stderr, target)
+
+
+if __name__ == "__main__":
+    unittest.main()

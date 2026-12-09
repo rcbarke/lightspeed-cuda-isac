@@ -1,0 +1,25 @@
+{
+  "schema": "integration-config/demo_guard/v1",
+  "selector": "demo_guard",
+  "profile": "experiments/demo/profile.json",
+  "baseline": "experiments/demo/baseline.json",
+  "loops": 2,
+  "reason": "the demonstration that Sprints 0 to 4.5 and 5.2 accepted, with the guard of Sprint 4.7",
+  "faults": {
+    "source": {
+      "file": "native/sense_core/host/sense_host.cpp",
+      "append": "// A changed comment: the fault that the gate of Sprint 4.7 seeds in a copy of the tree.\n"
+    },
+    "profile": {
+      "find": "\"cadence_hz\": 2",
+      "replace": "\"cadence_hz\": 4"
+    },
+    "client": {
+      "ready_timeout_s": 180
+    }
+  },
+  "expect": {
+    "scenarios": 8,
+    "min_reference_windows": 150
+  }
+}

@@ -697,6 +697,40 @@ class DemoScriptTests(unittest.TestCase):
         done = self.run_script("stop-demo.sh", "--now")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
+    def test_nothing_is_deployed_while_a_run_of_the_study_holds_the_host(self):
+        # Rule G5 of the plan of the study: one deployment or one experiment. A launcher of the study leaves the
+        # process that holds the host and its start in build/study/current (scripts/demo_guard.py lock --hold).
+        self.built()
+        text = Path(f"/proc/{os.getpid()}/stat").read_text() if Path(f"/proc/{os.getpid()}/stat").is_file() else None
+        if text is None:
+            self.skipTest("needs /proc")
+        began = text.rsplit(") ", 1)[1].split()[19]
+        (self.root / "build/study").mkdir(parents=True)
+        held = self.root / "build/study/current"
+        held.write_text(f"schema=host-hold/v1\nrun=s51-spark-ecf8-20261210T101500Z\npid={os.getpid()}\nstart={began}\n"
+                        "since=2026-12-10T10:15:00Z\n")
+        done = self.run_script("start-demo.sh", "remote", "--wait", "0")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn(f"start-demo: a run of the study holds this host: s51-spark-ecf8-20261210T101500Z (process "
+                      f"{os.getpid()}, since 2026-12-10T10:15:00Z). A deployment and a run of the study share the GPU: "
+                      "nothing was deployed. Start again when it has ended.", done.stderr)
+        self.assertFalse((self.root / "build/demo").exists())
+        self.assertEqual(list((self.root / "results/runs").glob("demo-*")), [])
+        self.assertEqual(self.calls(), [])
+        # The run ended and its number went to a later process, or to none: nothing holds the host, the state
+        # of the run is left as it lies, and the deployment starts.
+        for text in (f"run=s51-spark-ecf8-20261210T101500Z\npid={os.getpid()}\nstart=1\n",
+                     "run=s51-spark-ecf8-20261210T101500Z\npid=4194399\nstart=77\n", "run=a state without a process\n"):
+            held.write_text(text)
+            done = self.run_script("start-demo.sh", "remote", "--wait", "0")
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            self.assertEqual(held.read_text(), text)
+            self.assertEqual(self.run_script("stop-demo.sh", "--now").returncode, 0)
+            time.sleep(1.1)
+        done = self.run_script("start-demo.sh", "--help")
+        self.assertEqual(done.returncode, 0)
+        self.assertIn("none while a run of\nthe study holds this host", done.stdout)
+
     def test_a_deployment_that_waits_for_its_page_is_ended_at_once_with_the_daemon_it_started(self):
         self.built()
         done = self.run_script("start-demo.sh")

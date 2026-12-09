@@ -5,7 +5,7 @@ The plan is three documents since 2026-12-07. Each is read top to bottom in the 
 | Document | Builds | Status |
 |---|---|---|
 | [DEVELOPMENT_DEMO.md](DEVELOPMENT_DEMO.md) | The demonstration on one DGX Spark: Sprints 0 to 4.5 with Sprint 5.2. It also holds the rules that every ticket follows: how a ticket is implemented and signed off, the command contract and the interfaces between tickets. | Accepted on 2026-12-01. A record: its cards do not change. |
-| [DEVELOPMENT_DIGITAL_TWIN.md](DEVELOPMENT_DIGITAL_TWIN.md) | Paper 1, protocol A: every simulated result, on DeepSig-OCUDU and on Aerial Framework, on one Spark, then the GB300, then two Sparks, ending with the analysis and the figures. | The work in hand. First sprint: S4.7. |
+| [DEVELOPMENT_DIGITAL_TWIN.md](DEVELOPMENT_DIGITAL_TWIN.md) | Paper 1, protocol A: every simulated result, on DeepSig-OCUDU and on Aerial Framework, on one Spark, then the GB300, then two Sparks, ending with the analysis and the figures. | The work in hand. First sprint: S4.7, built on 2026-12-08 and awaiting its gate on the DGX Spark. |
 | [DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md) | Paper 2, protocol B: the same sensing core beside Aerial's L1, on the bench, under emulated radios and UEs, and end to end over the air. | Starts as its equipment arrives. |
 
 **A ticket keeps its ID.** An ID and a selector name a ticket and say nothing about when it is built. S5.2 was built in the demonstration and is S5.2. S4.6 is performed at the paper-writing stage of each paper and is S4.6. The order of work is the stage of each document: the checkpoints D0 to D4 of the demonstration, the stages T0 to T9 of the twin and H0 to H4 over the air. M1, M2 and M3 name the three placements, one Spark, two Sparks and the GB300, in every document.
@@ -57,7 +57,7 @@ A phase is the first number of a ticket ID. The anchors of this table are those 
 | S4.4 | [Derive a live KPI stream from the run records, `kpi_stream`](DEVELOPMENT_DEMO.md#phase-s4) | Demonstration | D |  |
 | S4.5 | [Show the KPIs on a lightweight page, `live_gui`](DEVELOPMENT_DEMO.md#phase-s4) | Demonstration | D |  |
 | S4.6 | [Calibrate deadlines and service levels on the implementation, `slo_calibration`](DEVELOPMENT_DIGITAL_TWIN.md#s4-6) | Twin | T8 | Again in H4 of the over-the-air document |
-| S4.7 | [Guard the accepted demonstration, `demo_guard`](DEVELOPMENT_DIGITAL_TWIN.md#s4-7) | Twin | T0 |  |
+| S4.7 | [Guard the accepted demonstration, `demo_guard`](DEVELOPMENT_DIGITAL_TWIN.md#s4-7) | Twin | T0 | Built 2026-12-08; gate `make accept-s4.7` |
 | S5.1 | [Bind live allocations to received grids, `du_grants`](DEVELOPMENT_DIGITAL_TWIN.md#s5-1) | Twin | T1 |  |
 | S5.2 | [Export the executed estimator, `native_estimate`](DEVELOPMENT_DEMO.md#phase-s5) | Demonstration | D | Built in the demonstration |
 | S5.3 | [Sustain the paced DU and recover from observer loss, `du_soak`](DEVELOPMENT_DIGITAL_TWIN.md#s5-3) | Twin | T1 |  |
