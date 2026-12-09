@@ -5,8 +5,15 @@ digital twin study and the over-the-air evaluation, and DEVELOPMENT.md is their 
 wherever it is scheduled, so three things can go wrong when a card moves and are checked here: a card is lost or
 written twice, the index names another place than the one a card is in, and a link somewhere in the checkout
 points at a file or an anchor that is gone. No environment, compiler or Git is needed.
+
+Since 2026-12-08 two more things are checked. The twin document and the over-the-air document each hold an
+implementation index, the order of their work: its steps count upward, each names tickets that have a card, none
+starts from a later step, every card of the document is held by a step, and the index of the plan names the steps
+of each ticket. And every card that the single plan held still opens with the lines it had on 2026-12-01: a
+requirement is added to behind them, and is never rewritten or dropped.
 """
 
+import hashlib
 import re
 from pathlib import Path
 import unittest
@@ -31,6 +38,39 @@ CARD = re.compile(r"^### (S\d+\.\d+) ", re.M)
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 NAMED = re.compile(r"DEVELOPMENT[A-Z_]*\.md")
 ROW = re.compile(r"^\| (S\d+\.\d+) \| \[[^\]]+\]\(([^)#]+)#([^)]+)\) \|", re.M)
+# A step of an implementation index: its index, its stage, the tickets it holds, what it builds, the steps it
+# starts from, what closes it and the date of its acceptance.
+STEP = re.compile(r"^\| ((?:DT|OTA)-\d\d) \|")
+STEP_NAME = re.compile(r"(?:DT|OTA)-\d\d")
+TICKET = re.compile(r"S\d+\.\d+")
+HELD = re.compile(r"^\| (S\d+\.\d+) \| \[[^\]]+\]\([^)]+\) \| [^|]+ \| [^|]+ \|([^|]*)\|", re.M)
+# The tickets whose card is in the twin document and which the over-the-air document performs a second time.
+AGAIN = ("S4.6", "S5.6", "S9.1", "S9.2", "S9.3", "S9.4", "S9.5", "S11.2")
+# The lines that each card had in the single plan of 2026-12-01, docs/dev/DEVELOPMENT.md at commit 94af03b, as the
+# split of 2026-12-07 carried them: how many, and the first sixteen digits of the SHA-256 of those lines joined by
+# line feeds. They are the first lines of the card wherever it is now, 335 in all. One of them, in S5.5, differs
+# from the single plan by the target of a link. A card is amended by a dated bullet behind these lines.
+SINGLE = {
+    "S0.1": (3, "2a18108c6f3cfcd4"), "S0.2": (3, "03447bd25c459c01"), "S0.3": (3, "eef9b8a127bf05ee"),
+    "S1.1": (9, "6c4f6dcefbb371fc"), "S1.2": (2, "e7f947a591a8dba1"), "S2.1": (6, "7eaf6588a7582c93"),
+    "S2.2": (7, "8375063356fc4294"), "S2.3": (9, "6fe710e0093fdcd5"), "S2.4": (10, "6b23c7df347023ef"),
+    "S3.1": (8, "6fc39bb3d883074d"), "S3.2": (9, "ef3a7bf6564b4597"), "S3.3": (7, "6efd55d8009cf077"),
+    "S3.4": (7, "4008bdfd68d80150"), "S3.5": (8, "ff09d96e6669a5a1"), "S3.6": (9, "8042932fb44a0f18"),
+    "S4.1": (13, "8aca5e996128bc0e"), "S4.2": (10, "67132bf8899216c3"), "S4.3": (16, "e4ad4edc1151bba7"),
+    "S4.4": (13, "56eaac1cf9101135"), "S4.5": (11, "8f3a7d7398b780ad"), "S4.6": (16, "e141aebb3dc04b50"),
+    "S5.1": (5, "2e7f9e6be142ac65"), "S5.2": (7, "24e6aba1a7f8b047"), "S5.3": (4, "e6b9de10cfeb99f6"),
+    "S5.4": (4, "a9c0030106b55a9c"), "S5.5": (8, "bc138539b0bc83b3"), "S5.6": (5, "3c215eb567e5e317"),
+    "S6.1": (4, "ce0e9fed9825ff9e"), "S6.2": (5, "5c45af27d6e46710"), "S6.3": (5, "beffb6d4da1e65af"),
+    "S6.4": (4, "5e3d86b56d912050"), "S6.5": (5, "fdf591d4bcf87d94"), "S6.6": (5, "4ebc8936c48af533"),
+    "S6.7": (4, "31aa4a8e9e127c1b"), "S6.8": (4, "50b8de5dbcb0a27f"), "S6.9": (5, "cf0d27487539b9b2"),
+    "S6.10": (4, "2754afee7f36a513"), "S6.11": (5, "3b560c12164e31e3"), "S6.12": (4, "0375803ac5775899"),
+    "S6.13": (4, "08cc70ebfd02af76"), "S7.1": (4, "e2a83247506de102"), "S7.2": (4, "587f6b71b013e0a1"),
+    "S7.3": (4, "47011ca6ed9059e2"), "S8.1": (4, "89605e6e49b28385"), "S8.2": (4, "7d8f047cb6130f23"),
+    "S9.1": (5, "ff718ae3304c2fc6"), "S9.2": (4, "0c9ecb2890680380"), "S9.3": (4, "3d839148c80df113"),
+    "S10.1": (5, "ef4206cc05d5a3fc"), "S10.2": (5, "f2e873a984b35916"), "S10.3": (4, "c80b71df76b6aeec"),
+    "S11.1": (4, "0a107797fe4fd327"), "S11.2": (5, "fc668f9184e404b1"), "S11.3": (4, "d77e9997b39c70a6"),
+    "S11.4": (5, "363f14626d3bd8aa"),
+}
 
 
 def prose(path):
@@ -98,6 +138,25 @@ def documents():
     for tree in TREES:
         found += sorted((ROOT / tree).rglob("*.md"))
     return [path for path in found if path.is_file()]
+
+
+def steps(path):
+    """The rows of the implementation index of a document, each as its seven cells."""
+    return [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in prose(path) if STEP.match(line)]
+
+
+def card_lines(path):
+    """Ticket -> the lines of its card that are not empty, from the line behind its heading to the next heading."""
+    found, current = {}, None
+    for line in path.read_text(encoding="utf-8").split("\n"):
+        if line.startswith(("## ", "### ", "<a id=")):
+            card = CARD.match(line + "\n")
+            current = card.group(1) if card else None
+            if current:
+                found[current] = []
+        elif current and line.strip():
+            found[current].append(line)
+    return found
 
 
 class PlanDocumentTests(unittest.TestCase):
@@ -186,6 +245,65 @@ class PlanDocumentTests(unittest.TestCase):
                     if why:
                         problems.append(f"{path.relative_to(ROOT)}:{number}: {target}: {why}")
         self.assertEqual(problems, [])
+
+    def test_an_implementation_index_orders_the_work_of_each_document(self):
+        everything = self.cards(DEMO) | self.cards(TWIN) | self.cards(OTA)
+        held, known = {}, set()
+        for path, family, letter, earlier in ((TWIN, "DT", "T", ()), (OTA, "OTA", "H", ("DT",))):
+            text, rows, named = path.read_text(encoding="utf-8"), steps(path), set()
+            self.assertIn("implementation-index", anchors(path), path.name)
+            self.assertTrue(rows, f"{path.name} holds no implementation index")
+            for place, cells in enumerate(rows, 1):
+                self.assertEqual(len(cells), 7, cells[0])
+                index, stage, tickets, what, starts, closes, accepted = cells
+                self.assertEqual(index, f"{family}-{place:02d}", "the indexes count upward without a gap")
+                self.assertRegex(stage, rf"^{letter}\d$", index)
+                self.assertIn(f'<a id="stage-{stage.lower()}"></a>', text, f"{index}: {stage} is no stage")
+                found = TICKET.findall(tickets)
+                self.assertEqual(tickets, ", ".join(found) if found else "none", index)
+                self.assertEqual(len(found), len(set(found)), f"{index} names a ticket twice")
+                self.assertLessEqual(set(found), everything, f"{index} names a ticket that has no card")
+                for other in STEP_NAME.findall(starts):
+                    if other.startswith(family + "-"):
+                        self.assertLess(int(other[-2:]), place, f"{index} starts from {other}, which is built later")
+                    else:
+                        self.assertIn(other.split("-")[0], earlier, f"{index} starts from {other}")
+                        self.assertIn(other, known, f"{index} starts from {other}, which is no step")
+                self.assertTrue(what and starts and closes, f"{index} has an empty cell")
+                self.assertRegex(accepted, r"^(\d{4}-\d\d-\d\d)?$", index)
+                named |= set(found)
+                for ticket in found:
+                    held.setdefault(ticket, []).append(index)
+            known |= {cells[0] for cells in rows}
+            self.assertEqual(self.cards(path) - named, set(), f"{path.name}: cards that no step of its index holds")
+            if path == OTA:
+                self.assertLessEqual(set(AGAIN), named, "a ticket that is performed a second time has no step")
+            # A step that the prose of a document names exists.
+            for name in set(STEP_NAME.findall(text)):
+                if name.startswith(family + "-"):
+                    self.assertIn(name, known, f"{path.name} names {name}")
+        self.assertIn("DT-01", known)
+        for path in PLAN:
+            self.assertLessEqual(set(STEP_NAME.findall(path.read_text(encoding="utf-8"))), known, path.name)
+        # The index of the plan names, for every ticket, the steps that hold it, in their order.
+        listed = dict(HELD.findall(INDEX.read_text(encoding="utf-8")))
+        self.assertEqual(set(listed), everything)
+        for ticket in sorted(everything):
+            self.assertEqual(listed[ticket].strip(), ", ".join(held.get(ticket, [])), ticket)
+
+    def test_every_card_of_the_single_plan_keeps_the_lines_it_had(self):
+        now = {}
+        for path in (DEMO, TWIN, OTA):
+            now.update(card_lines(path))
+        self.assertEqual(len(SINGLE), 55, "the plan of 2026-12-01 had 55 tickets")
+        self.assertEqual(sum(count for count, _ in SINGLE.values()), 335)
+        for ticket, (count, digest) in SINGLE.items():
+            self.assertIn(ticket, now, f"the card of {ticket} is gone")
+            lines = now[ticket][:count]
+            self.assertEqual(len(lines), count, f"{ticket} had {count} lines on 2026-12-01")
+            self.assertEqual(hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()[:16], digest,
+                             f"a line that {ticket} had on 2026-12-01 was changed, moved or dropped: a card is "
+                             "amended by a dated bullet behind the lines it had")
 
     def test_no_file_names_a_plan_document_that_does_not_exist(self):
         names = {path.name for path in PLAN}

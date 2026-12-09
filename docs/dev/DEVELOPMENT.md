@@ -5,10 +5,12 @@ The plan is three documents since 2026-12-07. Each is read top to bottom in the 
 | Document | Builds | Status |
 |---|---|---|
 | [DEVELOPMENT_DEMO.md](DEVELOPMENT_DEMO.md) | The demonstration on one DGX Spark: Sprints 0 to 4.5 with Sprint 5.2. It also holds the rules that every ticket follows: how a ticket is implemented and signed off, the command contract and the interfaces between tickets. | Accepted on 2026-12-01. A record: its cards do not change. |
-| [DEVELOPMENT_DIGITAL_TWIN.md](DEVELOPMENT_DIGITAL_TWIN.md) | Paper 1, protocol A: every simulated result, on DeepSig-OCUDU and on Aerial Framework, on one Spark, then the GB300, then two Sparks, ending with the analysis and the figures. | The work in hand. Stage T0 is accepted: S4.7 passed its gate on the DGX Spark on 2026-12-09. Next: stage T1, S5.1. |
+| [DEVELOPMENT_DIGITAL_TWIN.md](DEVELOPMENT_DIGITAL_TWIN.md) | Paper 1, protocol A: every simulated result, on DeepSig-OCUDU and on Aerial Framework, on one Spark, then the GB300, then two Sparks, ending with the analysis and the figures. | The work in hand. Stage T0 is accepted: S4.7 passed its gate on the DGX Spark on 2026-12-09. Next: stage T1, S5.1, which is implementation index DT-02. |
 | [DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md) | Paper 2, protocol B: the same sensing core beside Aerial's L1, on the bench, under emulated radios and UEs, and end to end over the air. | Starts as its equipment arrives. |
 
 **A ticket keeps its ID.** An ID and a selector name a ticket and say nothing about when it is built. S5.2 was built in the demonstration and is S5.2. S4.6 is performed at the paper-writing stage of each paper and is S4.6. The order of work is the stage of each document: the checkpoints D0 to D4 of the demonstration, the stages T0 to T9 of the twin and H0 to H4 over the air. M1, M2 and M3 name the three placements, one Spark, two Sparks and the GB300, in every document.
+
+**An implementation index is the order of work (added 2026-12-08).** Ticket IDs no longer count upward in the order they are built, and they are not renumbered: the accepted documents, the gates and the review deck name tickets by ID. The two documents that are still to be built therefore number their own work. [DT-01 to DT-51](DEVELOPMENT_DIGITAL_TWIN.md#implementation-index) is the order of the twin document, and [OTA-01 to OTA-20](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#implementation-index) that of the over-the-air document. An index is one instruction to a coding agent, with one patch and one acceptance. It is broader than a ticket ID: it can hold a ticket with the part of another ticket that is built in the same patch, one pass of a ticket that is accepted in several passes, or work that no ticket holds. A coding agent is given the next index of a document, and not a list of ticket IDs: *Build implementation index DT-02 of docs/dev/DEVELOPMENT_DIGITAL_TWIN.md.* The column Index of [the table of every ticket](#every-ticket) names the indexes that hold each ticket.
 
 **Why this page exists.** Two READMEs under `native/` link to this path, and a build receipt binds every file of those trees, so they are edited only together with a rebuild. This page keeps their links, and every older link to a phase of the plan, pointing at the document that now holds it.
 
@@ -57,74 +59,74 @@ Since Sprint 4.7 the unit tests are two suites, and a ticket does not run both. 
 
 ## Every ticket
 
-| Ticket | Card | Document | Stage | Note |
-|---|---|---|---|---|
-| S0.1 | [Create the local environment](DEVELOPMENT_DEMO.md#phase-s0) | Demonstration | D |  |
-| S0.2 | [Acquire the sources and exercise PHY and ray tracing](DEVELOPMENT_DEMO.md#phase-s0) | Demonstration | D |  |
-| S0.3 | [Verify the portable replay and clock fixtures](DEVELOPMENT_DEMO.md#phase-s0) | Demonstration | D |  |
-| S0.4 | [Carry the accepted chain to a further host, `host_chain`](DEVELOPMENT_DIGITAL_TWIN.md#s0-4) | Twin | T6 | Again in T7, and on each Aerial host |
-| S1.1 | [Build the Release and expose the native test inside isac](DEVELOPMENT_DEMO.md#phase-s1) | Demonstration | D |  |
-| S1.2 | [Reproduce one DeepSig receiver result](DEVELOPMENT_DEMO.md#phase-s1) | Demonstration | D |  |
-| S2.1 | [Export one legal uplink grant and transmit reference, `grant_fixture`](DEVELOPMENT_DEMO.md#phase-s2) | Demonstration | D |  |
-| S2.2 | [Generate a matched target-present/absent pair, `episode_pair`](DEVELOPMENT_DEMO.md#phase-s2) | Demonstration | D |  |
-| S2.3 | [Implement native channel application, `grid_apply`](DEVELOPMENT_DEMO.md#phase-s2) | Demonstration | D |  |
-| S2.4 | [Execute paired decodes through the real receiver, `replay_pusch`](DEVELOPMENT_DEMO.md#phase-s2) | Demonstration | D |  |
-| S3.1 | [Estimate single-port DMRS on a sparse grid, `pilot_ls`](DEVELOPMENT_DEMO.md#phase-s3) | Demonstration | D |  |
-| S3.2 | [Publish observations with bounded ownership, `snapshot_ring`](DEVELOPMENT_DEMO.md#phase-s3) | Demonstration | D |  |
-| S3.3 | [Form the radar cube and causal features, and verify a known return, `pilot_features`](DEVELOPMENT_DEMO.md#phase-s3) | Demonstration | D |  |
-| S3.4 | [Train and load one presence head, `presence_head`](DEVELOPMENT_DEMO.md#phase-s3) | Demonstration | D |  |
-| S3.5 | [Run the cuSense front end and location model on the receiver's estimate, `cusense_frontend`](DEVELOPMENT_DEMO.md#phase-s3) | Demonstration | D |  |
-| S3.6 | [Run the sensing pipeline in the native core, `sense_core`](DEVELOPMENT_DEMO.md#phase-s3) | Demonstration | D |  |
-| S4.1 | [Pace two independent CUDA clients under MPS, `mps_pacing`](DEVELOPMENT_DEMO.md#phase-s4) | Demonstration | D |  |
-| S4.2 | [Reconcile radio and sensing outcomes, `demo_scorecard`](DEVELOPMENT_DEMO.md#phase-s4) | Demonstration | D |  |
-| S4.3 | [Run and replay the advisor showing, `advisor_demo`](DEVELOPMENT_DEMO.md#phase-s4) | Demonstration | D |  |
-| S4.4 | [Derive a live KPI stream from the run records, `kpi_stream`](DEVELOPMENT_DEMO.md#phase-s4) | Demonstration | D |  |
-| S4.5 | [Show the KPIs on a lightweight page, `live_gui`](DEVELOPMENT_DEMO.md#phase-s4) | Demonstration | D |  |
-| S4.6 | [Calibrate deadlines and service levels on the implementation, `slo_calibration`](DEVELOPMENT_DIGITAL_TWIN.md#s4-6) | Twin | T8 | Again in H4 of the over-the-air document |
-| S4.7 | [Guard the accepted demonstration, `demo_guard`](DEVELOPMENT_DIGITAL_TWIN.md#s4-7) | Twin | T0 | Accepted 2026-12-09 |
-| S5.1 | [Bind live allocations to received grids, `du_grants`](DEVELOPMENT_DIGITAL_TWIN.md#s5-1) | Twin | T1 |  |
-| S5.2 | [Export the executed estimator, `native_estimate`](DEVELOPMENT_DEMO.md#phase-s5) | Demonstration | D | Built in the demonstration |
-| S5.3 | [Sustain the paced DU and recover from observer loss, `du_soak`](DEVELOPMENT_DIGITAL_TWIN.md#s5-3) | Twin | T1 |  |
-| S5.4 | [Run the same adapter as monolithic, split 8 and split 7.2x, `split_profiles`](DEVELOPMENT_DIGITAL_TWIN.md#s5-4) | Twin | T1 |  |
-| S5.5 | [Ablate memory paths and GPU-sharing controls, `memory_paths`](DEVELOPMENT_DIGITAL_TWIN.md#s5-5) | Twin | T4 |  |
-| S5.6 | [Tune the host and recalibrate service levels, `host_tuning_slo`](DEVELOPMENT_DIGITAL_TWIN.md#s5-6) | Twin | T8 | Again in H4 of the over-the-air document |
-| S6.1 | [Generate paired research episodes, `paired_episodes`](DEVELOPMENT_DIGITAL_TWIN.md#s6-1) | Twin | T2 |  |
-| S6.2 | [Build a mask-aware spectral detector, `spectral_detector`](DEVELOPMENT_DIGITAL_TWIN.md#s6-2) | Twin | T3 |  |
-| S6.3 | [Implement calibrated Bartlett and MUSIC, `angle_estimators`](DEVELOPMENT_DIGITAL_TWIN.md#s6-3) | Twin | T3 |  |
-| S6.4 | [Freeze causal windows and split definitions, `causal_windows`](DEVELOPMENT_DIGITAL_TWIN.md#s6-4) | Twin | T2 |  |
-| S6.5 | [Compare causal learned encoders, `causal_encoders`](DEVELOPMENT_DIGITAL_TWIN.md#s6-5) | Twin | T3 |  |
-| S6.6 | [Isolate angle-head structure, `covariance_heads`](DEVELOPMENT_DIGITAL_TWIN.md#s6-6) | Twin | T3 |  |
-| S6.7 | [Test paired receiver-domain hypotheses, `domain_matrix`](DEVELOPMENT_DIGITAL_TWIN.md#s6-7) | Twin | T4 |  |
-| S6.8 | [Evaluate measured channel-estimate data, `measured_capture`](DEVELOPMENT_DIGITAL_TWIN.md#s6-8) | Twin | T5 |  |
-| S6.9 | [Take receiver evidence from every PHY channel, `channel_sources`](DEVELOPMENT_DIGITAL_TWIN.md#s6-9) | Twin | T2 |  |
-| S6.10 | [Sense without a UE and with one, `ue_realization`](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s6-10) | Over the air | H1 | Optional for paper 1: pulled into T2 only if protocol A names a software-UE cell |
-| S6.11 | [Train joint sensing and communication objectives, `joint_objectives`](DEVELOPMENT_DIGITAL_TWIN.md#s6-11) | Twin | T3 |  |
-| S6.12 | [Run the radar cube, clutter and CFAR chain as kernels, `native_spectral`](DEVELOPMENT_DIGITAL_TWIN.md#s6-12) | Twin | T3 |  |
-| S6.13 | [Run covariance, Bartlett and MUSIC as kernels, `native_angle`](DEVELOPMENT_DIGITAL_TWIN.md#s6-13) | Twin | T3 |  |
-| S6.14 | [Add the over-the-air cell beside the demonstration cell, `cell_profiles`](DEVELOPMENT_DIGITAL_TWIN.md#s6-14) | Twin | T2 |  |
-| S6.15 | [Run NVIDIA's released SRS chain unmodified as the baseline, `srs_sdk_baseline`](DEVELOPMENT_DIGITAL_TWIN.md#s6-15) | Twin | T3 | Again in H4 of the over-the-air document, as arm E of S11.4 |
-| S7.1 | [Frame the socket stream and bound credits, `socket_bridge`](DEVELOPMENT_DIGITAL_TWIN.md#s7-1) | Twin | T7 |  |
-| S7.2 | [Stage the verbs path and establish timing, `verbs_clock`](DEVELOPMENT_DIGITAL_TWIN.md#s7-2) | Twin | T7 |  |
-| S7.3 | [Run two-host deployment and core controls, `two_spark`](DEVELOPMENT_DIGITAL_TWIN.md#s7-3) | Twin | T7 |  |
-| S8.1 | [Bind workloads to distinct GPU instances, `mig_bridge`](DEVELOPMENT_DIGITAL_TWIN.md#s8-1) | Twin | T6 |  |
-| S8.2 | [Compare isolation, capacity and shared-host effects, `gb300_controls`](DEVELOPMENT_DIGITAL_TWIN.md#s8-2) | Twin | T6 |  |
-| S9.1 | [Freeze the study before held-out execution, `study_protocol`](DEVELOPMENT_DIGITAL_TWIN.md#s9-1) | Twin | T9 | Again in H4 of the over-the-air document |
-| S9.2 | [Reduce events to service and quality outcomes, `study_metrics`](DEVELOPMENT_DIGITAL_TWIN.md#s9-2) | Twin | T9 | Again in H4 of the over-the-air document |
-| S9.3 | [Independently rebuild each claim, `release_evidence`](DEVELOPMENT_DIGITAL_TWIN.md#s9-3) | Twin | T9 | Again in H4 of the over-the-air document |
-| S9.4 | [Run the frozen campaign on the three placements, `study_campaign`](DEVELOPMENT_DIGITAL_TWIN.md#s9-4) | Twin | T9 | Again in H4 of the over-the-air document |
-| S9.5 | [Analyze every run and draw the figures of the paper, `paper_figures`](DEVELOPMENT_DIGITAL_TWIN.md#s9-5) | Twin | T9 | Again in H4 of the over-the-air document |
-| S10.1 | [Export and lower the frozen pipeline, `core_export`](DEVELOPMENT_DIGITAL_TWIN.md#s10-1) | Twin | T5 |  |
-| S10.2 | [Run sensing as a module of the Framework PUSCH pipeline, `framework_pusch`](DEVELOPMENT_DIGITAL_TWIN.md#s10-2) | Twin | T5 |  |
-| S10.3 | [Compare the two receivers on the same episodes, `receiver_parity`](DEVELOPMENT_DIGITAL_TWIN.md#s10-3) | Twin | T5 |  |
-| S10.4 | [Carry the Framework host across the three placements, `framework_placements`](DEVELOPMENT_DIGITAL_TWIN.md#s10-4) | Twin | T5 | Rows in T6 and T7 |
-| S11.1 | [Swap the host and prove it without project code, `aerial_ocudu_baseline`](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s11-1) | Over the air | H3 |  |
-| S11.2 | [Consume the L1's estimates as a dApp, `e3_dapp`](DEVELOPMENT_DIGITAL_TWIN.md#s11-2) | Twin | T5 | Live in H3 of the over-the-air document |
-| S11.3 | [Capture labeled over-the-air episodes, `ota_capture`](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s11-3) | Over the air | H3 |  |
-| S11.4 | [Compare with cuSense and carry traffic, `cusense_comparison`](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s11-4) | Over the air | H4 |  |
-| S11.5 | [Declare what can move over the air, `ota_ledger`](DEVELOPMENT_DIGITAL_TWIN.md#s11-5) | Twin | T2 |  |
-| S11.6 | [Record the equipment and confirm the ledger, `ota_inventory`](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s11-6) | Over the air | H0 |  |
-| S11.7 | [Run Aerial's L1 on the bench and replay the twin through it, `acar_bench`](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s11-7) | Over the air | H2 |  |
-| S11.8 | [Load the L1 with emulated radios and UEs, `acar_rusim`](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s11-8) | Over the air | H2 |  |
-| S11.9 | [Attach each kind of UE and record what it lets the sensor see, `ota_ues`](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s11-9) | Over the air | H3 |  |
+| Ticket | Card | Document | Stage | Index | Note |
+|---|---|---|---|---|---|
+| S0.1 | [Create the local environment](DEVELOPMENT_DEMO.md#phase-s0) | Demonstration | D | | |
+| S0.2 | [Acquire the sources and exercise PHY and ray tracing](DEVELOPMENT_DEMO.md#phase-s0) | Demonstration | D | | |
+| S0.3 | [Verify the portable replay and clock fixtures](DEVELOPMENT_DEMO.md#phase-s0) | Demonstration | D | | |
+| S0.4 | [Carry the accepted chain to a further host, `host_chain`](DEVELOPMENT_DIGITAL_TWIN.md#s0-4) | Twin | T6 | DT-29, DT-30, DT-36, DT-46, DT-47, OTA-06 | Again in T7, and on each Aerial host |
+| S1.1 | [Build the Release and expose the native test inside isac](DEVELOPMENT_DEMO.md#phase-s1) | Demonstration | D | | |
+| S1.2 | [Reproduce one DeepSig receiver result](DEVELOPMENT_DEMO.md#phase-s1) | Demonstration | D | | |
+| S2.1 | [Export one legal uplink grant and transmit reference, `grant_fixture`](DEVELOPMENT_DEMO.md#phase-s2) | Demonstration | D | | |
+| S2.2 | [Generate a matched target-present/absent pair, `episode_pair`](DEVELOPMENT_DEMO.md#phase-s2) | Demonstration | D | | |
+| S2.3 | [Implement native channel application, `grid_apply`](DEVELOPMENT_DEMO.md#phase-s2) | Demonstration | D | | |
+| S2.4 | [Execute paired decodes through the real receiver, `replay_pusch`](DEVELOPMENT_DEMO.md#phase-s2) | Demonstration | D | | |
+| S3.1 | [Estimate single-port DMRS on a sparse grid, `pilot_ls`](DEVELOPMENT_DEMO.md#phase-s3) | Demonstration | D | | |
+| S3.2 | [Publish observations with bounded ownership, `snapshot_ring`](DEVELOPMENT_DEMO.md#phase-s3) | Demonstration | D | | |
+| S3.3 | [Form the radar cube and causal features, and verify a known return, `pilot_features`](DEVELOPMENT_DEMO.md#phase-s3) | Demonstration | D | | |
+| S3.4 | [Train and load one presence head, `presence_head`](DEVELOPMENT_DEMO.md#phase-s3) | Demonstration | D | | |
+| S3.5 | [Run the cuSense front end and location model on the receiver's estimate, `cusense_frontend`](DEVELOPMENT_DEMO.md#phase-s3) | Demonstration | D | | |
+| S3.6 | [Run the sensing pipeline in the native core, `sense_core`](DEVELOPMENT_DEMO.md#phase-s3) | Demonstration | D | | |
+| S4.1 | [Pace two independent CUDA clients under MPS, `mps_pacing`](DEVELOPMENT_DEMO.md#phase-s4) | Demonstration | D | | |
+| S4.2 | [Reconcile radio and sensing outcomes, `demo_scorecard`](DEVELOPMENT_DEMO.md#phase-s4) | Demonstration | D | | |
+| S4.3 | [Run and replay the advisor showing, `advisor_demo`](DEVELOPMENT_DEMO.md#phase-s4) | Demonstration | D | DT-39 | Its graded showing closes it in T8 |
+| S4.4 | [Derive a live KPI stream from the run records, `kpi_stream`](DEVELOPMENT_DEMO.md#phase-s4) | Demonstration | D | | |
+| S4.5 | [Show the KPIs on a lightweight page, `live_gui`](DEVELOPMENT_DEMO.md#phase-s4) | Demonstration | D | | |
+| S4.6 | [Calibrate deadlines and service levels on the implementation, `slo_calibration`](DEVELOPMENT_DIGITAL_TWIN.md#s4-6) | Twin | T8 | DT-38, DT-39, DT-40, DT-47, OTA-14 | Again in H4 of the over-the-air document |
+| S4.7 | [Guard the accepted demonstration, `demo_guard`](DEVELOPMENT_DIGITAL_TWIN.md#s4-7) | Twin | T0 | DT-01, DT-39 | Accepted 2026-12-09 |
+| S5.1 | [Bind live allocations to received grids, `du_grants`](DEVELOPMENT_DIGITAL_TWIN.md#s5-1) | Twin | T1 | DT-02, OTA-08 | |
+| S5.2 | [Export the executed estimator, `native_estimate`](DEVELOPMENT_DEMO.md#phase-s5) | Demonstration | D | | Built in the demonstration |
+| S5.3 | [Sustain the paced DU and recover from observer loss, `du_soak`](DEVELOPMENT_DIGITAL_TWIN.md#s5-3) | Twin | T1 | DT-03 | |
+| S5.4 | [Run the same adapter as monolithic, split 8 and split 7.2x, `split_profiles`](DEVELOPMENT_DIGITAL_TWIN.md#s5-4) | Twin | T1 | DT-02, DT-04, DT-07, OTA-13 | Second pass in T2, at the second cell |
+| S5.5 | [Ablate memory paths and GPU-sharing controls, `memory_paths`](DEVELOPMENT_DIGITAL_TWIN.md#s5-5) | Twin | T4 | DT-19 | |
+| S5.6 | [Tune the host and recalibrate service levels, `host_tuning_slo`](DEVELOPMENT_DIGITAL_TWIN.md#s5-6) | Twin | T8 | DT-02, DT-37, DT-40, DT-47, OTA-14 | First pass with S5.1, in T1. Again in H4 of the over-the-air document |
+| S6.1 | [Generate paired research episodes, `paired_episodes`](DEVELOPMENT_DIGITAL_TWIN.md#s6-1) | Twin | T2 | DT-08, OTA-12 | |
+| S6.2 | [Build a mask-aware spectral detector, `spectral_detector`](DEVELOPMENT_DIGITAL_TWIN.md#s6-2) | Twin | T3 | DT-12 | |
+| S6.3 | [Implement calibrated Bartlett and MUSIC, `angle_estimators`](DEVELOPMENT_DIGITAL_TWIN.md#s6-3) | Twin | T3 | DT-14 | |
+| S6.4 | [Freeze causal windows and split definitions, `causal_windows`](DEVELOPMENT_DIGITAL_TWIN.md#s6-4) | Twin | T2 | DT-09 | |
+| S6.5 | [Compare causal learned encoders, `causal_encoders`](DEVELOPMENT_DIGITAL_TWIN.md#s6-5) | Twin | T3 | DT-16 | |
+| S6.6 | [Isolate angle-head structure, `covariance_heads`](DEVELOPMENT_DIGITAL_TWIN.md#s6-6) | Twin | T3 | DT-17 | |
+| S6.7 | [Test paired receiver-domain hypotheses, `domain_matrix`](DEVELOPMENT_DIGITAL_TWIN.md#s6-7) | Twin | T4 | DT-20 | |
+| S6.8 | [Evaluate measured channel-estimate data, `measured_capture`](DEVELOPMENT_DIGITAL_TWIN.md#s6-8) | Twin | T5 | DT-21 | |
+| S6.9 | [Take receiver evidence from every PHY channel, `channel_sources`](DEVELOPMENT_DIGITAL_TWIN.md#s6-9) | Twin | T2 | DT-10, OTA-03 | Its downlink at split 8 is run in H1 of the over-the-air document |
+| S6.10 | [Sense without a UE and with one, `ue_realization`](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s6-10) | Over the air | H1 | OTA-02 | Optional for paper 1: pulled into T2 only if protocol A names a software-UE cell |
+| S6.11 | [Train joint sensing and communication objectives, `joint_objectives`](DEVELOPMENT_DIGITAL_TWIN.md#s6-11) | Twin | T3 | DT-18, DT-26 | Second pass in T5, behind S10.2 |
+| S6.12 | [Run the radar cube, clutter and CFAR chain as kernels, `native_spectral`](DEVELOPMENT_DIGITAL_TWIN.md#s6-12) | Twin | T3 | DT-13 | |
+| S6.13 | [Run covariance, Bartlett and MUSIC as kernels, `native_angle`](DEVELOPMENT_DIGITAL_TWIN.md#s6-13) | Twin | T3 | DT-15 | |
+| S6.14 | [Add the over-the-air cell beside the demonstration cell, `cell_profiles`](DEVELOPMENT_DIGITAL_TWIN.md#s6-14) | Twin | T2 | DT-06 | |
+| S6.15 | [Run NVIDIA's released SRS chain unmodified as the baseline, `srs_sdk_baseline`](DEVELOPMENT_DIGITAL_TWIN.md#s6-15) | Twin | T3 | DT-11, DT-12, OTA-15 | Again in H4 of the over-the-air document, as arm E of S11.4 |
+| S7.1 | [Frame the socket stream and bound credits, `socket_bridge`](DEVELOPMENT_DIGITAL_TWIN.md#s7-1) | Twin | T7 | DT-34, DT-47 | |
+| S7.2 | [Stage the verbs path and establish timing, `verbs_clock`](DEVELOPMENT_DIGITAL_TWIN.md#s7-2) | Twin | T7 | DT-35, DT-47 | |
+| S7.3 | [Run two-host deployment and core controls, `two_spark`](DEVELOPMENT_DIGITAL_TWIN.md#s7-3) | Twin | T7 | DT-36, DT-46, DT-47, OTA-04 | Its arm with a core is run in H1 of the over-the-air document |
+| S8.1 | [Bind workloads to distinct GPU instances, `mig_bridge`](DEVELOPMENT_DIGITAL_TWIN.md#s8-1) | Twin | T6 | DT-31 | |
+| S8.2 | [Compare isolation, capacity and shared-host effects, `gb300_controls`](DEVELOPMENT_DIGITAL_TWIN.md#s8-2) | Twin | T6 | DT-32 | |
+| S9.1 | [Freeze the study before held-out execution, `study_protocol`](DEVELOPMENT_DIGITAL_TWIN.md#s9-1) | Twin | T9 | DT-41, DT-45, OTA-16 | Again in H4 of the over-the-air document |
+| S9.2 | [Reduce events to service and quality outcomes, `study_metrics`](DEVELOPMENT_DIGITAL_TWIN.md#s9-2) | Twin | T9 | DT-42, DT-49, OTA-18 | Again in H4 of the over-the-air document |
+| S9.3 | [Independently rebuild each claim, `release_evidence`](DEVELOPMENT_DIGITAL_TWIN.md#s9-3) | Twin | T9 | DT-43, DT-51, OTA-20 | Again in H4 of the over-the-air document |
+| S9.4 | [Run the frozen campaign on the three placements, `study_campaign`](DEVELOPMENT_DIGITAL_TWIN.md#s9-4) | Twin | T9 | DT-44, DT-47, DT-48, OTA-16, OTA-17 | Again in H4 of the over-the-air document |
+| S9.5 | [Analyze every run and draw the figures of the paper, `paper_figures`](DEVELOPMENT_DIGITAL_TWIN.md#s9-5) | Twin | T9 | DT-50, DT-51, OTA-20 | Again in H4 of the over-the-air document |
+| S10.1 | [Export and lower the frozen pipeline, `core_export`](DEVELOPMENT_DIGITAL_TWIN.md#s10-1) | Twin | T5 | DT-24 | |
+| S10.2 | [Run sensing as a module of the Framework PUSCH pipeline, `framework_pusch`](DEVELOPMENT_DIGITAL_TWIN.md#s10-2) | Twin | T5 | DT-25 | |
+| S10.3 | [Compare the two receivers on the same episodes, `receiver_parity`](DEVELOPMENT_DIGITAL_TWIN.md#s10-3) | Twin | T5 | DT-27, DT-33, DT-47 | |
+| S10.4 | [Carry the Framework host across the three placements, `framework_placements`](DEVELOPMENT_DIGITAL_TWIN.md#s10-4) | Twin | T5 | DT-28, DT-33, DT-36, DT-47 | Rows in T6 and T7 |
+| S11.1 | [Swap the host and prove it without project code, `aerial_ocudu_baseline`](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s11-1) | Over the air | H3 | OTA-08, OTA-09, OTA-13 | |
+| S11.2 | [Consume the L1's estimates as a dApp, `e3_dapp`](DEVELOPMENT_DIGITAL_TWIN.md#s11-2) | Twin | T5 | DT-23, DT-33, OTA-11 | Live in H3 of the over-the-air document |
+| S11.3 | [Capture labeled over-the-air episodes, `ota_capture`](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s11-3) | Over the air | H3 | OTA-12 | |
+| S11.4 | [Compare with cuSense and carry traffic, `cusense_comparison`](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s11-4) | Over the air | H4 | OTA-15, OTA-19 | |
+| S11.5 | [Declare what can move over the air, `ota_ledger`](DEVELOPMENT_DIGITAL_TWIN.md#s11-5) | Twin | T2 | DT-05 | |
+| S11.6 | [Record the equipment and confirm the ledger, `ota_inventory`](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s11-6) | Over the air | H0 | OTA-01 | |
+| S11.7 | [Run Aerial's L1 on the bench and replay the twin through it, `acar_bench`](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s11-7) | Over the air | H2 | OTA-07 | |
+| S11.8 | [Load the L1 with emulated radios and UEs, `acar_rusim`](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s11-8) | Over the air | H2 | OTA-08 | |
+| S11.9 | [Attach each kind of UE and record what it lets the sensor see, `ota_ues`](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s11-9) | Over the air | H3 | OTA-10 | |
 
-Added on 2026-12-07: S0.4, S4.7, S6.14, S6.15, S9.4, S9.5, S10.4 and S11.5 in the twin document, and S11.6 to S11.9 in the over-the-air document. S6.10, the software UE, is optional for paper 1 and its card is in the over-the-air document, where it is built by default. No ID of the plan of 2026-12-01 was changed or reused.
+Added on 2026-12-07: S0.4, S4.7, S6.14, S6.15, S9.4, S9.5, S10.4 and S11.5 in the twin document, and S11.6 to S11.9 in the over-the-air document. S6.10, the software UE, is optional for paper 1 and its card is in the over-the-air document, where it is built by default. No ID of the plan of 2026-12-01 was changed or reused. Refined on 2026-12-08: the twin document and the over-the-air document each gained an implementation index, the order of their work, and the column Index above names the indexes that hold each ticket. No ID was changed.
