@@ -40,7 +40,7 @@ The adapter in `adapters/aerial_framework/` maps the PUSCH inner receiver's chan
 
 ### Resolved for the workshop paper
 
-Read in the pinned Framework on 2026-12-09 (v0.1.0, `ec862e6dc4a8`), for the steps I-10 and I-11 of [the workshop document](../dev/DEVELOPMENT_INFOCOM_WS.md#i-10). Nothing of it was executed here.
+Read in the pinned Framework on 2026-12-09 (v0.1.0, `ec862e6dc4a8`), for the step I-10 of [the workshop document](../dev/DEVELOPMENT_INFOCOM_WS.md#i-10). Nothing of it was executed here.
 
 | Fact, with its file under `ext/aerial-framework` | Consequence |
 |---|---|

@@ -25,6 +25,7 @@ The first entry on each axis is the one the demonstration uses.
 | `host` | `deepsig_ocudu` · `aerial_framework` · `aerial_ocudu` | S10, S11 | One adapter per host. Simulated results come from the first. |
 | `runtime` | `native` · `reference` · `fused_trt`, each with its engine backend, `tensorrt` or `libtorch` | S3.6, S3.5, S10.1 | The demonstration's graded branch runs the native core with a TensorRT engine, beside the Python reference for comparison. Every timed result runs the native core. [Code levels](RUNTIME.md) |
 | `chain` | `project` · `aerial_isac_sdk` | S6.15 | The first entry is every chain of this repository, named by the axes above. The second is NVIDIA's released SRS chain, run unmodified from its pin in an environment of its own, as the baseline of the SRS cells: a run that names it names no entry on `clutter`, `detector`, `angle`, `model`, `heads` and `runtime`, which are the SDK's and are recorded with its configuration. A run that names no chain is at the first. |
+| `conditioning` | `none`, `mask_time_state`, and the single inputs `mask`, `time` and `state` | S6.5, S6.7 | Hypothesis H3. What a model is told about the receiver beside the observation: the sampling mask, the time stamps with their gaps and ages, and the receiver state that an observation record carries. Under `none` it reads the frame with its invalid elements set to zero. A run that names no entry is at `none`. Registered by the first pass of S6.5 that builds it. |
 
 ## A run names its entries
 
