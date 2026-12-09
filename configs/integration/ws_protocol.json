@@ -1,0 +1,14 @@
+{
+  "schema": "integration-config/ws_protocol/v1",
+  "selector": "ws_protocol",
+  "index": "I-01",
+  "records": "experiments/infocom_ws",
+  "tables": "experiments/infocom_ws/tables.json",
+  "runs": "results/runs",
+  "registry": "docs/architecture/ABLATIONS.md",
+  "expect": {
+    "families": 11,
+    "claims": 4,
+    "tables": 6
+  }
+}

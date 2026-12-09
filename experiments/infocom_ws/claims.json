@@ -1,0 +1,30 @@
+{
+  "schema": "ws-claims/v1",
+  "protocol": "W",
+  "status": "draft",
+  "note": "A draft, written by implementation index I-01. An entry is declared until the tool that makes it has bound it to its runs and to the hash of its inputs: the gate of I-01 binds the tables of the accepted environment on the host that holds their runs, and I-17 binds every number, table and figure of the paper. A number without an entry is not in the paper.",
+  "claims": [
+    {"id": "C1", "title": "Receiver observation architecture", "states": "the sensing result depends on which stage and which reference signal the receiver exposes", "families": ["F1", "F2", "F3", "F4"]},
+    {"id": "C2", "title": "Execution architecture for collocated ISAC", "states": "sharing and isolation of one GPU decide whether a sensing result is delivered in time and what it costs the radio", "families": ["F5", "F6", "F7", "F8", "F11"]},
+    {"id": "C3", "title": "Controlled transfer between receivers", "states": "a finding made on the research receiver is tested on a second receiver at a matched cell", "families": ["F9", "F10"]},
+    {"id": "E", "title": "Validation of the environment", "states": "the receiver reproduces the published benchmark row, and the eight scenarios function", "families": [], "evidence": "the tables of I-01, from the runs of record of the demonstration: they validate the environment and grade nothing"}
+  ],
+  "entries": [
+    {"id": "table.e.table_ii", "kind": "table", "claim": "E", "cells": [], "state": "declared", "runs": ["s12-spark-ecf8-20261120T144154Z"], "inputs_sha256": null, "source": "scripts/ws_tables.py, table table_ii", "label": "accepted demonstration, build acceptance"},
+    {"id": "table.e.scenarios", "kind": "table", "claim": "E", "cells": [], "state": "declared", "runs": ["s43-spark-ecf8-20261130T020053Z", "s44-spark-ecf8-20261130T192532Z"], "inputs_sha256": null, "source": "scripts/ws_tables.py, table scenarios", "label": "accepted demonstration, build acceptance"},
+    {"id": "table.e.window_by_owner", "kind": "table", "claim": "E", "cells": [], "state": "declared", "runs": ["s44-spark-ecf8-20261130T192532Z"], "inputs_sha256": null, "source": "scripts/ws_tables.py, table window_by_owner", "label": "accepted demonstration, build acceptance"},
+    {"id": "table.e.sensing_runtime", "kind": "table", "claim": "E", "cells": [], "state": "declared", "runs": ["s36-spark-ecf8-20261122T194723Z"], "inputs_sha256": null, "source": "scripts/ws_tables.py, table sensing_runtime", "label": "accepted demonstration, build acceptance"},
+    {"id": "table.e.tap_and_ring", "kind": "table", "claim": "E", "cells": [], "state": "declared", "runs": ["s32-spark-ecf8-20261121T204425Z"], "inputs_sha256": null, "source": "scripts/ws_tables.py, table tap_and_ring", "label": "accepted demonstration, build acceptance"},
+    {"id": "table.e.cusense_differences", "kind": "table", "claim": "E", "cells": [], "state": "declared", "runs": ["s35-spark-ecf8-20261122T155753Z", "s36-spark-ecf8-20261122T194723Z"], "inputs_sha256": null, "source": "scripts/ws_tables.py, table cusense_differences", "label": "accepted demonstration, build acceptance"}
+  ],
+  "not_claimed": [
+    "a simulated result is not an over-the-air result",
+    "a functional row carries no latency",
+    "the decisions beside the scheduled gNB are load_only",
+    "a source of I-09 reports accuracy alone",
+    "one chain is native, so no two sensing methods are ranked under shared execution",
+    "the levels are declared and not calibrated",
+    "a published figure of another system is recorded beside a measured one and is no target",
+    "the hand-off of an E3 interface was not measured here"
+  ]
+}

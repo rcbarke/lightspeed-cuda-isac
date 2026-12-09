@@ -1,0 +1,26 @@
+{
+  "schema": "ws-gate/v1",
+  "index": "I-01",
+  "selector": "ws_protocol",
+  "tickets": ["S9.1", "S9.3", "S0.4"],
+  "title": "the scaffold: the lean gate, the draft of protocol W, the tables of the accepted environment and the preflight of a further host",
+  "unit": [
+    "tests/test_ws_gate.py",
+    "tests/unit/test_ws_protocol.py",
+    "tests/unit/test_ws_tables.py",
+    "tests/unit/test_host_preflight.py"
+  ],
+  "documents": true,
+  "build": [],
+  "driver": {
+    "script": "tests/integration/ws_protocol.py",
+    "config": "configs/integration/ws_protocol.json",
+    "check_config": null,
+    "output": "ws_protocol",
+    "holds_host": false
+  },
+  "built": false,
+  "deployed": false,
+  "accepts": "ACCEPTED",
+  "closes": "The draft of protocol W validates with every pair of its cell list, the tables of the accepted environment are read from the runs of record with the hash of every file, and the preflight read this host and changed nothing. No receiver was launched and nothing is graded. The gate, the validator and the tables are what every later step uses. Next: I-02, the second cell."
+}

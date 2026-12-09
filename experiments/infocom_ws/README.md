@@ -1,0 +1,95 @@
+# Protocol W: the records of the workshop paper
+
+This directory holds the study of the workshop paper as records, in the draft that implementation index I-01 wrote. The plan is [DEVELOPMENT_INFOCOM_WS.md](../../docs/dev/DEVELOPMENT_INFOCOM_WS.md): its [claims and families](../../docs/dev/DEVELOPMENT_INFOCOM_WS.md#what-the-paper-claims-and-which-cells-support-it), its [rules](../../docs/dev/DEVELOPMENT_INFOCOM_WS.md#rules-of-the-study) and its [records](../../docs/dev/DEVELOPMENT_INFOCOM_WS.md#records-this-document-adds). Nothing here is frozen: I-15 freezes the protocol once, and a changed threshold, split or rule after that is a new version.
+
+| File | Record | Holds |
+|---|---|---|
+| `protocol.json` | `ws-protocol/v1` | The families F1 to F11 with the claim each supports and the key each varies, the sets, the cell profiles, the runner and the reduction with a slot for the hash of each, the decision rule, the seed and the count of the resampling, the cut order, and a seal that is null until the freeze. |
+| `cells.jsonl` | `ws-cell/v1`, one per line | The planned cells: family and claim, one entry per axis as an `isac-run/v1` object, the cell profile, the set and the group, the arms, the repetitions and the duration, the cell it is paired with, its path over the air, and its status `planned` or `blocked` with a reason. |
+| `levels.json` | `ws-levels/v1` | The radio allowance, the deadlines `d_slot` and `d_period` and the false-alarm target, each with its basis, under the status `declared`. They follow from the numerology that the record states, and the validator computes them again. |
+| `claims.json` | `ws-claims/v1` | The claims C1 to C3 and E with their families, and one entry for every number, table and figure: its claim, its cells, its runs and the hash of its inputs. An entry is `declared` until its tool has bound it. |
+| `tables.json` | `ws-tables-config/v1` | The run of record of each accepted sprint that a table of the environment reads, and the files it reads there. |
+| `gates/i<NN>.json` | `ws-gate/v1` | What the lean gate runs for one step: its unit modules, its build, its driver, and whether it asks the guard to check the builds and to deploy. |
+
+## Validate
+
+```sh
+PYTHONPATH=src python -m ocudu_cuda_isac.evaluation.workshop validate experiments/infocom_ws
+PYTHONPATH=src python -m ocudu_cuda_isac.evaluation.workshop hash experiments/infocom_ws
+python tests/unit/test_ws_protocol.py
+```
+
+The validator is `src/ocudu_cuda_isac/evaluation/workshop.py`. It resolves every entry against the axes of the [registry](../../docs/architecture/ABLATIONS.md), and its unit gate fails where that page lacks an axis or an entry that the module names. The page may run ahead of the draft: an axis that it lists and the draft does not name is a NOTE line of the gate, and the step that varies it adds it to the module, to the axis list of the protocol and to every cell. It refuses, each with the cell and the rule: an unknown axis or entry, a cell that names no entry on an axis and does not say why, a cell without a path over the air, the stage `o0_reference` on a path other than `twin_only`, a set that was traced against another cell profile, a blocked cell without a reason, a latency that is not stated from the native core, and a pair that differs in no key, in two, or in a key that its family does not vary.
+
+## What a cell names
+
+| Field | Rule |
+|---|---|
+| `run.axes` | One registered entry per axis of the axis list of the protocol. An axis that a cell does not name is listed under `not_named` with its reason. Two cases use that: the cells whose chain is fitted on the observation it reads, where the training domain is no factor, and the cells of the released SRS chain, whose clutter, detector, angle, model, heads and runtime are the SDK's own. |
+| `cell_profile`, `set`, `group` | The profile is the entry on the axis `cell`. The set was traced against that profile. The group of a planned cell is `held_out`: the build acceptances of I-02 to I-14 read training and validation entries of the same set. A cell that replays no episode names its `stimulus`. |
+| `paired_with` | The control of the cell. The pair differs in exactly one key, and that key is one its family varies. A further comparison between two cells is written into `comparisons` of the protocol at the freeze and passes the same check. |
+| `factors`, `host_settings`, `chain_settings` | Keys of a pair that are no registered axis: a factor of a step, such as `sensor_load` of I-05, and a setting that belongs to one host or to one chain, such as the Framework's channel filter. A pair names them `factor.<name>`, `host.<name>` and `chain.<name>`. |
+| `shares_run_with` | The cell whose run this cell reads. The two name the same entries, set and group, so the campaign executes one of them. |
+| `reports` | `detection`, `radio`, `latency`. A latency needs the runtime `native` and a model with a native unit, or the label `reference_runtime`. |
+| `ota_path`, `ota_reason` | Every path the cell could take over the air: `acar_replay`, `rusim`, `ota`, or `twin_only` alone with its reason. |
+| `status`, `reason` | `planned`, or `blocked` with the reason. A cell that cannot run is never approximated from another host, entry or cell. |
+
+**How the draft assigned the paths.** By the table of [what moves, by axis](../../docs/dev/DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#what-moves-by-axis), read for the entry that a cell varies and for its cell profile: a cell at `demo_20mhz`, truth, the pilot least squares of PUSCH, a downlink source, PUCCH DM-RS, the Python reference where it states a latency, the ring, the split and the comparison of the two receivers of paper 1 stay in the twin, each with its reason. Of the others an accuracy cell names `acar_replay` and `ota`, and an execution cell `rusim` as well. The ledger of S11.5 reads this field and confirms it.
+
+**What the draft decided, to confirm before the freeze.** The resampling uses the seed 20261209 and 10,000 resamples. An accuracy cell has one repetition and an execution cell three. The control of F1 is the executed stage for both chains. The row of `srs` in F3 reads the least squares of the comb, so that it differs from its control in the source alone, and the project's arm of F4 reads the grid of the SRS symbol, as the released chain does.
+
+## Modules of tickets that this step started
+
+A step of the workshop paper is a lean pass of tickets whose cards stay in the [twin document](../../docs/dev/DEVELOPMENT_DIGITAL_TWIN.md#workshop-passes). The step of the twin that completes a ticket extends these modules and records and rewrites none.
+
+| Ticket | Started by I-01 | Left to the twin |
+|---|---|---|
+| S9.1 `study_protocol` | `src/ocudu_cuda_isac/evaluation/workshop.py`, with the records `ws-protocol/v1`, `ws-cell/v1` and `ws-levels/v1` in this directory, as a draft | Protocol A: its record with a slot per placement, its calibrated levels and its freeze behind the tuning stage |
+| S9.3 `release_evidence` | The claim map `ws-claims/v1`, the check of a table number in the same module, and `scripts/ws_tables.py` | The release manifest, the recipes from raw records to figures and the independent rerun |
+| S0.4 `host_chain` | `scripts/host_preflight.py`, with the record `host-preflight/v1` and its comparison | The NIC of a unit with its firmware, ports and link state, the chain of gates, the bundle, the session and the roles |
+
+## The gate of a step
+
+`make accept-i<NN>` runs `scripts/ws_gate.sh --step i<NN>`, and `make check-i<NN>` the quick check beside it. [The lean gate](../../docs/dev/DEVELOPMENT_INFOCOM_WS.md#the-lean-gate) A step adds one file, `gates/i<NN>.json`, and changes neither the script nor the Makefile:
+
+```json
+{
+  "schema": "ws-gate/v1", "index": "I-04", "selector": "du_soak", "title": "the sensor beside the scheduled gNB",
+  "unit": ["tests/unit/test_du_soak.py"],
+  "documents": false,
+  "build": [{"label": "the adapter with the O3 route, whose receipt binds its tree", "log": "adapter-build",
+             "command": ["{python}", "scripts/native_adapter.py", "build", "--o3"]}],
+  "driver": {"script": "tests/integration/du_soak.py", "config": "configs/integration/du_soak.json",
+             "check_config": null, "output": "du_soak", "holds_host": true},
+  "built": true, "deployed": true,
+  "accepts": "BUILD ACCEPTED", "closes": "One sentence on what the run showed, and the next step."
+}
+```
+
+| Field | The gate |
+|---|---|
+| `unit` | Runs these modules alone, through `scripts/run_tests.py --suite twin --module`. With `documents` it adds `tests/test_plan_documents.py`. A skipped case fails. |
+| `build` | Runs each command in order and stops at the first that fails. `{python}`, `{run_dir}` and `{jobs}` are filled in. A step with a build holds the host. |
+| `driver` | Runs `script --config config --output-dir <run>/<output>`, copies the lines of its `grade.txt` and reads its `grade.json`: every case passed, no check failed, hardware gate closed. The quick check runs `script --config ... --plan` first, on `check_config` where the step names one. `holds_host` takes the lock of rule G5. |
+| `built`, `deployed` | Asks the guard to check the builds, behind the builds, and to deploy the demonstration, last. Only a step that touched a native tree, a build list, a shared tool or the host sets them. |
+| `accepts`, `closes` | The verdict, `ACCEPTED` or `BUILD ACCEPTED`, and the sentence behind it. |
+
+The gate writes `results/runs/i<NN>-<host>-<time>`. `summary.txt` in it is what is sent back: at most 80 lines, every FAIL line first in the cut. `gate.txt` holds every line in full and `gate.json` the same for a program.
+
+## The tables of the accepted environment
+
+```sh
+python scripts/ws_tables.py --plan
+python scripts/ws_tables.py --output-dir results/runs/tables-<time>
+```
+
+`scripts/ws_tables.py` makes the six tables that validate the environment, from the runs of record that `tables.json` names: the DeepSig Table II row (S1.2), the eight scenarios (S4.3, with the pass of S4.4), the time of a window by owner (S4.4), the native core against the Python reference (S3.6), the tap and the ring (S3.2), and what the cuSense-like implementation changes against the published design (S3.5, S3.6). Every number carries its run, its file, the SHA-256 of that file and its place in it. A table carries the label `accepted demonstration, build acceptance`: it grades nothing. A table whose run or field is not on the host is blocked with that reason and is never made from another run.
+
+## The preflight of a further host
+
+```sh
+python3 host_preflight.py
+python3 scripts/host_preflight.py compare --reference <spark>/host_preflight.json <station>/host_preflight.json
+```
+
+`scripts/host_preflight.py` is one file of the standard library. It is copied to a host without a checkout and run there without a privilege. It reads the model, the OS, the kernel, the driver, the CUDA toolkit, TensorRT, the GPU with its MIG capability and state, the free disk, the container runtime and who holds the GPU, changes nothing, and writes `host_preflight.json`. `compare` lists every difference from the reference host. Another TensorRT or another GPU marks every engine for a rebuild, and no difference marks an artifact for a refit.

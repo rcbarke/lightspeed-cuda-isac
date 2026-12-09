@@ -1,0 +1,44 @@
+{
+  "schema": "ws-levels/v1",
+  "protocol": "W",
+  "status": "declared",
+  "declared": "2026-12-09",
+  "note": "Declared from the air interface and not calibrated: Sprint 4.6 is not performed for this paper. The status declared grades in protocol W and in no other protocol.",
+  "numerology": {
+    "subcarrier_spacing_khz": 30,
+    "tdd_pattern": "DDDDDDSUUU",
+    "tdd_period_slots": 10,
+    "cells": ["demo_20mhz", "ota_100mhz"]
+  },
+  "radio_allowance": {
+    "us": 500,
+    "from": "release",
+    "inclusive": true,
+    "basis": "one slot from the release: the grid of the next uplink slot of a burst arrives one slot later"
+  },
+  "sensing_deadlines": {
+    "d_slot": {
+      "us": 500,
+      "from": "last_sample",
+      "inclusive": true,
+      "basis": "the next slot boundary: one slot after the last sample of the window"
+    },
+    "d_period": {
+      "us": 5000,
+      "from": "last_sample",
+      "inclusive": true,
+      "basis": "one TDD period after the last sample of the window: the next window ends there"
+    }
+  },
+  "primary_deadline": null,
+  "false_alarm": {
+    "target": 0.01,
+    "per": "eligible target-absent opportunity",
+    "expected_alerts": 5,
+    "needs_validation_negatives": 500,
+    "threshold": "frozen on the validation negatives of its own arm, after its whole chain",
+    "basis": "one rule for every arm of every family, declared before a set is traced: an arm with fewer negatives is reported at the finest target that leaves it five expected alerts, with that target stated, and is not ranked beside an arm at another target"
+  },
+  "reporting": "a latency is reported as its distribution with its sample count, so that a reader can apply another deadline; a window inside the declared band of the threshold carries the bounds its count could take",
+  "replaced_by": "the calibrated levels of S4.6, per placement, in protocol A"
+}

@@ -1,0 +1,70 @@
+{
+  "schema": "ws-tables-config/v1",
+  "label": "accepted demonstration, build acceptance",
+  "note": "The runs of record are those that the documents of the accepted sprints name. A table reads its run where that run is on the host and ended ACCEPTED, and is blocked with the reason where it is not: it is never made from another run.",
+  "runs": {
+    "s12": {"run": "s12-spark-ecf8-20261120T144154Z", "ticket": "S1.2"},
+    "s32": {"run": "s32-spark-ecf8-20261121T204425Z", "ticket": "S3.2"},
+    "s35": {"run": "s35-spark-ecf8-20261122T155753Z", "ticket": "S3.5"},
+    "s36": {"run": "s36-spark-ecf8-20261122T194723Z", "ticket": "S3.6"},
+    "s43": {"run": "s43-spark-ecf8-20261130T020053Z", "ticket": "S4.3"},
+    "s44": {"run": "s44-spark-ecf8-20261130T192532Z", "ticket": "S4.4"}
+  },
+  "tables": [
+    {
+      "id": "table_ii",
+      "title": "The receiver against the DeepSig Table II row, 20 MHz and one layer",
+      "ticket": "S1.2",
+      "says": "the receiver reproduces the published benchmark row: every frame decodes on both paths with no differing byte, and the timing is recorded beside the paper",
+      "reads": ["s12"],
+      "files": {"paper": "paper/table-ii.json"}
+    },
+    {
+      "id": "scenarios",
+      "title": "The eight scenarios of the demonstration: what each launches and whether it functions",
+      "ticket": "S4.3",
+      "says": "the eight scenarios function",
+      "reads": ["s43", "s44"],
+      "files": {
+        "s43_start": "advisor_demo/test/deployment.json",
+        "s43_visits": "advisor_demo/test/visits.jsonl",
+        "s44_visits": "kpi_stream/test/visits.jsonl"
+      }
+    },
+    {
+      "id": "window_by_owner",
+      "title": "The time of a window by owner: air time, RAN, transport and ISAC",
+      "ticket": "S4.4",
+      "says": "where the latency of a decision goes, beside the receiver on one GPU",
+      "reads": ["s44"],
+      "files": {"deployment": "kpi_stream/continuous"},
+      "scenario": "concurrent",
+      "branch": "cusense_like"
+    },
+    {
+      "id": "sensing_runtime",
+      "title": "The native sensing core against the Python reference, the sensor alone on the device",
+      "ticket": "S3.6",
+      "says": "what lowering the sensing chain to CUDA kernels and a TensorRT engine buys",
+      "reads": ["s36"],
+      "files": {"latency": "sense_core/runtime_latency.json", "parity": "sense_core/runtime_parity.json"}
+    },
+    {
+      "id": "tap_and_ring",
+      "title": "The tap and the observation ring: a path without a system call",
+      "ticket": "S3.2",
+      "says": "what the export of an observation costs the receiver",
+      "reads": ["s32"],
+      "files": {"comparison": "snapshot_ring/comparison.json", "grade": "snapshot_ring/grade.json"}
+    },
+    {
+      "id": "cusense_differences",
+      "title": "What the cuSense-like implementation changes against the published design",
+      "ticket": "S3.5",
+      "says": "each difference with the contract that states it and the run that shows it",
+      "reads": ["s35", "s36"],
+      "files": {"s35": "cusense_frontend/cusense_reference.json", "s36": "sense_core/cusense_reference.json"},
+      "contracts": {"s35": "docs/interfaces/CUSENSE_FRONTEND.md", "s36": "docs/interfaces/SENSE_CORE.md"}
+    }
+  ]
+}

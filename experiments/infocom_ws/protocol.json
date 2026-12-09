@@ -1,0 +1,81 @@
+{
+  "schema": "ws-protocol/v1",
+  "protocol": "W",
+  "version": 1,
+  "status": "draft",
+  "title": "Receiver observations and collocated execution: how the observation that a communications receiver exposes, and the GPU execution conditions under which it is processed, change the quality and the timeliness of sensing while the radio keeps decoding",
+  "plan": "docs/dev/DEVELOPMENT_INFOCOM_WS.md",
+  "drafted": "2026-12-09",
+  "due": "2026-12-29",
+  "note": "A draft, written by implementation index I-01. Every slot with a null hash is filled by the step that builds what it names, and I-15 freezes the record once: it fills the hashes of the three records beside it, fixes the primary endpoint, writes the comparisons and seals the protocol. A changed threshold, split or rule after that is a new version.",
+  "records": {
+    "cells": {"path": "cells.jsonl", "schema": "ws-cell/v1", "sha256": null},
+    "levels": {"path": "levels.json", "schema": "ws-levels/v1", "sha256": null},
+    "claims": {"path": "claims.json", "schema": "ws-claims/v1", "sha256": null}
+  },
+  "registry": {
+    "page": "docs/architecture/ABLATIONS.md",
+    "axes": ["source", "cell", "ue", "stage", "clutter", "detector", "angle", "model", "heads", "training_domain", "memory_path", "gpu_sharing", "placement", "split", "host", "runtime", "chain"]
+  },
+  "groups": {
+    "names": ["training", "validation", "held_out", "reserve"],
+    "split": "by trajectory, before a window is cut; the two members of a pair stay in one group",
+    "training": "read by every step: fits, scalers and backgrounds",
+    "validation": "read by every step: thresholds, build acceptances and the rehearsal of the cell list",
+    "held_out": "read only by a run that names this protocol, frozen, by its hash",
+    "reserve": "read by no run of version 1",
+    "demonstration_set": "grades nothing: its held-out entries were scored by the gates that built it"
+  },
+  "hosts": {
+    "spark": {"model": "DGX Spark", "placement": "one_spark", "role": "the reference host: every build acceptance, and the campaign of the families on one Spark"},
+    "station": {"model": "GB300 station", "placement": "gb300_instances", "role": "the cells of family F11, behind the short chain of I-12; its preflight is run on the first day"}
+  },
+  "cell_profiles": {
+    "demo_20mhz": {"record": "cell-profile/v1", "built_in": "I-02", "sha256": null, "states": "51 blocks at 30 kHz, DDDDDDSUUU, one uplink layer, four RX, DM-RS type 1 on symbols 2 and 11: the cell of the demonstration, whose grant record and episode set stay frozen"},
+    "ota_100mhz": {"record": "cell-profile/v1", "built_in": "I-02", "sha256": null, "states": "273 blocks at 30 kHz with the DM-RS layout of the demonstration, so that bandwidth is the one factor between the two cells"}
+  },
+  "sets": {
+    "ws_pusch_20": {"cell_profile": "demo_20mhz", "source": "pusch_dmrs", "built_in": "I-03", "sha256": null, "splits_sha256": null},
+    "ws_pusch_100": {"cell_profile": "ota_100mhz", "source": "pusch_dmrs", "built_in": "I-03", "sha256": null, "splits_sha256": null},
+    "ws_srs_20": {"cell_profile": "demo_20mhz", "source": "srs", "built_in": "I-03", "sha256": null, "splits_sha256": null},
+    "ws_srs_100": {"cell_profile": "ota_100mhz", "source": "srs", "built_in": "I-03", "sha256": null, "splits_sha256": null},
+    "ws_sources_20": {"cell_profile": "demo_20mhz", "source": ["pucch_dmrs", "pdsch_dmrs", "pdcch_dmrs", "csi_rs", "prs", "ssb"], "built_in": "I-03", "sha256": null, "splits_sha256": null}
+  },
+  "artifacts": [],
+  "engines": {"spark": [], "station": []},
+  "runner": {"path": "scripts/run_workshop.py", "built_in": "I-15", "sha256": null},
+  "reduction": {"path": null, "built_in": "I-17", "sha256": null},
+  "families": [
+    {"id": "F1", "title": "Receiver stage", "claim": "C1", "vary": ["stage"], "freeze": "episode, grant, noise, pilot support, chain and budget; each arm is the chain fitted and thresholded on the stage it reads", "at": ["demo_20mhz", "ota_100mhz"], "built_in": ["I-06"], "required": true},
+    {"id": "F2", "title": "Training domain", "claim": "C1", "vary": ["training_domain"], "freeze": "the held-out executed input and the rule of the operating point; every arm is tested on o3_executed", "at": ["demo_20mhz", "ota_100mhz"], "built_in": ["I-06"], "required": false, "cut": "the first family that is cut if the schedule slips"},
+    {"id": "F3", "title": "Sensing source", "claim": "C1", "vary": ["source"], "freeze": "scene, trajectories, noise convention and chain", "at": ["demo_20mhz", "ota_100mhz"], "built_in": ["I-07", "I-08", "I-09"], "required": false, "note": "the eight entries at demo_20mhz, and srs at both cells; a source reports accuracy alone"},
+    {"id": "F4", "title": "Sensing chain on SRS", "claim": "C1", "vary": ["chain"], "freeze": "the SRS occasions, the interval, the search region, the antennas and the rule of the operating point", "at": ["demo_20mhz", "ota_100mhz"], "built_in": ["I-08"], "required": true},
+    {"id": "F5", "title": "Sensing runtime", "claim": "C2", "vary": ["runtime"], "freeze": "records, weights, plan, arms and offered schedule", "at": ["demo_20mhz", "ota_100mhz"], "built_in": ["I-06"], "required": false, "measured_in": "I-16", "note": "accepted in S3.6 at demo_20mhz, and measured again in the campaign at both cells"},
+    {"id": "F6", "title": "Observation path", "claim": "C2", "vary": ["arm"], "freeze": "offered schedule and receiver build; the arms are tap off and capture only, and their difference is the cost of the export and of the ring", "at": ["demo_20mhz", "ota_100mhz"], "built_in": ["I-04", "I-05"], "required": false, "measured_in": "I-16", "note": "accepted in S3.2 and S5.2, and measured again in the campaign"},
+    {"id": "F7", "title": "GPU sharing on one Spark", "claim": "C2", "vary": ["gpu_sharing", "factor.window_phase", "factor.sensor_load"], "freeze": "offered schedule, chain and cell; a cell is a contention cell only where its measured overlap is not zero", "at": ["demo_20mhz", "ota_100mhz"], "built_in": ["I-05"], "required": true, "note": "the baseline with forced overlap is not cut; the entries mps_static_sm and mps_thread_pct are the last of the cut order"},
+    {"id": "F8", "title": "Receiver alone and scheduled gNB", "claim": "C2", "vary": ["split"], "freeze": "cell and sharing entry", "at": ["demo_20mhz"], "built_in": ["I-04"], "required": false, "note": "the decisions beside the scheduled gNB carry the label load_only and are in no sensing count"},
+    {"id": "F9", "title": "Receiver and host", "claim": "C3", "vary": ["host", "host.channel_filter"], "freeze": "episode, grant, noise and one frozen chain, fitted once on the pilot least squares of DeepSig-OCUDU", "at": ["ota_100mhz"], "built_in": ["I-10", "I-11"], "required": true, "note": "the Framework's channel filter is a second factor of its own rows; which filter is the default of the pin is resolved by I-10"},
+    {"id": "F10", "title": "Bandwidth", "claim": "C3", "vary": ["cell"], "freeze": "numerology, DM-RS layout, scene and chain", "at": ["demo_20mhz", "ota_100mhz"], "built_in": ["I-02", "I-06"], "required": false, "note": "the two cells are reported side by side and never pooled"},
+    {"id": "F11", "title": "Placement and isolation", "claim": "C2", "vary": ["placement", "gpu_sharing", "factor.sensor_load"], "freeze": "offered schedule, chain and cell", "at": ["demo_20mhz", "ota_100mhz"], "built_in": ["I-12", "I-13"], "required": false, "note": "isolation is read on the station against MPS on the same station, and never against the Spark"}
+  ],
+  "comparisons": [],
+  "decision_rule": {
+    "statistic": "the paired difference of two arms that share episode, grant and noise, resampled over episodes",
+    "confidence": 0.95,
+    "claimed_where": "the interval of the paired difference excludes zero",
+    "otherwise": "the paper says that the row shows none",
+    "sides": "detection at the fixed false-alarm point with late and missing results in the denominator, the true CRC and the decoded bytes of the radio with its service-time distribution, and the latency of the sensor: reported together and never as one score"
+  },
+  "resampling": {"unit": "episode", "seed": 20261209, "count": 10000, "confidence": 0.95},
+  "primary_endpoint": {"deadline": null, "reason": null, "fixed": "at the freeze, from validation runs: d_slot or d_period of the levels"},
+  "cut_order": [
+    "I-14",
+    "of I-09: prs, csi_rs, pucch_dmrs, pdcch_dmrs, pdsch_dmrs, then ssb",
+    "family F2",
+    "of I-13: every cell but MPS and two instances at the common workload",
+    "of I-05: the entries mps_static_sm and mps_thread_pct"
+  ],
+  "not_cut": ["F1", "the baseline of F7 with forced overlap", "F4", "F9"],
+  "ota_paths": ["acar_replay", "rusim", "ota", "twin_only"],
+  "seal": null
+}

@@ -56,6 +56,8 @@ help:
 	@echo "make adapter-build-o3 Build the adapter against the patched receiver, with the O3 route, into build/ocudu-adapter-o3"
 	@echo "make du-build        Build the DU of the grant binding, du_gnb, against the patched receiver into build/ocudu-du-o3, with the one corrected source of the pinned scheduler (JOBS=8)"
 	@echo "make du-check        Check the DU alone, in minutes and without an acceptance: the static guard, the unit gate of Sprint 5.1, the DU build and its launches with their grade; neither suite, no adapter of the demonstration and no deployment (CONFIG=, JOBS=8). The acceptance stays make accept-s5.1"
+	@echo "make accept-i<NN>    Run the lean gate of one step of the workshop paper, I-01 to I-17: the static guard with the sort of what it named, the unit modules of the step alone, its build and its driver; the guard's checks of the builds and of a deployment only where the step touched a native tree; summary.txt of at most 80 lines in results/runs/i<NN>-* is what is sent back (make accept-i01; JOBS=8, DRIVER=\"--station-preflight FILE\", WS=\"--no-demo-suite\")"
+	@echo "make check-i<NN>     Check one step of the workshop paper beside its gate, without an acceptance: the static guard, the unit modules of the step, its build and its driver, first with --plan and then on its smallest launch (make check-i01)"
 	@echo "make episode-pair    Trace the reference pair alone into a new directory under data/episodes (CONFIG=, OUT=)"
 	@echo "make episode-set     Trace an episode set into a new directory under data/episodes (CONFIG=, OUT=, VARIANT=)"
 	@echo "make paper-baseline  Execute the DeepSig one-layer comparison alone on Spark"
@@ -366,6 +368,20 @@ du-build:
 # builds and launches, it writes its evidence to results/runs/s51-quick-*, and it accepts nothing.
 du-check:
 	bash scripts/accept_s5_1.sh --quick $(if $(CONFIG),--config $(CONFIG)) $(if $(JOBS),--jobs $(JOBS))
+
+# The steps of the workshop paper, I-01 to I-17 (docs/dev/DEVELOPMENT_INFOCOM_WS.md). One gate serves every
+# step: scripts/ws_gate.sh reads experiments/infocom_ws/gates/i<NN>.json, in which the step names its unit
+# modules, its build and its driver. It runs the static check of the guard with the sort of the gate of
+# Sprint 5.1, the unit modules of the step alone, its build and its driver, and the checks built and deployed
+# only where the step touched a native tree. It writes results/runs/i<NN>-<host>-<time>, and summary.txt in
+# it, at most 80 lines, is what is sent back. check-i<NN> is the quick check beside the gate: it resolves the
+# plan of the driver first, runs neither suite and accepts nothing. DRIVER passes further arguments to the
+# driver of the step and WS to the gate, for example WS="--no-demo-suite".
+accept-i%:
+	bash scripts/ws_gate.sh --step i$* $(if $(JOBS),--jobs $(JOBS)) $(if $(DRIVER),--driver-args "$(DRIVER)") $(WS)
+
+check-i%:
+	bash scripts/ws_gate.sh --step i$* --check $(if $(JOBS),--jobs $(JOBS)) $(if $(DRIVER),--driver-args "$(DRIVER)") $(WS)
 
 # Offline channel generation. The output directory must be new. VARIANT selects the Mitsuba variant.
 VARIANT ?= llvm_ad_mono_polarized
