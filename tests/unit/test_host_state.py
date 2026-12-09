@@ -116,7 +116,7 @@ class QuietHostTests(unittest.TestCase):
         found = report["quiet_host"]
         self.assertFalse(found["quiet"])
         self.assertEqual([item["cause"] for item in found["causes"]], ["compute_client"])
-        self.assertIn("1 compute client(s) hold the GPU: /work/build/ocudu-adapter-o3/observer/pilot_ls",
+        self.assertIn("1 program(s) hold the GPU as a compute client: /work/build/ocudu-adapter-o3/observer/pilot_ls",
                       found["causes"][0]["detail"])
 
     def test_a_desktop_session_fails_the_check_and_is_named(self):
@@ -124,7 +124,26 @@ class QuietHostTests(unittest.TestCase):
                              clients=[(2101, "G", "/usr/lib/xorg/Xorg", 162), (2377, "G", "/usr/bin/gnome-shell", 44)])
         found = report["quiet_host"]
         self.assertEqual([item["cause"] for item in found["causes"]], ["desktop_session"])
-        self.assertIn("processes Xorg, gnome-shell; 2 graphics client(s) of the GPU", found["causes"][0]["detail"])
+        self.assertIn("processes Xorg, gnome-shell; 2 program(s) hold the GPU as a graphics client: /usr/bin/gnome-shell, "
+                      "/usr/lib/xorg/Xorg", found["causes"][0]["detail"])
+        # The tool names a client by its whole command line. The record keeps the executable: the
+        # arguments hold the numbers of one process, and two processes of one program are one name.
+        browser = "/opt/google/chrome/chrome --type=gpu-process --crashpad-handler-pid={} --enable-crash-reporter=bcc083a5"
+        with tempfile.TemporaryDirectory() as other:
+            sysfs, proc, tool, _ = host(other, clients=[(498100, "G", browser.format(498035), 71),
+                                                        (498200, "G", browser.format(498036), 12)])
+            said = host_state.collect(sysfs, proc, tool, now=NOW, affinity=[0])
+            self.assertEqual(said["settings"]["graphics_clients"], ["/opt/google/chrome/chrome"])
+            self.assertEqual(said["quiet_host"]["causes"][0]["detail"], "a desktop session runs: processes none by name; 1 "
+                             "program(s) hold the GPU as a graphics client: /opt/google/chrome/chrome")
+            self.assertEqual([item["name"] for item in said["readings"]["gpu_clients"]], ["/opt/google/chrome/chrome"] * 2)
+            # The digest of the settings does not move with the numbers of a process.
+            sysfs, proc, tool, _ = host(other + "/again", clients=[(7, "G", browser.format(11), 71)])
+            self.assertEqual(host_state.collect(sysfs, proc, tool, now=NOW, affinity=[0])["settings"]["graphics_clients"],
+                             said["settings"]["graphics_clients"])
+            self.assertNotIn("crashpad", json.dumps(said))
+        self.assertEqual(host_state.gpu_clients("Process ID : 7\n Name : \n Type : C\n")[0],
+                         {"pid": "7", "type": "C", "name": None, "used_gpu_memory": None})
         # A session that holds no client of the GPU is a desktop session all the same, and so is a
         # graphics client whose process has another name.
         for facts in ({"desktop": ["gnome-shell"]}, {"clients": [(7, "G", "/opt/viewer", 9)]}):

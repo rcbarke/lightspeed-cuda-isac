@@ -6,13 +6,15 @@
 // start. It forwards every result unchanged, and the CRC flag it records is the receiver's own:
 // the test mode of the pinned DU forces an acknowledgement towards its MAC, above this point.
 //
-// Where it enters. The gNB of the pinned source makes its O-DU low in one place,
-// ocudu::odu::make_o_du_low, which connects the upper PHY of each cell to the notifier that
-// takes its results. The executable of the adapter is linked with the option --wrap for that
-// function: the function below calls the function of the pinned source and then connects the
-// upper PHY to this side, with the notifier of the pinned source behind it. The upper PHY
-// offers that connection itself (upper_phy::set_rx_results_notifier). No file of the pinned
-// source is edited, and none is copied.
+// Where it enters. The upper PHY of the pinned source accepts the notifier of its results once,
+// and the pinned source connects it itself, in the constructor of its O-DU low: a second
+// connection is a fatal error there. The O-DU low is built around the DU low that
+// ocudu::odu::make_du_low returns. The executable of the adapter is linked with the option
+// --wrap for that function: the function below calls the function of the pinned source and
+// hands on its DU low behind the interface of a DU low (du_low_tap.h), so that the one
+// connection the pinned source makes for a cell passes bind_receiver, and what is connected is
+// this side with the notifier of the pinned source behind it. No file of the pinned source is
+// edited, and none is copied.
 //
 // The capture, from Sprint 5.2. The capture core takes its expectation from the PDU of the
 // decode that is about to start, and expect is to be called by the thread that hands that PDU
@@ -32,19 +34,18 @@
 //
 // ASCII only.
 
+#include "du_low_tap.h"
 #include "du_runtime.h"
 #include "ocudu/du/du_low/du_low.h"
-#include "ocudu/du/du_low/o_du_low.h"
-#include "ocudu/du/du_low/o_du_low_config.h"
-#include "ocudu/du/du_low/o_du_low_factory.h"
-#include "ocudu/fapi_adaptor/phy/p7/phy_fapi_p7_sector_fastpath_adaptor.h"
-#include "ocudu/fapi_adaptor/phy/phy_fapi_fastpath_adaptor.h"
-#include "ocudu/fapi_adaptor/phy/phy_fapi_sector_fastpath_adaptor.h"
+#include "ocudu/du/du_low/du_low_config.h"
+#include "ocudu/du/du_low/du_low_factory.h"
 #include "ocudu/phy/upper/upper_phy.h"
 #include "ocudu/phy/upper/upper_phy_rx_results_notifier.h"
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <iostream>
 #include <memory>
 #include <sys/stat.h>
 #include <vector>
@@ -53,7 +54,7 @@
 #include "estimate_tap.h"
 #endif
 
-#if !defined(ISAC_SYMBOL_MAKE_O_DU_LOW)
+#if !defined(ISAC_SYMBOL_MAKE_DU_LOW)
 #error "phy_handoff.cpp belongs to the adapter build with the gNB import: the build names the wrapped symbol"
 #endif
 #define ISAC_TEXT_(value) #value
@@ -63,11 +64,11 @@ namespace isac_du {
 
 namespace {
 
+#ifdef ISAC_O3_ROUTE
+
 constexpr const char* ESTIMATE_SCHEMA = "du-estimate/v1";
 constexpr const char* ESTIMATES_DIR   = "estimates";
 constexpr const char* ESTIMATES_FILE  = "estimates.jsonl";
-
-#ifdef ISAC_O3_ROUTE
 
 /// The capture of the receiver's estimate for the grants of one run.
 class estimate_keeper
@@ -310,7 +311,7 @@ class results_tap final : public ocudu::upper_phy_rx_results_notifier
 {
 public:
   results_tap(session& run_, unsigned cell_, ocudu::upper_phy_rx_results_notifier& real_) :
-    run(run_), calls(run_.seam(SEAM_RECEIVER, "ocudu::odu::make_o_du_low")), cell(cell_), real(real_)
+    run(run_), calls(run_.seam(SEAM_RECEIVER, "ocudu::odu::make_du_low")), cell(cell_), real(real_)
   {
   }
 
@@ -368,21 +369,8 @@ std::vector<std::unique_ptr<results_tap>> taps;
 ocudu::upper_phy_rx_results_notifier& bind_receiver(unsigned cell, ocudu::upper_phy_rx_results_notifier& real)
 {
   session* run = active_session();
-  if (run == nullptr) {
+  if (run == nullptr || cell >= run->plan().cells) {
     return real;
-  }
-  if (cell >= run->plan().cells) {
-    return real;
-  }
-  if (run->tapped()) {
-#ifdef ISAC_O3_ROUTE
-    if (!keeper) {
-      keeper.reset(new estimate_keeper(*run));
-    }
-#else
-    throw input_error("the plan asks for the tap 'o3', and this executable was built without the route to the "
-                      "receiver's estimate. Build it against the patched receiver: python scripts/native_du.py build");
-#endif
   }
   taps.emplace_back(new results_tap(*run, cell, real));
   run->installed(SEAM_RECEIVER);
@@ -417,35 +405,57 @@ void finish_receiver()
   taps.clear();
 }
 
-/// The function of the pinned source.
-std::unique_ptr<ocudu::odu::o_du_low> real_make_o_du_low(const ocudu::odu::o_du_low_config& config,
-                                                         ocudu::odu::o_du_low_dependencies& o_du_low_deps)
-    __asm__("__real_" ISAC_TEXT(ISAC_SYMBOL_MAKE_O_DU_LOW));
+namespace {
 
-/// What every caller of ocudu::odu::make_o_du_low reaches in this executable.
-std::unique_ptr<ocudu::odu::o_du_low> wrap_make_o_du_low(const ocudu::odu::o_du_low_config& config,
-                                                         ocudu::odu::o_du_low_dependencies& o_du_low_deps)
-    __asm__("__wrap_" ISAC_TEXT(ISAC_SYMBOL_MAKE_O_DU_LOW));
-
-std::unique_ptr<ocudu::odu::o_du_low> wrap_make_o_du_low(const ocudu::odu::o_du_low_config& config,
-                                                         ocudu::odu::o_du_low_dependencies& o_du_low_deps)
+/// Before the O-DU low is built: what the receiver's side needs for the whole run. The DU low of
+/// the pinned source exists by now, so its device context does too.
+void prepare_receiver(session& run)
 {
-  std::unique_ptr<ocudu::odu::o_du_low> low = real_make_o_du_low(config, o_du_low_deps);
-  session*                              run = active_session();
+  if (!run.tapped()) {
+    return;
+  }
+#ifdef ISAC_O3_ROUTE
+  if (!keeper) {
+    keeper.reset(new estimate_keeper(run));
+  }
+#else
+  throw input_error("the plan asks for the tap 'o3', and this executable was built without the route to the "
+                    "receiver's estimate. Build it against the patched receiver: python scripts/native_du.py build");
+#endif
+}
+
+} // namespace
+
+/// The function of the pinned source.
+std::unique_ptr<ocudu::odu::du_low> real_make_du_low(const ocudu::odu::du_low_config& config,
+                                                     ocudu::odu::du_low_dependencies&& deps)
+    __asm__("__real_" ISAC_TEXT(ISAC_SYMBOL_MAKE_DU_LOW));
+
+/// What every caller of ocudu::odu::make_du_low reaches in this executable.
+std::unique_ptr<ocudu::odu::du_low> wrap_make_du_low(const ocudu::odu::du_low_config& config,
+                                                     ocudu::odu::du_low_dependencies&& deps)
+    __asm__("__wrap_" ISAC_TEXT(ISAC_SYMBOL_MAKE_DU_LOW));
+
+std::unique_ptr<ocudu::odu::du_low> wrap_make_du_low(const ocudu::odu::du_low_config& config,
+                                                     ocudu::odu::du_low_dependencies&& deps)
+{
+  const unsigned                      nof_cells = static_cast<unsigned>(config.cells.size());
+  std::unique_ptr<ocudu::odu::du_low> low       = real_make_du_low(config, std::move(deps));
+  session*                            run       = active_session();
   if (run == nullptr || !low) {
     return low;
   }
-  // The pinned function connected the upper PHY of each cell to the notifier of its FAPI
-  // adaptor. This side takes that place and keeps that notifier behind it.
-  for (unsigned cell = 0; cell != run->plan().cells; ++cell) {
-    ocudu::upper_phy&                     upper = low->get_du_low().get_upper_phy(cell);
-    ocudu::upper_phy_rx_results_notifier& real  = low->get_phy_fapi_fastpath_adaptor()
-                                                     .get_sector_adaptor(cell)
-                                                     .get_p7_sector_adaptor()
-                                                     .get_rx_results_notifier();
-    upper.set_rx_results_notifier(bind_receiver(cell, real));
+  try {
+    prepare_receiver(*run);
+  } catch (const std::exception& error) {
+    // The DU is half built and its workers run: the process ends here, without their destructors.
+    std::cerr << "du_gnb: " << error.what() << std::endl;
+    std::fflush(nullptr);
+    std::_Exit(2);
   }
-  return low;
+  // The O-DU low of the pinned source connects the upper PHY of each cell once, through this
+  // DU low: bind_receiver is in that connection, and nothing connects a second time.
+  return std::unique_ptr<ocudu::odu::du_low>(new tapped_du_low(std::move(low), nof_cells, &bind_receiver));
 }
 
 } // namespace isac_du

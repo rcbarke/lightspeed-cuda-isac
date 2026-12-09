@@ -36,6 +36,8 @@ DU_DOUBLE_FAULT names one fault to inject, so that each check of the driver can 
     other-allocation the scheduler issues the blocks 0 to 24
     hang             the run does not close at its declared number of grants
     exit             the binary exits with status 3 before it writes anything
+    abort            the binary names itself, says what the pinned source says to a second connection
+                     of the results of an upper PHY, and is ended by an abort before it writes anything
 
 It is not a test module: discovery skips it.
 """
@@ -45,6 +47,7 @@ import json
 import os
 from pathlib import Path
 import re
+import resource
 import struct
 import sys
 import time
@@ -176,6 +179,12 @@ def du(argv):
     print(f"du_gnb: split {'split_8' if fault == 'split' else 'monolithic'}, ingress upper_phy_grid at ru_uplink_symbols, "
           f"plan {plan['run_id']}, arm {plan['arm']}, tap {plan['tap']['mode']}", flush=True)
     start, stop = int(configured(text, "start_rb")), int(configured(text, "end_rb"))
+    if fault == "abort":
+        # What the first run on the DU of the pin left: its fatal error, and no record.
+        print("\n".join(f"du_gnb: line {number} of the double before its end" for number in range(1, 9)))
+        print("OCUDU FATAL ERROR: Results notifier already configured.", flush=True)
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+        os.abort()
     if fault == "other-allocation":
         start, stop = 0, 25
     index_of = int(configured(text, "min_ue_mcs"))
@@ -303,7 +312,7 @@ def du(argv):
         tapping["kept"] = len(records)
     outcomes = {name: sum(item["outcome"] == name for item in radio) for name in dg.OUTCOMES}
     seams = [{"name": "scheduler", "symbol": "ocudu::odu::make_du_high", "installed": True, "calls": results},
-             {"name": "receiver", "symbol": "ocudu::odu::make_o_du_low", "installed": True,
+             {"name": "receiver", "symbol": "ocudu::odu::make_du_low", "installed": True,
               "calls": sum(item["completed"] for item in radio)},
              {"name": "ingress", "symbol": "ocudu::flexible_o_du_factory::create_radio_unit",
               "installed": fault != "no-seam", "calls": 0 if fault == "no-seam" else 14 * results}]

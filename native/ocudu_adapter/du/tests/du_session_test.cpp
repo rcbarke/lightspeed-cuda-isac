@@ -230,7 +230,7 @@ void case_run()
   unsigned stops = 0;
   run.on_stop([&stops]() { ++stops; });
   std::atomic<std::uint64_t>& scheduler = run.seam("scheduler", "ocudu::odu::make_du_high");
-  run.seam("receiver", "ocudu::odu::make_o_du_low");
+  run.seam("receiver", "ocudu::odu::make_du_low");
   run.installed("scheduler");
   CHECK_THROWS(run.installed("other"), state_error, "no seam");
   run.declare_symbols({{"ocudu::ul_sched_info", "include/ocudu/scheduler/result/pusch_info.h"}});
@@ -292,7 +292,7 @@ void case_run()
   CHECK(report.find("\"slots\": 6, \"stimulated\": 6, \"zero_slots\": 0, \"grids\": 6, \"dispatched\": 6") != std::string::npos);
   CHECK(report.find("\"name\": \"scheduler\", \"symbol\": \"ocudu::odu::make_du_high\", \"installed\": true, \"calls\": 6") !=
         std::string::npos);
-  CHECK(report.find("\"name\": \"receiver\", \"symbol\": \"ocudu::odu::make_o_du_low\", \"installed\": false, \"calls\": 0") !=
+  CHECK(report.find("\"name\": \"receiver\", \"symbol\": \"ocudu::odu::make_du_low\", \"installed\": false, \"calls\": 0") !=
         std::string::npos);
   CHECK(report.find("\"symbol\": \"ocudu::ul_sched_info\", \"file\": \"include/ocudu/scheduler/result/pusch_info.h\"") !=
         std::string::npos);

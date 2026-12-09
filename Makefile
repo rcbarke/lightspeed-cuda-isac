@@ -1,5 +1,5 @@
 PYTHON ?= python3
-.PHONY: help env relink pins hydrate test test-demo test-all smoke check env-full accept-s0 accept-s1 accept-s1.1 accept-s1.2 accept-s2 accept-s2.1 accept-s2.2 accept-s2.3 accept-s2.4 accept-s3.1 accept-s3.2 accept-s3.3 accept-s3.4 accept-s3.5 accept-s3.6 accept-s4.1 accept-s4.2 accept-s4.3 accept-s4.4 accept-s4.5 accept-s4.7 accept-s5.1 accept-s5.2 demo-guard demo demo-test demo-page demo-show demo-kpi gui gui-replay gui-fixture gui-screens mps-start mps-status mps-stop native-deps native-build native-build-o3 adapter-build adapter-build-o3 du-build core-env core-env-tensorrt core-probe core-build core-build-host episode-pair episode-set paper-baseline spark-baseline
+.PHONY: help env relink pins hydrate test test-demo test-all smoke check env-full accept-s0 accept-s1 accept-s1.1 accept-s1.2 accept-s2 accept-s2.1 accept-s2.2 accept-s2.3 accept-s2.4 accept-s3.1 accept-s3.2 accept-s3.3 accept-s3.4 accept-s3.5 accept-s3.6 accept-s4.1 accept-s4.2 accept-s4.3 accept-s4.4 accept-s4.5 accept-s4.7 accept-s5.1 accept-s5.2 demo-guard demo demo-test demo-page demo-show demo-kpi gui gui-replay gui-fixture gui-screens mps-start mps-status mps-stop native-deps native-build native-build-o3 adapter-build adapter-build-o3 du-build du-check core-env core-env-tensorrt core-probe core-build core-build-host episode-pair episode-set paper-baseline spark-baseline
 
 help:
 	@echo "make env             Create the local isac virtual environment"
@@ -55,6 +55,7 @@ help:
 	@echo "make native-build-o3 Build the pinned receiver with the patch series of patches/ocudu, from a separate tree, into build/ocudu-spark-o3"
 	@echo "make adapter-build-o3 Build the adapter against the patched receiver, with the O3 route, into build/ocudu-adapter-o3"
 	@echo "make du-build        Build the DU of the grant binding, du_gnb, against the patched receiver into build/ocudu-du-o3 (JOBS=8)"
+	@echo "make du-check        Check the DU alone, in minutes and without an acceptance: the static guard, the unit gate of Sprint 5.1, the DU build and its launches with their grade; neither suite, no adapter of the demonstration and no deployment (CONFIG=, JOBS=8). The acceptance stays make accept-s5.1"
 	@echo "make episode-pair    Trace the reference pair alone into a new directory under data/episodes (CONFIG=, OUT=)"
 	@echo "make episode-set     Trace an episode set into a new directory under data/episodes (CONFIG=, OUT=, VARIANT=)"
 	@echo "make paper-baseline  Execute the DeepSig one-layer comparison alone on Spark"
@@ -359,6 +360,12 @@ adapter-build-o3:
 # and the ingress of native/ocudu_adapter/ingress, in a build directory of its own.
 du-build:
 	$(PYTHON) scripts/native_du.py build $(if $(JOBS),--jobs $(JOBS))
+
+# The quick check of the DU: the gate of Sprint 5.1 without the two suites, without the rebuild of
+# the adapters of the demonstration and without the guard's deployment. It holds the host while it
+# builds and launches, it writes its evidence to results/runs/s51-quick-*, and it accepts nothing.
+du-check:
+	bash scripts/accept_s5_1.sh --quick $(if $(CONFIG),--config $(CONFIG)) $(if $(JOBS),--jobs $(JOBS))
 
 # Offline channel generation. The output directory must be new. VARIANT selects the Mitsuba variant.
 VARIANT ?= llvm_ad_mono_polarized

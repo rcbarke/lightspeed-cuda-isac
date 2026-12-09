@@ -37,7 +37,7 @@ bool start_runtime()
   // The seams, registered before the DU is built: a seam that the DU never reaches stays
   // "installed": false in the report, and the run is then no run of the DU path.
   current->seam(SEAM_SCHEDULER, "ocudu::odu::make_du_high");
-  current->seam(SEAM_RECEIVER, "ocudu::odu::make_o_du_low");
+  current->seam(SEAM_RECEIVER, "ocudu::odu::make_du_low");
   current->seam(SEAM_INGRESS, "ocudu::flexible_o_du_factory::create_radio_unit");
   if (current->tapped()) {
     current->seam(SEAM_TAP, "ocudu::set_pusch_resident_estimate_tap");

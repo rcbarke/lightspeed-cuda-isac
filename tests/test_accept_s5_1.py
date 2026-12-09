@@ -178,6 +178,74 @@ class GateTests(unittest.TestCase):
         self.assertIn("FAIL  S5.1 demonstration suite: owed on the bytes of this tree. Run it: make test-demo", summary)
         self.assertIn("Sprint 5.1: NOT ACCEPTED on this host", summary)
 
+    def test_a_quick_check_runs_the_du_alone_and_accepts_nothing(self):
+        # The demonstration suite is owed here, as it is after every change of a native file: a quick check
+        # does not run it and does not ask whether it is owed.
+        done, summary, calls = self.run_gate("--quick", FAKE_DEMO_CURRENT="1")
+        self.assertEqual(done.returncode, 0, done.stdout[-3000:] + done.stderr[-2000:])
+        self.assertNotIn("FAIL  ", summary)
+        self.assertIn("Sprint 5.1 quick check of the DU on ", summary.splitlines()[0])
+        self.assertIn("NOTE  This is no acceptance", summary)
+        self.assertIn("Sprint 5.1 quick check: the DU was built, launched on every arm and graded without a failure. NOT AN "
+                      "ACCEPTANCE", summary)
+        self.assertIn("Run: make accept-s5.1", summary)
+        self.assertNotIn("BUILD ACCEPTED", summary)
+        for text in ("PASS  S4.7 static native: added: native/ocudu_adapter/du/grant_core.cpp",
+                     "SKIP  S5.1 demonstration suite, twin suite, the driver rehearsal and the unit gates of S5.6",
+                     "PASS  S5.1 unit gate, run directly: python tests/unit/test_du_grants.py (22 ran, 0 skipped)",
+                     "PASS  S5.1 host: free, and held by run while it builds and launches",
+                     "SKIP  S5.1 control adapter, O3 adapter and the guard's check of the builds",
+                     "PASS  S5.1 DU build: build/ocudu-du-o3 built against the patched receiver and verified",
+                     "PASS  S5.1 integration grade: 10 of 10 cases, 4 of 4 checks, judgment pass, hardware gate closed",
+                     "PASS  S5.1 account: lines of grants.jsonl, lines of radio.jsonl and different keys per arm",
+                     "PASS  S5.1 a second reader recovers a decode",
+                     "SKIP  S5.1 the guard's deployment of the demonstration",
+                     "PASS  S5.1 sources at the locked revisions after the runs"):
+            self.assertIn(text, summary)
+        order = [self.place(calls, start) for start in (
+            "scripts/demo_guard.py static", "tests/unit/test_du_grants.py", "scripts/demo_guard.py lock --hold run",
+            "scripts/native_du.py build", "scripts/native_du.py verify",
+            "tests/integration/du_grants.py --config configs/integration/du_grants.json",
+            "scripts/demo_guard.py lock --release", "scripts/check_pins.py")]
+        self.assertEqual(order, sorted(order))
+        left_out = ("scripts/run_tests.py", "tests/unit/test_du_grants_driver.py", "tests/unit/test_host_state.py",
+                    "tests/unit/test_tuning_ledger.py", "scripts/host_state.py", "scripts/tuning_ledger.py",
+                    "scripts/native_adapter.py", "scripts/demo_guard.py built", "scripts/demo_guard.py deployed")
+        self.assertFalse([call for call in calls if call.startswith(left_out)])
+        for name in ("host_state.json", "built.txt", "deployed.txt", "twin-suite.log", "demo-suite.log"):
+            self.assertFalse((self.root / "run" / name).exists(), name)
+
+    def test_a_quick_check_fails_where_the_du_fails_and_names_its_evidence_apart(self):
+        self.driver_output(grade=GRADE.replace("PASS  S5.1 inner_off accounting", "FAIL  S5.1 inner_off launch: exit status "
+                                               "-6\nNOTE  S5.1 inner_off du.log: OCUDU FATAL ERROR: a reason\nPASS  S5.1 "
+                                               "inner_off accounting"),
+                           grade_json=dict(GRADE_JSON, judgment="fail", hardware_gate="open", checks_failed=1,
+                                           checks_passed=3, cases_passed=9))
+        done, summary, _ = self.run_gate("--quick", FAKE_DRIVER_STATUS="1")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("FAIL  S5.1 inner_off launch: exit status -6", summary)
+        self.assertIn("NOTE  S5.1 inner_off du.log: OCUDU FATAL ERROR: a reason", summary)   # the reason is in the summary
+        self.assertIn("Sprint 5.1 quick check: FAILED.", summary)
+        self.assertIn("du_grants/launch-<arm>.txt", summary)
+        self.assertNotIn("NOT ACCEPTED", summary)
+        shutil.rmtree(self.root / "run")
+        self.driver_output()
+        done, summary, calls = self.run_gate("--quick", FAKE_CARD="Ran 24 tests in 9.500s\n\nOK (skipped=2)")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("FAIL  S5.1 unit gate, run directly: python tests/unit/test_du_grants.py (24 ran, 2 skipped", summary)
+        shutil.rmtree(self.root / "run")
+        done, summary, calls = self.run_gate("--quick", FAKE_STATIC="FAIL  S4.7 static frozen: gui/index.html changed",
+                                             FAKE_STATIC_STATUS="1")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("Sprint 5.1 quick check: FAILED.", summary)
+        # Without --run-dir the evidence of a quick check is named apart from that of an acceptance.
+        plain = subprocess.run(["bash", str(self.root / "scripts/accept_s5_1.sh"), "--quick"], capture_output=True, text=True,
+                               env=self.environment, check=False)
+        self.assertEqual(plain.returncode, 0, plain.stdout[-2000:] + plain.stderr[-2000:])
+        made = [path.name for path in (self.root / "results/runs").iterdir()]
+        self.assertEqual(len(made), 1)
+        self.assertTrue(made[0].startswith("s51-quick-"), made)
+
     def test_a_failed_guard_check_fails_the_gate_at_each_of_its_three_places(self):
         for name in ("STATIC", "BUILT", "DEPLOYED"):
             with self.subTest(check=name):

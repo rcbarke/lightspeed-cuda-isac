@@ -19,6 +19,9 @@ without a CUDA device:
     a profile whose split differs from the one the binary names at startup fails;
   * the two parts of the binding: where the pinned source is present, the scheduler's side compiles
     with the headers of the PHY removed from its include path, and a file that includes one does not;
+  * the one connection of the upper PHY's results: the receiver's side connects nothing itself and
+    stands in the connection the pinned source makes, and where the pinned source is present, that
+    is run against the class of the pinned source that refuses a second connection;
   * the tree: the files are ASCII, the build lists run every unit case, and both sides share
     their strings.
 """
@@ -49,7 +52,12 @@ GRANT_CASES = ("sfn_wrap", "wrap_keys", "two_ues", "out_of_order", "canceled", "
 SESSION_CASES = ("refusals", "run", "stopped_early")
 INGRESS_CASES = ("store", "rows", "two_grants", "feed", "two_sectors")
 SCHEDULER_SIDE = ("sched_binding.h", "sched_binding.cpp", "du_high_wrap.cpp")
-RECEIVER_SIDE = ("phy_handoff.cpp",)
+RECEIVER_SIDE = ("phy_handoff.cpp", "du_low_tap.h")
+TAP_CASES = ("connects_once", "forwards_everything", "second_connection_is_fatal")
+STAND_CASES = ("no_session", "session", "tap_without_route")
+# The class of the pinned source that takes the results of an upper PHY, and what it says to a second connection.
+PIN_WRAPPER = "lib/phy/upper/upper_phy_rx_results_notifier_wrapper"
+PIN_REFUSAL = "Results notifier already configured."
 
 
 def profile():
@@ -439,10 +447,16 @@ class TwoPartsTests(unittest.TestCase):
         self.assertIn('if(NOT entry STREQUAL "phy")', cmake)
         self.assertIn("add_test(NAME du_scheduler_side_without_phy_headers", cmake)
         self.assertIn("add_test(NAME du_scheduler_side_dependencies", cmake)
-        self.assertIn('"-Wl,--wrap=${OCUDU_GNB_SYMBOL_MAKE_DU_HIGH}" "-Wl,--wrap=${OCUDU_GNB_SYMBOL_MAKE_O_DU_LOW}"', cmake)
+        self.assertIn('"-Wl,--wrap=${OCUDU_GNB_SYMBOL_MAKE_DU_HIGH}" "-Wl,--wrap=${OCUDU_GNB_SYMBOL_MAKE_DU_LOW}"', cmake)
+        self.assertEqual(len(re.findall(r"-Wl,--wrap=", cmake)), 3)  # the DU twice, the list of the scheduler's side once
         self.assertIn('add_executable(du_gnb "${OCUDU_GNB_SOURCE}" replay_unit.cpp phy_handoff.cpp', cmake)
+        tap_cases = re.search(r"set\(DU_LOW_TAP_CASES ([^)]*)\)", cmake)[1].split()
+        self.assertIn("add_test(NAME du_low_tap_${case} COMMAND du_low_tap_test ${case})", cmake)
         for case in native_du.CTEST_REQUIRED:
-            self.assertIn(f"add_test(NAME {case}", cmake)
+            if case.startswith("du_low_tap_"):  # registered by the loop over the cases of that target
+                self.assertIn(case[len("du_low_tap_"):], tap_cases)
+            else:
+                self.assertIn(f"add_test(NAME {case}", cmake)
         for name, entry in native_du.ENTRIES.items():
             self.assertIn(f"ISAC_SYMBOL_{name}", (DU / ("du_high_wrap.cpp" if name == "MAKE_DU_HIGH"
                                                         else "phy_handoff.cpp")).read_text())
@@ -452,7 +466,8 @@ class TwoPartsTests(unittest.TestCase):
         self.assertGreaterEqual(len(listed), 12)
         self.assertFalse([path for _, path in listed if "/phy/" in path])
 
-    def test_where_the_pinned_source_is_present_the_scheduler_side_compiles_without_the_phy_headers(self):
+    def pinned_source(self):
+        """The pinned OCUDU source and a C++ compiler, or a skip where one of them is absent."""
         try:
             source = native_du.native_adapter.locked_source()
         except (OSError, ValueError, KeyError):
@@ -460,6 +475,151 @@ class TwoPartsTests(unittest.TestCase):
         compiler = shutil.which("c++")
         if not (source / "include/ocudu/phy").is_dir() or not (source / "external/fmt/include").is_dir() or not compiler:
             self.skipTest("the pinned OCUDU source is not hydrated on this host, or it has no C++ compiler")
+        return source, compiler
+
+    def test_the_receiver_side_stands_in_the_one_connection_and_connects_nothing_itself(self):
+        handoff, tap = (DU / "phy_handoff.cpp").read_text(), (DU / "du_low_tap.h").read_text()
+        # The upper PHY of the pinned source accepts one connection of its results. The only call
+        # of the adapter that connects one is the forwarding call of the DU low it hands on.
+        code = "\n".join(line for line in handoff.splitlines() if not line.lstrip().startswith("//"))
+        self.assertNotIn("set_rx_results_notifier", code)
+        self.assertNotRegex(handoff, r"make_o_du_low|o_du_low_factory\.h|fapi_adaptor")
+        self.assertEqual(re.findall(r"\w+\.set_rx_results_notifier\(([^;]*)\);", tap), ["bind(cell, notifier)"])
+        self.assertIn('#include "du_low_tap.h"', handoff)
+        self.assertIn("new tapped_du_low(std::move(low), nof_cells, &bind_receiver)", handoff)
+        self.assertIn("real_make_du_low(config, std::move(deps))", handoff)
+        self.assertRegex(tap, r"class tapped_upper_phy final : public ocudu::upper_phy\b")
+        self.assertRegex(tap, r"class tapped_du_low final : public ocudu::odu::du_low\b")
+        self.assertNotRegex(tap, r'#include\s+"(?!ocudu/du/du_low/du_low\.h|ocudu/phy/upper/upper_phy\.h)')
+        for other in (DU / "replay_unit.cpp", DU / "du_runtime.cpp", DU / "sched_binding.cpp", DU / "du_high_wrap.cpp",
+                      INGRESS / "upper_phy_grid.cpp"):
+            self.assertNotIn("set_rx_results_notifier", other.read_text(), other.name)
+        entry = native_du.ENTRIES["MAKE_DU_LOW"]
+        self.assertEqual((entry["function"], entry["header"]),
+                         ("ocudu::odu::make_du_low", "include/ocudu/du/du_low/du_low_factory.h"))
+        self.assertIn('"ocudu::odu::make_du_low"', handoff)
+        self.assertIn('current->seam(SEAM_RECEIVER, "ocudu::odu::make_du_low");', (DU / "du_runtime.cpp").read_text())
+        cmake = (DU / "CMakeLists.txt").read_text()
+        self.assertEqual(tuple(re.search(r"set\(DU_LOW_TAP_CASES ([^)]*)\)", cmake)[1].split()), TAP_CASES)
+        self.assertIn("add_executable(du_low_tap_test tests/du_low_tap_test.cpp)", cmake)
+        self.assertIn('PASS_REGULAR_EXPRESSION "du_low_tap_test: ${case}: passed"', cmake)
+        for case in TAP_CASES:
+            self.assertIn(f"du_low_tap_{case}", native_du.CTEST_REQUIRED)
+            self.assertIn(f'name == "{case}"', (DU / "tests/du_low_tap_test.cpp").read_text())
+        self.assertIn(f'"{PIN_REFUSAL}"', (DU / "tests/du_low_tap_test.cpp").read_text())
+        self.assertIn(f'#include "{PIN_WRAPPER}.h"', (DU / "tests/du_low_tap_test.cpp").read_text())
+        for case in STAND_CASES:
+            self.assertIn(f'name == "{case}"', (DU / "tests/du_handoff_stand.cpp").read_text())
+
+    def test_where_the_pinned_source_is_present_the_one_connection_holds_against_its_notifier(self):
+        source, compiler = self.pinned_source()
+        if shutil.which("nm") is None:
+            self.skipTest("the stand of the receiver's side needs nm")
+
+        def text(path):
+            return re.sub(r"\s+", " ", (source / path).read_text(errors="replace"))
+
+        # What the binding relies on, read from the pinned source itself: the upper PHY hands the
+        # notifier of its results to a wrapper that takes one and refuses a second, the O-DU low
+        # makes that one connection, and it reaches the upper PHY through the DU low that
+        # make_du_low returned, from another file than the one that defines make_du_low.
+        self.assertIn(f'report_fatal_error_if_not(!rx_results_notifier, "{PIN_REFUSAL}"); rx_results_notifier = &n;',
+                      text(PIN_WRAPPER + ".cpp"))
+        self.assertIn("void upper_phy_impl::set_rx_results_notifier(upper_phy_rx_results_notifier& notifier) "
+                      "{ rx_results_notifier->connect(notifier); }", text("lib/phy/upper/upper_phy_impl.cpp"))
+        low = text("lib/du/du_low/o_du_low_impl.cpp")
+        self.assertEqual(low.count("set_rx_results_notifier("), 1)
+        self.assertIn("du_lo->get_upper_phy(i)", low)
+        factory = text("lib/du/du_low/o_du_low_factory.cpp")
+        self.assertEqual(factory.count("make_du_low("), 1)
+        self.assertIn("auto du_lo = make_du_low(config.du_low_cfg, std::move(du_low_deps));", factory)
+        self.assertIn("std::make_unique<o_du_low_impl>(std::move(du_lo),", factory)
+        self.assertIn("ocudu::odu::make_du_low(const du_low_config& config, du_low_dependencies&& deps)",
+                      text("lib/du/du_low/du_low_factory.cpp"))
+        # Every function of the two interfaces is one the DU low of the adapter hands on.
+        tap = (DU / "du_low_tap.h").read_text()
+        for header in ("include/ocudu/phy/upper/upper_phy.h", "include/ocudu/du/du_low/du_low.h"):
+            declared = re.findall(r"virtual [^;~]*?(\w+)\([^;]*\)(?: const)? = 0;", text(header))
+            self.assertGreaterEqual(len(declared), 3, header)
+            for name in declared:
+                self.assertRegex(tap, rf"\b{name}\([^;{{]*\)(?: const)? override", f"{header}: {name}")
+
+        symbol = native_du.ENTRIES["MAKE_DU_LOW"]["symbol"]
+        with tempfile.TemporaryDirectory() as temp:
+            temp = Path(temp)
+            flags = [compiler, "-std=gnu++17", "-O1", "-Wall", "-Wshadow", "-fno-rtti", "-DFMT_HEADER_ONLY",
+                     "-I", str(DU), "-I", str(INGRESS), "-I", str(ADAPTER / "replay"), "-I", str(source / "include"),
+                     "-I", str(source / "external/fmt/include"), "-I", str(source / "external"), "-I", str(source)]
+
+            def compile_to(name, path, *more):
+                done = subprocess.run(flags + list(more) + ["-c", str(path), "-o", str(temp / name)], capture_output=True,
+                                      text=True, check=False)
+                self.assertEqual(done.returncode, 0, done.stderr[-3000:])
+                # A warning in a file of the binding fails this test. Those of the pinned headers are
+                # not ours, and the accepted cores are compiled by their own build with their own flags.
+                self.assertNotRegex(done.stderr, r"native/ocudu_adapter/du/[^\n]*warning:", done.stderr[-3000:])
+                return str(temp / name)
+
+            def link(name, objects, *more):
+                done = subprocess.run([compiler] + objects + list(more) + ["-lpthread", "-o", str(temp / name)],
+                                      capture_output=True, text=True, check=False)
+                self.assertEqual(done.returncode, 0, done.stderr[-3000:])
+                return str(temp / name)
+
+            wrapper = compile_to("wrapper.o", source / (PIN_WRAPPER + ".cpp"))
+            # 1. The DU low of the adapter against the wrapper of the pinned source.
+            tool = link("du_low_tap_test", [compile_to("tap.o", DU / "tests/du_low_tap_test.cpp"), wrapper])
+            for case in TAP_CASES:
+                done = subprocess.run([tool, case], capture_output=True, text=True, timeout=60, check=False)
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                self.assertIn(f"du_low_tap_test: {case}: passed", done.stdout)
+            self.assertIn(f'the pinned source said "OCUDU FATAL ERROR: {PIN_REFUSAL}"', done.stdout)
+
+            # 2. The receiver's side as the DU compiles it, entered through --wrap as in the DU.
+            objects = [compile_to(f"part{part}.o", DU / "tests/du_handoff_stand.cpp", f"-DISAC_STAND_PART={part}")
+                       for part in (1, 2, 3)]
+            objects.append(compile_to("phy_handoff.o", DU / "phy_handoff.cpp", f"-DISAC_SYMBOL_MAKE_DU_LOW={symbol}"))
+            objects += [compile_to(path.stem + ".o", path) for path in
+                        (DU / "du_session.cpp", DU / "grant_core.cpp", INGRESS / "ingress_core.cpp",
+                         ADAPTER / "replay/replay_core.cpp")]
+            # The object that plays the DU low factory defines the symbol the build script names,
+            # the object that plays the O-DU low refers to it, and the receiver's side wraps it.
+            names = {name: subprocess.run(["nm", "-g", str(temp / name)], capture_output=True, text=True, check=True).stdout
+                     for name in ("part1.o", "part2.o", "phy_handoff.o")}
+            self.assertRegex(names["part1.o"], rf"\bT {symbol}\b")
+            self.assertRegex(names["part2.o"], rf"\bU {symbol}\b")
+            self.assertRegex(names["phy_handoff.o"], rf"\bT __wrap_{symbol}\b")
+            self.assertRegex(names["phy_handoff.o"], rf"\bU __real_{symbol}\b")
+            stand = link("du_handoff_stand", objects + [wrapper], f"-Wl,--wrap={symbol}")
+            for case in STAND_CASES:
+                scratch = temp / f"stand-{case}"
+                scratch.mkdir()
+                done = subprocess.run([stand, case, str(scratch)], capture_output=True, text=True, timeout=60, check=False)
+                if case == "tap_without_route":
+                    self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+                    self.assertIn("du_gnb: the plan asks for the tap 'o3', and this executable was built without the "
+                                  "route", done.stderr)
+                    continue
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                self.assertIn(f"du_handoff_stand: {case}: passed", done.stdout)
+            report = json.loads((temp / "stand-session/du/du_run.json").read_text())
+            seams = {item["name"]: item for item in report["seams"]}
+            self.assertEqual((seams["receiver"]["symbol"], seams["receiver"]["installed"], seams["receiver"]["calls"]),
+                             ("ocudu::odu::make_du_low", True, 7))
+            radio = dg.read_lines(temp / "stand-session/du/radio.jsonl", dg.RADIO_SCHEMA)
+            self.assertEqual([line["outcome"] for line in radio],
+                             ["decoded", "decoded", "crc_fail", "decoded", "decoded", "crc_fail"])
+            # The control: the same objects without the option. Nothing stands in the connection,
+            # the DU low is the one of the pinned source, and the case with a session says so.
+            plain = link("du_handoff_plain", objects + [wrapper], f"-Wl,--defsym=__real_{symbol}={symbol}")
+            scratch = temp / "plain"
+            scratch.mkdir()
+            done = subprocess.run([plain, "session", str(scratch)], capture_output=True, text=True, timeout=60, check=False)
+            self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+            self.assertIn("low.get() != static_cast<ocudu::odu::du_low*>(stand::made)", done.stderr)
+
+    def test_where_the_pinned_source_is_present_the_scheduler_side_compiles_without_the_phy_headers(self):
+        source, compiler = self.pinned_source()
         with tempfile.TemporaryDirectory() as temp:
             mirror = Path(temp) / "include/ocudu"
             mirror.mkdir(parents=True)
@@ -550,8 +710,18 @@ class TreeTests(unittest.TestCase):
             self.assertIn(needed, gate, needed)
         # The guard runs static first, built after the builds and deployed last, behind the release of the host.
         places = [gate.index(text) for text in ("guard static static.txt", "scripts/native_du.py build", "guard built built.txt",
-                                                "tests/integration/du_grants.py --config", "\nrelease\nguard deployed")]
+                                                "tests/integration/du_grants.py --config", "\nrelease\nif (( quick ))",
+                                                "guard deployed deployed.txt")]
         self.assertEqual(places, sorted(places))
+        # The quick check of the DU is the same script, and it can end in no acceptance.
+        self.assertIn("du-check:\n\tbash scripts/accept_s5_1.sh --quick", makefile)
+        closing = gate[gate.index('note "Evidence: $run_dir"'):]
+        quick = closing[closing.index("if (( quick )); then"):closing.index("\nfi\n")]
+        self.assertIn("exit 1", quick)
+        self.assertIn("exit 0", quick)
+        self.assertIn("NOT AN", quick)
+        self.assertNotIn("BUILD ACCEPTED", quick)
+        self.assertLess(closing.index("\nfi\n"), closing.index("BUILD ACCEPTED"))
         config = json.loads((ROOT / "configs/integration/du_grants.json").read_text())
         self.assertEqual((config["profile"], config["du_build"]),
                          ("experiments/splits/gnb_monolithic.json", "build/ocudu-du-o3"))

@@ -72,6 +72,10 @@ FIXED_CASES = ("build", "grant_set", "stimulus")
 CLOSING_CASES = ("tap", "parity", "fallbacks")
 TOOL_TIMEOUT_S = 1800
 STOP_GRACE_S = 30
+# Of a launch that did not end as declared: the lines of each log that are kept beside the grade,
+# and the lines of the DU's output that are printed as notes.
+LOG_END_LINES = 60
+NOTE_END_LINES = 6
 
 
 class ConfigError(ValueError):
@@ -92,6 +96,16 @@ def last_line(path):
     except OSError:
         return "no output"
     return lines[-1][:240] if lines else "no output"
+
+
+def log_end(path, lines):
+    """The last non-empty lines of a log, each cut to a width that a summary can hold."""
+    try:
+        text = Path(path).read_text(errors="replace")
+    except OSError:
+        return []
+    kept = [line.rstrip() for line in text.splitlines() if line.strip()]
+    return ["".join(letter if 32 <= ord(letter) < 127 else "?" for letter in line)[:300] for line in kept[-lines:]]
 
 
 def git_commit():
@@ -381,6 +395,23 @@ def run_stimulus(grader, config, profile, receipt, members, stores, out):
 
 
 # ---------------------------------------------------------------- one arm
+def launch_end(grader, out, arm):
+    """Keep how a launch that did not end as declared ended: beside the grade, and in its lines.
+
+    The directory of an arm is large and is often left out when a run is handed on. The end of
+    what the DU and the application of the pin said is therefore written next to the grade
+    (launch-<arm>.txt), and the last lines of the DU are printed as notes of the case.
+    """
+    said, logged = log_end(arm.directory / "du.log", LOG_END_LINES), log_end(arm.directory / "gnb.log", LOG_END_LINES)
+    text = [f"arm {arm.name}: exit status {arm.status}" + (", after the driver had to stop it" if arm.stopped else ""),
+            "", f"The last {len(said)} line(s) of arms/{arm.name}/du.log, the output of du_gnb:", *said,
+            "", f"The last {len(logged)} line(s) of arms/{arm.name}/gnb.log, the log of the application:", *logged]
+    (out / f"launch-{arm.name}.txt").write_text("\n".join(text) + "\n", encoding="ascii")
+    for line in said[-NOTE_END_LINES:]:
+        grader.note(arm.name, f"du.log: {line}")
+    grader.note(arm.name, f"the end of both logs of this launch is kept in launch-{arm.name}.txt")
+
+
 class Arm:
     """One launch of the DU: its specification, its plan, its records and what was counted of them."""
 
@@ -415,6 +446,7 @@ def run_arm(grader, config, profile, facts, members, stores, stimuli, out, spec)
     except DuGrantsError as error:
         grader.check(name, "launch", False, f"exit status {arm.status}: {error}; the log ends with: "
                                             f"{last_line(arm.directory / 'du.log')} (arms/{name}/du.log)")
+        launch_end(grader, out, arm)
         return arm
     report = arm.run.report
     grader.check(name, "launch", arm.status == 0 and not arm.stopped and report["closed"] is True
@@ -424,6 +456,8 @@ def run_arm(grader, config, profile, facts, members, stores, stimuli, out, spec)
                  f"ended with status {arm.status}" if arm.status == 0 and not arm.stopped else
                  f"du_gnb ended with status {arm.status}" + (", after it had to be stopped" if arm.stopped else "")
                  + f"; the log ends with: {last_line(arm.directory / 'du.log')}")
+    if arm.status != 0 or arm.stopped or report["closed"] is not True:
+        launch_end(grader, out, arm)
 
     # ---- The DU path: the three seams were entered, and the grants came from the scheduler's result.
     seams = {item["name"]: item for item in report["seams"]}

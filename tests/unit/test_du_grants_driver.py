@@ -91,8 +91,8 @@ class DriverTests(unittest.TestCase):
                                "upstream_symbols": [{"symbol": "ocudu::ul_sched_info", "sha256": "cd" * 32,
                                                      "file": "include/ocudu/scheduler/result/pusch_info.h"}]},
             "gnb": {"entries": {"MAKE_DU_HIGH": {"function": "ocudu::odu::make_du_high", "archive": "/b/libocudu_du_high.a"},
-                                "MAKE_O_DU_LOW": {"function": "ocudu::odu::make_o_du_low",
-                                                  "archive": "/b/libocudu_o_du_low.a"}}}}
+                                "MAKE_DU_LOW": {"function": "ocudu::odu::make_du_low",
+                                                "archive": "/b/libocudu_o_du_low.a"}}}}
         cls.passing = cls.run_driver_once("")
 
     @classmethod
@@ -174,7 +174,8 @@ class DriverTests(unittest.TestCase):
                  ("crc-forced", "inner_off outcomes"), ("corrupt-bytes", "tap inner bytes"),
                  ("tap-changes", "tap inner grants"), ("unsmoothed", "parity inner_on varying"),
                  ("no-estimates", "tap inner tap"), ("no-seam", "inner_off scheduler path"),
-                 ("other-allocation", "inner_off admitted grants"), ("exit", "inner_off launch"))
+                 ("other-allocation", "inner_off admitted grants"), ("exit", "inner_off launch"),
+                 ("abort", "inner_off launch"))
         for fault, wanted in cases:
             with self.subTest(fault=fault):
                 status, grade, _, text = self.run_driver_once(fault)
@@ -190,6 +191,35 @@ class DriverTests(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("inner_off launch", self.failed(grade))
         self.assertIn("tap inner arms", self.failed(grade))
+        self.assertIn("after the driver had to stop it", (output / "launch-inner_off.txt").read_text())
+
+    def test_a_du_that_is_ended_at_its_start_leaves_the_end_of_its_logs_beside_the_grade(self):
+        # What the first run on the DU of the pin did: the pinned source ended the process before a
+        # record was written. The reason is in the lines of the grade and in a file beside it, so
+        # that a run handed on without the directories of its arms still says why.
+        status, grade, output, text = self.run_driver_once("abort")
+        self.assertEqual(status, 1, text[-1500:])
+        failed = [item for item in grade["results"] if not item["passed"] and item["check"] == "launch"]
+        self.assertEqual(len(failed), 4)
+        self.assertIn("exit status -6", failed[0]["detail"])
+        self.assertIn("holds no report of a run", failed[0]["detail"])
+        self.assertIn("OCUDU FATAL ERROR: Results notifier already configured.", failed[0]["detail"])
+        lines = (output / "grade.txt").read_text().splitlines()
+        place = lines.index(next(line for line in lines if line.startswith("FAIL  S5.1 inner_off launch")))
+        notes = lines[place + 1:place + 2 + driver.NOTE_END_LINES]
+        self.assertEqual(len(notes), driver.NOTE_END_LINES + 1)
+        self.assertTrue(all(line.startswith("NOTE  S5.1 inner_off ") for line in notes), notes)
+        self.assertEqual(notes[-2], "NOTE  S5.1 inner_off du.log: OCUDU FATAL ERROR: Results notifier already configured.")
+        self.assertIn("launch-inner_off.txt", notes[-1])
+        for arm in ("inner_off", "wide_off", "inner_on", "wide_on"):
+            kept = (output / f"launch-{arm}.txt").read_text(encoding="ascii")
+            self.assertIn(f"arm {arm}: exit status -6", kept)
+            self.assertIn("OCUDU FATAL ERROR: Results notifier already configured.", kept)
+            self.assertIn("du_gnb: split monolithic, ingress upper_phy_grid at ru_uplink_symbols", kept)
+            self.assertIn(f"arms/{arm}/gnb.log", kept)
+        self.assertEqual(driver.log_end(output / "absent.log", 3), [])
+        (output / "odd.log").write_bytes(b"one\n\n\xfftwo" + b"x" * 400 + b"\nthree\n")
+        self.assertEqual(driver.log_end(output / "odd.log", 2), ["?two" + "x" * 296, "three"])
 
     def test_a_grid_that_does_not_decode_in_the_adapter_leaves_no_stimulus_and_launches_nothing(self):
         status, grade, output, _ = self.run_driver_once("", fixture_fault="crc")

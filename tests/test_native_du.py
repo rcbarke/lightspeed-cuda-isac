@@ -23,8 +23,12 @@ from scripts import native_du  # noqa: E402
 
 DU_HIGH = ("namespace ocudu { namespace odu { struct du_high_configuration; struct du_high_dependencies;\n"
            "int make_du_high(const du_high_configuration&, const du_high_dependencies&) { return 1; } } }\n")
-DU_LOW = ("namespace ocudu { namespace odu { struct o_du_low_config; struct o_du_low_dependencies;\n"
-          "int make_o_du_low(const o_du_low_config&, o_du_low_dependencies&) { return 2; } } }\n")
+DU_LOW = ("namespace ocudu { namespace odu { struct du_low_config; struct du_low_dependencies;\n"
+          "int make_du_low(const du_low_config&, du_low_dependencies&&) { return 2; } } }\n")
+# The O-DU low of the pinned source is made by a function of its own, in the same archive. The
+# binding does not wrap it: by the time it returns, the one connection of the upper PHY is made.
+O_DU_LOW = ("namespace ocudu { namespace odu { struct o_du_low_config; struct o_du_low_dependencies;\n"
+            "int make_o_du_low(const o_du_low_config&, o_du_low_dependencies&) { return 4; } } }\n")
 OTHER = "namespace ocudu { int something_else() { return 3; } }\n"
 FLAGS = ("CXX_DEFINES = -DENABLE_CUDA -DFMT_HEADER_ONLY\n"
          "CXX_INCLUDES = -I{source}/include -I{source}/external -I{source} -isystem /usr/local/cuda/include\n"
@@ -51,7 +55,8 @@ class FabricatedBuild(unittest.TestCase):
         recipe.mkdir(parents=True)
         (cls.build / "lib").mkdir()
         cls.archives = {}
-        for name, text in (("ocudu_du_high", DU_HIGH), ("ocudu_o_du_low", DU_LOW), ("ocudu_support", OTHER)):
+        for name, text in (("ocudu_du_high", DU_HIGH), ("ocudu_o_du_low", DU_LOW + O_DU_LOW), ("ocudu_support", OTHER),
+                           ("ocudu_o_du_low_only", O_DU_LOW)):
             (root / f"{name}.cpp").write_text(text)
             subprocess.run(["c++", "-c", str(root / f"{name}.cpp"), "-o", str(root / f"{name}.o")], check=True)
             cls.archives[name] = cls.build / "lib" / f"lib{name}.a"
@@ -74,10 +79,15 @@ class FabricatedBuild(unittest.TestCase):
                                               f"{archives} -lcudart -lyaml-cpp -lpthread\n")
 
     def test_the_symbols_the_script_wraps_are_those_a_compiler_gives_the_signatures_of_the_pin(self):
-        for name, archive in (("MAKE_DU_HIGH", "ocudu_du_high"), ("MAKE_O_DU_LOW", "ocudu_o_du_low")):
+        self.assertEqual(sorted(native_du.ENTRIES), ["MAKE_DU_HIGH", "MAKE_DU_LOW"])
+        for name, archive in (("MAKE_DU_HIGH", "ocudu_du_high"), ("MAKE_DU_LOW", "ocudu_o_du_low")):
             symbol = native_du.ENTRIES[name]["symbol"]
             self.assertEqual(native_du.defined_symbols(self.archives[archive], {symbol}), {symbol})
             self.assertEqual(native_du.defined_symbols(self.archives["ocudu_support"], {symbol}), set())
+        # The function that makes the O-DU low is another symbol, and the binding does not enter there.
+        low = native_du.ENTRIES["MAKE_DU_LOW"]["symbol"]
+        self.assertEqual(native_du.defined_symbols(self.archives["ocudu_o_du_low_only"], {low}), set())
+        self.assertNotIn("make_o_du_low", json.dumps(native_du.ENTRIES))
 
     def test_the_import_names_the_recipe_of_the_target_gnb_and_where_the_binding_enters(self):
         text, facts = native_du.gnb_import(self.build, self.source)
@@ -93,13 +103,19 @@ class FabricatedBuild(unittest.TestCase):
         self.assertTrue(facts["cuda"])
         self.assertEqual(facts["archives"], 3)
         self.assertEqual(Path(facts["entries"]["MAKE_DU_HIGH"]["archive"]).name, "libocudu_du_high.a")
-        self.assertEqual(Path(facts["entries"]["MAKE_O_DU_LOW"]["archive"]).name, "libocudu_o_du_low.a")
+        self.assertEqual(Path(facts["entries"]["MAKE_DU_LOW"]["archive"]).name, "libocudu_o_du_low.a")
+        self.assertEqual(facts["entries"]["MAKE_DU_LOW"]["function"], "ocudu::odu::make_du_low")
+        self.assertEqual(facts["entries"]["MAKE_DU_LOW"]["header"], "include/ocudu/du/du_low/du_low_factory.h")
         self.assertEqual(facts["entries"]["MAKE_DU_HIGH"]["function"], "ocudu::odu::make_du_high")
         self.assertIsNone(facts["pinned_gnb_sha256"])
 
     def test_a_receiver_build_the_du_cannot_stand_in_is_refused_with_the_reason(self):
         self.link("../../lib/libocudu_support.a ../../lib/libocudu_du_high.a")
-        with self.assertRaisesRegex(native_du.AdapterError, "no archive of the target gnb defines ocudu::odu::make_o_du_low"):
+        with self.assertRaisesRegex(native_du.AdapterError, "no archive of the target gnb defines ocudu::odu::make_du_low"):
+            native_du.gnb_import(self.build, self.source)
+        # An archive that makes the O-DU low and not the DU low is not one the DU can stand in.
+        self.link("../../lib/libocudu_du_high.a ../../lib/libocudu_o_du_low_only.a")
+        with self.assertRaisesRegex(native_du.AdapterError, "no archive of the target gnb defines ocudu::odu::make_du_low"):
             native_du.gnb_import(self.build, self.source)
         self.link("../../lib/libocudu_du_high.a ../../lib/libocudu_missing.a")
         with self.assertRaisesRegex(native_du.AdapterError, "its target gnb was not built"):

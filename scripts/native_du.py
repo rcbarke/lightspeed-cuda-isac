@@ -52,13 +52,17 @@ EXECUTABLES = {"du_gnb": Path("du/du_gnb"), "du_scheduler_symbols": Path("du/du_
 # The two functions of the pinned source that the binding enters at, by link-time interposition:
 # the name of the function, the header that declares it, and the symbol of its definition in the
 # Itanium C++ ABI. The build refuses a receiver build whose archives do not define the symbol.
+# The receiver's side enters where the DU low is made, and not where the O-DU low around it is:
+# the upper PHY of the pinned source accepts the notifier of its results once, and the O-DU low
+# connects it in its constructor. The binding therefore has to be in that one connection, and
+# make_du_low is the last place before it (native/ocudu_adapter/du/du_low_tap.h).
 ENTRIES = {
     "MAKE_DU_HIGH": {"function": "ocudu::odu::make_du_high", "header": "include/ocudu/du/du_high/du_high_factory.h",
                      "declares": "make_du_high(const du_high_configuration&",
                      "symbol": "_ZN5ocudu3odu12make_du_highERKNS0_21du_high_configurationERKNS0_20du_high_dependenciesE"},
-    "MAKE_O_DU_LOW": {"function": "ocudu::odu::make_o_du_low", "header": "include/ocudu/du/du_low/o_du_low_factory.h",
-                      "declares": "make_o_du_low(const o_du_low_config&",
-                      "symbol": "_ZN5ocudu3odu13make_o_du_lowERKNS0_15o_du_low_configERNS0_21o_du_low_dependenciesE"},
+    "MAKE_DU_LOW": {"function": "ocudu::odu::make_du_low", "header": "include/ocudu/du/du_low/du_low_factory.h",
+                    "declares": "make_du_low(const du_low_config&",
+                    "symbol": "_ZN5ocudu3odu11make_du_lowERKNS0_13du_low_configEONS0_19du_low_dependenciesE"},
 }
 # The library of the dynamic split defines the O-DU application unit of the target gnb. Its archive
 # stays on the link line; the DU defines that function itself, so the member is never pulled.
@@ -66,6 +70,7 @@ UNIT_FUNCTION = "ocudu::create_flexible_o_du_application_unit"
 STARTUP = re.compile(r"^du_gnb: split (\S+), no plan \(ISAC_DU_PLAN is not set\)", re.M)
 VERSION = re.compile(r"OCUDU 5G gNB version (\S+)")
 CTEST_REQUIRED = ("du_scheduler_side_without_phy_headers", "du_scheduler_side_dependencies", "du_scheduler_symbols_list",
+                  "du_low_tap_connects_once", "du_low_tap_forwards_everything", "du_low_tap_second_connection_is_fatal",
                   "du_gnb_version",
                   "du_gnb_without_plan", "du_gnb_refuses_a_missing_plan")
 GENERATOR = native_adapter.GENERATOR

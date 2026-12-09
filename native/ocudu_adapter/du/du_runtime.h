@@ -7,9 +7,11 @@
 //   the scheduler's side   bind_scheduler, called where the DU-high is made (du_high_wrap.cpp).
 //                          It reads the scheduler's result. It includes no header of a PHY and
 //                          moves with the L2.
-//   the receiver's side    bind_receiver, called where the O-DU low is made (phy_handoff.cpp).
-//                          It reads what the upper PHY decoded and owns the capture of the
-//                          receiver's estimate. It stays with the PHY.
+//   the receiver's side    bind_receiver, called in the one connection that the O-DU low of
+//                          the pinned source makes for the results of a cell, through the DU
+//                          low the adapter hands on where the DU low is made (phy_handoff.cpp,
+//                          du_low_tap.h). It reads what the upper PHY decoded and owns the
+//                          capture of the receiver's estimate. It stays with the PHY.
 //   the ingress            bind_ingress, called where the radio unit is made (replay_unit.cpp
 //                          through ingress/upper_phy_grid.cpp).
 //
@@ -56,6 +58,8 @@ ocudu::mac_result_notifier& bind_scheduler(ocudu::mac_result_notifier& real);
 
 /// The receiver's side of one cell. Returns a notifier that reads every PUSCH result and
 /// forwards everything to the given one, or the given one when the process has no session.
+/// What it returns is what the pinned source connects to its upper PHY, once: the upper PHY
+/// accepts no second connection, so nothing may connect what this returns a second time.
 ocudu::upper_phy_rx_results_notifier& bind_receiver(unsigned cell, ocudu::upper_phy_rx_results_notifier& real);
 /// Opens the capture of the receiver's estimate for the dispatched grants of a slot. Called by
 /// the ingress, on the thread of the radio unit, before the first symbol of the slot is handed over.

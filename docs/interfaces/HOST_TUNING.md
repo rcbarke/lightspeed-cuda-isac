@@ -16,7 +16,7 @@ The tool reads the host and changes nothing of it. A record is written to a new 
 
 | Part | Contents | In the hash |
 |---|---|---|
-| `settings` | The kernel and its command line. The online, isolated and `nohz_full` CPUs. The scaling governor of every CPU. The CPU set of the PHY. What the upstream script `scripts/ocudu_performance` sets: the governor, the polling of DRM KMS, the four network buffer sizes. The GPU with its driver, persistence mode and compute mode. The compute and graphics clients of the GPU by name. The desktop session. The MPS daemon with the variables of its environment and its default active thread percentage | Yes |
+| `settings` | The kernel and its command line. The online, isolated and `nohz_full` CPUs. The scaling governor of every CPU. The CPU set of the PHY. What the upstream script `scripts/ocudu_performance` sets: the governor, the polling of DRM KMS, the four network buffer sizes. The GPU with its driver, persistence mode and compute mode. The compute and graphics clients of the GPU by the name of their executable: `nvidia-smi -q` lists a client by its whole command line, and the arguments of a browser hold numbers of one process, which would change the hash of an unchanged host. The desktop session. The MPS daemon with the variables of its environment and its default active thread percentage | Yes |
 | `readings` | The load, the clock frequency of every CPU, the thermal zones, the temperature, power draw and utilization of the GPU, every client with its process number and memory, the affinity of the tool itself, the clock source | No |
 
 `state_sha256` is the SHA-256 of the settings in canonical JSON, with the schema and the host name. It is the name of a host state: two records of an unchanged host have one hash whatever the temperatures were. S4.6 will reject a calibration whose hash differs from the evidence run that cites it; that vector belongs to the second pass.
@@ -31,8 +31,8 @@ The check is asked of an evidence run. It is not asked of a showing with its pag
 
 | Cause | When it holds |
 |---|---|
-| `compute_client` | A process other than the MPS server holds a compute context on the GPU. Its name is given |
-| `desktop_session` | A process of a desktop session or of its greeter runs, or the GPU has a graphics client. The processes are named |
+| `compute_client` | A process other than the MPS server holds a compute context on the GPU. Its program is named |
+| `desktop_session` | A process of a desktop session or of its greeter runs, or the GPU has a graphics client. The processes and the programs are named |
 | `governor` | A CPU has a scaling governor other than `performance`, or the host exposes none. The governor and its CPUs are named |
 
 Every cause that holds is named, in that order.

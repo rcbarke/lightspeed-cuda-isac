@@ -82,12 +82,13 @@ endforeach()
 # scripts/native_du.py configures: that script reads the compile flags and the link line of the
 # target gnb from the build of the patched receiver, finds the two functions that the grant
 # binding enters at in its archives, and writes all of it to the file OCUDU_GNB_IMPORT names.
+# An import of an earlier build names another function for the receiver's side and is refused.
 if(TARGET ocudu_pin_fixture AND OCUDU_GNB_IMPORT)
   if(NOT EXISTS "${OCUDU_GNB_IMPORT}")
     message(FATAL_ERROR "OCUDU_GNB_IMPORT does not name an import file. Run: python scripts/native_du.py build")
   endif()
   include("${OCUDU_GNB_IMPORT}")
-  foreach(name IN ITEMS OCUDU_GNB_SOURCE OCUDU_GNB_SYMBOL_MAKE_DU_HIGH OCUDU_GNB_SYMBOL_MAKE_O_DU_LOW)
+  foreach(name IN ITEMS OCUDU_GNB_SOURCE OCUDU_GNB_SYMBOL_MAKE_DU_HIGH OCUDU_GNB_SYMBOL_MAKE_DU_LOW)
     if(NOT ${name})
       message(FATAL_ERROR "The gNB import does not set ${name}. Run: python scripts/native_du.py build")
     endif()
@@ -169,12 +170,15 @@ if(TARGET ocudu_pin_fixture AND OCUDU_GNB_IMPORT)
   add_executable(du_gnb "${OCUDU_GNB_SOURCE}" replay_unit.cpp phy_handoff.cpp
     "${CMAKE_CURRENT_SOURCE_DIR}/../ingress/upper_phy_grid.cpp" $<TARGET_OBJECTS:du_scheduler_side>)
   target_include_directories(du_gnb PRIVATE ${OCUDU_GNB_INCLUDES})
-  target_compile_definitions(du_gnb PRIVATE ISAC_SYMBOL_MAKE_O_DU_LOW=${OCUDU_GNB_SYMBOL_MAKE_O_DU_LOW})
+  target_compile_definitions(du_gnb PRIVATE ISAC_SYMBOL_MAKE_DU_LOW=${OCUDU_GNB_SYMBOL_MAKE_DU_LOW})
   target_link_libraries(du_gnb PRIVATE du_session ingress_core grant_core replay_core ocudu_gnb_app)
   # The two places the binding enters: every call of these two functions of the pinned source
-  # reaches the function of the adapter first (du_high_wrap.cpp, phy_handoff.cpp).
+  # reaches the function of the adapter first (du_high_wrap.cpp, phy_handoff.cpp). The second is
+  # the function that makes the DU low, and not the one that makes the O-DU low around it: the
+  # upper PHY accepts the notifier of its results once, the O-DU low connects it, and the binding
+  # has to be in that connection (du_low_tap.h).
   target_link_options(du_gnb PRIVATE
-    "-Wl,--wrap=${OCUDU_GNB_SYMBOL_MAKE_DU_HIGH}" "-Wl,--wrap=${OCUDU_GNB_SYMBOL_MAKE_O_DU_LOW}")
+    "-Wl,--wrap=${OCUDU_GNB_SYMBOL_MAKE_DU_HIGH}" "-Wl,--wrap=${OCUDU_GNB_SYMBOL_MAKE_DU_LOW}")
   if(ISAC_O3_ROUTE)
     if(NOT "ENABLE_CUDA" IN_LIST OCUDU_GNB_CXX_DEFINES)
       message(FATAL_ERROR "ISAC_O3_ROUTE needs a gNB of an OCUDU build with ENABLE_CUDA: the estimate is produced on the device.")
@@ -218,6 +222,28 @@ if(TARGET ocudu_pin_fixture AND OCUDU_GNB_IMPORT)
     PASS_REGULAR_EXPRESSION "no_phy_headers: [0-9]+ dependency file.s. of the scheduler's side name [0-9]+ header.s. of the pinned source and none under ocudu/phy")
   add_test(NAME du_scheduler_symbols_list COMMAND du_scheduler_symbols)
   set_tests_properties(du_scheduler_symbols_list PROPERTIES PASS_REGULAR_EXPRESSION "ocudu::ul_sched_info")
+
+  # The one connection of the upper PHY's results. The DU low of the adapter (du_low_tap.h) is
+  # run against the class of the pinned source that refuses a second connection, as the archive
+  # of the receiver build defines it: no source of the pinned tree is compiled here. Its header
+  # is not a public one, and it is read from the source the gNB was built from.
+  get_filename_component(DU_PIN_ROOT "${OCUDU_GNB_SOURCE}" DIRECTORY)
+  get_filename_component(DU_PIN_ROOT "${DU_PIN_ROOT}" DIRECTORY)
+  get_filename_component(DU_PIN_ROOT "${DU_PIN_ROOT}" DIRECTORY)
+  if(NOT EXISTS "${DU_PIN_ROOT}/lib/phy/upper/upper_phy_rx_results_notifier_wrapper.h")
+    message(FATAL_ERROR "The source of the gNB has no lib/phy/upper/upper_phy_rx_results_notifier_wrapper.h: the "
+                        "upper PHY of the pinned source connects its results another way, and du_low_tap.h must "
+                        "be looked at again.")
+  endif()
+  add_executable(du_low_tap_test tests/du_low_tap_test.cpp)
+  target_include_directories(du_low_tap_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" ${OCUDU_GNB_INCLUDES} "${DU_PIN_ROOT}")
+  target_link_libraries(du_low_tap_test PRIVATE ocudu_gnb_app)
+  set(DU_LOW_TAP_CASES connects_once forwards_everything second_connection_is_fatal)
+  foreach(case IN LISTS DU_LOW_TAP_CASES)
+    add_test(NAME du_low_tap_${case} COMMAND du_low_tap_test ${case})
+    set_tests_properties(du_low_tap_${case} PROPERTIES
+      PASS_REGULAR_EXPRESSION "du_low_tap_test: ${case}: passed")
+  endforeach()
   # The executable starts and names itself as the gNB of the pinned source. It starts no DU.
   add_test(NAME du_gnb_version COMMAND du_gnb --version)
   set_tests_properties(du_gnb_version PROPERTIES PASS_REGULAR_EXPRESSION "OCUDU 5G gNB version")

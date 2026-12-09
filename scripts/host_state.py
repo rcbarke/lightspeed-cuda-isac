@@ -120,13 +120,21 @@ def high_capacity_cpus(sysfs):
 
 
 def gpu_clients(listing):
-    """The clients in the Processes section of `nvidia-smi -q`: pid, type (C, G, C+G or M+C), name and memory."""
+    """The clients in the Processes section of `nvidia-smi -q`: pid, type (C, G, C+G or M+C), name and memory.
+
+    The tool prints the whole command line of a client as its name. The name that is kept is the
+    executable, its first word: the arguments of a browser or of a desktop program hold numbers of
+    one process and of one session, which say nothing about the host and would change the digest
+    of an unchanged host, and they are not this record's to keep.
+    """
     clients = []
     for line in (listing or "").splitlines():
         key, _, value = (part.strip() for part in line.partition(":"))
         if key == "Process ID":
             clients.append({"pid": value, "type": None, "name": None, "used_gpu_memory": None})
-        elif clients and key in ("Type", "Name", "Used GPU Memory"):
+        elif clients and key == "Name":
+            clients[-1]["name"] = value.split()[0] if value.split() else None
+        elif clients and key in ("Type", "Used GPU Memory"):
             clients[-1][key.lower().replace(" ", "_")] = value
     return clients
 
@@ -253,7 +261,8 @@ def quiet_host(report):
     """The quiet-host check of an evidence run: {"quiet": bool, "causes": [{"cause", "detail"}]}.
 
     A compute client, a desktop session and a governor other than performance each fail it. Every
-    cause that holds is named, in the order of CAUSES.
+    cause that holds is named, in the order of CAUSES. The clients of the GPU are named by their
+    executable and counted by it: several processes of one program are one name.
     """
     if not isinstance(report, dict) or report.get("schema") != SCHEMA or not isinstance(report.get("settings"), dict):
         raise HostStateError(f"the record is no {SCHEMA} record with settings")
@@ -262,14 +271,14 @@ def quiet_host(report):
     compute = settings.get("compute_clients") or []
     if compute:
         causes.append({"cause": "compute_client",
-                       "detail": f"{len(compute)} compute client(s) hold the GPU: {', '.join(compute)}"})
+                       "detail": f"{len(compute)} program(s) hold the GPU as a compute client: {', '.join(compute)}"})
     desktop = list(settings.get("desktop_session") or [])
     graphics = list(settings.get("graphics_clients") or [])
     if desktop or graphics:
         named = ", ".join(desktop) if desktop else "none by name"
         causes.append({"cause": "desktop_session",
-                       "detail": f"a desktop session runs: processes {named}; {len(graphics)} graphics client(s) of the GPU"
-                                 + (f": {', '.join(graphics)}" if graphics else "")})
+                       "detail": f"a desktop session runs: processes {named}; {len(graphics)} program(s) hold the GPU as a "
+                                 "graphics client" + (f": {', '.join(graphics)}" if graphics else "")})
     scaling = settings.get("governors")
     if not isinstance(scaling, dict) or not scaling:
         causes.append({"cause": "governor", "detail": "the host exposes no scaling governor, so none is known to be "

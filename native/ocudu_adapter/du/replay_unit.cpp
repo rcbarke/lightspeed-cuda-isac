@@ -11,7 +11,7 @@
 // and builds its DU with the same factory. It differs in one place. When the environment names
 // a plan (ISAC_DU_PLAN), the radio unit it makes is the dummy radio unit of the pinned source
 // with the ingress of the adapter between it and the upper PHY, and the two parts of the grant
-// binding enter where the DU-high and the O-DU low are made (du_high_wrap.cpp, phy_handoff.cpp).
+// binding enter where the DU-high and the DU low are made (du_high_wrap.cpp, phy_handoff.cpp).
 // Without a plan it makes what the dynamic unit makes, and du_gnb is the gNB of the pinned source.
 //
 // It prints two lines, which a launcher reads: at its start, which split it serves, which

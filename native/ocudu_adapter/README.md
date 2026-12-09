@@ -117,7 +117,9 @@ ISAC_DU_PLAN=RUN/plan.json build/ocudu-du-o3/du/du_gnb -c RUN/gnb.yml
 | `du/tests/grant_core_test.cpp`, `du/tests/du_session_test.cpp` | No | Unit cases against doubles |
 | `du/du_plan.h`, `du/du_runtime.h`, `du/du_runtime.cpp` | Headers only | Reader of `du-plan/v1`, and the one interface between the two sides of the binding |
 | `du/sched_binding.h`, `du/sched_binding.cpp`, `du/du_high_wrap.cpp` | Yes | The scheduler's side: the uplink scheduling result of DU-high. It includes no header of a PHY, and the build compiles it with those headers removed from its include path |
-| `du/phy_handoff.cpp` | Yes | The receiver's side: the results of the upper PHY, and the capture of the receiver's own estimate |
+| `du/phy_handoff.cpp`, `du/du_low_tap.h` | Yes | The receiver's side: the results of the upper PHY, and the capture of the receiver's own estimate. The upper PHY of the pin takes the notifier of its results once, so the DU low of the pin is handed on behind its own interface and the tap is in the one connection the pin makes |
+| `du/tests/du_low_tap_test.cpp` | Yes | That DU low against the class of the pin that refuses a second connection: three cases of the DU build |
+| `du/tests/du_handoff_stand.cpp` | Headers and one source of the pin | A stand for `phy_handoff.cpp`, linked with `--wrap` as the DU is. The unit gate builds it where the pinned source is present. No target of a build |
 | `du/replay_unit.cpp` | Yes | The O-DU application unit and its factory, with the dummy radio unit of the pin behind the ingress |
 | `du/tools/du_scheduler_symbols.cpp`, `du/tools/no_phy_headers.cmake` | Yes | The upstream symbols of the scheduler's side for the receipt, and the check of its dependency files |
 | `ingress/ingress_core.h`, `ingress/ingress_core.cpp` | No | The stimulus store, bound by hash, and the feed of one sector |

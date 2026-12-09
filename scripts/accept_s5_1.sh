@@ -10,9 +10,17 @@
 # It is a build acceptance: latency is recorded and nothing of it is graded. The staged harness, its
 # tools and its results stay as they are, and the guard of the demonstration checks the builds
 # after they were made and one deployment at the end.
+#
+# With --quick it is a check of the DU alone and never an acceptance: the static check of the
+# guard, the unit gate of this ticket, the hold of the host, the build of the DU, the launches
+# with their grade and account, and the release of the host. The two suites, the other unit
+# gates, the record of the host, the rebuild of the two adapters of the demonstration and the
+# guard's checks of the builds and of a deployment are left to the full run. It is for the loop
+# between a change of the DU and its first launch, which the full run puts 25 minutes behind an
+# owed demonstration suite.
 set -uo pipefail
 usage() {
-    echo "Usage: bash scripts/accept_s5_1.sh [--run-dir DIR] [--config FILE] [--jobs N] [--no-demo-suite]"
+    echo "Usage: bash scripts/accept_s5_1.sh [--quick] [--run-dir DIR] [--config FILE] [--jobs N] [--no-demo-suite]"
     echo "Run it on a DGX Spark that passed 'make accept-s5.2' and 'make accept-s4.7': it needs the build of"
     echo "the patched receiver in build/ocudu-spark-o3, the accepted Sprint 1.1 build behind isac/bin, the hydrated"
     echo "source of the receiver in ext/ and the record of the demonstration, experiments/demo/baseline.json."
@@ -20,15 +28,20 @@ usage() {
     echo "links it, which takes a few minutes. A later run compiles only what changed. --jobs sets its jobs."
     echo "Where the demonstration suite is owed on the bytes of this tree, the gate runs it first: 25 minutes,"
     echo "without a GPU. --no-demo-suite leaves that to 'make test-demo', and the gate then fails while it is owed."
+    echo "--quick checks the DU alone: the static guard, the unit gate of the ticket, the DU build and the launches."
+    echo "It runs neither suite, rebuilds no adapter of the demonstration and deploys nothing, and it accepts nothing:"
+    echo "its evidence goes to results/runs/s51-quick-*, and the full run is still owed. make du-check runs it."
     echo "The driver has a rehearsal on doubles: python tests/unit/test_du_grants_driver.py"
 }
 run_dir=""
 config="configs/integration/du_grants.json"
 jobs=""
 demo_suite=1
+quick=0
 while (( $# )); do
     case "$1" in
         --help|-h) usage; exit 0 ;;
+        --quick) quick=1; shift ;;
         --run-dir)
             if (( $# < 2 )); then usage >&2; exit 2; fi
             run_dir=$2; shift 2 ;;
@@ -53,7 +66,11 @@ if [[ ! -f "$config" ]]; then
     exit 2
 fi
 if [[ -z "$run_dir" ]]; then
-    run_dir="results/runs/s51-$(hostname)-$(date -u +%Y%m%dT%H%M%SZ)"
+    if (( quick )); then
+        run_dir="results/runs/s51-quick-$(hostname)-$(date -u +%Y%m%dT%H%M%SZ)"
+    else
+        run_dir="results/runs/s51-$(hostname)-$(date -u +%Y%m%dT%H%M%SZ)"
+    fi
 fi
 if [[ -e "$run_dir" ]]; then
     echo "accept_s5_1: $run_dir already exists. Evidence is never overwritten." >&2
@@ -137,14 +154,22 @@ venv_bin="$PWD/isac/bin"
 export VIRTUAL_ENV="$PWD/isac"
 export PATH="$venv_bin:$PATH"
 
-note "Sprint 5.1 acceptance on $(hostname), $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+if (( quick )); then
+    note "Sprint 5.1 quick check of the DU on $(hostname), $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    note "NOTE  This is no acceptance: neither suite runs, no adapter of the demonstration is rebuilt and nothing is" \
+        "deployed. The full run is: make accept-s5.1"
+else
+    note "Sprint 5.1 acceptance on $(hostname), $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+fi
 if [[ -e .git ]]; then
     note "commit $(git rev-parse HEAD)"
     git status --short > "$run_dir/git-status.txt" 2>&1
-    if [[ -s "$run_dir/git-status.txt" ]]; then
-        fail "committed tree (uncommitted changes are listed in git-status.txt)"
-    else
+    if [[ ! -s "$run_dir/git-status.txt" ]]; then
         pass "committed tree"
+    elif (( quick )); then
+        note "NOTE  the tree holds uncommitted changes (git-status.txt): a quick check runs on them, an acceptance does not"
+    else
+        fail "committed tree (uncommitted changes are listed in git-status.txt)"
     fi
 else
     note "source export without Git metadata"
@@ -157,7 +182,9 @@ guard static static.txt --record "$run_dir/static.json"
 
 # The demonstration suite is owed where a native file was added. It needs no GPU and holds nothing
 # of the host, so it runs before anything is built.
-if env PYTHONPATH=src "$python" scripts/run_tests.py --suite demo --current --complete \
+if (( quick )); then
+    note "SKIP  S5.1 demonstration suite, twin suite, the driver rehearsal and the unit gates of S5.6: not run by a quick check"
+elif env PYTHONPATH=src "$python" scripts/run_tests.py --suite demo --current --complete \
         > "$run_dir/demo-suite-current.log" 2>&1; then
     pass "S5.1 demonstration suite: not owed, this host holds a pass of it on the bytes of this tree"
 elif (( demo_suite )); then
@@ -171,20 +198,28 @@ fi
 
 # The twin suite, then the unit commands of the cards exactly as the plan names them. The unit gate
 # of this ticket builds the cores on their own and compiles the scheduler's side against the pinned
-# source without the headers of the PHY, so none of its tests may be skipped here.
-tests any "twin suite: make test" twin-suite.log env PYTHONPATH=src "$python" scripts/run_tests.py --suite twin
+# source without the headers of the PHY, so none of its tests may be skipped here. It also runs the
+# receiver's side against the class of the pinned source that takes the results of an upper PHY,
+# which is why a quick check keeps it: it fails before a DU is built or launched.
+if (( ! quick )); then
+    tests any "twin suite: make test" twin-suite.log env PYTHONPATH=src "$python" scripts/run_tests.py --suite twin
+fi
 tests complete "S5.1 unit gate, run directly: python tests/unit/test_du_grants.py" du-grants-unit.log \
     "$python" tests/unit/test_du_grants.py -v
-tests complete "S5.1 driver rehearsal on doubles: python tests/unit/test_du_grants_driver.py" du-grants-driver.log \
-    "$python" tests/unit/test_du_grants_driver.py -v
-tests complete "S5.6 first pass, host state: python tests/unit/test_host_state.py" host-state-unit.log \
-    "$python" tests/unit/test_host_state.py -v
-tests complete "S5.6 first pass, tuning ledger: python tests/unit/test_tuning_ledger.py" tuning-ledger-unit.log \
-    "$python" tests/unit/test_tuning_ledger.py -v
+if (( ! quick )); then
+    tests complete "S5.1 driver rehearsal on doubles: python tests/unit/test_du_grants_driver.py" du-grants-driver.log \
+        "$python" tests/unit/test_du_grants_driver.py -v
+    tests complete "S5.6 first pass, host state: python tests/unit/test_host_state.py" host-state-unit.log \
+        "$python" tests/unit/test_host_state.py -v
+    tests complete "S5.6 first pass, tuning ledger: python tests/unit/test_tuning_ledger.py" tuning-ledger-unit.log \
+        "$python" tests/unit/test_tuning_ledger.py -v
+fi
 
 # The state of the host, once, as it is. Nothing is tuned here, and the quiet-host check is asked
 # of an evidence run: a build acceptance writes its answer down and goes on.
-if "$python" scripts/host_state.py record --output "$run_dir/host_state.json" > "$run_dir/host-state.log" 2>&1; then
+if (( quick )); then
+    :
+elif "$python" scripts/host_state.py record --output "$run_dir/host_state.json" > "$run_dir/host-state.log" 2>&1; then
     pass "S5.6 host state: $(sed -n 1p "$run_dir/host-state.log") (host_state.json)"
     "$python" scripts/host_state.py check "$run_dir/host_state.json" > "$run_dir/quiet-host.log" 2>&1
     sed 's/^host_state: /NOTE  S5.6 quiet-host check, recorded and not graded: /' "$run_dir/quiet-host.log" | tee -a "$summary"
@@ -192,7 +227,9 @@ else
     fail "S5.6 host state: the record could not be written (see host-state.log)"
     detail "$run_dir/host-state.log"
 fi
-if "$python" scripts/tuning_ledger.py check > "$run_dir/tuning-ledger.log" 2>&1; then
+if (( quick )); then
+    :
+elif "$python" scripts/tuning_ledger.py check > "$run_dir/tuning-ledger.log" 2>&1; then
     pass "S5.6 $(sed -n 's/^tuning_ledger: //p' "$run_dir/tuning-ledger.log")"
 else
     fail "S5.6 tuning ledger: experiments/conference/tuning_ledger.jsonl does not verify (see tuning-ledger.log)"
@@ -215,8 +252,12 @@ if [[ -n "$jobs" ]]; then build_args=(--jobs "$jobs"); fi
 if (( held )); then
     # The receipts of the two adapters bind every file of the adapter tree, which gained the two
     # directories of this ticket. Both are rebuilt. No tool of theirs links the new code, and the
-    # guard compares the tools of the demonstration with the record below.
-    if "$python" scripts/native_adapter.py build --run-dir "$run_dir/adapter-build" ${build_args[@]+"${build_args[@]}"} \
+    # guard compares the tools of the demonstration with the record below. A quick check leaves
+    # both as they are: the DU has a build directory and a receipt of its own.
+    if (( quick )); then
+        note "SKIP  S5.1 control adapter, O3 adapter and the guard's check of the builds: not run by a quick check." \
+            "Their receipts bind the adapter tree: the full run rebuilds both"
+    elif "$python" scripts/native_adapter.py build --run-dir "$run_dir/adapter-build" ${build_args[@]+"${build_args[@]}"} \
             > "$run_dir/adapter-build.log" 2>&1 \
             && "$python" scripts/native_adapter.py verify > "$run_dir/adapter-receipt.json" 2> "$run_dir/adapter-verify.log"; then
         cases=$(grep -cE '(grant_core|du_session|ingress_core)_[a-z0-9_]+ \.+ +Passed' "$run_dir/adapter-build/adapter-test.log")
@@ -227,7 +268,9 @@ if (( held )); then
         detail "$run_dir/adapter-build.log"
         detail "$run_dir/adapter-verify.log"
     fi
-    if "$python" scripts/native_adapter.py build --o3 --run-dir "$run_dir/o3-adapter-build" \
+    if (( quick )); then
+        :
+    elif "$python" scripts/native_adapter.py build --o3 --run-dir "$run_dir/o3-adapter-build" \
             ${build_args[@]+"${build_args[@]}"} > "$run_dir/o3-adapter-build.log" 2>&1 \
             && "$python" scripts/native_adapter.py verify --o3 > "$run_dir/o3-adapter-receipt.json" \
                 2> "$run_dir/o3-adapter-verify.log"; then
@@ -271,7 +314,9 @@ print("du_gnb %s, the split %s with the ingress %s at %s, version %s, %d upstrea
     fi
 
     # The guard after the builds: the tools of the demonstration have the bytes of the record.
-    guard built built.txt --record "$run_dir/built.json"
+    if (( ! quick )); then
+        guard built built.txt --record "$run_dir/built.json"
+    fi
 
     if (( du_ok )); then
         # Integration driver. It grades its own evidence, and its lines are copied here.
@@ -353,13 +398,27 @@ fi
 
 # The host is given back, and the guard deploys the demonstration once: it is what it was.
 release
-guard deployed deployed.txt --run-dir "$run_dir/guard-deployed" --record "$run_dir/deployed.json"
+if (( quick )); then
+    note "SKIP  S5.1 the guard's deployment of the demonstration: not run by a quick check"
+else
+    guard deployed deployed.txt --run-dir "$run_dir/guard-deployed" --record "$run_dir/deployed.json"
+fi
 
 # The upstream sources stay at the locked commits with no edited file.
 step "S5.1 sources at the locked revisions after the runs (sources-after.txt)" sources-after.txt \
     "$python" scripts/check_pins.py --worktrees
 
 note "Evidence: $run_dir"
+if (( quick )); then
+    if (( failed || ! grade_ok )); then
+        note "Sprint 5.1 quick check: FAILED. Where a launch failed, the end of its logs is in the NOTE lines above and" \
+            "in du_grants/launch-<arm>.txt"
+        exit 1
+    fi
+    note "Sprint 5.1 quick check: the DU was built, launched on every arm and graded without a failure. NOT AN" \
+        "ACCEPTANCE: the suites, the adapters of the demonstration and its guard were left out. Run: make accept-s5.1"
+    exit 0
+fi
 if (( failed || ! grade_ok )); then
     note "Sprint 5.1: NOT ACCEPTED on this host"
     exit 1
