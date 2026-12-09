@@ -373,3 +373,164 @@ For the advisor meeting, I would put it this way:
 > “Lightspeed’s contribution is a controlled study of how the communications receiver and execution architecture determine usable ISAC performance. OCUDU gives us access to paired receiver stages. Aerial Framework lets us test transfer into NVIDIA’s runtime. Spark and GB300 let us determine when sharing, isolation, or separation changes the sensing method we should choose. The workshop paper will establish those relationships with matched experiments; the broader registry and OTA promotion remain the larger program.”
 
 **I would keep pursuing the substantial study. I would make the six-page paper depend on a decisive receiver–sensing–compute result as soon as that result is ready.** That preserves the ambition of Lightspeed, gives each platform a clear purpose, and makes the December submission a concrete research contribution with a credible path into Aerial.
+
+---
+
+**Yes. Based on the ISAC² call you shared and the closest work we examined, Lightspeed has a defensible academic novelty case for that workshop.** I would support pursuing it as an original experimental systems paper.
+
+The strongest contribution is the relationship your study investigates:
+
+> **How does the communications receiver change the information available for sensing, and how do those changes interact with algorithm choice and execution architecture to determine whether sensing succeeds on time?**
+
+That is a substantive research question. Your proposed experiments provide a way to answer it with controlled evidence.
+
+## 1. The call explicitly supports this kind of contribution
+
+The [call you shared](https://infocom2027.ieee-infocom.org/workshop-integrated-sensing-and-communication-cognition-isac2-program) welcomes “original, unpublished research papers, visionary studies, and experimental work.” It especially encourages jointly considering:
+
+- Sensing quality.
+- Communication performance.
+- Computational cost.
+- Validation through reproducible experiments or complete systems.
+
+Your proposed study maps directly onto those requirements. It connects detection quality and false alarms to the observations produced by an executing receiver, then measures whether the sensing workload remains useful alongside communications processing.
+
+**That gives the work both topical relevance and a plausible original contribution.** The academic case comes from the new relationships the experiments establish, rather than simply from working in an area listed in the CFP.
+
+The call does not stipulate a new waveform, a new neural-network family, a theoretical result, or OTA validation as the required form of novelty. A carefully designed experimental investigation is explicitly within scope.
+
+## 2. The scientific contribution goes beyond combining existing tools
+
+Using established components is compatible with original research when their combination enables a previously unanswered question to be investigated convincingly.
+
+Here is where I think your strongest academic contributions lie:
+
+| Proposed contribution | New knowledge the study can establish | My assessment |
+|---|---|---|
+| **Paired receiver-stage evaluation** | Which receiver transformations change sensing performance, under what conditions, and by how much | Strong central experimental contribution |
+| **Training on receiver-executed observations** | When ideal or observation-matched training transfers, and when the executed receiver must be represented during training | Substantive methodological and empirical contribution |
+| **Timing and receiver-state conditioning** | Whether knowledge of how observations were produced improves performance on unseen allocations | A credible algorithmic contribution if isolated through ablation |
+| **Joint sensing and radio evaluation** | Which sensing methods remain useful under communications load, and how placement changes that choice | Strong systems contribution |
+| **Promotion across OCUDU and Aerial** | Whether the observation contract, method, and conclusions transfer across receiver implementations | Supporting methodology, strengthened considerably by measured transfer |
+
+The general idea that “receiver processing affects sensing” is broad. Your opportunity is to establish the **specific mechanisms and design consequences** in an executing 5G receiver.
+
+For example, the study could establish that a particular transformation improves one sensing method but harms another; that training on the executed estimate recovers a substantial part of a performance change; or that allocation-aware conditioning preserves performance when the pilot history changes.
+
+Those are findings another researcher can use to decide **where to obtain observations, how to train a sensing method, and how to deploy it**. That is the academic value.
+
+### The paired experiment is particularly important
+
+Holding the channel realization, transmitted waveform, noise, and grant fixed while comparing pilot-LS observations with the receiver’s executed estimate gives you unusually clean attribution.
+
+You can separate:
+
+1. What changed because of receiver processing.
+2. What changed because the model was trained for a different representation.
+3. What changed because the execution environment delayed or dropped the decision.
+
+That separation makes the study much stronger than a collection of accuracy and latency measurements from unrelated configurations.
+
+## 3. The distinction from NVIDIA is academically defensible
+
+The closest NVIDIA paper establishes a substantial platform: GPU-accelerated dApps, live Aerial integration, multiple serving options and sharing modes, and cuSense localization from PUSCH channel estimates. Its principal contributions are the framework and the demonstrated sensing application. [arxiv.org](https://arxiv.org/abs/2512.06493?utm_source=chatgpt.com)
+
+The current Aerial ISAC SDK broadens that foundation with SRS sensing, detection and tracking, simulation, replay, angle-processing examples, and learned clutter suppression. Those capabilities need to be credited in your positioning. [GitHub](https://github.com/NVIDIA/aerial-isac-sdk?utm_source=chatgpt.com)
+
+**Your question remains distinct:** how do sensing conclusions change when the receiver observation, training representation, and execution conditions are varied in a controlled way?
+
+The reasonable reviewer objection would be:
+
+> “Is this another implementation of existing sensing methods on a different GPU?”
+
+Your answer should identify the experiment and its finding:
+
+> “We hold the propagation and transmitted realization fixed, expose the observations produced at different stages of the executing receiver, and measure how receiver processing and training-domain choice affect sensing. We then determine whether those sensing gains survive the execution conditions imposed by communications processing.”
+
+That answer identifies an original investigation. It gives the reader something more specific than a platform substitution.
+
+The same reasoning applies to the newer DeepSig dApp work. It already establishes application interfaces and measures their timing behavior. Lightspeed can use those advances as the foundation for studying **the sensing outcome and the cost to communications service**. [arxiv.org](https://arxiv.org/abs/2609.07843?utm_source=chatgpt.com)
+
+You also do not have to establish that Lightspeed universally beats NVIDIA. A publishable contribution can explain when a released method transfers, when it needs a different observation or training representation, and which deployment preserves its useful performance.
+
+Your proposed experiment that holds NVIDIA’s sensing chain fixed while changing its input observation is especially persuasive because it makes the comparison easy to interpret.
+
+## 4. The systems question gives the paper its networking relevance
+
+The receiver-stage study is already meaningful signal-processing research. The joint execution study connects it particularly well to this workshop’s networking and computing interests.
+
+The key question becomes:
+
+> **Does the sensing method we would choose from standalone accuracy remain the method we should deploy when the radio and sensor share resources?**
+
+A compact way to express the proposed investigation is:
+
+```math
+m^\star(r,p,\lambda,D) = \arg\max_m P_{\mathrm{timely}}(m,r,p,\lambda;D),
+```
+
+subject to a common false-alarm target and an acceptable radio-service requirement, where:
+
+- $r$ is the receiver or observation stage.
+- $p$ is the execution placement.
+- $\lambda$ is the offered workload.
+- $D$ is the sensing deadline.
+
+This is a statement of the research question, not a claim that the optimization notation is itself novel. The contribution is establishing **how the preferred method changes across those conditions, and explaining why**.
+
+That is where Spark and GB300 become scientifically valuable. They let you intervene on sharing, isolation, and separation, rather than merely report that a larger processor finishes sooner.
+
+For example, a method could deliver the strongest standalone sensing quality yet lose its advantage in timely detection under shared execution. An isolation configuration could preserve that advantage while maintaining the radio’s deadline behavior. Alternatively, the experiment could establish a region in which shared execution is sufficient and separation offers no useful benefit.
+
+Either kind of well-supported result informs system design. **The study does not need to be organized around a predetermined winner.**
+
+## 5. A digital-twin study is appropriate for the claim you are making
+
+For these questions, the twin is a research instrument with a specific advantage: **controlled, repeatable interventions**.
+
+It allows you to ask what happens to the same physical realization when you change the observation stage, receiver implementation, sensing method, or execution arrangement. The actual receiver and sensing implementation can execute while the propagation stimulus remains reproducible.
+
+That is well aligned with the call’s emphasis on reproducible experiments.
+
+NVIDIA’s own development approach also uses staged progression from digital-twin evaluation to real-time implementation. Your ladder follows an established engineering logic while adding an ISAC-specific investigation and evaluation contract. [arxiv.org](https://arxiv.org/abs/2510.01533?utm_source=chatgpt.com)
+
+For this workshop paper, I would assess the evidence against the claims:
+
+- A receiver-processing claim needs matched receiver observations.
+- A training-domain claim needs common held-out evaluation.
+- A contention claim needs actual overlapping execution and radio outcomes.
+- A transfer claim needs a measured move across the relevant receiver or runtime boundary.
+
+Those are the experiments that establish the scientific argument. Adding a core network or a software UE is useful when it affects the phenomenon being investigated. It is not automatically an additional source of novelty.
+
+## 6. What would make me regard the submission as academically convincing?
+
+For this six-page paper, I would look for **one clear primary finding supported by a small, coherent set of experiments**.
+
+A convincing package would contain:
+
+1. **A matched baseline.** An established sensing method evaluated on the same observations and task.
+2. **A result that reveals something consequential.** A receiver-stage effect, a training-transfer result, or a change in which method meets the joint service requirements.
+3. **An ablation that explains the result.** For example, separating receiver processing from training mismatch, or metadata conditioning from architecture size.
+4. **Evidence of the systems consequence.** Timely sensing alongside actual decoding and radio deadline outcomes.
+5. **A design conclusion with a declared scope.** Something another researcher can use when selecting an observation, model, training procedure, or deployment.
+
+You do not need every planned algorithm and deployment mode to establish that package. A single carefully explained receiver effect, its recovery or mitigation, and a joint execution result could provide a substantial core for this call.
+
+A new sensing architecture could strengthen the paper. It is also academically legitimate for the main contribution to be a rigorous characterization that changes how existing methods should be evaluated or deployed.
+
+## My academic judgment
+
+**The proposed novelty stands up for ISAC².** Relative to the closest work we examined, there is a clear research space around:
+
+> **Receiver-conditioned sensing quality and its interaction with the execution conditions of an accelerated communications system.**
+
+The distinction to preserve is between **a defensible proposed contribution** and **a demonstrated finding**. Your existing demonstration establishes the experimental capability. The ablation campaign establishes the knowledge that capability produces.
+
+That is the normal evidentiary step from a strong research design to a paper; it does not require reinventing Lightspeed or completing the entire program before submission.
+
+For your advisor discussion, I would state it plainly:
+
+> “The novelty is a controlled investigation of how an executing communications receiver changes ISAC, how sensing methods can account for that change, and which methods remain useful under radio-service constraints. That directly addresses the workshop’s joint sensing, communications, and computation emphasis.”
+
+**I would defend that as a legitimate original contribution to this workshop and recommend submitting a focused paper around it.**
