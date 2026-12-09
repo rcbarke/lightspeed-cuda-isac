@@ -13,11 +13,22 @@
 #
 # With --quick it is a check of the DU alone and never an acceptance: the static check of the
 # guard, the unit gate of this ticket, the hold of the host, the build of the DU, the launches
-# with their grade and account, and the release of the host. The two suites, the other unit
-# gates, the record of the host, the rebuild of the two adapters of the demonstration and the
-# guard's checks of the builds and of a deployment are left to the full run. It is for the loop
-# between a change of the DU and its first launch, which the full run puts 25 minutes behind an
-# owed demonstration suite.
+# with their grade and account, and the release of the host. The two suites, the record of the
+# host, the rebuild of the two adapters of the demonstration and the guard's checks of the builds
+# and of a deployment are left to the full run. It is for the loop between a change of the DU and
+# its first launch.
+#
+# What the full run tests is what the patch can have changed, and nothing else (2026-12-09).
+#   The twin suite runs once. It holds the unit gate of this ticket, the rehearsal of its driver
+#   and the unit gates of the first pass of Sprint 5.6: none of them is run a second time.
+#   The demonstration suite, 25 minutes of the tests of Sprints 0 to 4.5 and 5.2, runs in this
+#   gate only where a file changed that a deployment runs or that one of its tests is: a frozen
+#   file, a native source of the baseline, a shared tool, a module of the suite. Where the only
+#   changed files are ones this study added under native/, or a build list or README that gained
+#   lines, no tool of the demonstration links or reads them: the rebuild of the two adapters and
+#   the guard's comparison of their tools with the baseline, both in this gate, are the test of
+#   that interaction (rules G3 and G9). The suite then stays owed in the words of the guard and
+#   runs at the end of the stage, where the plan puts it: make test-demo.
 set -uo pipefail
 usage() {
     echo "Usage: bash scripts/accept_s5_1.sh [--quick] [--run-dir DIR] [--config FILE] [--jobs N] [--no-demo-suite]"
@@ -26,8 +37,10 @@ usage() {
     echo "source of the receiver in ext/ and the record of the demonstration, experiments/demo/baseline.json."
     echo "The DU is built into build/ocudu-du-o3. The first build compiles the gNB application of the pin and"
     echo "links it, which takes a few minutes. A later run compiles only what changed. --jobs sets its jobs."
-    echo "Where the demonstration suite is owed on the bytes of this tree, the gate runs it first: 25 minutes,"
-    echo "without a GPU. --no-demo-suite leaves that to 'make test-demo', and the gate then fails while it is owed."
+    echo "The demonstration suite runs here only where a file changed that a deployment runs or that its tests are:"
+    echo "25 minutes, without a GPU. --no-demo-suite leaves that to 'make test-demo', and the gate then fails while it"
+    echo "is owed for such a file. Files that the study added under native/ are held by the rebuild of the two adapters"
+    echo "and the guard's check of their tools, and the suite then runs at the end of the stage."
     echo "--quick checks the DU alone: the static guard, the unit gate of the ticket, the DU build and the launches."
     echo "It runs neither suite, rebuilds no adapter of the demonstration and deploys nothing, and it accepts nothing:"
     echo "its evidence goes to results/runs/s51-quick-*, and the full run is still owed. make du-check runs it."
@@ -180,39 +193,76 @@ fi
 # a build list that only gained lines is wired, and both pass with the rebuild this gate makes.
 guard static static.txt --record "$run_dir/static.json"
 
-# The demonstration suite is owed where a native file was added. It needs no GPU and holds nothing
-# of the host, so it runs before anything is built.
+# The demonstration suite. The static check above said which watched files have other bytes than
+# at the last pass of the suite on this host. Those are sorted here: a file that the study added
+# under native/, or a build list or README of a native tree that only gained lines (the static
+# check failed above if it did anything else), is run by no deployment and read by no test of
+# the suite, and the rebuild of the two adapters with the guard's check of their tools holds it.
+# Every other changed file owes the suite before this patch is accepted. It needs no GPU and
+# holds nothing of the host, so it runs before anything is built.
 if (( quick )); then
-    note "SKIP  S5.1 demonstration suite, twin suite, the driver rehearsal and the unit gates of S5.6: not run by a quick check"
-elif env PYTHONPATH=src "$python" scripts/run_tests.py --suite demo --current --complete \
-        > "$run_dir/demo-suite-current.log" 2>&1; then
-    pass "S5.1 demonstration suite: not owed, this host holds a pass of it on the bytes of this tree"
-elif (( demo_suite )); then
-    note "The demonstration suite is owed on the bytes of this tree. Running it: about 25 minutes, without a GPU."
-    tests complete "S5.1 demonstration suite, owed and run here: make test-demo" demo-suite.log \
-        env PYTHONPATH=src "$python" scripts/run_tests.py --suite demo
+    note "SKIP  S5.1 demonstration suite and twin suite: not run by a quick check"
 else
-    fail "S5.1 demonstration suite: owed on the bytes of this tree. Run it: make test-demo"
-    detail "$run_dir/demo-suite-current.log"
+    owed=$("$python" -c 'import json, sys
+try:
+    static = json.load(open(sys.argv[1], encoding="utf-8"))
+    record = json.load(open(sys.argv[2], encoding="utf-8"))
+    found = next(item for item in static["findings"] if item["name"] == "demonstration suite")
+    held, wirable = set(record["native"]["files"]), set(record["native"]["wirable"])
+except (OSError, ValueError, KeyError, TypeError, StopIteration) as error:
+    print("the record of the static check names no state of the demonstration suite (%s: %s)"
+          % (type(error).__name__, error))
+    sys.exit(2)
+changed = list(found.get("changed") or [])
+if not found.get("owed"):
+    print("not owed: this host holds a pass of it on the bytes this tree holds of the files that a deployment runs")
+    sys.exit(0)
+ours = [path for path in changed if path.startswith("native/") and (path not in held or path in wirable)]
+other = [path for path in changed if path not in ours]
+def some(paths, limit=4):
+    return ", ".join(paths[:limit]) + (" and %d more" % (len(paths) - limit) if len(paths) > limit else "")
+if other or not changed:
+    print("owed: " + (some(other) + (" has" if len(other) == 1 else " have") + " other bytes than at its last pass on "
+                      "this host, and a deployment runs them or the suite tests them" if other else
+                      "this host holds no pass of it"))
+    sys.exit(1)
+print("not run by this gate: %d file(s) changed since its last pass on this host, each one added by the study under "
+      "native/ or a build list or README that gained lines (%s). No deployment runs them and no test of the suite reads "
+      "them: the rebuild of the two adapters and the guard'"'"'s check of their tools, below, hold them (rules G3 and "
+      "G9). The suite stays owed in the words of the guard and runs at the end of the stage: make test-demo"
+      % (len(ours), some(ours)))
+sys.exit(3)' "$run_dir/static.json" experiments/demo/baseline.json 2> "$run_dir/demo-suite-state.log")
+    owed_status=$?
+    echo "$owed" >> "$run_dir/demo-suite-state.log"
+    if (( owed_status == 0 )); then
+        pass "S5.1 demonstration suite: $owed"
+    elif (( owed_status == 3 )); then
+        note "NOTE  S5.1 demonstration suite: $owed"
+    elif (( owed_status == 1 && demo_suite )); then
+        note "The demonstration suite is $owed. Running it: about 25 minutes, without a GPU."
+        tests complete "S5.1 demonstration suite, owed and run here: make test-demo" demo-suite.log \
+            env PYTHONPATH=src "$python" scripts/run_tests.py --suite demo
+    elif (( owed_status == 1 )); then
+        fail "S5.1 demonstration suite: $owed. Run it: make test-demo"
+    else
+        fail "S5.1 demonstration suite: ${owed:-its state could not be read} (see demo-suite-state.log)"
+    fi
 fi
 
-# The twin suite, then the unit commands of the cards exactly as the plan names them. The unit gate
-# of this ticket builds the cores on their own and compiles the scheduler's side against the pinned
-# source without the headers of the PHY, so none of its tests may be skipped here. It also runs the
-# receiver's side against the class of the pinned source that takes the results of an upper PHY,
-# which is why a quick check keeps it: it fails before a DU is built or launched.
-if (( ! quick )); then
-    tests any "twin suite: make test" twin-suite.log env PYTHONPATH=src "$python" scripts/run_tests.py --suite twin
-fi
-tests complete "S5.1 unit gate, run directly: python tests/unit/test_du_grants.py" du-grants-unit.log \
-    "$python" tests/unit/test_du_grants.py -v
-if (( ! quick )); then
-    tests complete "S5.1 driver rehearsal on doubles: python tests/unit/test_du_grants_driver.py" du-grants-driver.log \
-        "$python" tests/unit/test_du_grants_driver.py -v
-    tests complete "S5.6 first pass, host state: python tests/unit/test_host_state.py" host-state-unit.log \
-        "$python" tests/unit/test_host_state.py -v
-    tests complete "S5.6 first pass, tuning ledger: python tests/unit/test_tuning_ledger.py" tuning-ledger-unit.log \
-        "$python" tests/unit/test_tuning_ledger.py -v
+# The twin suite, once. It holds the unit commands of the cards: the unit gate of this ticket
+# (tests/unit/test_du_grants.py), the rehearsal of its driver on doubles
+# (tests/unit/test_du_grants_driver.py) and the unit gates of the first pass of Sprint 5.6
+# (tests/unit/test_host_state.py, tests/unit/test_tuning_ledger.py). The unit gate of this ticket
+# builds the cores on their own and compiles the scheduler's side against the pinned source
+# without the headers of the PHY, so no test of the suite may be skipped here. A quick check runs
+# that one module alone: it also runs the receiver's side against the class of the pinned source
+# that takes the results of an upper PHY, and fails before a DU is built or launched.
+if (( quick )); then
+    tests complete "S5.1 unit gate, run directly: python tests/unit/test_du_grants.py" du-grants-unit.log \
+        "$python" tests/unit/test_du_grants.py -v
+else
+    tests complete "twin suite, which holds the unit gate of S5.1, the rehearsal of its driver and the unit gates of S5.6: make test" \
+        twin-suite.log env PYTHONPATH=src "$python" scripts/run_tests.py --suite twin
 fi
 
 # The state of the host, once, as it is. Nothing is tuned here, and the quiet-host check is asked
@@ -294,11 +344,16 @@ receipt = json.load(open(sys.argv[1], encoding="utf-8"))
 side, names = receipt["scheduler_side"], receipt["executables"]
 if not side["compiled_without_phy_headers"] or not receipt["o3_route"]["compiled"] or not receipt["patch"]:
     sys.exit("the scheduler side was not compiled without the headers of the PHY, or the DU has no route")
+fix = receipt.get("scheduler_correction") or {}
+if not fix.get("linked"):
+    sys.exit("the DU does not hold the scheduler with the correction of the attach order")
 print("du_gnb %s, the split %s with the ingress %s at %s, version %s, %d upstream symbols of the scheduler side in %d "
-      "files, compiled without a header of a PHY, %d adapter tests, %d compiler warnings"
+      "files, compiled without a header of a PHY, the scheduler with the correction of the attach order linked in "
+      "place of the member %s, %d adapter tests, %d compiler warnings"
       % (names["du_gnb"]["sha256"][:12], receipt["split"], receipt["ingress"]["adapter"], receipt["ingress"]["seam"],
          receipt["application"]["version"], len(side["upstream_symbols"]),
-         len({item["file"] for item in side["upstream_symbols"]}), receipt["tests_run"], receipt["compiler_warnings"]))' \
+         len({item["file"] for item in side["upstream_symbols"]}), fix["member"], receipt["tests_run"],
+         receipt["compiler_warnings"]))' \
             "$run_dir/du-receipt.json" 2>> "$run_dir/du-verify.log")
         if [[ -n "$facts" ]]; then
             du_ok=1

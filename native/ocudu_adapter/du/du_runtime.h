@@ -15,8 +15,17 @@
 //   the ingress            bind_ingress, called where the radio unit is made (replay_unit.cpp
 //                          through ingress/upper_phy_grid.cpp).
 //
+// A fourth seam binds nothing. du_gnb links one source of the pinned scheduler with a correction
+// (pin/, sched_attach_hook.h): a UE whose configuration was confirmed before its contention
+// resolution was acknowledged is added to its slices at that acknowledgement, where the pinned
+// source leaves it in no slice and never schedules it again. The test mode of the DU-high
+// produces that order, so without the correction a launch serves its test UE or does not,
+// by the slot in which the UE was created. The seam says whether the corrected object is in
+// this executable and how often the correction acted.
+//
 // A process whose environment names no plan has no session. Every seam then returns what it was
-// given, and the executable is the gNB of the pinned source with nothing between its parts.
+// given, and the executable is the gNB of the pinned source with nothing between its parts
+// but that correction.
 //
 // This header names the upstream interfaces by declaration only, so that the scheduler's side
 // can include it without a header of the PHY. ASCII only.
@@ -41,6 +50,7 @@ constexpr const char* SEAM_SCHEDULER = "scheduler";
 constexpr const char* SEAM_RECEIVER  = "receiver";
 constexpr const char* SEAM_INGRESS   = "ingress";
 constexpr const char* SEAM_TAP       = "estimate_tap";
+constexpr const char* SEAM_ATTACH    = "scheduler_attach";
 
 /// Starts the runtime from the plan the environment names. Returns false when it names none.
 /// Throws input_error for a plan that is refused: the caller then starts no DU.

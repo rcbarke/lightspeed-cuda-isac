@@ -13,6 +13,9 @@
 // with the ingress of the adapter between it and the upper PHY, and the two parts of the grant
 // binding enter where the DU-high and the DU low are made (du_high_wrap.cpp, phy_handoff.cpp).
 // Without a plan it makes what the dynamic unit makes, and du_gnb is the gNB of the pinned source.
+// With or without a plan the scheduler of du_gnb holds one correction, which the build compiles
+// into it from pin/: without it the test UE of a launch is served or is not, by the slot in
+// which it was created.
 //
 // It prints two lines, which a launcher reads: at its start, which split it serves, which
 // ingress stands where, and which plan it runs; at its end, where the records of the run are.
@@ -103,7 +106,9 @@ public:
                 << run.plan().arm << ", tap " << run.plan().tap.mode << std::endl;
     } else {
       std::cout << "du_gnb: split " << SPLIT_MONOLITHIC << ", no plan (" << PLAN_VARIABLE
-                << " is not set): the gNB of the pinned source, nothing of the adapter between its parts" << std::endl;
+                << " is not set): the gNB of the pinned source, nothing of the adapter between its parts, and its "
+                   "scheduler with the one correction of the DU build"
+                << std::endl;
     }
   }
 

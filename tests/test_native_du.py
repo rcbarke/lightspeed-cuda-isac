@@ -6,8 +6,14 @@ for native/ocudu_adapter/du/CMakeLists.txt. No OCUDU build is needed here: the r
 directory with a flags.make, a link.txt and two small archives that a C++ compiler makes, whose
 functions have the signatures of the pinned source. That also shows that the symbols the script
 wraps are the ones a compiler gives those signatures.
+
+The script also applies the correction of the scheduler to a copy of one source of the pin and
+names the copy in the import. Here that source is a fabricated one with a hunk written for it:
+the hunk applies where its header says and nowhere else, a source with another text is refused,
+and so is a receiver build whose scheduler does not lie in the archive the DU links in front of.
 """
 
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -15,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -30,6 +37,14 @@ DU_LOW = ("namespace ocudu { namespace odu { struct du_low_config; struct du_low
 O_DU_LOW = ("namespace ocudu { namespace odu { struct o_du_low_config; struct o_du_low_dependencies;\n"
             "int make_o_du_low(const o_du_low_config&, o_du_low_dependencies&) { return 4; } } }\n")
 OTHER = "namespace ocudu { int something_else() { return 3; } }\n"
+# A source that stands for the one of the pinned scheduler, and a hunk that adds the call to it.
+SCHEDULER = ("namespace ocudu {\nstruct slices { void config_applied(int) {} } slice_sched;\n"
+             "struct cell { int ue_index = 0; } ue_cc;\nint handle_harq_ind(bool acknowledged)\n{\n"
+             "  if (acknowledged) {\n    // the outcome of the contention resolution\n  }\n\n  return 0;\n}\n}\n")
+HUNK = ("A comment before the file header is no part of the hunk.\n\n"
+        "--- a/lib/scheduler/ue_scheduling/ue_event_manager.cpp\n+++ b/lib/scheduler/ue_scheduling/ue_event_manager.cpp\n"
+        "@@ -5,6 +5,7 @@\n {\n   if (acknowledged) {\n     // the outcome of the contention resolution\n"
+        "+    slice_sched.config_applied(ue_cc.ue_index);\n   }\n\n   return 0;\n")
 FLAGS = ("CXX_DEFINES = -DENABLE_CUDA -DFMT_HEADER_ONLY\n"
          "CXX_INCLUDES = -I{source}/include -I{source}/external -I{source} -isystem /usr/local/cuda/include\n"
          "CXX_FLAGS = -O3 -Werror -std=gnu++17\n")
@@ -63,6 +78,25 @@ class FabricatedBuild(unittest.TestCase):
             subprocess.run(["ar", "rcs", str(cls.archives[name]), str(root / f"{name}.o")], check=True)
         (recipe / "flags.make").write_text(FLAGS.format(source=cls.source))
         cls.recipe = recipe
+        # The scheduler: its source, the recipe of the target that compiles it, and its archive, whose
+        # member has the name CMake gives the object of that source.
+        scheduler = cls.source / native_du.SCHED_SOURCE
+        scheduler.parent.mkdir(parents=True)
+        scheduler.write_text(SCHEDULER)
+        cls.scheduler_recipe = cls.build / native_du.SCHED_TARGET_DIR / "CMakeFiles" / f"{native_du.SCHED_TARGET}.dir"
+        cls.scheduler_recipe.mkdir(parents=True)
+        (cls.scheduler_recipe / "flags.make").write_text(
+            FLAGS.format(source=cls.source).replace("-O3", "-O2 -fno-rtti").replace("-DFMT_HEADER_ONLY", "-DSCHED_ONLY"))
+        cls.patch = root / "0001.patch"
+        cls.patch.write_text(HUNK)
+        cls.hook = root / "hook.h"
+        cls.hook.write_text("// the hook\n")
+        subprocess.run(["c++", "-c", str(scheduler), "-o", str(root / native_du.SCHED_MEMBER)], check=True)
+        for name, member in (("ocudu_sched", native_du.SCHED_MEMBER), ("ocudu_sched_other", "ocudu_support.o")):
+            cls.archives[name] = cls.build / "lib" / name / native_du.SCHED_ARCHIVE
+            cls.archives[name].parent.mkdir()
+            subprocess.run(["ar", "rcs", str(cls.archives[name]), str(root / member)], check=True)
+        cls.du_build = root / "du-build"
 
     @classmethod
     def tearDownClass(cls):
@@ -102,6 +136,8 @@ class FabricatedBuild(unittest.TestCase):
         self.assertEqual(text.count("libocudu_"), 3)
         self.assertTrue(facts["cuda"])
         self.assertEqual(facts["archives"], 3)
+        self.assertEqual([Path(path).name for path in facts["archive_paths"]],
+                         ["libocudu_support.a", "libocudu_du_high.a", "libocudu_o_du_low.a"])
         self.assertEqual(Path(facts["entries"]["MAKE_DU_HIGH"]["archive"]).name, "libocudu_du_high.a")
         self.assertEqual(Path(facts["entries"]["MAKE_DU_LOW"]["archive"]).name, "libocudu_o_du_low.a")
         self.assertEqual(facts["entries"]["MAKE_DU_LOW"]["function"], "ocudu::odu::make_du_low")
@@ -145,6 +181,90 @@ class FabricatedBuild(unittest.TestCase):
                 native_du.gnb_import(self.build, self.source)
         finally:
             gnb.write_text(kept)
+
+    def fabricated(self, **changes):
+        """The constants of the script, set to the fabricated scheduler for one test."""
+        values = dict({"SCHED_SOURCE_SHA256": hashlib.sha256(SCHEDULER.encode()).hexdigest(), "SCHED_PATCH": self.patch,
+                       "SCHED_HOOK": self.hook, "ROOT": Path(self.temporary.name)}, **changes)
+        for name, value in values.items():
+            patcher = unittest.mock.patch.object(native_du, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def test_a_hunk_applies_where_its_header_says_and_nowhere_else(self):
+        path = native_du.SCHED_SOURCE
+        corrected = native_du.apply_hunks(SCHEDULER, HUNK, path)
+        self.assertEqual(corrected, SCHEDULER.replace("resolution\n", "resolution\n    slice_sched.config_applied(ue_cc.ue_index);\n"))
+        self.assertEqual(corrected.count("\n"), SCHEDULER.count("\n") + 1)
+        # A blank context line may have lost its one space on the way through an editor.
+        self.assertEqual(native_du.apply_hunks(SCHEDULER, HUNK.replace("   }\n\n", "   }\n \n"), path), corrected)
+        refusals = (
+            (SCHEDULER.replace("  if (acknowledged) {", "  if (acknowledged and true) {"), HUNK,
+             r"hunk 1 of the correction of the scheduler does not apply at line 6: it expects '  if \(acknowledged\) \{'"),
+            ("// a line more\n" + SCHEDULER, HUNK, "does not apply at line 5"),   # no offset is searched
+            (SCHEDULER, HUNK.replace("ue_event_manager.cpp", "ue_repository.cpp"), "names .*ue_repository.cpp.*, expected"),
+            (SCHEDULER, HUNK.replace("@@ -5,6 +5,7 @@", "@@ -5,6 +5,8 @@"), "holds 6 old and 7 new lines, and its header names 6 and 8"),
+            (SCHEDULER, HUNK.replace("@@ -5,6 +5,7 @@", "@@ -5,6 +6,7 @@"), "names line 6 of the result, and the result has 5 there"),
+            (SCHEDULER, HUNK[:HUNK.index("@@")], "holds no hunk"),
+            (SCHEDULER, "no diff at all\n", "is no unified diff"),
+            (SCHEDULER, HUNK + "\\ No newline at end of file\n", "which is no line of a hunk"),
+            (SCHEDULER, HUNK + HUNK[HUNK.index("@@"):], "overlap or are out of order"),
+        )
+        for source, hunk, said in refusals:
+            with self.subTest(said=said):
+                with self.assertRaisesRegex(native_du.AdapterError, said):
+                    native_du.apply_hunks(source, hunk, path)
+
+    def test_the_import_names_the_corrected_copy_of_the_scheduler_and_the_recipe_of_its_target(self):
+        self.fabricated()
+        archives = [str(self.archives["ocudu_support"]), str(self.archives["ocudu_sched"])]
+        text, facts = native_du.scheduler_import(self.build, self.source, self.du_build, archives)
+        copy = self.du_build.resolve() / native_du.SCHED_COPY
+        self.assertEqual(copy.read_text(), native_du.apply_hunks(SCHEDULER, HUNK, native_du.SCHED_SOURCE))
+        self.assertIn(f'set(OCUDU_SCHED_SOURCE\n  "{copy}")', text)
+        self.assertIn(f'set(OCUDU_SCHED_ORIGIN_DIR\n  "{(self.source / native_du.SCHED_SOURCE).resolve().parent}")', text)
+        self.assertIn(f'set(OCUDU_SCHED_ARCHIVE\n  "{self.archives["ocudu_sched"]}")', text)
+        self.assertIn(f'set(OCUDU_SCHED_MEMBER\n  "{native_du.SCHED_MEMBER}")', text)
+        # The recipe is that of the target of the scheduler, and not that of the target gnb.
+        self.assertIn('set(OCUDU_SCHED_CXX_FLAGS\n  "-O2"\n  "-fno-rtti"\n  "-std=gnu++17")', text)
+        self.assertIn('set(OCUDU_SCHED_CXX_DEFINES\n  "ENABLE_CUDA"\n  "SCHED_ONLY")', text)
+        self.assertIn(f'set(OCUDU_SCHED_INCLUDES\n  "{self.source}/include"', text)
+        self.assertIn('set(OCUDU_SCHED_SYSTEM_INCLUDES\n  "/usr/local/cuda/include")', text)
+        self.assertEqual((facts["member"], facts["target"], facts["function"]),
+                         (native_du.SCHED_MEMBER, "ue_sched", "ocudu::ue_cell_event_manager::handle_harq_ind"))
+        self.assertEqual(facts["source_sha256"], hashlib.sha256(SCHEDULER.encode()).hexdigest())
+        self.assertEqual(facts["corrected_sha256"], hashlib.sha256(copy.read_bytes()).hexdigest())
+        self.assertEqual(facts["patch_sha256"], hashlib.sha256(HUNK.encode()).hexdigest())
+        # The source of the receiver is read and never written, and an unchanged copy keeps its time.
+        self.assertEqual((self.source / native_du.SCHED_SOURCE).read_text(), SCHEDULER)
+        before = copy.stat().st_mtime_ns
+        native_du.scheduler_import(self.build, self.source, self.du_build, archives)
+        self.assertEqual(copy.stat().st_mtime_ns, before)
+        self.assertEqual(native_du.archive_members(self.archives["ocudu_sched"]), {native_du.SCHED_MEMBER})
+
+    def test_a_scheduler_the_correction_was_not_written_for_is_refused_with_the_reason(self):
+        archives = [str(self.archives["ocudu_sched"])]
+        # The source of this test is not the file at the pin: with the hash of the pin it is refused.
+        self.fabricated(SCHED_SOURCE_SHA256=native_du.SCHED_SOURCE_SHA256)
+        with self.assertRaisesRegex(native_du.AdapterError, "the correction of the scheduler was written against "
+                                    + native_du.SCHED_SOURCE_SHA256[:16] + ", the file at the pin. Read handle_harq_ind"):
+            native_du.scheduler_import(self.build, self.source, self.du_build, archives)
+        self.fabricated()
+        with self.assertRaisesRegex(native_du.AdapterError, "does not hold the target ue_sched"):
+            native_du.scheduler_import(self.build / "lib", self.source, self.du_build, archives)
+        with self.assertRaisesRegex(native_du.AdapterError, "names 0 archives libocudu_sched.a, expected one"):
+            native_du.scheduler_import(self.build, self.source, self.du_build, [str(self.archives["ocudu_support"])])
+        with self.assertRaisesRegex(native_du.AdapterError, "names 2 archives libocudu_sched.a, expected one"):
+            native_du.scheduler_import(self.build, self.source, self.du_build,
+                                       archives + [str(self.archives["ocudu_sched_other"])])
+        with self.assertRaisesRegex(native_du.AdapterError, "has no member ue_event_manager.cpp.o"):
+            native_du.scheduler_import(self.build, self.source, self.du_build, [str(self.archives["ocudu_sched_other"])])
+        # A hunk that applies and does not add the one call is no correction.
+        other = Path(self.temporary.name) / "other.patch"
+        other.write_text(HUNK.replace("slice_sched.config_applied(ue_cc.ue_index);", "slice_sched.config_applied(0);"))
+        self.fabricated(SCHED_PATCH=other)
+        with self.assertRaisesRegex(native_du.AdapterError, "does not add the one call"):
+            native_du.scheduler_import(self.build, self.source, self.du_build, archives)
 
     def test_the_list_of_the_scheduler_side_is_checked_against_the_source(self):
         tool = Path(self.temporary.name) / "du_scheduler_symbols"
@@ -205,6 +325,14 @@ class ScriptTests(unittest.TestCase):
         self.assertTrue(text.isascii())
         self.assertIn("from scripts import native_adapter", text)
         self.assertNotRegex(text, r"native_adapter\.[A-Z_]+ = ")
+        # The correction of the scheduler is a file of the DU, bound to the file of the pin by its hash,
+        # and a DU without it is no DU of a receipt.
+        self.assertTrue(native_du.SCHED_PATCH.is_file() and native_du.SCHED_HOOK.is_file())
+        self.assertEqual(native_du.SCHED_PATCH.parent.relative_to(ROOT), Path("native/ocudu_adapter/du/pin"))
+        self.assertRegex(native_du.SCHED_SOURCE_SHA256, r"^[0-9a-f]{64}$")
+        self.assertIn(native_du.SCHED_SOURCE_SHA256, native_du.SCHED_PATCH.read_text().replace("\n", " "))
+        self.assertIn(native_du.SCHED_TEST, native_du.CTEST_REQUIRED)
+        self.assertIn('if not correction or not correction.get("linked"):', text)
         self.assertIn('"-DOCUDU_GNB_IMPORT=', text.replace("f\"-DOCUDU_GNB_IMPORT=", '"-DOCUDU_GNB_IMPORT='))
 
 

@@ -165,10 +165,46 @@ if(TARGET ocudu_pin_fixture AND OCUDU_GNB_IMPORT)
     target_include_directories(du_scheduler_side SYSTEM PRIVATE ${OCUDU_GNB_SYSTEM_INCLUDES})
   endif()
 
+  # The scheduler of the pinned source, corrected in one function. Where the configuration of a
+  # UE is confirmed before the HARQ-ACK of its contention resolution arrives, the pinned source
+  # takes the UE out of fallback mode without adding it to a slice, and no scheduler serves it
+  # again. The test mode of the DU-high produces that order whenever the ConRes CE and the SDU
+  # of the RRC setup share a PDSCH, so a launch without the correction serves its test UE or
+  # does not, by the slot in which the UE was created (pin/). scripts/native_du.py applies the
+  # hunk to a copy of the one source in the build directory, and names the copy, the directory
+  # the source was read from and the compile recipe of its own target in the import. The object
+  # of the copy is linked into du_gnb as an object: it defines everything the member of the
+  # scheduler's archive defines, so that member is never pulled, and a link that pulled it
+  # would stop on a second definition. Nothing of the pinned source or of a receiver build is
+  # written to. sched_attach_hook.h is read by that one translation unit and by no other.
+  foreach(name IN ITEMS OCUDU_SCHED_SOURCE OCUDU_SCHED_ORIGIN_DIR OCUDU_SCHED_ARCHIVE OCUDU_SCHED_MEMBER)
+    if(NOT ${name})
+      message(FATAL_ERROR "The gNB import does not set ${name}: it was written before the DU held the correction "
+                          "of the scheduler. Run: python scripts/native_du.py build")
+    endif()
+  endforeach()
+  if(NOT EXISTS "${OCUDU_SCHED_SOURCE}")
+    message(FATAL_ERROR "The gNB import names the corrected source ${OCUDU_SCHED_SOURCE}, which does not exist. "
+                        "Run: python scripts/native_du.py build")
+  endif()
+  add_library(du_scheduler_attach OBJECT "${OCUDU_SCHED_SOURCE}")
+  target_compile_options(du_scheduler_attach PRIVATE ${OCUDU_SCHED_CXX_FLAGS}
+    "SHELL:-include \"${CMAKE_CURRENT_SOURCE_DIR}/sched_attach_hook.h\"")
+  if(OCUDU_SCHED_CXX_DEFINES)
+    target_compile_definitions(du_scheduler_attach PRIVATE ${OCUDU_SCHED_CXX_DEFINES})
+  endif()
+  # The copy lies in the build directory. The headers that the source names beside itself are
+  # those of the directory it was copied from.
+  target_include_directories(du_scheduler_attach PRIVATE "${OCUDU_SCHED_ORIGIN_DIR}" ${OCUDU_SCHED_INCLUDES})
+  if(OCUDU_SCHED_SYSTEM_INCLUDES)
+    target_include_directories(du_scheduler_attach SYSTEM PRIVATE ${OCUDU_SCHED_SYSTEM_INCLUDES})
+  endif()
+
   # du_gnb: gnb.cpp of the pinned source, as it is, with the O-DU application unit of this
   # directory. The receiver's side and the ingress see the whole include path.
   add_executable(du_gnb "${OCUDU_GNB_SOURCE}" replay_unit.cpp phy_handoff.cpp
-    "${CMAKE_CURRENT_SOURCE_DIR}/../ingress/upper_phy_grid.cpp" $<TARGET_OBJECTS:du_scheduler_side>)
+    "${CMAKE_CURRENT_SOURCE_DIR}/../ingress/upper_phy_grid.cpp" $<TARGET_OBJECTS:du_scheduler_side>
+    $<TARGET_OBJECTS:du_scheduler_attach>)
   target_include_directories(du_gnb PRIVATE ${OCUDU_GNB_INCLUDES})
   target_compile_definitions(du_gnb PRIVATE ISAC_SYMBOL_MAKE_DU_LOW=${OCUDU_GNB_SYMBOL_MAKE_DU_LOW})
   target_link_libraries(du_gnb PRIVATE du_session ingress_core grant_core replay_core ocudu_gnb_app)
@@ -179,6 +215,8 @@ if(TARGET ocudu_pin_fixture AND OCUDU_GNB_IMPORT)
   # has to be in that connection (du_low_tap.h).
   target_link_options(du_gnb PRIVATE
     "-Wl,--wrap=${OCUDU_GNB_SYMBOL_MAKE_DU_HIGH}" "-Wl,--wrap=${OCUDU_GNB_SYMBOL_MAKE_DU_LOW}")
+  # The link map says which members of which archives the linker pulled: the test below reads it.
+  target_link_options(du_gnb PRIVATE "-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/du_gnb.map")
   if(ISAC_O3_ROUTE)
     if(NOT "ENABLE_CUDA" IN_LIST OCUDU_GNB_CXX_DEFINES)
       message(FATAL_ERROR "ISAC_O3_ROUTE needs a gNB of an OCUDU build with ENABLE_CUDA: the estimate is produced on the device.")
@@ -244,6 +282,13 @@ if(TARGET ocudu_pin_fixture AND OCUDU_GNB_IMPORT)
     set_tests_properties(du_low_tap_${case} PROPERTIES
       PASS_REGULAR_EXPRESSION "du_low_tap_test: ${case}: passed")
   endforeach()
+  # The scheduler of du_gnb is the corrected one: the object of the corrected copy is in the
+  # link, and the member of the scheduler's archive that it stands for is not.
+  add_test(NAME du_gnb_links_the_corrected_scheduler COMMAND ${CMAKE_COMMAND}
+    "-DMAP=${CMAKE_CURRENT_BINARY_DIR}/du_gnb.map" "-DARCHIVE=${OCUDU_SCHED_ARCHIVE}" "-DMEMBER=${OCUDU_SCHED_MEMBER}"
+    "-DOBJECTS=$<TARGET_OBJECTS:du_scheduler_attach>" -P "${CMAKE_CURRENT_SOURCE_DIR}/tools/linked_member.cmake")
+  set_tests_properties(du_gnb_links_the_corrected_scheduler PROPERTIES
+    PASS_REGULAR_EXPRESSION "linked_member: the link holds the corrected object and not the member")
   # The executable starts and names itself as the gNB of the pinned source. It starts no DU.
   add_test(NAME du_gnb_version COMMAND du_gnb --version)
   set_tests_properties(du_gnb_version PROPERTIES PASS_REGULAR_EXPRESSION "OCUDU 5G gNB version")

@@ -39,6 +39,7 @@ DU_DOUBLE_FAULT names one fault to inject, so that each check of the driver can 
     unsmoothed       the estimates are written without the smoothing step
     no-estimates     with the tap on, no estimate is captured
     no-seam          the ingress seam is never entered
+    no-correction    the binary holds the scheduler of the pin without the correction of the attach order
     other-allocation the scheduler issues the blocks 0 to 24
     hang             the run does not close at its declared number of grants
     exit             the binary exits with status 3 before it writes anything
@@ -173,7 +174,7 @@ def du(argv):
     plan_path = os.environ.get(dg.PLAN_VARIABLE)
     if "--version" in argv or not plan_path:
         print("du_gnb: split monolithic, no plan (ISAC_DU_PLAN is not set): the gNB of the pinned source, nothing of the "
-              "adapter between its parts")
+              "adapter between its parts, and its scheduler with the one correction of the DU build")
         print("OCUDU 5G gNB version double (0000000)")
         return 0
     try:
@@ -345,6 +346,10 @@ def du(argv):
     if tap["mode"] == "o3":
         seams.append({"name": "estimate_tap", "symbol": "ocudu::set_pusch_resident_estimate_tap", "installed": True,
                       "calls": tapping["captured"]})
+    # The correction of the attach order. Of two launches the test mode confirms the configuration of
+    # its UE first in one: here in the launches of the first allocation of the plan's members.
+    seams.append({"name": "scheduler_attach", "symbol": "ocudu::ue_cell_event_manager::handle_harq_ind",
+                  "installed": fault != "no-correction", "calls": int(plan["arm"].startswith("inner"))})
     report = {
         "schema": dg.RUN_SCHEMA, "run_id": plan["run_id"], "arm": plan["arm"], "plan_schema": dg.PLAN_SCHEMA,
         "numerology": numerology, "cells": 1, "carrier": {key: plan["cell"][key] for key in ("rx_ports", "symbols",

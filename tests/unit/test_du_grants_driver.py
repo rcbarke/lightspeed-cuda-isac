@@ -197,6 +197,7 @@ class DriverTests(unittest.TestCase):
                  ("crc-forced", "inner_off outcomes"), ("corrupt-bytes", "tap inner bytes"),
                  ("tap-changes", "tap inner grants"), ("unsmoothed", "parity inner_on varying"),
                  ("no-estimates", "tap inner tap"), ("no-seam", "inner_off scheduler path"),
+                 ("no-correction", "inner_off scheduler path"),
                  ("other-allocation", "inner_off admitted grants"), ("exit", "inner_off launch"),
                  ("abort", "inner_off launch"))
         for fault, wanted in cases:

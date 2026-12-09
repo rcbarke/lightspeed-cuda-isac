@@ -1,0 +1,43 @@
+The scheduler of the pinned source, corrected in one function (Sprint 5.1, selector du_grants).
+
+A UE that is created through the random access leaves fallback mode when two things have happened: the
+HARQ-ACK of the PDSCH that carried its contention resolution arrived, and its configuration was confirmed.
+ue_cell_event_manager::handle_ue_config_applied() adds the UE to the slice scheduler only when the UE is out
+of fallback at that moment. Where the configuration is confirmed first and the HARQ-ACK arrives second, the
+UE leaves fallback in handle_harq_ind(), which never tells the slice scheduler: the UE is then in no slice
+and not in fallback, neither scheduler serves it again, and nothing is logged.
+
+A UE on the air confirms its configuration after that HARQ-ACK. The test mode of the DU-high confirms it in
+the slot in which the SRB0 SDU of the RRC setup is scheduled (mac_test_mode_adapter.cpp injects the
+rrcSetupComplete there), so the order is reversed whenever the scheduler puts the ConRes CE and that SDU into
+one PDSCH. Whether it does depends on where in the TDD pattern the UE is created.
+
+The hunk adds the call that the handlers of the C-RNTI CE and of the CFRA Msg3 already make at the same
+point of their own paths. scripts/native_du.py applies it to a copy of the file in the DU build directory,
+and du_gnb links the object of that copy in front of the archive of the scheduler, whose member with the
+same definitions is then never pulled. Nothing of the pinned source or of the receiver builds is written to,
+and the patch series of the receiver is unchanged. The macro is defined by the DU build alone
+(sched_attach_hook.h): without it the hunk is the correction and nothing else.
+
+Pinned file: lib/scheduler/ue_scheduling/ue_event_manager.cpp at 27e84cb3da65205b55dbd56ace6fac93a035331e,
+SHA-256 c7096eb099fb4e9ae41e2dd66d8a2df6c6273780cb9111790b79d3b4bb991f06.
+
+--- a/lib/scheduler/ue_scheduling/ue_event_manager.cpp
++++ b/lib/scheduler/ue_scheduling/ue_event_manager.cpp
+@@ -988,6 +988,16 @@
+     if (h_dl->empty() and ue_cc.is_pcell() and
+         ue_cc.get_pcell_state().conres_st == ue_conres_state::pending_conres_ce) {
+       ue_db.handle_conres_ce_outcome(ue_cc.ue_index, true);
++      // A UE whose configuration was confirmed before this acknowledgement leaves fallback mode here, and not in
++      // handle_ue_config_applied(), which found it in fallback and left the slice scheduler alone. It is added to
++      // its slices now, as the handlers of the C-RNTI CE and of the CFRA Msg3 do: a UE that is in no slice and not
++      // in fallback is never scheduled again.
++      if (not ue_cc.is_in_fallback_mode()) {
++        slice_sched.config_applied(ue_cc.ue_index);
++#ifdef ISAC_DU_SCHEDULER_ATTACH
++        ISAC_DU_SCHEDULER_ATTACH();
++#endif
++      }
+     }
+
+     // Notify metrics handler with HARQ outcome.

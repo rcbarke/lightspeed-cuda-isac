@@ -28,9 +28,24 @@ NOTE  S5.1 fallbacks a fallback was seen. It is recorded and graded nowhere: see
 du_grants: 10 of 10 cases passed, 4 of 4 checks"""
 GRADE_JSON = {"judgment": "pass", "hardware_gate": "closed", "cases": 10, "cases_passed": 10, "checks": 4,
               "checks_passed": 4, "checks_failed": 0}
+# What the static check of the guard records of the demonstration suite, and the two groups of the
+# record of the demonstration that the gate sorts the changed files by.
+ADDED = ["native/ocudu_adapter/du/grant_core.cpp", "native/ocudu_adapter/du/pin/0001.patch"]
+WIRED = "native/ocudu_adapter/README.md"
+HELD = "native/ocudu_adapter/observer/pilot_ls.cpp"
+BASELINE = {"native": {"files": [HELD, WIRED], "wirable": {WIRED: ["0123456789abcdef"]}}}
+
+
+def static_record(owed=False, changed=()):
+    return json.dumps({"findings": [{"name": "frozen", "state": "pass"},
+                                    {"name": "demonstration suite", "state": "note" if owed else "pass", "owed": owed,
+                                     "changed": list(changed), "documents": ["Makefile"], "detail": "said by the guard"}]})
+
+
 DU_RECEIPT = {"executables": {"du_gnb": {"sha256": "0123456789abcdef" * 4}}, "split": "monolithic", "tests_run": 126,
               "compiler_warnings": 0, "ingress": {"adapter": "upper_phy_grid", "seam": "ru_uplink_symbols"},
               "application": {"version": "0.1.0"}, "o3_route": {"compiled": True}, "patch": {"series_sha256": "23" * 32},
+              "scheduler_correction": {"linked": True, "member": "ue_event_manager.cpp.o"},
               "scheduler_side": {"compiled_without_phy_headers": True,
                                  "upstream_symbols": [{"symbol": "ocudu::ul_sched_info", "file": "include/a.h"},
                                                       {"symbol": "ocudu::slot_point", "file": "include/b.h"}]}}
@@ -47,17 +62,16 @@ answer() {{ printf '%s\\n' "$1"; exit "${{2:-0}}"; }}
 case "$*" in
     "-c "*) exec {real} "$@" ;;
     "-m pip freeze --all") answer "numpy==2.2.6" ;;
-    "scripts/demo_guard.py static "*) answer "$FAKE_STATIC" "${{FAKE_STATIC_STATUS:-0}}" ;;
+    "scripts/demo_guard.py static --record "*) printf '%s' "$FAKE_STATIC_RECORD" > "$4"
+        answer "$FAKE_STATIC" "${{FAKE_STATIC_STATUS:-0}}" ;;
     "scripts/demo_guard.py built "*) answer "$FAKE_BUILT" "${{FAKE_BUILT_STATUS:-0}}" ;;
     "scripts/demo_guard.py deployed "*) answer "$FAKE_DEPLOYED" "${{FAKE_DEPLOYED_STATUS:-0}}" ;;
     "scripts/demo_guard.py lock --hold "*) answer "PASS  S4.7 lock host: no deployment, no client, no run of the study" \\
         "${{FAKE_LOCK_STATUS:-0}}" ;;
     "scripts/demo_guard.py lock --release "*) answer "demo_guard: the hold of the host was removed" ;;
-    "scripts/run_tests.py --suite demo --current --complete") answer "run_tests: current" "${{FAKE_DEMO_CURRENT:-0}}" ;;
     "scripts/run_tests.py --suite demo") answer "$FAKE_UNIT" ;;
     "scripts/run_tests.py --suite twin") answer "$FAKE_UNIT" ;;
     "tests/unit/test_du_grants.py -v") answer "$FAKE_CARD" ;;
-    "tests/unit/"*) answer "$FAKE_UNIT" ;;
     "scripts/host_state.py record --output "*) echo '{{}}' > "$4"
         answer "host state 0a259620854b4d04 of spark-ecf8, recorded 2026-12-09T05:00:00Z" ;;
     "scripts/host_state.py check "*) answer "host_state: not a quiet host: desktop_session: a desktop session runs" 1 ;;
@@ -93,8 +107,11 @@ class GateTests(unittest.TestCase):
         python.chmod(0o755)
         (self.root / "configs/integration").mkdir(parents=True)
         (self.root / "configs/integration/du_grants.json").write_text("{}")
+        (self.root / "experiments/demo").mkdir(parents=True)
+        (self.root / "experiments/demo/baseline.json").write_text(json.dumps(BASELINE))
         self.driver_output()
-        self.environment = dict(os.environ, FAKE_STATIC=GUARD["static"], FAKE_BUILT=GUARD["built"],
+        self.environment = dict(os.environ, FAKE_STATIC=GUARD["static"], FAKE_STATIC_RECORD=static_record(),
+                                FAKE_BUILT=GUARD["built"],
                                 FAKE_DEPLOYED=GUARD["deployed"], FAKE_UNIT=UNIT, FAKE_CARD=CARD, FAKE_CTEST=CTEST,
                                 FAKE_DU_RECEIPT=json.dumps(DU_RECEIPT))
 
@@ -134,8 +151,8 @@ class GateTests(unittest.TestCase):
         self.assertIn("Latency was recorded and not graded", summary)
         for text in ("PASS  S4.7 static native: added: native/ocudu_adapter/du/grant_core.cpp",
                      "PASS  S5.1 demonstration suite: not owed",
-                     "PASS  twin suite: make test (120 ran, 0 skipped)",
-                     "PASS  S5.1 unit gate, run directly: python tests/unit/test_du_grants.py (22 ran, 0 skipped)",
+                     "PASS  twin suite, which holds the unit gate of S5.1, the rehearsal of its driver and the unit gates "
+                     "of S5.6: make test (120 ran, 0 skipped)",
                      "PASS  S5.6 host state: host state 0a259620854b4d04 of spark-ecf8",
                      "NOTE  S5.6 quiet-host check, recorded and not graded: not a quiet host: desktop_session",
                      "PASS  S5.6 the ledger holds 0 line(s) of tuning-ledger/v1",
@@ -144,7 +161,9 @@ class GateTests(unittest.TestCase):
                      "PASS  S5.1 O3 adapter: rebuilt against the patched receiver and verified: make adapter-build-o3",
                      "PASS  S5.1 DU build: build/ocudu-du-o3 built against the patched receiver and verified: du_gnb "
                      "0123456789ab, the split monolithic with the ingress upper_phy_grid at ru_uplink_symbols, version 0.1.0, "
-                     "2 upstream symbols of the scheduler side in 2 files, compiled without a header of a PHY",
+                     "2 upstream symbols of the scheduler side in 2 files, compiled without a header of a PHY, the "
+                     "scheduler with the correction of the attach order linked in place of the member "
+                     "ue_event_manager.cpp.o, 126 adapter tests",
                      "PASS  S4.7 built adapter",
                      "PASS  S5.1 tap inner bytes",
                      "NOTE  S5.1 fallbacks a fallback was seen",
@@ -156,32 +175,66 @@ class GateTests(unittest.TestCase):
                      "PASS  S4.7 deployed loop", "PASS  S5.1 sources at the locked revisions after the runs"):
             self.assertIn(text, summary)
         order = [self.place(calls, start) for start in (
-            "scripts/demo_guard.py static", "scripts/run_tests.py --suite demo --current", "scripts/run_tests.py --suite twin",
-            "tests/unit/test_du_grants.py", "scripts/host_state.py record", "scripts/demo_guard.py lock --hold run",
+            "scripts/demo_guard.py static", "scripts/run_tests.py --suite twin",
+            "scripts/host_state.py record", "scripts/demo_guard.py lock --hold run",
             "scripts/native_adapter.py build --run-dir", "scripts/native_adapter.py build --o3", "scripts/native_du.py build",
             "scripts/demo_guard.py built", "tests/integration/du_grants.py --config configs/integration/du_grants.json",
             "scripts/demo_guard.py lock --release", "scripts/demo_guard.py deployed", "scripts/check_pins.py")]
         self.assertEqual(order, sorted(order))
         self.assertNotIn("scripts/run_tests.py --suite demo", calls)  # not owed: the suite is not run again
+        # The twin suite holds the unit gates of the cards: none of them is run a second time.
+        self.assertFalse([call for call in calls if call.startswith("tests/unit/")])
+        self.assertEqual(sum(call.startswith("scripts/run_tests.py") for call in calls), 1)
         self.assertFalse(any(call.startswith("python double: unexpected") for call in calls))
         self.assertTrue((self.root / "run/host_state.json").is_file())
         self.assertTrue((self.root / "run/du_grants/grade.json").is_file())
 
-    def test_an_owed_demonstration_suite_is_run_or_fails_the_gate(self):
-        done, summary, calls = self.run_gate(FAKE_DEMO_CURRENT="1")
+    def test_the_demonstration_suite_runs_for_a_file_a_deployment_runs_and_not_for_a_file_of_the_study(self):
+        # Files that the study added under native/, and a README of a native tree that gained lines: no
+        # deployment runs them, the rebuild and the guard's check of the tools hold them, and the gate
+        # runs no test of the demonstration.
+        done, summary, calls = self.run_gate(FAKE_STATIC_RECORD=static_record(True, ADDED + [WIRED]))
         self.assertEqual(done.returncode, 0, done.stdout[-2000:])
-        self.assertIn("scripts/run_tests.py --suite demo", calls)
-        self.assertIn("PASS  S5.1 demonstration suite, owed and run here: make test-demo (120 ran, 0 skipped)", summary)
+        self.assertNotIn("scripts/run_tests.py --suite demo", calls)
+        self.assertIn("NOTE  S5.1 demonstration suite: not run by this gate: 3 file(s) changed since its last pass on "
+                      "this host, each one added by the study under native/ or a build list or README that gained lines "
+                      f"({ADDED[0]}, {ADDED[1]}, {WIRED})", summary)
+        self.assertIn("runs at the end of the stage: make test-demo", summary)
+        self.assertIn("PASS  S5.1 control adapter: rebuilt", summary)
+        self.assertIn("PASS  S4.7 built adapter", summary)
+        self.assertIn("Sprint 5.1: BUILD ACCEPTED on this DGX Spark", summary)
+        # One file among them that a deployment runs, here a native source of the baseline or a shared
+        # tool: the suite is owed before the patch is accepted, and the gate runs it.
+        for changed in (ADDED + [HELD], ["scripts/run_demo.py"], ADDED + ["tests/test_accept_s4_5.py"]):
+            shutil.rmtree(self.root / "run")
+            (self.root / "calls.log").unlink()
+            done, summary, calls = self.run_gate(FAKE_STATIC_RECORD=static_record(True, changed))
+            self.assertEqual(done.returncode, 0, done.stdout[-2000:])
+            self.assertIn("scripts/run_tests.py --suite demo", calls)
+            self.assertIn(f"The demonstration suite is owed: {changed[-1]} has other bytes than at its last pass", summary)
+            self.assertIn("PASS  S5.1 demonstration suite, owed and run here: make test-demo (120 ran, 0 skipped)", summary)
         shutil.rmtree(self.root / "run")
-        done, summary, _ = self.run_gate("--no-demo-suite", FAKE_DEMO_CURRENT="1")
+        done, summary, _ = self.run_gate("--no-demo-suite", FAKE_STATIC_RECORD=static_record(True, [HELD]))
         self.assertEqual(done.returncode, 1)
-        self.assertIn("FAIL  S5.1 demonstration suite: owed on the bytes of this tree. Run it: make test-demo", summary)
+        self.assertIn(f"FAIL  S5.1 demonstration suite: owed: {HELD} has other bytes than at its last pass on this host, "
+                      "and a deployment runs them or the suite tests them. Run it: make test-demo", summary)
         self.assertIn("Sprint 5.1: NOT ACCEPTED on this host", summary)
+        # A host without a pass of the suite owes it, whatever changed.
+        shutil.rmtree(self.root / "run")
+        done, summary, _ = self.run_gate("--no-demo-suite", FAKE_STATIC_RECORD=static_record(True))
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("FAIL  S5.1 demonstration suite: owed: this host holds no pass of it. Run it: make test-demo", summary)
+        # A record of the static check that cannot be read closes no gate.
+        shutil.rmtree(self.root / "run")
+        done, summary, _ = self.run_gate(FAKE_STATIC_RECORD="{}")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("FAIL  S5.1 demonstration suite: the record of the static check names no state of the "
+                      "demonstration suite", summary)
 
     def test_a_quick_check_runs_the_du_alone_and_accepts_nothing(self):
         # The demonstration suite is owed here, as it is after every change of a native file: a quick check
         # does not run it and does not ask whether it is owed.
-        done, summary, calls = self.run_gate("--quick", FAKE_DEMO_CURRENT="1")
+        done, summary, calls = self.run_gate("--quick", FAKE_STATIC_RECORD=static_record(True, [HELD]))
         self.assertEqual(done.returncode, 0, done.stdout[-3000:] + done.stderr[-2000:])
         self.assertNotIn("FAIL  ", summary)
         self.assertIn("Sprint 5.1 quick check of the DU on ", summary.splitlines()[0])
@@ -191,7 +244,7 @@ class GateTests(unittest.TestCase):
         self.assertIn("Run: make accept-s5.1", summary)
         self.assertNotIn("BUILD ACCEPTED", summary)
         for text in ("PASS  S4.7 static native: added: native/ocudu_adapter/du/grant_core.cpp",
-                     "SKIP  S5.1 demonstration suite, twin suite, the driver rehearsal and the unit gates of S5.6",
+                     "SKIP  S5.1 demonstration suite and twin suite: not run by a quick check",
                      "PASS  S5.1 unit gate, run directly: python tests/unit/test_du_grants.py (22 ran, 0 skipped)",
                      "PASS  S5.1 host: free, and held by run while it builds and launches",
                      "SKIP  S5.1 control adapter, O3 adapter and the guard's check of the builds",
@@ -277,6 +330,14 @@ class GateTests(unittest.TestCase):
         done, summary, _ = self.run_gate(FAKE_DU_RECEIPT=json.dumps(without))
         self.assertEqual(done.returncode, 1)
         self.assertIn("FAIL  S5.1 DU build: the receipt is unusable", summary)
+        # A DU whose scheduler is that of the pinned source serves its test UE or does not: it is no DU of this gate.
+        for correction in (None, {"linked": False, "member": "ue_event_manager.cpp.o"}):
+            shutil.rmtree(self.root / "run")
+            done, summary, calls = self.run_gate(FAKE_DU_RECEIPT=json.dumps(dict(DU_RECEIPT, scheduler_correction=correction)))
+            self.assertEqual(done.returncode, 1)
+            self.assertIn("FAIL  S5.1 DU build: the receipt is unusable", summary)
+            self.assertIn("the DU does not hold the scheduler with the correction of the attach order",
+                          (self.root / "run/du-verify.log").read_text())
 
     def test_a_failed_check_a_joined_key_and_a_changed_decode_fail(self):
         self.driver_output(grade=GRADE.replace("PASS  S5.1 tap inner bytes", "FAIL  S5.1 tap inner bytes"),
@@ -304,10 +365,11 @@ class GateTests(unittest.TestCase):
         self.assertIn("FAIL  S5.1 integration driver produced no graded checks", summary)
 
     def test_a_skipped_unit_case_cannot_close_the_gate_and_evidence_is_never_overwritten(self):
-        done, summary, _ = self.run_gate(FAKE_CARD="Ran 22 tests in 9.500s\n\nOK (skipped=1)")
+        done, summary, _ = self.run_gate(FAKE_UNIT="Ran 120 tests in 60.000s\n\nOK (skipped=1)")
         self.assertEqual(done.returncode, 1)
-        self.assertIn("FAIL  S5.1 unit gate, run directly: python tests/unit/test_du_grants.py (22 ran, 1 skipped: the "
-                      "native unit cases need cmake, ctest, a C++17 compiler and the hydrated source of the receiver", summary)
+        self.assertIn("FAIL  twin suite, which holds the unit gate of S5.1, the rehearsal of its driver and the unit gates "
+                      "of S5.6: make test (120 ran, 1 skipped: the native unit cases need cmake, ctest, a C++17 compiler "
+                      "and the hydrated source of the receiver", summary)
         again, _, _ = self.run_gate()
         self.assertEqual(again.returncode, 2)
         self.assertIn("already exists. Evidence is never overwritten.", again.stderr)

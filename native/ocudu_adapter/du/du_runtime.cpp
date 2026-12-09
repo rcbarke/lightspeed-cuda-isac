@@ -4,17 +4,27 @@
 
 #include "du_runtime.h"
 #include "du_plan.h"
+#include <atomic>
 #include <chrono>
 #include <csignal>
 #include <cstdlib>
 #include <memory>
 #include <unistd.h>
 
+extern "C" {
+// Defined by the one source of the pinned scheduler that du_gnb compiles with its correction
+// (sched_attach_hook.h), and by nothing in any other executable: the reference is weak.
+extern const unsigned isac_du_scheduler_correction __attribute__((weak));
+void isac_du_scheduler_attach() noexcept;
+}
+
 namespace isac_du {
 
 namespace {
 
 std::unique_ptr<session> current;
+// The count of the seam scheduler_attach, while a session runs.
+std::atomic<std::atomic<std::uint64_t>*> attached{nullptr};
 
 } // namespace
 
@@ -42,6 +52,13 @@ bool start_runtime()
   if (current->tapped()) {
     current->seam(SEAM_TAP, "ocudu::set_pusch_resident_estimate_tap");
   }
+  // The correction of the scheduler. It is installed where the corrected object is linked into
+  // this executable, and it is counted each time it adds a UE to its slices.
+  attached.store(&current->seam(SEAM_ATTACH, "ocudu::ue_cell_event_manager::handle_harq_ind"),
+                 std::memory_order_release);
+  if (&isac_du_scheduler_correction != nullptr && isac_du_scheduler_correction == 1) {
+    current->installed(SEAM_ATTACH);
+  }
   // The run closes at its declared number of grants: the application is asked to stop as an
   // operator would ask it, and stops its DU in its own order.
   current->on_stop([]() { ::kill(::getpid(), SIGINT); });
@@ -60,7 +77,17 @@ void finish_runtime()
   }
   finish_receiver();
   current->write(now_ns());
+  attached.store(nullptr, std::memory_order_release);
   current.reset();
 }
 
 } // namespace isac_du
+
+// Called by the corrected source of the scheduler, on the thread that runs the slot of a cell.
+extern "C" void isac_du_scheduler_attach() noexcept
+{
+  std::atomic<std::uint64_t>* count = isac_du::attached.load(std::memory_order_acquire);
+  if (count != nullptr) {
+    count->fetch_add(1, std::memory_order_relaxed);
+  }
+}

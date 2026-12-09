@@ -72,6 +72,15 @@ FIXED_CASES = ("build", "grant_set", "stimulus")
 CLOSING_CASES = ("tap", "parity", "fallbacks")
 TOOL_TIMEOUT_S = 1800
 STOP_GRACE_S = 30
+# A launch is given the time its declared grants need at a fifth of the rate the DU issues them
+# at, after an allowance for its start, and never more than launch_timeout_s of the configuration.
+# The cell issues about 500 grants a second at a time scaling of 1, and the DU starts in about
+# 4 s on the Spark: a launch whose test UE is not served is stopped after half a minute and not
+# after the two minutes that every launch may take.
+LAUNCH_START_S = 20
+LAUNCH_GRANTS_PER_S = 100
+# The seam that says whether the scheduler of the binary holds the correction of the attach order.
+ATTACH_SEAM = "scheduler_attach"
 # Of every launch: the lines of each log and the offered grants that are kept beside the grade. Of a
 # launch that did not end as declared: the lines of the DU's output that are printed as notes.
 LOG_START_LINES = 40
@@ -217,6 +226,12 @@ def read_grid(path, values):
         raise GrantError(f"{Path(path).name} holds {len(data)} bytes, the grant's grid needs {8 * values}")
     parts = struct.unpack(f"<{2 * values}f", data)
     return [complex(parts[index], parts[index + 1]) for index in range(0, 2 * values, 2)]
+
+
+def launch_seconds(config, spec):
+    """How long one launch may run before it is stopped: see LAUNCH_START_S."""
+    needed = LAUNCH_START_S + spec["stop_after_grants"] * max(float(config["time_scaling"]), 1.0) / LAUNCH_GRANTS_PER_S
+    return min(float(config["launch_timeout_s"]), needed)
 
 
 def launch(binary, configuration, plan_path, directory, timeout_s):
@@ -490,7 +505,7 @@ def run_arm(grader, config, profile, facts, members, stores, stimuli, out, spec)
     (arm.directory / "gnb.yml").write_text(dg.arm_configuration(profile, spec["allocation"], arm.directory / "gnb.log",
                                                                 config["time_scaling"]), encoding="ascii")
     arm.status, arm.stopped = launch(facts["path"], arm.directory / "gnb.yml", arm.directory / "plan.json", arm.directory,
-                                     config["launch_timeout_s"])
+                                     launch_seconds(config, spec))
     log_text = (arm.directory / "du.log").read_text(errors="replace")
     try:
         arm.said = dg.check_startup(profile, log_text)
@@ -520,14 +535,28 @@ def run_arm(grader, config, profile, facts, members, stores, stimuli, out, spec)
     scheduler = report["scheduler"]
     # A grid of another size than the plan names is not written, and the adapter counts it.
     refused = seams.get("ingress_grid_refused", {}).get("calls", 0)
-    grader.check(name, "scheduler path", entered and scheduler["results"] > 0 and scheduler["offered"] > 0
+    # The scheduler of the pinned source never serves a UE whose configuration is confirmed before
+    # its contention resolution is acknowledged, and the test mode confirms it in that order in
+    # some launches and not in others. The DU is built with the correction, and says so.
+    attach = seams.get(ATTACH_SEAM, {})
+    corrected = attach.get("installed") is True
+    grader.check(name, "scheduler path", entered and corrected and scheduler["results"] > 0 and scheduler["offered"] > 0
                  and report["ingress"]["adapter"] == profile["ingress"]["adapter"] and refused == 0,
                  "; ".join(f"{seam} at {seams[seam]['symbol']}: {seams[seam]['calls']} calls" for seam in wanted
                            if seam in seams)
                  + f"; the scheduler of the DU notified {scheduler['results']} uplink results, {scheduler['empty_results']} "
                  f"without a PUSCH, and {scheduler['offered']} grants came from them: this is the DU path"
+                 + (f"; its scheduler holds the correction of the attach order, which acted {attach.get('calls', 0)} time(s)"
+                    if corrected else
+                    "; the scheduler of this binary does not hold the correction of the attach order "
+                    "(native/ocudu_adapter/du/pin/): its test UE is served or never served, by the slot in which it is "
+                    "created. Rebuild the DU: python scripts/native_du.py build")
                  + (f"; {refused} slots had a grid of another size than the plan names, and nothing was written into them"
                     if refused else ""))
+    if corrected and attach.get("calls", 0):
+        grader.note(name, f"the test mode confirmed the configuration of the test UE before its contention resolution was "
+                          f"acknowledged, the order in which the scheduler of the pinned source serves a UE no more: the "
+                          f"correction added the UE to its slices at that acknowledgement, {attach['calls']} time(s)")
 
     # ---- The account: every offered grant once, under one key.
     arm.account = dg.recount(arm.run, arm.plan, [len(member.grant.tb) for member in members])

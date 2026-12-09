@@ -26,6 +26,10 @@ without a CUDA device:
   * the one connection of the upper PHY's results: the receiver's side connects nothing itself and
     stands in the connection the pinned source makes, and where the pinned source is present, that
     is run against the class of the pinned source that refuses a second connection;
+  * the correction of the scheduler that du_gnb is built with: the hunk is one call in one
+    function, the build compiles it into one object of the DU and the runtime reports it; where
+    the pinned source is present, the lines of it that the correction rests on are read, the
+    hunk is applied to it and the corrected source is compiled as the DU compiles it;
   * the tree: the files are ASCII, the build lists run every unit case, and both sides share
     their strings.
 """
@@ -63,6 +67,33 @@ STAND_CASES = ("no_session", "session", "tap_without_route")
 # The class of the pinned source that takes the results of an upper PHY, and what it says to a second connection.
 PIN_WRAPPER = "lib/phy/upper/upper_phy_rx_results_notifier_wrapper"
 PIN_REFUSAL = "Results notifier already configured."
+# The lines of the pinned source that the correction of the scheduler rests on, by file: why a UE
+# of the pinned scheduler is served no more when its configuration is confirmed before its
+# contention resolution is acknowledged, and why the test mode of the DU-high confirms it so.
+ATTACH_LINES = {
+    # A UE is in fallback until both have happened, in either order.
+    "lib/scheduler/ue_context/ue_fsm_states.h": (
+        "return cfg_st != ue_config_state::config_applied or conres_st != ue_conres_state::conres_completed;",),
+    # The confirmation of the configuration adds the UE to its slices only where it is out of fallback then ...
+    "lib/scheduler/ue_scheduling/ue_event_manager.cpp": (
+        "ue_db.ue_config_applied(ue_idx); // Notify slice scheduler only when the UE fully exits fallback (conres also "
+        "done). if (not ue_db[ue_idx].get_pcell().is_in_fallback_mode()) { slice_sched.config_applied(ue_idx); }",
+        # ... and the acknowledgement of the contention resolution, which takes it out of fallback otherwise, adds it to none.
+        "ue_cc.get_pcell_state().conres_st == ue_conres_state::pending_conres_ce) { "
+        "ue_db.handle_conres_ce_outcome(ue_cc.ue_index, true); } // Notify metrics handler with HARQ outcome."),
+    # A UE in fallback is added to no slice, so the first of the two calls did nothing.
+    "lib/scheduler/slicing/inter_slice_scheduler.cpp": (
+        "if (ue_cc->is_in_fallback_mode()) { // Do not include yet the UE in the slice scheduler. return nullptr; }",),
+    # The test mode injects the rrcSetupComplete in the slot in which the SDU of the RRC setup is scheduled ...
+    "lib/du/du_high/test_mode/mac_test_mode_adapter.cpp": (
+        "// Push an UL PDU that will serve as rrcSetupComplete and get the UE out of fallback mode. auto rx_pdu = "
+        "create_test_pdu_with_rrc_setup_complete(cell_index, dl_res.slot, crnti, to_harq_id(0)); "
+        "pdu_handler.handle_rx_data_indication(std::move(rx_pdu.value()));",),
+    # ... and the first uplink RRC message of a UE is the confirmation of its configuration.
+    "lib/f1ap/du/ue_context/f1c_du_bearer_impl.cpp": (
+        "if (ue_ctxt.rrc_state == f1ap_ue_context::ue_rrc_state::config_pending) { ue_ctxt.rrc_state = "
+        "f1ap_ue_context::ue_rrc_state::config_applied; du_configurator.on_ue_config_applied(ue_ctxt.ue_index); }",),
+}
 # The lines of the pinned source that scheduled_blocks() and mac_reading() of the reader mirror, by file.
 PIN_LINES = {
     # The two pairs of limits become two intervals, and both are half-open: an interval of two equal ends is empty.
@@ -833,6 +864,164 @@ class TwoPartsTests(unittest.TestCase):
             self.assertIn("ocudu/phy/upper/upper_phy_rx_results_notifier.h", control.stderr)
 
 
+class AttachOrderTests(unittest.TestCase):
+    """du_gnb holds the scheduler of the pinned source with one correction, compiled into it by its build."""
+
+    def test_the_correction_is_one_call_in_one_function_and_the_build_links_it_in_front_of_the_archive(self):
+        patch = native_du.SCHED_PATCH.read_text(encoding="ascii")
+        hunk = patch[patch.index("--- a/"):]
+        self.assertEqual((hunk.count("\n@@ "), hunk.count("\n--- a/")), (1, 0))
+        self.assertIn(f"--- a/{native_du.SCHED_SOURCE}\n+++ b/{native_du.SCHED_SOURCE}\n", hunk)
+        added = [line[1:].strip() for line in hunk.splitlines() if line.startswith("+") and not line.startswith("+++")]
+        removed = [line for line in hunk.splitlines() if line.startswith("-") and not line.startswith("---")]
+        self.assertFalse(removed)   # the correction adds, and changes no line of the pinned source
+        code = [line for line in added if line and not line.startswith("//")]
+        self.assertEqual(code, ["if (not ue_cc.is_in_fallback_mode()) {", native_du.SCHED_CALL,
+                                "#ifdef ISAC_DU_SCHEDULER_ATTACH", "ISAC_DU_SCHEDULER_ATTACH();", "#endif", "}"])
+        self.assertIn(native_du.SCHED_SOURCE_SHA256, patch.replace("\n", " "))
+        # The hook: one header, read by the one corrected translation unit, defines the marker once.
+        hook = native_du.SCHED_HOOK.read_text(encoding="ascii")
+        self.assertNotRegex(hook, r"#include")
+        self.assertIn("const unsigned isac_du_scheduler_correction = 1;", hook)
+        self.assertIn("#define ISAC_DU_SCHEDULER_ATTACH() isac_du_scheduler_attach()", hook)
+        for path in list(DU.glob("*.cpp")) + list(DU.glob("*.h")) + list(INGRESS.glob("*.cpp")) + list(DU.glob("tests/*.cpp")):
+            self.assertNotIn('#include "sched_attach_hook.h"', path.read_text(), path.name)
+        # The runtime: the reference to the marker is weak, the seam is registered before the DU is
+        # built, and the hook counts without a lock and without a session.
+        runtime = (DU / "du_runtime.cpp").read_text()
+        self.assertIn("extern const unsigned isac_du_scheduler_correction __attribute__((weak));", runtime)
+        self.assertIn('current->seam(SEAM_ATTACH, "ocudu::ue_cell_event_manager::handle_harq_ind")', runtime)
+        self.assertIn("current->installed(SEAM_ATTACH);", runtime)
+        self.assertRegex((DU / "du_runtime.h").read_text(), r'SEAM_ATTACH\s+= "scheduler_attach"')
+        self.assertIn('ATTACH_SEAM = "scheduler_attach"', (ROOT / "tests/integration/du_grants.py").read_text())
+        # The build: the corrected copy is one object, compiled with the recipe of its own target and
+        # the hook, and linked into du_gnb alone. A test of the build reads the link map.
+        cmake = (DU / "CMakeLists.txt").read_text()
+        self.assertIn('add_library(du_scheduler_attach OBJECT "${OCUDU_SCHED_SOURCE}")', cmake)
+        self.assertIn('"SHELL:-include \\"${CMAKE_CURRENT_SOURCE_DIR}/sched_attach_hook.h\\""', cmake)
+        self.assertIn('target_include_directories(du_scheduler_attach PRIVATE "${OCUDU_SCHED_ORIGIN_DIR}" '
+                      "${OCUDU_SCHED_INCLUDES})", cmake)
+        self.assertEqual(cmake.count("$<TARGET_OBJECTS:du_scheduler_attach>"), 2)   # du_gnb, and the test of its map
+        self.assertRegex(cmake, r"add_executable\(du_gnb [^)]*\$<TARGET_OBJECTS:du_scheduler_attach>\)")
+        self.assertIn('"-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/du_gnb.map"', cmake)
+        self.assertIn(f"add_test(NAME {native_du.SCHED_TEST} COMMAND", cmake)
+        self.assertIn(native_du.SCHED_TEST, native_du.CTEST_REQUIRED)
+        self.assertIn("tools/linked_member.cmake", cmake)
+        self.assertEqual((native_du.SCHED_ARCHIVE, native_du.SCHED_MEMBER, native_du.SCHED_TARGET),
+                         ("libocudu_sched.a", "ue_event_manager.cpp.o", "ue_sched"))
+        # Neither the patch series of the receiver nor a frozen file holds it: it is a file of the DU.
+        self.assertEqual(native_du.SCHED_PATCH.parent, DU / "pin")
+        self.assertFalse([path.name for path in (ROOT / "patches/ocudu").iterdir() if "sched" in path.name])
+
+    def test_the_check_of_the_link_map_passes_on_the_corrected_object_alone(self):
+        if shutil.which("cmake") is None:
+            self.skipTest("the check of the link map is a CMake script")
+        script = DU / "tools/linked_member.cmake"
+        archive, member = "/receiver/lib/scheduler/" + native_du.SCHED_ARCHIVE, native_du.SCHED_MEMBER
+        ours = "/du/CMakeFiles/du_scheduler_attach.dir/__/pin-scheduler/ue_event_manager.cpp.o"
+        other = f"{archive}(ue_fallback_scheduler.cpp.o)\n                              gnb.cpp.o (symbol)\n"
+        cases = (("corrected", other + f" .text 0x0 0x10 CMakeFiles/du_scheduler_attach.dir/__/pin-scheduler/{member}\n", 0,
+                  f"linked_member: the link holds the corrected object and not the member {member} of "
+                  f"{native_du.SCHED_ARCHIVE}"),
+                 ("both", other + f"{archive}({member})\n .text 0x0 0x10 CMakeFiles/du_scheduler_attach.dir/__/"
+                  f"pin-scheduler/{member}\n", 1, f"the linker pulled {member} out of {native_du.SCHED_ARCHIVE}"),
+                 ("pinned", other + f"{archive}({member})\n", 1, f"the linker pulled {member} out of"),
+                 ("neither", other, 1, "the map does not name the corrected object"),
+                 ("no scheduler", " .text 0x0 0x10 something.o\n", 1, "the check read nothing"))
+        with tempfile.TemporaryDirectory() as temp:
+            for name, text, status, said in cases:
+                with self.subTest(map=name):
+                    path = Path(temp) / f"{name.replace(' ', '_')}.map"
+                    path.write_text(text)
+                    done = subprocess.run(["cmake", f"-DMAP={path}", f"-DARCHIVE={archive}", f"-DMEMBER={member}",
+                                           f"-DOBJECTS={ours}", "-P", str(script)], capture_output=True, text=True,
+                                          check=False)
+                    self.assertEqual(done.returncode != 0, bool(status), done.stdout + done.stderr)
+                    self.assertIn(said, re.sub(r"\s+", " ", done.stdout + done.stderr))
+            done = subprocess.run(["cmake", f"-DMAP={temp}/absent.map", f"-DARCHIVE={archive}", f"-DMEMBER={member}",
+                                   f"-DOBJECTS={ours}", "-P", str(script)], capture_output=True, text=True, check=False)
+            self.assertNotEqual(done.returncode, 0)
+            self.assertIn("the linker wrote no map", done.stderr)
+
+    def test_where_the_pinned_source_is_present_the_correction_applies_to_it_and_compiles_as_the_du_compiles_it(self):
+        try:
+            source = native_du.native_adapter.locked_source()
+        except (OSError, ValueError, KeyError):
+            self.skipTest("ext/lock.json names no OCUDU source")
+        compiler = shutil.which("c++")
+        if not (source / native_du.SCHED_SOURCE).is_file() or not (source / "external/fmt/include").is_dir() \
+                or not compiler or shutil.which("nm") is None:
+            self.skipTest("the pinned OCUDU source is not hydrated on this host, or it has no C++ compiler or no nm")
+        # What the correction rests on, read from the pinned source itself.
+        for name, lines in ATTACH_LINES.items():
+            text = re.sub(r"\s+", " ", (source / name).read_text(errors="replace"))
+            for line in lines:
+                self.assertIn(line, text, name)
+        pinned = (source / native_du.SCHED_SOURCE).read_text(encoding="utf-8")
+        self.assertEqual(native_du.native_adapter.digest(source / native_du.SCHED_SOURCE), native_du.SCHED_SOURCE_SHA256)
+        # Three places of the pinned source add a UE to its slices when it leaves fallback. The
+        # acknowledgement of the contention resolution is the fourth way out, and the correction is its call.
+        self.assertEqual(pinned.count("slice_sched.config_applied("), 3)
+        corrected = native_du.apply_hunks(pinned, native_du.SCHED_PATCH.read_text(encoding="ascii"), native_du.SCHED_SOURCE)
+        self.assertEqual(corrected.count("slice_sched.config_applied("), 4)
+        self.assertEqual(len(corrected.splitlines()) - len(pinned.splitlines()), 10)
+        at = corrected.index("ue_db.handle_conres_ce_outcome(ue_cc.ue_index, true);")
+        self.assertLess(at, corrected.index(native_du.SCHED_CALL, at))
+        self.assertLess(corrected.index(native_du.SCHED_CALL, at), corrected.index("// Notify metrics handler with HARQ", at))
+        with tempfile.TemporaryDirectory() as temp:
+            temp = Path(temp)
+            (temp / "copy").mkdir()
+            copy = temp / "copy" / native_du.SCHED_SOURCE.name
+            copy.write_text(corrected, encoding="utf-8")
+            flags = [compiler, "-std=gnu++17", "-O0", "-Wall", "-Wshadow", "-fno-rtti", "-I", str(DU), "-I", str(INGRESS),
+                     "-I", str(ADAPTER / "replay"), "-I", str(source / "include"), "-I", str(source / "external/fmt/include"),
+                     "-I", str(source / "external"), "-I", str(source)]
+
+            def compile_to(name, path, *more):
+                done = subprocess.run(flags + list(more) + ["-c", str(path), "-o", str(temp / name)], capture_output=True,
+                                      text=True, check=False)
+                self.assertEqual(done.returncode, 0, done.stderr[-3000:])
+                self.assertNotRegex(done.stderr, r"(native/ocudu_adapter/du|sched_attach_hook)[^\n]*warning:", done.stderr[-3000:])
+                return subprocess.run(["nm", "-g", str(temp / name)], capture_output=True, text=True, check=True).stdout
+
+            # The copy lies outside the source: the headers it names beside itself are found in the
+            # directory it was copied from, as the build finds them. The hook is read by -include.
+            origin = ["-I", str((source / native_du.SCHED_SOURCE).parent)]
+            with_hook = compile_to("corrected.o", copy, *origin, "-include", str(native_du.SCHED_HOOK))
+            self.assertRegex(with_hook, r"\b[DRBG] isac_du_scheduler_correction\b")
+            self.assertRegex(with_hook, r"\bU isac_du_scheduler_attach\b")
+            self.assertRegex(with_hook, r"\bT _ZN5ocudu21ue_cell_event_manager\w*handle_ue_config_applied")
+            # Without the hook the corrected source is the correction and nothing of the adapter.
+            plain = compile_to("plain.o", copy, *origin)
+            self.assertNotIn("isac_du", plain)
+            # The runtime defines the hook and refers to the marker weakly, so an executable without
+            # the corrected object links, and reports the seam as not installed.
+            runtime = compile_to("runtime.o", DU / "du_runtime.cpp", "-DFMT_HEADER_ONLY")
+            self.assertRegex(runtime, r"\bT isac_du_scheduler_attach\b")
+            self.assertRegex(runtime, r"\bw isac_du_scheduler_correction\b")
+            (temp / "stand.cpp").write_text(
+                '#include <cstdio>\nextern "C" { extern const unsigned isac_du_scheduler_correction __attribute__((weak));\n'
+                "void isac_du_scheduler_attach() noexcept; }\n"
+                "int main() { isac_du_scheduler_attach();  // no session: the hook counts nothing and returns\n"
+                '  std::printf("correction %u\\n", &isac_du_scheduler_correction != nullptr ? isac_du_scheduler_correction : 0U);\n'
+                "  return 0; }\n")
+            (temp / "marker.cpp").write_text("// stands for the corrected source: it reads the hook, and nothing else does\n")
+            compile_to("stand.o", temp / "stand.cpp")
+            compile_to("marker.o", temp / "marker.cpp", "-include", str(native_du.SCHED_HOOK))
+            others = [str(temp / name) for name in ("stand.o", "runtime.o")]
+            for name, path in (("session.o", DU / "du_session.cpp"), ("grant.o", DU / "grant_core.cpp"),
+                               ("ingress.o", INGRESS / "ingress_core.cpp"), ("replay.o", ADAPTER / "replay/replay_core.cpp")):
+                compile_to(name, path)
+                others.append(str(temp / name))
+            for objects, wanted in ((others, "correction 0"), (others + [str(temp / "marker.o")], "correction 1")):
+                done = subprocess.run([compiler] + objects + ["-Wl,--defsym=_ZN7isac_du15finish_receiverEv=0", "-lpthread",
+                                                               "-o", str(temp / "stand")], capture_output=True, text=True,
+                                      check=False)
+                self.assertEqual(done.returncode, 0, done.stderr[-3000:])
+                said = subprocess.run([str(temp / "stand")], capture_output=True, text=True, timeout=60, check=False)
+                self.assertEqual((said.returncode, said.stdout.strip()), (0, wanted))
+
+
 class TreeTests(unittest.TestCase):
     def test_files_are_ascii_and_do_not_name_the_project(self):
         files = [path for tree in (DU, INGRESS) for path in sorted(tree.rglob("*")) if path.is_file()]
@@ -894,7 +1083,8 @@ class TreeTests(unittest.TestCase):
                        "scripts/native_adapter.py build --o3", "scripts/native_du.py build", "scripts/native_du.py verify",
                        "tests/unit/test_du_grants.py", "tests/unit/test_du_grants_driver.py", "tests/unit/test_host_state.py",
                        "tests/unit/test_tuning_ledger.py", "tests/integration/du_grants.py", "scripts/host_state.py record",
-                       "scripts/tuning_ledger.py check", "configs/integration/du_grants.json", "--suite demo --current"):
+                       "scripts/tuning_ledger.py check", "configs/integration/du_grants.json", "--suite twin",
+                       '"$run_dir/static.json" experiments/demo/baseline.json'):
             self.assertIn(needed, gate, needed)
         # The guard runs static first, built after the builds and deployed last, behind the release of the host.
         places = [gate.index(text) for text in ("guard static static.txt", "scripts/native_du.py build", "guard built built.txt",

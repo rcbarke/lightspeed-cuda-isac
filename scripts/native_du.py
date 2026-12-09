@@ -9,6 +9,16 @@ second import file beside the one scripts/native_adapter.py writes. It then conf
 tree with both imports into a build directory of its own, builds, runs the adapter's own tests and
 leaves a receipt, isac-du.json.
 
+du_gnb holds the scheduler of the pinned source with one correction. The pinned scheduler takes a UE
+out of fallback mode without adding it to a slice when the configuration of the UE is confirmed
+before the HARQ-ACK of its contention resolution arrives, and the test mode of the DU-high confirms
+it in that order whenever the ConRes CE and the SDU of the RRC setup share a PDSCH: the test UE of a
+launch is then served or never served, by the slot in which it was created. This script applies the
+hunk of native/ocudu_adapter/du/pin/ to a copy of the one source in the DU build directory, reads
+the compile recipe of the source's own target, and the adapter build links the object of the copy
+into du_gnb in front of the scheduler's archive. The pinned source and the receiver builds are read
+and never written, and the patch series of the receiver is not touched.
+
 By default the DU is linked against the build of the patched receiver (build/ocudu-spark-o3) with
 the route to the receiver's own channel estimate, into build/ocudu-du-o3. With --control it is
 linked against the accepted Sprint 1.1 build without that route, into build/ocudu-du. Neither the
@@ -67,12 +77,27 @@ ENTRIES = {
 # The library of the dynamic split defines the O-DU application unit of the target gnb. Its archive
 # stays on the link line; the DU defines that function itself, so the member is never pulled.
 UNIT_FUNCTION = "ocudu::create_flexible_o_du_application_unit"
+# The one source of the pinned scheduler that the DU compiles with a correction, the target of the
+# receiver build that compiles it, the archive of the link line that holds its object, and the
+# hunk. The hash is that of the file at the pin: the hunk was written against that text, and a
+# source with another text is refused, because the function must then be read again.
+SCHED_TARGET = "ue_sched"
+SCHED_TARGET_DIR = Path("lib/scheduler/ue_scheduling")
+SCHED_SOURCE = SCHED_TARGET_DIR / "ue_event_manager.cpp"
+SCHED_SOURCE_SHA256 = "c7096eb099fb4e9ae41e2dd66d8a2df6c6273780cb9111790b79d3b4bb991f06"
+SCHED_ARCHIVE = "libocudu_sched.a"
+SCHED_MEMBER = "ue_event_manager.cpp.o"
+SCHED_PATCH = ADAPTER / "du/pin/0001-sched-add-ue-to-slices-at-conres-ack.patch"
+SCHED_HOOK = ADAPTER / "du/sched_attach_hook.h"
+SCHED_COPY = Path("pin-scheduler") / SCHED_SOURCE.name
+SCHED_CALL = "slice_sched.config_applied(ue_cc.ue_index);"
+SCHED_TEST = "du_gnb_links_the_corrected_scheduler"
 STARTUP = re.compile(r"^du_gnb: split (\S+), no plan \(ISAC_DU_PLAN is not set\)", re.M)
 VERSION = re.compile(r"OCUDU 5G gNB version (\S+)")
 CTEST_REQUIRED = ("du_scheduler_side_without_phy_headers", "du_scheduler_side_dependencies", "du_scheduler_symbols_list",
                   "du_low_tap_connects_once", "du_low_tap_forwards_everything", "du_low_tap_second_connection_is_fatal",
                   "du_gnb_version",
-                  "du_gnb_without_plan", "du_gnb_refuses_a_missing_plan")
+                  "du_gnb_without_plan", "du_gnb_refuses_a_missing_plan", SCHED_TEST)
 GENERATOR = native_adapter.GENERATOR
 
 
@@ -184,13 +209,144 @@ def gnb_import(ocudu_build, source, nm="nm"):
     binary = target_dir / GNB_TARGET
     facts = {"target": GNB_TARGET, "source": str(gnb_source), "source_sha256": native_adapter.digest(gnb_source),
              "cuda": "ENABLE_CUDA" in flags["definitions"], "definitions": flags["definitions"],
-             "options": flags["options"], "archives": len(link["archives"]), "link_items": link["items"],
+             "options": flags["options"], "archives": len(link["archives"]), "archive_paths": link["archives"],
+             "link_items": link["items"],
              "flags_make_sha256": native_adapter.digest(recipe / "flags.make"),
              "link_txt_sha256": native_adapter.digest(recipe / "link.txt"),
              "pinned_gnb_sha256": native_adapter.digest(binary) if binary.is_file() else None,
              "entries": {name: {"function": entry["function"], "symbol": entry["symbol"], "header": entry["header"],
                                 "header_sha256": native_adapter.digest(source / entry["header"]),
                                 "archive": located[name]} for name, entry in ENTRIES.items()}}
+    return text, facts
+
+
+def apply_hunks(original, patch_text, expected_path):
+    """Apply the hunks of a unified diff of one file to the text of that file, exactly.
+
+    A hunk applies where its header says and nowhere else: every context line and every removed line
+    must be the line of the original at that place. Text before the first file header is a comment.
+    """
+    lines = patch_text.splitlines()
+    start = next((index for index, line in enumerate(lines) if line.startswith("--- ")), None)
+    if start is None or start + 1 >= len(lines) or not lines[start + 1].startswith("+++ "):
+        raise AdapterError("the correction of the scheduler is no unified diff: it has no file header")
+    named = {lines[start][4:].split("\t")[0].strip(), lines[start + 1][4:].split("\t")[0].strip()}
+    if named != {"a/" + str(expected_path), "b/" + str(expected_path)}:
+        raise AdapterError(f"the correction of the scheduler names {sorted(named)}, expected {expected_path}")
+    source = original.split("\n")
+    result, position, index, hunks = [], 0, start + 2, 0
+    while index < len(lines):
+        header = re.match(r"@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", lines[index])
+        if not header:
+            raise AdapterError(f"the correction of the scheduler holds a line outside a hunk: {lines[index][:60]!r}")
+        first, old_count = int(header[1]), int(header[2] or 1)
+        new_start, new_count = int(header[3]), int(header[4] or 1)
+        index += 1
+        if first - 1 < position:
+            raise AdapterError("the hunks of the correction of the scheduler overlap or are out of order")
+        result += source[position:first - 1]
+        position = first - 1
+        if len(result) + 1 != new_start:
+            raise AdapterError(f"hunk {hunks + 1} of the correction of the scheduler names line {new_start} of the "
+                               f"result, and the result has {len(result) + 1} there")
+        seen_old = seen_new = 0
+        while index < len(lines) and not lines[index].startswith("@@ "):
+            line = lines[index]
+            kind, body = line[:1], line[1:]
+            if kind in (" ", "-") or line == "":
+                if position >= len(source) or source[position] != body:
+                    found = source[position] if position < len(source) else "the end of the file"
+                    raise AdapterError(f"hunk {hunks + 1} of the correction of the scheduler does not apply at line "
+                                       f"{position + 1}: it expects {body[:70]!r} and the source holds {found[:70]!r}")
+                if kind != "-":
+                    result.append(body)
+                    seen_new += 1
+                position += 1
+                seen_old += 1
+            elif kind == "+":
+                result.append(body)
+                seen_new += 1
+            else:
+                raise AdapterError(f"the correction of the scheduler holds the line {line[:60]!r}, which is no line of a hunk")
+            index += 1
+        if (seen_old, seen_new) != (old_count, new_count):
+            raise AdapterError(f"hunk {hunks + 1} of the correction of the scheduler holds {seen_old} old and {seen_new} "
+                               f"new lines, and its header names {old_count} and {new_count}")
+        hunks += 1
+    if not hunks:
+        raise AdapterError("the correction of the scheduler holds no hunk")
+    return "\n".join(result + source[position:])
+
+
+def archive_members(archive, nm="nm"):
+    """The names of the members of one static archive, as nm lists them."""
+    try:
+        said = subprocess.run([nm, "-g", "--defined-only", str(archive)], capture_output=True, text=True,
+                              errors="replace", check=False)
+    except OSError as error:
+        raise AdapterError(f"cannot run {nm}: {error}") from None
+    return set(re.findall(r"^(\S+\.o):$", said.stdout, re.M))
+
+
+def scheduler_import(ocudu_build, source, build_dir, archives, nm="nm"):
+    """Write the corrected copy of the one scheduler source and return (import text, facts).
+
+    The copy is compiled with the recipe of the target that compiles the original in the receiver
+    build, so its object defines what the member of the scheduler's archive defines, and du_gnb
+    links it as an object in front of that archive.
+    """
+    ocudu_build, source, build_dir = Path(ocudu_build).resolve(), Path(source).resolve(), Path(build_dir).resolve()
+    recipe = ocudu_build / SCHED_TARGET_DIR / "CMakeFiles" / f"{SCHED_TARGET}.dir" / "flags.make"
+    if not recipe.is_file():
+        raise AdapterError(f"the receiver build has no {recipe}: it does not hold the target {SCHED_TARGET}, which "
+                           f"compiles {SCHED_SOURCE} at the pin, and the DU cannot compile that source as the receiver did")
+    flags = native_adapter.parse_flags(recipe.read_text())
+    pinned = source / SCHED_SOURCE
+    if not pinned.is_file():
+        raise AdapterError(f"the source of the receiver has no {SCHED_SOURCE}")
+    found = native_adapter.digest(pinned)
+    if found != SCHED_SOURCE_SHA256:
+        raise AdapterError(f"{pinned} has the SHA-256 {found[:16]}, and the correction of the scheduler was written "
+                           f"against {SCHED_SOURCE_SHA256[:16]}, the file at the pin. Read handle_harq_ind and "
+                           "handle_ue_config_applied of the new source: where the first adds the UE to its slices "
+                           "after the outcome of the contention resolution, the correction is no longer needed and "
+                           f"{SCHED_PATCH.relative_to(ROOT)} is removed; otherwise the hunk moves with the source")
+    for path in (SCHED_PATCH, SCHED_HOOK):
+        if not path.is_file():
+            raise AdapterError(f"the adapter tree has no {path.relative_to(ROOT)}")
+    original = pinned.read_text(encoding="utf-8")
+    corrected = apply_hunks(original, SCHED_PATCH.read_text(encoding="ascii"), SCHED_SOURCE)
+    if corrected.count(SCHED_CALL) != original.count(SCHED_CALL) + 1:
+        raise AdapterError(f"the correction of the scheduler does not add the one call {SCHED_CALL}")
+    holders = [path for path in archives if Path(path).name == SCHED_ARCHIVE]
+    if len(holders) != 1:
+        raise AdapterError(f"the link line of the target gnb names {len(holders)} archives {SCHED_ARCHIVE}, expected one: "
+                           "the scheduler of the pinned source is linked another way, and the DU must be looked at again")
+    if SCHED_MEMBER not in archive_members(holders[0], nm):
+        raise AdapterError(f"{holders[0]} has no member {SCHED_MEMBER}: the object of {SCHED_SOURCE} lies elsewhere, "
+                           "and linking a corrected one would define its symbols twice")
+    copy = build_dir / SCHED_COPY
+    copy.parent.mkdir(parents=True, exist_ok=True)
+    data = corrected.encode("utf-8")
+    if not copy.is_file() or copy.read_bytes() != data:  # an unchanged copy keeps its time: nothing is recompiled
+        copy.write_bytes(data)
+    text = ("# The scheduler source that the DU compiles with its correction, and the recipe of its target.\n"
+            f"# Target: {SCHED_TARGET}\n"
+            + native_adapter.cmake_list("OCUDU_SCHED_SOURCE", [copy])
+            + native_adapter.cmake_list("OCUDU_SCHED_ORIGIN_DIR", [pinned.parent])
+            + native_adapter.cmake_list("OCUDU_SCHED_ARCHIVE", [holders[0]])
+            + native_adapter.cmake_list("OCUDU_SCHED_MEMBER", [SCHED_MEMBER])
+            + native_adapter.cmake_list("OCUDU_SCHED_CXX_FLAGS", flags["options"])
+            + native_adapter.cmake_list("OCUDU_SCHED_CXX_DEFINES", flags["definitions"])
+            + native_adapter.cmake_list("OCUDU_SCHED_INCLUDES", flags["includes"])
+            + native_adapter.cmake_list("OCUDU_SCHED_SYSTEM_INCLUDES", flags["system_includes"]))
+    facts = {"patch": str(SCHED_PATCH.relative_to(ROOT)), "patch_sha256": native_adapter.digest(SCHED_PATCH),
+             "hook": str(SCHED_HOOK.relative_to(ROOT)), "function": "ocudu::ue_cell_event_manager::handle_harq_ind",
+             "source": str(pinned), "source_sha256": found, "corrected": str(copy),
+             "corrected_sha256": native_adapter.digest(copy), "target": SCHED_TARGET,
+             "flags_make": str(recipe), "flags_make_sha256": native_adapter.digest(recipe),
+             "options": flags["options"], "definitions": flags["definitions"],
+             "archive": str(holders[0]), "member": SCHED_MEMBER}
     return text, facts
 
 
@@ -257,9 +413,11 @@ def build(args):
 
     pin_text, pin_facts = native_adapter.pin_import(ocudu_build, source)
     gnb_text, gnb_facts = gnb_import(ocudu_build, source, args.nm)
+    # The one corrected source of the scheduler joins the import of the gNB: du_gnb is the only target that links it.
+    sched_text, sched_facts = scheduler_import(ocudu_build, source, build_dir, gnb_facts.pop("archive_paths"), args.nm)
     pin_file, gnb_file = build_dir / "ocudu-pin.cmake", build_dir / "ocudu-gnb.cmake"
     pin_file.write_text(pin_text)
-    gnb_file.write_text(gnb_text)
+    gnb_file.write_text(gnb_text + sched_text)
     for path in (pin_file, gnb_file):
         shutil.copyfile(path, run_dir / path.name)
     receipt_path = build_dir / RECEIPT
@@ -317,6 +475,7 @@ def build(args):
                            "compiled_without_phy_headers": {"du_scheduler_side_without_phy_headers",
                                                             "du_scheduler_side_dependencies"} <= passed,
                            "upstream_symbols": symbols},
+        "scheduler_correction": dict(sched_facts, linked=SCHED_TEST in passed),
         "tests_run": int(tests[3]), "tests_passed": sorted(passed), "compiler_warnings": warnings,
         "o3_route": {"compiled": not control}, "patch": patch,
     }
@@ -354,6 +513,15 @@ def verified_receipt(build_dir):
     for item in receipt["scheduler_side"]["upstream_symbols"]:
         if not (source / item["file"]).is_file() or native_adapter.digest(source / item["file"]) != item["sha256"]:
             raise AdapterError(f"{item['file']} of the receiver source changed after the DU was built")
+    correction = receipt.get("scheduler_correction")
+    if not correction or not correction.get("linked"):
+        raise AdapterError("this DU was built without the correction of the scheduler: its test UE is served or not, "
+                           "by the slot in which it is created. Rebuild: python scripts/native_du.py build")
+    for name in ("source", "corrected", "flags_make"):
+        path = Path(correction[name])
+        if not path.is_file() or native_adapter.digest(path) != correction[name + "_sha256"]:
+            raise AdapterError(f"{path} changed after the DU was built with the corrected scheduler. Rebuild: "
+                               "python scripts/native_du.py build")
     if receipt.get("patch"):
         _, current = native_adapter.patched_receiver(ocudu_build)
         if not native_adapter.receiver_patch.same_series(receipt["patch"], current):
