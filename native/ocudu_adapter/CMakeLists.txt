@@ -61,3 +61,9 @@ add_subdirectory(transport)
 # The capture core of the stage O3: C++17 on the CPU with no OCUDU and no CUDA include. Every
 # adapter build has it and runs its cases. Only the build with ISAC_O3_ROUTE drives it.
 add_subdirectory(estimate)
+# Sprint 5.1 and the first adapter of Sprint 5.4: the grant binding on the DU of the pin and the
+# ingress of stored grids, C++17 on the CPU with no OCUDU include. Every adapter build has the
+# cores and runs their cases. The DU itself, du_gnb, exists only in the build that
+# scripts/native_du.py configures with the gNB import. No tool above links any of it.
+add_subdirectory(ingress)
+add_subdirectory(du)

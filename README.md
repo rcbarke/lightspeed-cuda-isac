@@ -637,6 +637,17 @@ No median moved beyond its proposed tripwire, 30 us for the PUSCH service and 50
 - **After the gate.** The record was committed as `aeb4586`, together with the fix of the runner. Since that fix changed `scripts/run_tests.py`, `static` names the file as touched and the demonstration suite as owed on the Spark until its next full pass. Both are notes.
 
 
+### Sprint 5.1, built
+
+**Built on 2026-12-09, not yet accepted.** Sprint 5.1 is the first sprint of stage T1 of the digital twin study, implementation index DT-02. It runs the DU of the pinned source in place of the staged harness: the scheduler of the DU issues the grants, its processors decode, and the observer exports, with no UE and no core attached. The same patch holds the upper-PHY grid ingress and the monolithic launch profile of Sprint 5.4, and the first pass of Sprint 5.6, the host-state record and the tuning ledger. The gate is `make accept-s5.1` on the Spark, and it is a build acceptance: latency is recorded and not graded. [Contract](docs/interfaces/DU_GRANTS.md), [host state and tuning ledger](docs/interfaces/HOST_TUNING.md), [launch profiles](experiments/splits/README.md)
+
+- **The binary.** `du_gnb` is `apps/gnb/gnb.cpp` of the pin, compiled as it is, with a project O-DU unit. The pin's application takes a project radio unit through its factory, and the scheduler's result and the receiver's result are reached by interposition at link time. No source of the pin is edited, the patch series is unchanged, and the accepted builds are not written to.
+- **The binding.** Every grant of the scheduler gets an identity: epoch, absolute slot, cell, UE, allocation, HARQ process and the generation of the grid it was dispatched with. The result of its decode is keyed to that identity below the MAC, where the CRC is the true one. An old result never attaches to a newer allocation, and a grant without a result has a counted terminal state.
+- **The declared set.** The transmit grid of a grant must exist before its slot, so the launch profile declares the grants the scheduler may issue: two allocations over the six uplink slots of a frame, 12 members. The accepted tools of Sprints 2.1 and 2.3 prepare their stimulus offline: three classes that decode, which are the three parity classes of Sprint 5.2, and a CRC failure fixture. A grant outside the set ends as `no_stimulus`.
+- **Two parts.** The side that reads the scheduler's result includes no header of a PHY, and the build compiles it with those headers removed from its include path. It is the part that moves with the L2 to the over-the-air host, and the receipt lists every upstream symbol it uses.
+- **What a development host showed.** The host-free cores pass 22 unit cases. The records the native core writes are counted again in Python without a violation. The OCUDU-facing sources compile against the headers of the pin. The driver passes on doubles of the native tools and fails on each of 14 seeded faults at the check that exists for it.
+- **What only the Spark can show.** That `du_gnb` links against the patched receiver, that the gNB configuration of the profile starts, and that the scheduler issues the declared grants. If it issues others, the account of the run lists them, and the profile follows.
+
 ### Verified configuration
 
 | Item | Value on the accepted host |
@@ -1079,6 +1090,20 @@ make accept-s4.7                         # the gate, on the Spark, at a committe
 
 A ticket of the study runs `make test` and `make demo-guard`; `make test-demo` is run at the end of a stage, and before that when `make demo-guard` says that the suite is owed. `make test-demo PYTHON=isac/bin/python` before a gate leaves the receipt that lets the gate skip the 25 minutes of the suite on the same bytes. The tree holds `experiments/demo/baseline.json` since 2026-12-09, so the gate of Sprint 4.7, run again, checks the tree against it and writes none. [Contract](docs/interfaces/DEMO_GUARD.md)
 
+### The scheduled DU (Sprint 5.1)
+
+```bash
+make test                                      # the twin suite, with the unit gates of this sprint
+python tests/unit/test_du_grants.py            # the unit gate: CMake and a C++17 compiler, no OCUDU build
+python tests/unit/test_du_grants_driver.py     # the driver on doubles of the native tools
+make du-build                                  # the Spark: du_gnb into build/ocudu-du-o3
+python scripts/host_state.py record --output results/runs/RUN/host_state.json
+python scripts/tuning_ledger.py list           # what the build acceptances saw of performance
+make accept-s5.1                               # the gate, on the Spark, at a committed tree with no deployment live
+```
+
+The gate needs the build of the patched receiver of Sprint 5.2 and the record of the demonstration of Sprint 4.7. It runs the guard `static` first, runs the demonstration suite where it is owed, rebuilds the two adapters, whose receipts bind the new files, builds the DU, runs the guard `built`, launches the DU on four arms and ends with the guard `deployed`. The first build of the DU compiles the gNB application of the pin and links it. A later run compiles only what changed.
+
 ### Build, start and stop the demonstration
 
 ```bash
@@ -1126,6 +1151,7 @@ The three scripts add no function: each wraps targets of the Makefile, in the or
 | [data](data/README.md) and [results](results/README.md) | Episode provenance and run evidence |
 | [scripts](scripts/), [tests](tests/) and [CI](.github/workflows/portable.yml) | Environment, pin and acceptance gates, portable regressions and the hosted CPU checks |
 | [experiments/demo/baseline.json](docs/interfaces/DEMO_GUARD.md) with [scripts/demo_guard.py](scripts/demo_guard.py) and [tests/suites.json](tests/suites.json) | The record of the accepted demonstration and its guard (S4.7): what a tree, its builds and a deployment are compared with, and the list that splits the unit suite into the twin suite and the demonstration suite. The record was written by `make accept-s4.7` on the Spark on 2026-12-09 |
+| [experiments/splits](experiments/splits/README.md) with [scripts/native_du.py](scripts/native_du.py), [scripts/host_state.py](scripts/host_state.py) and [scripts/tuning_ledger.py](scripts/tuning_ledger.py) | The launch profiles of the pinned DU and the build of `du_gnb` (S5.1, with the monolithic profile of S5.4), the host-state record and the tuning ledger (S5.6, first pass). [DU contract](docs/interfaces/DU_GRANTS.md), [host contract](docs/interfaces/HOST_TUNING.md) |
 | [gui](gui/index.html) | The live page of a deployment (S4.5): one static file that a page server of `src/ocudu_cuda_isac/page` serves and fills. [Page contract](docs/interfaces/LIVE_GUI.md) |
 | [summarize_demo_results.py](summarize_demo_results.py) | A reader for the evidence of gate runs and deployments on a host: standard library, read-only, one small file to send. It imports nothing of the checkout |
 | [summarize_all_results.py](summarize_all_results.py) | A reader for everything a host holds: the run of record of every sprint, every demonstration and the episode sets, without a run as an argument. Standard library, read-only, one small file to send. It loads `summarize_demo_results.py` from its own directory for the time of a window by owner |

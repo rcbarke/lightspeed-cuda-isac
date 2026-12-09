@@ -1,0 +1,109 @@
+{
+  "schema": "split-profile/v1",
+  "profile_id": "gnb_monolithic",
+  "cell": "demo_20mhz",
+  "split": "monolithic",
+  "binary": {
+    "name": "du_gnb",
+    "application": "gnb",
+    "build": "build/ocudu-du-o3"
+  },
+  "ingress": {
+    "adapter": "upper_phy_grid",
+    "seam": "ru_uplink_symbols",
+    "store": "o1-grid/v1"
+  },
+  "build_options": {
+    "ENABLE_CUDA": true,
+    "ISAC_O3_ROUTE": true,
+    "receiver_patch": true
+  },
+  "timing_label": "wall_clock_du_pacing",
+  "carrier": {
+    "scs_khz": 30,
+    "grid_size_rb": 51,
+    "bandwidth_mhz": 20,
+    "rx_ports": 4,
+    "uplink_slots": [
+      7,
+      8,
+      9,
+      17,
+      18,
+      19
+    ],
+    "slots_per_frame": 20
+  },
+  "grant_set": {
+    "base_grant": "experiments/splits/grants/du_base_51prb_4rx.json",
+    "slots": [
+      7,
+      8,
+      9,
+      17,
+      18,
+      19
+    ],
+    "allocations": [
+      {
+        "name": "inner",
+        "prb_start": 10,
+        "prb_count": 24
+      },
+      {
+        "name": "wide",
+        "prb_start": 10,
+        "prb_count": 32
+      }
+    ],
+    "mcs": [
+      {
+        "table": "qam64",
+        "index": 10
+      }
+    ],
+    "rv": [
+      0
+    ]
+  },
+  "configuration": {
+    "cu_cp": {
+      "amf": {
+        "no_core": true
+      }
+    },
+    "cell_cfg": {
+      "dl_arfcn": 632628,
+      "band": 78,
+      "channel_bandwidth_MHz": 20,
+      "common_scs": 30,
+      "plmn": "00101",
+      "tac": 7,
+      "pci": 1,
+      "nof_antennas_dl": 1,
+      "nof_antennas_ul": 4,
+      "pusch": {
+        "dmrs_additional_position": 1,
+        "max_rank": 1
+      }
+    },
+    "test_mode": {
+      "test_ue": {
+        "rnti": 4660,
+        "nof_ues": 1,
+        "pusch_active": true,
+        "pdsch_active": false,
+        "cqi": 15,
+        "ri": 1
+      }
+    },
+    "expert_phy": {
+      "pusch_acceleration_mode": "enabled",
+      "ul_cuda_visible_grid_mode": "auto"
+    },
+    "log": {
+      "all_level": "warning"
+    }
+  },
+  "note": "CU and DU in one process, with the dummy radio unit of the pin for timing and the upper-PHY grid ingress in front of it. The TDD pattern is the default of the pin for a TDD band: six downlink slots, one special slot and three uplink slots in ten, so the uplink slots of a frame are 7, 8, 9, 17, 18 and 19. Both allocations lie inside the band, clear of the PUCCH resources the pin places at its two edges: the scheduler is held to exactly the blocks of one allocation in each launch."
+}

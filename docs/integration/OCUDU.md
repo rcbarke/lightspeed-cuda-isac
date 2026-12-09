@@ -58,6 +58,13 @@ Sprint 5.2 builds that route. The patch `patches/ocudu/0001-pusch-resident-estim
 
 Radio units are `lib/ru/dummy`, `lib/ru/sdr` and `lib/ru/ofh`. Radios are `lib/radio/zmq`, `lib/radio/realtime_loopback`, `lib/radio/uhd` and `lib/radio/sidekiq`. `apps/examples/ofh/ru_emulator` is the Open Fronthaul RU emulator, with a socket transceiver and an optional DPDK transceiver. The split-6 unit under `apps/units/flexible_o_du/split_6` ends in `split6_plugin.h`, and the open tree supplies `split6_plugin_dummy.cpp`, whose FAPI gateways do nothing. The accepted S1.1 build sets `ENABLE_UHD=OFF`, `ENABLE_ZEROMQ=OFF` and `ENABLE_PLUGINS=OFF`, and `ENABLE_DPDK` is off by default. S5.4 adds build profiles for the splits it runs. `configs/testmode.yml` enables a test UE with PUSCH and PDSCH active. It creates load and carries no channel. This project deploys the monolithic, split-8 and split-7.2x targets. Split 6 is listed because it is in the tree, and it is not deployed.
 
+**Resolved for Sprint 5.1 (2026-12-09).** Four facts of the pinned tree decide how the scheduled DU is run without a UE, and the first three answer the questions the card of S5.1 asked. [Contract](../interfaces/DU_GRANTS.md)
+
+- **Owner of the uplink grid.** The upper PHY: `uplink_processor_impl` owns the grid of its slot and lends it to the radio unit through `ru_uplink_plane_handler::handle_new_uplink_slot`. The radio unit returns it symbol by symbol through `ru_uplink_plane_rx_symbol_notifier::on_new_uplink_symbol`.
+- **Thread of the hand-over.** The thread of the radio unit runs `upper_phy_rx_symbol_handler_impl::handle_rx_symbol` inline and defers the decode of a PUSCH to the PUSCH executor.
+- **What the test mode fixes.** The RNTI. The MCS and the allocation stay with the scheduler, within `cell_cfg.pusch`: `min_ue_mcs`, `max_ue_mcs`, `start_rb`, `end_rb` (a half-open range), `min_rb_size` and `max_rb_size`. The test mode reports every CRC to the MAC as passed, so the true CRC is read below the MAC, at `upper_phy_rx_results_notifier`.
+- **Seams without an edit.** `apps/gnb/gnb.cpp` creates its O-DU through `create_flexible_o_du_application_unit`, and `flexible_o_du_factory::create_radio_unit` is virtual, so a project unit with a project radio unit needs no change of the source. `flexible_o_du_impl` exposes neither its DU-high nor its DU-low; `make_du_high` and `make_o_du_low` are reached by interposition at link time.
+
 ## Channels and reference signals in the pinned tree
 
 | Channel or signal | Location under `lib/phy/upper/` | Acceleration named in the pin's notes | Sensing use |

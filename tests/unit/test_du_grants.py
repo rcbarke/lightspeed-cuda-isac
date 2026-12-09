@@ -1,0 +1,562 @@
+"""Sprint 5.1 unit gate (selector du_grants): python tests/unit/test_du_grants.py
+
+Live allocations of the DU, bound to received grids. This gate checks, without an OCUDU build and
+without a CUDA device:
+
+  * the host-free cores of native/ocudu_adapter/du/ and native/ocudu_adapter/ingress/, built on
+    their own: the final slot of frame 1023 and frame 0 at numerology 1 are one absolute slot
+    apart, two UE grants of one slot resolve to their own payloads, and an out-of-order result, a
+    canceled allocation, a reused generation and a restart never attach an old result to a newer
+    allocation and dispatch no stale read;
+  * the declared grant set: two allocations, blocks 0 to 50 and blocks 10 to 33, over the uplink
+    slots 7, 8 and 9 bind six transmit grids, and a grant of blocks 0 to 24 ends as no_stimulus,
+    is listed once and is counted in no window;
+  * that the native core and the Python reference agree: the records the core writes are counted
+    again in Python without a violation, and the plan the Python side writes holds the fields the
+    native reader requires;
+  * the launch profile of experiments/splits/: it names its binary, its split, its ingress adapter
+    and its build options; a build without a required option is rejected with the option's name;
+    a profile whose split differs from the one the binary names at startup fails;
+  * the two parts of the binding: where the pinned source is present, the scheduler's side compiles
+    with the headers of the PHY removed from its include path, and a file that includes one does not;
+  * the tree: the files are ASCII, the build lists run every unit case, and both sides share
+    their strings.
+"""
+
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts"))
+from ocudu_cuda_isac.episodes import du_grants as dg  # noqa: E402
+from ocudu_cuda_isac.episodes import grant as grants  # noqa: E402
+from ocudu_cuda_isac.episodes import grid_apply as replay  # noqa: E402
+from ocudu_cuda_isac.replay import load_json  # noqa: E402
+import native_du  # noqa: E402
+
+ADAPTER = ROOT / "native/ocudu_adapter"
+DU, INGRESS = ADAPTER / "du", ADAPTER / "ingress"
+PROFILE = ROOT / "experiments/splits/gnb_monolithic.json"
+GRANT_CASES = ("sfn_wrap", "wrap_keys", "two_ues", "out_of_order", "canceled", "reused_generation", "restart",
+               "declared_set", "reasons", "late_and_missing", "stimulus_order", "accounting", "refusals", "threads")
+SESSION_CASES = ("refusals", "run", "stopped_early")
+INGRESS_CASES = ("store", "rows", "two_grants", "feed", "two_sectors")
+SCHEDULER_SIDE = ("sched_binding.h", "sched_binding.cpp", "du_high_wrap.cpp")
+RECEIVER_SIDE = ("phy_handoff.cpp",)
+
+
+def profile():
+    return json.loads(PROFILE.read_text())
+
+
+def card_profile():
+    """The set of the card's vector: blocks 0 to 50 and blocks 10 to 33 over the uplink slots 7, 8 and 9."""
+    made = profile()
+    made["grant_set"]["slots"] = [7, 8, 9]
+    made["grant_set"]["allocations"] = [{"name": "full", "prb_start": 0, "prb_count": 51},
+                                        {"name": "mid", "prb_start": 10, "prb_count": 24}]
+    return made
+
+
+def base_record():
+    return load_json(ROOT / profile()["grant_set"]["base_grant"])
+
+
+def transmit_grid(grant):
+    """A transmit grid a store entry accepts: the reference symbols on the pilots, one symbol per data element."""
+    width = grant.grid_subcarriers
+    x = [0j] * (grants.SYMBOLS_PER_SLOT * width)
+    for (symbol, subcarrier), value in zip(grant.pilot_index, grant.pilot_reference[0]):
+        x[symbol * width + subcarrier] = complex(grants.bf16(value.real), grants.bf16(value.imag))
+    bits = grant.tb_bits()
+    for number, (symbol, subcarrier) in enumerate(grant.data_index):
+        value = complex(1 - 2 * bits[2 * number % len(bits)], 1 - 2 * bits[(2 * number + 1) % len(bits)]) / 2 ** 0.5
+        x[symbol * width + subcarrier] = complex(grants.bf16(value.real), grants.bf16(value.imag))
+    return x
+
+
+def descriptor(member, **changes):
+    fields = member.fields()
+    found = {key: fields[key] for key in fields if key not in ("member_id", "grant_id", "record_sha256", "tb")}
+    found.update(contiguous=True, new_data=True, uci=False, transform_precoding=False, frequency_hopping=False,
+                 tbs_bytes=len(member.grant.tb))
+    found.update(changes)
+    return found
+
+
+class ReferenceTests(unittest.TestCase):
+    def test_the_final_slot_of_frame_1023_and_frame_0_are_one_absolute_slot_apart(self):
+        clock = dg.SlotClock(1)
+        last = clock.advance(1023, 19)
+        self.assertEqual((last, clock.advance(0, 0), clock.wraps), (20479, 20480, 1))
+        # A slot behind the newest one is located and moves nothing.
+        self.assertEqual((clock.locate(1023, 18), clock.advance(1023, 18), clock.newest), (20478, 20478, 20480))
+        self.assertEqual(clock.advance(0, 7), 20487)
+        other = dg.SlotClock(0)
+        self.assertEqual((other.advance(1023, 9), other.advance(0, 0)), (10239, 10240))
+
+    def test_the_card_set_has_six_members_and_a_grant_of_blocks_0_to_24_is_the_grant_of_none(self):
+        members = dg.expand(card_profile(), base_record())
+        self.assertEqual([member.member_id for member in members],
+                         ["full-s07", "mid-s07", "full-s08", "mid-s08", "full-s09", "mid-s09"])
+        self.assertEqual({(member.grant.prb_start, member.grant.prb_count, len(member.grant.tb)) for member in members},
+                         {(0, 51, 1217), (10, 24, 576)})
+        self.assertEqual(len({member.record_sha256 for member in members}), 6)
+        self.assertEqual(len({member.tb_sha256 for member in members}), 6)
+        fields = [(member.fields(), len(member.grant.tb)) for member in members]
+        for member in members:
+            self.assertEqual(dg.admit(fields, descriptor(member)), (member.index, None))
+        self.assertEqual(dg.admit(fields, descriptor(members[0], prb_start=0, prb_count=25, tbs_bytes=600)), (None, "prb"))
+        self.assertEqual(dg.admit([], descriptor(members[0])), (None, "empty_set"))
+
+    def test_six_transmit_grids_are_bound_by_hash_and_a_plan_names_each(self):
+        made = card_profile()
+        members = dg.expand(made, base_record())
+        with tempfile.TemporaryDirectory() as temp:
+            stores = []
+            for member in members:
+                grants.export(member.grant, Path(temp) / member.member_id,
+                              {"x": {"values": transmit_grid(member.grant), "provenance": {"reference": "unit"}}})
+                stores.append(grants.open_store(Path(temp) / member.member_id))
+            hashes = {store.manifest["files"]["x.npy"]["sha256"] for store in stores}
+            self.assertEqual(len(hashes), 6)
+            kinds = ["flat", "crc_failure"]
+            plan = dg.stimulus_plan("unit-stimulus", Path(temp) / "stimulus", stores, kinds, 30)
+            replay.check_plan(plan)
+            self.assertEqual(len(plan["opportunities"]), 12)
+            self.assertEqual({item["x"]["sha256"] for item in plan["grants"]}, hashes)
+            self.assertEqual((plan["gain"]["value"], plan["gain"]["source"]), (1.0, "override"))
+            self.assertEqual(dg.stimulus_index(kinds, "crc_failure", 2, 6), 8)
+            self.assertEqual(plan["opportunities"][8]["grant_id"], members[2].grant.grant_id)
+            self.assertEqual(plan["opportunities"][8]["realization_id"], "crc_failure")
+            stimuli = [{"stimulus_id": kind, "kind": kind, "expect": dg.STIMULI[kind]["expect"],
+                        "grids": [{"path": f"/store/{kind}/{member.index:04d}.c64", "sha256": "ab" * 32}
+                                  for member in members]} for kind in kinds]
+            limits = {"max_grants": 64, "stop_after_grants": 32, "window_slots": 64, "completion_slots": 16,
+                      "keep_blocks": 4}
+            tap = {"mode": "none", "copy_stream": "producer", "timeout_us": 2000, "keep": 0}
+            written = dg.du_plan("unit", "arm", "/out", made, members, [Path(store.directory) / "tb.bin"
+                                                                         for store in stores],
+                                 stimuli, ["flat", "flat", "crc_failure"], limits, tap)
+            self.assertEqual((written["schema"], len(written["members"]), written["cell"]["subcarriers"]),
+                             ("du-plan/v1", 6, 612))
+            self.assertEqual(written["members"][1]["dmrs_symbol_mask"], (1 << 2) | (1 << 11))
+            self.assertEqual(written["members"][1]["tb"]["sha256"], members[1].tb_sha256)
+            with self.assertRaisesRegex(dg.DuGrantsError, "every member has one grid of every entry"):
+                dg.du_plan("unit", "arm", "/out", made, members, [None] * 6, [dict(stimuli[0], grids=[])], ["flat"],
+                           limits, tap)
+            with self.assertRaisesRegex(dg.DuGrantsError, "the order names stimulus entries"):
+                dg.du_plan("unit", "arm", "/out", made, members, [None] * 6, stimuli, ["noisy"], limits, tap)
+
+    def test_the_reasons_are_tested_in_one_order_and_the_longest_agreement_gives_the_reason(self):
+        members = dg.expand(card_profile(), base_record())
+        fields = [(member.fields(), len(member.grant.tb)) for member in members]
+        first = members[1]  # blocks 10 to 33 in slot 7
+        cases = (("uci", {"uci": True}), ("transform_precoding", {"transform_precoding": True}),
+                 ("frequency_hopping", {"frequency_hopping": True}), ("not_contiguous", {"contiguous": False}),
+                 ("layers", {"layers": 2}), ("retransmission", {"new_data": False}), ("rv", {"rv": 2}),
+                 ("cell", {"cell": 1}), ("rnti", {"rnti": 17}), ("slot", {"slot": 12}), ("bwp", {"bwp_size": 50}),
+                 ("symbols", {"symbol_count": 13}), ("dmrs", {"dmrs_symbol_mask": 4}), ("n_id", {"n_id": 9}),
+                 ("mcs", {"mcs_index": 11}), ("prb", {"prb_start": 11}), ("tbs", {"tbs_bytes": 575}))
+        self.assertEqual(tuple(name for name, _ in cases), dg.REASONS)
+        for reason, change in cases:
+            self.assertEqual(dg.admit(fields, descriptor(first, **change)), (None, reason), reason)
+        # Two differences: the one that is tested first is the reason.
+        self.assertEqual(dg.admit(fields, descriptor(first, mcs_index=11, uci=True)), (None, "uci"))
+        # A retransmission is a grant outside the set unless the profile declares it, and it declares none.
+        self.assertEqual(dg.admit(fields, descriptor(first, new_data=False, rv=2)), (None, "retransmission"))
+
+    def test_a_terminal_state_follows_from_the_result(self):
+        self.assertEqual([dg.classify(*case) for case in ((False, True, True), (False, True, False), (False, False, False),
+                                                           (True, False, False))],
+                         ["decoded", "payload_mismatch", "crc_fail", "discarded"])
+
+    def test_the_stimulus_classes_hold_a_known_payload_the_three_parity_classes_and_a_crc_failure_fixture(self):
+        self.assertEqual({item["expect"] for item in dg.STIMULI.values()}, {"decoded", "crc_fail"})
+        self.assertEqual({item["parity"] for item in dg.STIMULI.values()} - {None}, {"flat", "varying", "noisy"})
+        self.assertEqual(set(dg.channel("flat", 2, 14, 24, 30)), {1 + 0j})
+        varying = dg.channel("varying", 2, 14, 24, 30)
+        self.assertEqual(len(varying), 2 * 14 * 24)
+        self.assertEqual(varying[:24], varying[24:48])          # constant in time
+        self.assertNotEqual(varying[:24], varying[14 * 24:14 * 24 + 24])  # another channel on the second port
+        self.assertGreater(len({round(abs(value), 6) for value in varying[:24]}), 4)
+        self.assertEqual(set(dg.noise("flat", "seed", 2, 14, 24)), {0j})
+        for kind in ("noisy", "crc_failure"):
+            noise = dg.noise(kind, "seed", 4, 14, 612)
+            power = sum(abs(value) ** 2 for value in noise) / len(noise)
+            self.assertAlmostEqual(power / dg.STIMULI[kind]["noise_power"], 1.0, delta=0.03)
+            self.assertEqual(noise, dg.noise(kind, "seed", 4, 14, 612))
+            self.assertNotEqual(noise, dg.noise(kind, "another", 4, 14, 612))
+
+
+class ProfileTests(unittest.TestCase):
+    def receipt(self, **options):
+        built = {"ENABLE_CUDA": True, "ISAC_O3_ROUTE": True, "receiver_patch": True}
+        built.update(options)
+        return {"du_build": "build/ocudu-du-o3", "binary": "du_gnb", "split": "monolithic", "build_options": built,
+                "ingress": {"adapter": "upper_phy_grid", "seam": "ru_uplink_symbols"},
+                "executables": {"du_gnb": {"path": "/build/du/du_gnb", "sha256": "ab" * 32}}}
+
+    def test_the_shipped_profile_names_its_binary_split_ingress_adapter_and_build_options(self):
+        made = dg.load_profile(PROFILE)
+        self.assertEqual((made["binary"]["name"], made["split"], made["ingress"]["adapter"], made["cell"]),
+                         ("du_gnb", "monolithic", "upper_phy_grid", "demo_20mhz"))
+        self.assertEqual(made["build_options"], {"ENABLE_CUDA": True, "ISAC_O3_ROUTE": True, "receiver_patch": True})
+        self.assertEqual(made["ingress"]["store"], replay.INGRESS_SCHEMA)
+        self.assertEqual((native_du.SPLIT, native_du.INGRESS_ADAPTER, native_du.INGRESS_SEAM),
+                         (made["split"], made["ingress"]["adapter"], made["ingress"]["seam"]))
+        facts = dg.check_build(made, self.receipt())
+        self.assertEqual((facts["binary"], facts["split"], facts["path"]), ("du_gnb", "monolithic", "/build/du/du_gnb"))
+        members = dg.expand(made, base_record())
+        self.assertEqual(len(members), 12)
+        self.assertEqual(sorted({member.grant.slot for member in members}), made["carrier"]["uplink_slots"])
+        for member in members:  # every member lies inside the band, clear of its two edges
+            self.assertGreaterEqual(member.grant.prb_start, 8)
+            self.assertLessEqual(member.grant.prb_start + member.grant.prb_count, 43)
+
+    def test_a_build_without_a_required_option_is_rejected_with_the_name_of_the_option(self):
+        made = profile()
+        with self.assertRaisesRegex(dg.DuGrantsError, "requires the build option ISAC_O3_ROUTE, and the build "
+                                                      "build/ocudu-du-o3 was made without it"):
+            dg.check_build(made, self.receipt(ISAC_O3_ROUTE=False))
+        # The vector of the card of the splits: a split-8 profile on a build without ZeroMQ.
+        split8 = dict(made, split="split_8", ingress={"adapter": "split8_baseband", "seam": "zmq_radio",
+                                                      "store": replay.INGRESS_SCHEMA})
+        with self.assertRaisesRegex(dg.DuGrantsError, "a profile of the split split_8 requires the build option "
+                                                      "ENABLE_ZEROMQ"):
+            dg.check_profile(split8)
+        split8["build_options"] = dict(made["build_options"], ENABLE_ZEROMQ=True)
+        dg.check_profile(split8)
+        with self.assertRaisesRegex(dg.DuGrantsError, "requires the build option ENABLE_ZEROMQ, and the build"):
+            dg.check_build(split8, dict(self.receipt(), split="split_8", ingress={"adapter": "split8_baseband",
+                                                                                 "seam": "zmq_radio"}))
+        with self.assertRaisesRegex(dg.DuGrantsError, "names the split monolithic, and the build is of the split split_8"):
+            dg.check_build(made, dict(self.receipt(), split="split_8"))
+        with self.assertRaisesRegex(dg.DuGrantsError, "names the binary du_gnb, and the build holds gnb"):
+            dg.check_build(made, dict(self.receipt(), binary="gnb"))
+
+    def test_a_profile_whose_split_differs_from_the_startup_log_fails(self):
+        made = profile()
+        line = "du_gnb: split {}, ingress upper_phy_grid at ru_uplink_symbols, plan run-1, arm inner_off, tap none"
+        said = dg.check_startup(made, "Lower PHY in dummy mode\n" + line.format("monolithic") + "\n==== gNB started ===\n")
+        self.assertEqual(said, {"split": "monolithic", "adapter": "upper_phy_grid", "seam": "ru_uplink_symbols",
+                                "run_id": "run-1", "arm": "inner_off", "tap": "none"})
+        with self.assertRaisesRegex(dg.DuGrantsError, "names the split monolithic, and the binary started as the split "
+                                                      "split_8"):
+            dg.check_startup(made, line.format("split_8"))
+        with self.assertRaisesRegex(dg.DuGrantsError, "printed no startup line of a run with a plan"):
+            dg.check_startup(made, "du_gnb: split monolithic, no plan (ISAC_DU_PLAN is not set)")
+
+    def test_every_rule_of_a_profile_is_refused(self):
+        made = profile()
+        cases = ((lambda p: p.pop("binary"), "requires exactly"),
+                 (lambda p: p.update(split="split_6"), "split must be one of"),
+                 (lambda p: p["ingress"].update(adapter="ofh_uplane_iq"), "is fed by the ingress adapter upper_phy_grid"),
+                 (lambda p: p["ingress"].update(store="grid/v0"), "every adapter reads the same store"),
+                 (lambda p: p.update(build_options={}), "build_options maps each required option"),
+                 (lambda p: p["grant_set"].update(slots=[6]), "slot 6, which is no uplink slot"),
+                 (lambda p: p["grant_set"].update(rv=[0, 2]), "a retransmission is a grant outside the set"),
+                 (lambda p: p["grant_set"].update(mcs=[]), "exactly one modulation and coding scheme"),
+                 (lambda p: p["grant_set"]["allocations"].append({"name": "inner", "prb_start": 0, "prb_count": 4}),
+                  "an allocation name is used twice"),
+                 (lambda p: p["carrier"].update(slots_per_frame=10), "ten times the subcarrier spacing"),
+                 (lambda p: p.update(configuration={}), "with its cell_cfg"))
+        for change, message in cases:
+            changed = json.loads(json.dumps(made))
+            change(changed)
+            with self.assertRaisesRegex(dg.DuGrantsError, message):
+                dg.check_profile(changed)
+        outside = json.loads(json.dumps(made))
+        outside["grant_set"]["allocations"][0].update(prb_start=40, prb_count=24)
+        with self.assertRaisesRegex(dg.DuGrantsError, "the member inner-s07 of the declared set is no legal grant: "
+                                                      "out-of-BWP PRB"):
+            dg.expand(outside, base_record())
+
+    def test_an_arm_holds_the_scheduler_to_the_blocks_of_one_allocation(self):
+        made = profile()
+        text = dg.arm_configuration(made, "inner", "/run/arms/inner_off/gnb.log", 2)
+        self.assertTrue(text.isascii())
+        for line in ("cell_cfg:", "  pusch:", "    start_rb: 10", "    end_rb: 34", "    min_rb_size: 24",
+                     "    max_rb_size: 24", "    min_ue_mcs: 10", "    max_ue_mcs: 10", '    mcs_table: "qam64"',
+                     "    dmrs_additional_position: 1", "  nof_antennas_ul: 4", "ru_dummy:", "  time_scaling: 2.0",
+                     "test_mode:", "  test_ue:", "    rnti: 4660", "    pusch_active: true", "    pdsch_active: false",
+                     "cu_cp:", "  amf:", "    no_core: true", '  filename: "/run/arms/inner_off/gnb.log"',
+                     '  plmn: "00101"', '  pusch_acceleration_mode: "enabled"'):
+            self.assertIn("\n" + line + "\n", "\n" + text)
+        self.assertIn("    end_rb: 42\n", dg.arm_configuration(made, "wide", "/log"))
+        self.assertEqual(made, profile())  # the profile itself is not changed
+        with self.assertRaisesRegex(dg.DuGrantsError, "declares no allocation 'full'"):
+            dg.arm_configuration(made, "full", "/log")
+        with self.assertRaisesRegex(dg.DuGrantsError, "cannot be written into the gNB configuration"):
+            dg.yaml_text({"log": {"filename": 'a"b'}})
+
+
+class NativeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.missing = [tool for tool in ("cmake", "ctest", "c++") if shutil.which(tool) is None]
+        if cls.missing:
+            return
+        cls.temporary = tempfile.TemporaryDirectory()
+        cls.build = Path(cls.temporary.name) / "build"
+        steps = (["cmake", "-S", str(DU), "-B", str(cls.build)], ["cmake", "--build", str(cls.build), "-j2"])
+        cls.log = ""
+        for step in steps:
+            done = subprocess.run(step, capture_output=True, text=True, check=False)
+            cls.log += done.stdout + done.stderr
+            if done.returncode != 0:
+                cls.missing = None
+                break
+
+    @classmethod
+    def tearDownClass(cls):
+        if getattr(cls, "temporary", None):
+            cls.temporary.cleanup()
+
+    def setUp(self):
+        if self.missing:
+            self.skipTest("the native cores need " + ", ".join(self.missing))
+        if self.missing is None:
+            self.fail("the native cores did not build on their own:\n" + self.log[-3000:])
+
+    def test_the_cores_build_on_their_own_without_a_warning_and_without_an_upstream_header(self):
+        self.assertNotIn("warning:", self.log)
+        for name in ("grant_core.h", "grant_core.cpp", "du_session.h", "du_session.cpp"):
+            self.assertNotRegex((DU / name).read_text(), r'#include\s+[<"](ocudu|cuda|nlohmann)', name)
+        for name in ("ingress_core.h", "ingress_core.cpp"):
+            self.assertNotRegex((INGRESS / name).read_text(), r'#include\s+[<"](ocudu|cuda|nlohmann)', name)
+
+    def test_every_native_unit_case_passes(self):
+        result = subprocess.run(["ctest", "--output-on-failure"], cwd=self.build, capture_output=True, text=True,
+                                check=False)
+        self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr)
+        passed = set(re.findall(r"Test +#\d+: (\S+) \.+ +Passed", result.stdout))
+        wanted = {f"grant_core_{case}" for case in GRANT_CASES} | {f"du_session_{case}" for case in SESSION_CASES} \
+            | {f"ingress_core_{case}" for case in INGRESS_CASES}
+        self.assertEqual(passed, wanted)
+        self.assertIn(f"100% tests passed, 0 tests failed out of {len(wanted)}", result.stdout)
+
+    def test_the_records_of_the_native_core_are_counted_again_in_python_without_a_violation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            done = subprocess.run([str(self.build / "grant_core_test"), "--records", temp], capture_output=True, text=True,
+                                  check=False)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            lines = dg.read_lines(Path(temp) / "grants.jsonl", dg.GRANT_SCHEMA)
+            radio = dg.read_lines(Path(temp) / "radio.jsonl", dg.RADIO_SCHEMA)
+        # The set of that scripted run: blocks 0 to 50 and blocks 10 to 33 over the uplink slots 7, 8 and 9.
+        members, sizes = [], []
+        for slot in (7, 8, 9):
+            for name, start, count in (("full", 0, 51), ("mid", 10, 24)):
+                members.append({"member_id": f"{name}-s{slot}", "cell": 0, "rnti": 4660, "slot": slot, "bwp_start": 0,
+                                "bwp_size": 51, "prb_start": start, "prb_count": count, "symbol_start": 0,
+                                "symbol_count": 14, "mcs_table": "qam64", "mcs_index": 10, "rv": 0, "layers": 1,
+                                "dmrs_type": 1, "dmrs_symbol_mask": 2052, "dmrs_cdm_groups": 2, "dmrs_scrambling_id": 1,
+                                "n_scid": 0, "n_id": 1})
+                sizes.append(8 + 3 * count)
+        plan = {"members": members, "order": ["good", "good", "bad"],
+                "stimuli": [{"stimulus_id": "good"}, {"stimulus_id": "bad"}]}
+        found = dg.account(lines, radio, plan, sizes)
+        self.assertEqual(found["violations"], [])
+        self.assertEqual((found["offered"], found["keys"], found["epochs"], found["sfn_wraps"]), (9, 9, 2, 1))
+        self.assertEqual(found["admissions"], {"admitted": 8, "no_stimulus": 1, "late": 0})
+        self.assertEqual({name: count for name, count in found["outcomes"].items() if count},
+                         {"decoded": 5, "crc_fail": 2, "no_stimulus": 1, "canceled": 1})
+        # Frame 1023 and frame 0: the absolute slot goes on, and no key is used twice.
+        self.assertEqual([line["sfn"] for line in lines[:6]], [1023] * 3 + [0] * 3)
+        self.assertEqual([line["absolute_slot"] for line in lines[:6]], [20467, 20468, 20469, 20487, 20488, 20489])
+        # The grant of blocks 0 to 24: listed once, as no_stimulus, compared with no block and in no window.
+        outside = [line for line in lines if line["allocation"]["prb_count"] == 25]
+        self.assertEqual(len(outside), 1)
+        result = radio[outside[0]["sequence"]]
+        self.assertEqual((outside[0]["admission"], outside[0]["reason"], outside[0]["member"], result["outcome"]),
+                         ("no_stimulus", "prb", None, "no_stimulus"))
+        self.assertEqual((result["bytes_equal"], result["kept"], result["grid_generation"], result["stage"]),
+                         (None, None, None, "offered"))
+        self.assertNotIn("no_stimulus", {name for item in found["classes"] for name in item["outcomes"]})
+        # The account sees what it is there to see.
+        for change, message in ((lambda g, r: g[1].update(key=g[0]["key"]), "a join collision"),
+                                (lambda g, r: g[3].update(absolute_slot=7), "is the absolute slot 20487 of its epoch"),
+                                (lambda g, r: g[outside[0]["sequence"]].update(admission="admitted"),
+                                 "a grant outside the declared set"),
+                                (lambda g, r: r[0].update(outcome="crc_fail"), "do not end as crc_fail"),
+                                (lambda g, r: g[2].update(stimulus=0), "the order gives it the stimulus bad"),
+                                (lambda g, r: r.pop(), "grants.jsonl holds 9 lines and radio.jsonl 8")):
+            changed_lines, changed_radio = json.loads(json.dumps(lines)), json.loads(json.dumps(radio))
+            change(changed_lines, changed_radio)
+            violations = dg.account(changed_lines, changed_radio, plan, sizes)["violations"]
+            self.assertTrue(any(message in text for text in violations), (message, violations[:2]))
+
+    def test_the_plan_the_python_side_writes_holds_the_fields_the_native_reader_requires(self):
+        reader = (DU / "du_plan.h").read_text()
+
+        def required(where):
+            match = re.search(r'keys\(\s*' + where + r'[^{]*\{([^}]*)\}', reader)
+            return set(re.findall(r'"([a-z_0-9]+)"', match[1]))
+
+        made = profile()
+        members = dg.expand(made, base_record())
+        stimuli = [{"stimulus_id": "flat", "kind": "flat", "expect": "decoded",
+                    "grids": [{"path": "/g", "sha256": "ab" * 32}] * len(members)}]
+        plan = dg.du_plan("run", "arm", "/out", made, members, ["/tb"] * len(members), stimuli, ["flat"],
+                          {"max_grants": 8, "stop_after_grants": 4, "window_slots": 64, "completion_slots": 16,
+                           "keep_blocks": 0}, {"mode": "o3", "copy_stream": "producer", "timeout_us": 2000, "keep": 2})
+        self.assertEqual(set(plan), required(r'root, "the plan",'))
+        self.assertEqual(set(plan["cell"]), required(r'cell, "cell",'))
+        self.assertEqual(set(plan["limits"]), required(r'limits, "limits",'))
+        self.assertEqual(set(plan["tap"]), required(r'tap, "tap",'))
+        self.assertEqual(set(plan["members"][0]), required(r'entry, where,\s*'))
+        self.assertEqual(set(plan["members"][0]), set(dg.MEMBER_FIELDS))
+        self.assertEqual(set(plan["stimuli"][0]), {"stimulus_id", "kind", "expect", "grids"})
+        self.assertIn('keys(entry, where, {"stimulus_id", "kind", "expect", "grids"});', reader)
+        self.assertRegex((DU / "du_session.h").read_text(), rf'PLAN_SCHEMA\s+= "{dg.PLAN_SCHEMA}"')
+        self.assertRegex((DU / "du_runtime.h").read_text(), rf'PLAN_VARIABLE\s+= "{dg.PLAN_VARIABLE}"')
+
+
+class TwoPartsTests(unittest.TestCase):
+    """The binding is written in two parts. The first reads the scheduler's result and moves with the L2."""
+
+    def test_the_scheduler_side_names_no_header_of_a_phy_and_the_receiver_side_names_them(self):
+        for name in SCHEDULER_SIDE + ("du_runtime.h", "du_runtime.cpp", "du_plan.h", "du_session.h", "grant_core.h"):
+            text = (DU / name).read_text()
+            self.assertNotRegex(text, r'#include\s+"ocudu/phy/', name)
+            self.assertNotRegex(text, r'#include\s+"(estimate_|pusch_)', name)
+        self.assertRegex((DU / "phy_handoff.cpp").read_text(), r'#include "ocudu/phy/upper/upper_phy_rx_results_notifier.h"')
+        self.assertRegex((INGRESS / "upper_phy_grid.cpp").read_text(), r'#include "ocudu/phy/')
+        # One interface between the parts: the receiver's side is reached through the runtime header alone.
+        self.assertNotRegex((DU / "phy_handoff.cpp").read_text(), r'#include "sched_binding.h"')
+        self.assertNotRegex((DU / "sched_binding.cpp").read_text(), r"upper_phy|pusch_processor|resource_grid")
+
+    def test_the_build_compiles_the_scheduler_side_without_the_phy_headers_and_wraps_two_functions(self):
+        cmake = (DU / "CMakeLists.txt").read_text()
+        self.assertIn("add_library(du_scheduler_side OBJECT sched_binding.cpp du_high_wrap.cpp du_runtime.cpp)", cmake)
+        self.assertIn('if(NOT entry STREQUAL "phy")', cmake)
+        self.assertIn("add_test(NAME du_scheduler_side_without_phy_headers", cmake)
+        self.assertIn("add_test(NAME du_scheduler_side_dependencies", cmake)
+        self.assertIn('"-Wl,--wrap=${OCUDU_GNB_SYMBOL_MAKE_DU_HIGH}" "-Wl,--wrap=${OCUDU_GNB_SYMBOL_MAKE_O_DU_LOW}"', cmake)
+        self.assertIn('add_executable(du_gnb "${OCUDU_GNB_SOURCE}" replay_unit.cpp phy_handoff.cpp', cmake)
+        for case in native_du.CTEST_REQUIRED:
+            self.assertIn(f"add_test(NAME {case}", cmake)
+        for name, entry in native_du.ENTRIES.items():
+            self.assertIn(f"ISAC_SYMBOL_{name}", (DU / ("du_high_wrap.cpp" if name == "MAKE_DU_HIGH"
+                                                        else "phy_handoff.cpp")).read_text())
+            self.assertRegex(entry["symbol"], r"^_ZN5ocudu3odu\d+make_")
+        listed = re.findall(r'\{"(ocudu::[A-Za-z_:0-9]+)", "(include/ocudu/[a-z_/0-9]+\.h)"\}',
+                            (DU / "sched_binding.cpp").read_text())
+        self.assertGreaterEqual(len(listed), 12)
+        self.assertFalse([path for _, path in listed if "/phy/" in path])
+
+    def test_where_the_pinned_source_is_present_the_scheduler_side_compiles_without_the_phy_headers(self):
+        try:
+            source = native_du.native_adapter.locked_source()
+        except (OSError, ValueError, KeyError):
+            self.skipTest("ext/lock.json names no OCUDU source")
+        compiler = shutil.which("c++")
+        if not (source / "include/ocudu/phy").is_dir() or not (source / "external/fmt/include").is_dir() or not compiler:
+            self.skipTest("the pinned OCUDU source is not hydrated on this host, or it has no C++ compiler")
+        with tempfile.TemporaryDirectory() as temp:
+            mirror = Path(temp) / "include/ocudu"
+            mirror.mkdir(parents=True)
+            for entry in (source / "include/ocudu").iterdir():
+                if entry.name != "phy":
+                    (mirror / entry.name).symlink_to(entry)
+            command = [compiler, "-std=gnu++17", "-fsyntax-only", "-I", str(DU), "-I", str(INGRESS),
+                       "-I", str(ADAPTER / "replay"), "-I", str(mirror.parent), "-I", str(source / "external/fmt/include"),
+                       "-I", str(source / "external"), "-DISAC_SYMBOL_MAKE_DU_HIGH=isac_unit_symbol"]
+            for name in ("sched_binding.cpp", "du_high_wrap.cpp"):
+                done = subprocess.run(command + ["-MMD", "-MF", str(Path(temp) / (name + ".d")), str(DU / name)],
+                                      capture_output=True, text=True, check=False)
+                self.assertEqual(done.returncode, 0, done.stderr[-2000:])
+                dependencies = (Path(temp) / (name + ".d")).read_text()
+                self.assertIn("/ocudu/scheduler/" if name == "sched_binding.cpp" else "/ocudu/du/", dependencies)
+                self.assertNotIn("/ocudu/phy/", dependencies)
+            # The control: the same compilation of a file that reads a header of the PHY fails.
+            (Path(temp) / "reads_phy.cpp").write_text('#include "sched_binding.h"\n'
+                                                      '#include "ocudu/phy/upper/upper_phy_rx_results_notifier.h"\n')
+            control = subprocess.run(command + [str(Path(temp) / "reads_phy.cpp")], capture_output=True, text=True,
+                                     check=False)
+            self.assertNotEqual(control.returncode, 0)
+            self.assertIn("ocudu/phy/upper/upper_phy_rx_results_notifier.h", control.stderr)
+
+
+class TreeTests(unittest.TestCase):
+    def test_files_are_ascii_and_do_not_name_the_project(self):
+        files = [path for tree in (DU, INGRESS) for path in sorted(tree.rglob("*")) if path.is_file()]
+        files += [ROOT / "src/ocudu_cuda_isac/episodes/du_grants.py", ROOT / "tests/integration/du_grants.py",
+                  ROOT / "tests/unit/du_grants_double.py", ROOT / "scripts/native_du.py", ROOT / "scripts/accept_s5_1.sh",
+                  ROOT / "configs/integration/du_grants.json", PROFILE, ROOT / profile()["grant_set"]["base_grant"],
+                  ROOT / "experiments/splits/README.md", ROOT / "docs/interfaces/DU_GRANTS.md",
+                  ROOT / "docs/interfaces/HOST_TUNING.md", ROOT / "scripts/host_state.py", ROOT / "scripts/tuning_ledger.py",
+                  ROOT / "tests/unit/test_du_grants_driver.py", ROOT / "tests/unit/test_host_state.py",
+                  ROOT / "tests/unit/test_tuning_ledger.py", ROOT / "tests/test_native_du.py",
+                  ROOT / "tests/test_accept_s5_1.py", Path(__file__)]
+        self.assertGreaterEqual(len(files), 30)
+        # The working name lives on line 1 of the top-level README and nowhere else.
+        name = (ROOT / "README.md").read_text(encoding="utf-8").splitlines()[0].lstrip("# ").split(":")[0].strip()
+        for path in files:
+            data = path.read_bytes()
+            self.assertTrue(data.isascii(), path)
+            if name and name.lower() != "ocudu-cuda-isac":
+                self.assertNotIn(name.lower(), data.decode("ascii").lower(), path)
+
+    def test_the_build_lists_run_every_unit_case(self):
+        cmake = (DU / "CMakeLists.txt").read_text()
+        self.assertEqual(tuple(re.search(r"set\(GRANT_CORE_CASES ([^)]*)\)", cmake)[1].split()), GRANT_CASES)
+        self.assertEqual(tuple(re.search(r"set\(DU_SESSION_CASES ([^)]*)\)", cmake)[1].split()), SESSION_CASES)
+        self.assertEqual(tuple(re.search(r"set\(INGRESS_CORE_CASES ([^)]*)\)",
+                                         (INGRESS / "CMakeLists.txt").read_text())[1].split()), INGRESS_CASES)
+        top = (ADAPTER / "CMakeLists.txt").read_text()
+        self.assertTrue(top.rstrip().endswith("add_subdirectory(ingress)\nadd_subdirectory(du)"))
+        for case in GRANT_CASES:
+            self.assertIn(f'"{case}"', (DU / "tests/grant_core_test.cpp").read_text())
+
+    def test_both_sides_share_their_strings(self):
+        core = (DU / "grant_core.cpp").read_text() + (DU / "grant_core.h").read_text()
+        session = (DU / "du_session.h").read_text() + (DU / "du_session.cpp").read_text()
+        handoff = (DU / "phy_handoff.cpp").read_text()
+        ingress = (INGRESS / "ingress_core.h").read_text()
+        for schema in (dg.GRANT_SCHEMA, dg.RADIO_SCHEMA):
+            self.assertIn(f'"{schema}"', core)
+        self.assertIn(f'"{dg.RUN_SCHEMA}"', session + core)
+        self.assertIn(f'"{dg.ESTIMATE_SCHEMA}"', handoff)
+        for name in dg.OUTCOMES + dg.REASONS:
+            self.assertIn(f'"{name}"', core, name)
+        self.assertIn(f'"{native_du.INGRESS_ADAPTER}"', ingress)
+        self.assertIn(f'"{native_du.INGRESS_SEAM}"', ingress)
+        unit = (DU / "replay_unit.cpp").read_text()
+        self.assertIn('"du_gnb: split "', unit)
+        self.assertIn('", ingress "', unit)
+        self.assertRegex(unit, rf'SPLIT_MONOLITHIC\s+= "{native_du.SPLIT}"')
+        startup = "du_gnb: split monolithic, ingress upper_phy_grid at ru_uplink_symbols, plan r, arm a, tap o3"
+        self.assertEqual(dg.startup(startup)["tap"], "o3")
+        self.assertRegex("du_gnb: split monolithic, no plan (ISAC_DU_PLAN is not set): the gNB", native_du.STARTUP)
+
+    def test_the_gate_and_the_makefile_run_this_ticket(self):
+        makefile = (ROOT / "Makefile").read_text()
+        self.assertIn("accept-s5.1:\n\tbash scripts/accept_s5_1.sh", makefile)
+        gate = (ROOT / "scripts/accept_s5_1.sh").read_text()
+        for needed in ('scripts/demo_guard.py "$check"', "guard static static.txt", "guard built built.txt",
+                       "guard deployed deployed.txt", "scripts/demo_guard.py lock --hold", "scripts/demo_guard.py lock --release",
+                       "scripts/native_adapter.py build --o3", "scripts/native_du.py build", "scripts/native_du.py verify",
+                       "tests/unit/test_du_grants.py", "tests/unit/test_du_grants_driver.py", "tests/unit/test_host_state.py",
+                       "tests/unit/test_tuning_ledger.py", "tests/integration/du_grants.py", "scripts/host_state.py record",
+                       "scripts/tuning_ledger.py check", "configs/integration/du_grants.json", "--suite demo --current"):
+            self.assertIn(needed, gate, needed)
+        # The guard runs static first, built after the builds and deployed last, behind the release of the host.
+        places = [gate.index(text) for text in ("guard static static.txt", "scripts/native_du.py build", "guard built built.txt",
+                                                "tests/integration/du_grants.py --config", "\nrelease\nguard deployed")]
+        self.assertEqual(places, sorted(places))
+        config = json.loads((ROOT / "configs/integration/du_grants.json").read_text())
+        self.assertEqual((config["profile"], config["du_build"]),
+                         ("experiments/splits/gnb_monolithic.json", "build/ocudu-du-o3"))
+        self.assertEqual(native_du.DEFAULT_BUILD, ROOT / config["du_build"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,5 +1,5 @@
 PYTHON ?= python3
-.PHONY: help env relink pins hydrate test test-demo test-all smoke check env-full accept-s0 accept-s1 accept-s1.1 accept-s1.2 accept-s2 accept-s2.1 accept-s2.2 accept-s2.3 accept-s2.4 accept-s3.1 accept-s3.2 accept-s3.3 accept-s3.4 accept-s3.5 accept-s3.6 accept-s4.1 accept-s4.2 accept-s4.3 accept-s4.4 accept-s4.5 accept-s4.7 accept-s5.2 demo-guard demo demo-test demo-page demo-show demo-kpi gui gui-replay gui-fixture gui-screens mps-start mps-status mps-stop native-deps native-build native-build-o3 adapter-build adapter-build-o3 core-env core-env-tensorrt core-probe core-build core-build-host episode-pair episode-set paper-baseline spark-baseline
+.PHONY: help env relink pins hydrate test test-demo test-all smoke check env-full accept-s0 accept-s1 accept-s1.1 accept-s1.2 accept-s2 accept-s2.1 accept-s2.2 accept-s2.3 accept-s2.4 accept-s3.1 accept-s3.2 accept-s3.3 accept-s3.4 accept-s3.5 accept-s3.6 accept-s4.1 accept-s4.2 accept-s4.3 accept-s4.4 accept-s4.5 accept-s4.7 accept-s5.1 accept-s5.2 demo-guard demo demo-test demo-page demo-show demo-kpi gui gui-replay gui-fixture gui-screens mps-start mps-status mps-stop native-deps native-build native-build-o3 adapter-build adapter-build-o3 du-build core-env core-env-tensorrt core-probe core-build core-build-host episode-pair episode-set paper-baseline spark-baseline
 
 help:
 	@echo "make env             Create the local isac virtual environment"
@@ -27,6 +27,7 @@ help:
 	@echo "make accept-s3.3     Form the radar cube, the delay-Doppler view and the causal features of the pair from the ring of the accepted Sprint 3.2 run, from the files of its observer and from a live ring, verify the known return, grade and archive (REHEARSAL=1 on a host without CUDA)"
 	@echo "make accept-s3.4     Train one linear presence head on receiver-derived records of an episode set, freeze its artifact, score held-out records in a second CUDA process and offline, grade and archive (S33_RUN=, EPISODE_SET=, REHEARSAL=1 on a host without CUDA)"
 	@echo "make accept-s5.2     Build the patched receiver from its own tree and the adapter with the O3 route, export the receiver's CUDA channel estimate on the plans of the accepted Sprint 3.1 run, compare it with the matched estimator and the decodes with the unpatched build, grade and archive (S31_RUN=, JOBS=8)"
+	@echo "make accept-s5.1     Run the DU of the pin with no UE attached: rebuild the two adapters, build the DU with the grant binding and the upper-PHY grid ingress into build/ocudu-du-o3, launch it on alternating legal allocations with the tap off and on, account for every offered grant, record the host state, grade and archive; a build acceptance (CONFIG=, JOBS=8)"
 	@echo "make accept-s3.5     Run the cuSense-like branch on the receiver's own estimate: fit the background template and the z-score on the training trajectories of the episode set of the accepted Sprint 3.4 run, train the location map and the presence logit, freeze one artifact per input entry, score held-out records in a second CUDA process and offline, grade and archive (S34_RUN=, S52_RUN=, EPISODE_SET=)"
 	@echo "make accept-s3.6     Build the native sensing core with its CUDA kernels and its TensorRT engine, run it beside the reference on the held-out records of the accepted Sprint 3.5 run, record parity and latency, grade and archive (S35_RUN=)"
 	@echo "make accept-s4.1     Run the receiver and the sensor as two MPS clients on one GPU: rebuild the adapter with the pacing core, pace the staged harness on absolute release times, launch the arms tap off, capture only, buffered records and concurrent with scripts/run_m1.py on validation entries, record service times and tails, grade and archive (S36_RUN=, S35_RUN=)"
@@ -53,6 +54,7 @@ help:
 	@echo "make core-build-host Build and test the host twin of the sensing core into build/sense-core-host: no CUDA"
 	@echo "make native-build-o3 Build the pinned receiver with the patch series of patches/ocudu, from a separate tree, into build/ocudu-spark-o3"
 	@echo "make adapter-build-o3 Build the adapter against the patched receiver, with the O3 route, into build/ocudu-adapter-o3"
+	@echo "make du-build        Build the DU of the grant binding, du_gnb, against the patched receiver into build/ocudu-du-o3 (JOBS=8)"
 	@echo "make episode-pair    Trace the reference pair alone into a new directory under data/episodes (CONFIG=, OUT=)"
 	@echo "make episode-set     Trace an episode set into a new directory under data/episodes (CONFIG=, OUT=, VARIANT=)"
 	@echo "make paper-baseline  Execute the DeepSig one-layer comparison alone on Spark"
@@ -172,6 +174,14 @@ accept-s3.4:
 # are not touched. There is no rehearsal: the estimate exists only on a CUDA device.
 accept-s5.2:
 	bash scripts/accept_s5_2.sh $(if $(S31_RUN),--s31-run $(S31_RUN)) $(if $(JOBS),--jobs $(JOBS))
+
+# Sprint 5.1 is the first sprint of the stage T1 and follows Sprint 4.7: the DU of the pin schedules,
+# decodes and exports with no UE attached. The gate rebuilds the two adapters, whose receipts bind
+# the new files of native/ocudu_adapter, builds the DU into build/ocudu-du-o3 and launches it on the
+# arms of CONFIG. It is a build acceptance. The driver has a rehearsal on doubles:
+# python tests/unit/test_du_grants_driver.py
+accept-s5.1:
+	bash scripts/accept_s5_1.sh $(if $(CONFIG),--config $(CONFIG)) $(if $(JOBS),--jobs $(JOBS))
 
 # Sprint 3.5 follows Sprint 5.2: its input is the receiver's own estimate. The controls are the
 # accepted Sprint 3.4 run and the accepted Sprint 5.2 run: the newest of each, or S34_RUN and
@@ -344,6 +354,11 @@ native-build-o3:
 
 adapter-build-o3:
 	$(PYTHON) scripts/native_adapter.py build --o3
+
+# The DU of Sprint 5.1: the gNB of the pinned source with the grant binding of native/ocudu_adapter/du
+# and the ingress of native/ocudu_adapter/ingress, in a build directory of its own.
+du-build:
+	$(PYTHON) scripts/native_du.py build $(if $(JOBS),--jobs $(JOBS))
 
 # Offline channel generation. The output directory must be new. VARIANT selects the Mitsuba variant.
 VARIANT ?= llvm_ad_mono_polarized

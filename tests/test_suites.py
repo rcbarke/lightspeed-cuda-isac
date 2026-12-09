@@ -78,14 +78,20 @@ class SuiteListTests(unittest.TestCase):
                      "test-all:\n\tPYTHONPATH=src $(PYTHON) scripts/run_tests.py --suite all\n", "check: pins test smoke\n"):
             self.assertIn(line, make)
         # The gates of Sprints 0 to 4.5 and 5.2 run every module under tests/, as they did when they were accepted.
+        # A gate that runs the guard of the demonstration is a gate of Sprint 4.7 or of the study: it runs the
+        # suites by the runner, so that a pass of the demonstration suite leaves its receipt.
+        guarded = []
         for path in sorted((ROOT / "scripts").glob("accept_s*.sh")):
             text = path.read_text(encoding="ascii")
-            if path.name == "accept_s4_7.sh":
-                self.assertIn('"$python" scripts/run_tests.py --suite twin', text)
-                self.assertIn('"$python" scripts/run_tests.py --suite demo', text)
-                self.assertNotIn("unittest discover", text)
+            if "scripts/demo_guard.py" in text:
+                guarded.append(path.name)
+                self.assertIn('"$python" scripts/run_tests.py --suite twin', text, path.name)
+                self.assertIn('"$python" scripts/run_tests.py --suite demo', text, path.name)
+                self.assertNotIn("unittest discover", text, path.name)
             else:
                 self.assertIn('"$python" -m unittest discover -s tests -v', text, path.name)
+        self.assertIn("accept_s4_7.sh", guarded)
+        self.assertNotIn("accept_s5_2.sh", guarded)
         # The hosted workflow loses nothing: one job checks with the twin suite, another runs the demonstration suite.
         workflow = (ROOT / ".github/workflows/portable.yml").read_text(encoding="ascii")
         for needed in ("make check\n", "make test-demo\n"):

@@ -99,3 +99,27 @@ build/ocudu-adapter/fixtures/grant_fixture --grant DIR/grant.json --tb DIR/tb.bi
 ```
 
 `OUT` must exist and must not hold a result. The adapter writes `x_native.c64`, the grid as little-endian complex64 `[tx_port, symbol, subcarrier]` over the whole carrier, and `native.json` with the PDU it used, the transport block size and coding that OCUDU derived, the grid statistics and the loopback result. It exits with status 2 for an invalid record and with status 1 for any other error. `--dmrs-reference prb0` reproduces the DM-RS reference point of the pinned test, which differs from PUSCH when the bandwidth part does not start at CRB 0. The integration driver `tests/integration/grant_fixture.py` runs the adapter and grades its output.
+
+## `du_gnb` and the upper-PHY grid ingress (Sprint 5.1)
+
+```bash
+python scripts/native_du.py build      # or: make du-build
+python scripts/native_du.py verify
+ISAC_DU_PLAN=RUN/plan.json build/ocudu-du-o3/du/du_gnb -c RUN/gnb.yml
+```
+
+`du_gnb` is the gNB of the pinned source, `apps/gnb/gnb.cpp` compiled as it is, with the O-DU application unit of `du/` in place of the library of the dynamic split. It exists only in the build that `scripts/native_du.py` configures, `build/ocudu-du-o3`: that script reads the recipe of the target `gnb` of the patched receiver build and writes it to `ocudu-gnb.cmake`, beside `ocudu-pin.cmake`. The two adapter builds above hold the host-free cores of `du/` and `ingress/` and run their cases, and no tool of theirs links them. With a plan, `du_gnb` binds every grant of its scheduler to a stored grid and keys the result of its decode to that grant; without one it is the pinned gNB. [Contract](../../docs/interfaces/DU_GRANTS.md)
+
+| File | Links OCUDU | Contents |
+|---|---|---|
+| `du/grant_core.h`, `du/grant_core.cpp` | No | The absolute slot of an epoch, the declared grant set, the ledger of offered grants with their terminal states, the records `du-grant/v1` and `du-radio/v1` |
+| `du/du_session.h`, `du/du_session.cpp` | No | One run: the plan, the set, the stimulus store, the ledger, one feed per sector, the report `du-run/v1` |
+| `du/tests/grant_core_test.cpp`, `du/tests/du_session_test.cpp` | No | Unit cases against doubles |
+| `du/du_plan.h`, `du/du_runtime.h`, `du/du_runtime.cpp` | Headers only | Reader of `du-plan/v1`, and the one interface between the two sides of the binding |
+| `du/sched_binding.h`, `du/sched_binding.cpp`, `du/du_high_wrap.cpp` | Yes | The scheduler's side: the uplink scheduling result of DU-high. It includes no header of a PHY, and the build compiles it with those headers removed from its include path |
+| `du/phy_handoff.cpp` | Yes | The receiver's side: the results of the upper PHY, and the capture of the receiver's own estimate |
+| `du/replay_unit.cpp` | Yes | The O-DU application unit and its factory, with the dummy radio unit of the pin behind the ingress |
+| `du/tools/du_scheduler_symbols.cpp`, `du/tools/no_phy_headers.cmake` | Yes | The upstream symbols of the scheduler's side for the receipt, and the check of its dependency files |
+| `ingress/ingress_core.h`, `ingress/ingress_core.cpp` | No | The stimulus store, bound by hash, and the feed of one sector |
+| `ingress/tests/ingress_core_test.cpp` | No | Unit cases against doubles |
+| `ingress/upper_phy_grid.cpp` | Yes | The adapter at the upper-PHY grid: it stands in front of the symbol notifier of the radio unit |

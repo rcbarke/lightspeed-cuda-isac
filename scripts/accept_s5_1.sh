@@ -1,0 +1,372 @@
+#!/usr/bin/env bash
+# Run every Sprint 5.1 gate (du_grants) on this host and keep the evidence in a new run directory.
+# The gate runs the DU of the pinned source: its scheduler issues the grants, its processors decode
+# and the observer exports, with no UE and no core attached. It checks the tree against the record
+# of the demonstration first, runs the unit gates of this ticket and of the two parts that are built
+# with it (the launch profile of Sprint 5.4 and the first pass of Sprint 5.6), records the state of
+# the host once as it is, rebuilds the two adapters whose receipts bind the new files, builds the DU
+# against the patched receiver into its own directory, and launches it on the arms of
+# configs/integration/du_grants.json: alternating legal allocations with the tap off and on.
+# It is a build acceptance: latency is recorded and nothing of it is graded. The staged harness, its
+# tools and its results stay as they are, and the guard of the demonstration checks the builds
+# after they were made and one deployment at the end.
+set -uo pipefail
+usage() {
+    echo "Usage: bash scripts/accept_s5_1.sh [--run-dir DIR] [--config FILE] [--jobs N] [--no-demo-suite]"
+    echo "Run it on a DGX Spark that passed 'make accept-s5.2' and 'make accept-s4.7': it needs the build of"
+    echo "the patched receiver in build/ocudu-spark-o3, the accepted Sprint 1.1 build behind isac/bin, the hydrated"
+    echo "source of the receiver in ext/ and the record of the demonstration, experiments/demo/baseline.json."
+    echo "The DU is built into build/ocudu-du-o3. The first build compiles the gNB application of the pin and"
+    echo "links it, which takes a few minutes. A later run compiles only what changed. --jobs sets its jobs."
+    echo "Where the demonstration suite is owed on the bytes of this tree, the gate runs it first: 25 minutes,"
+    echo "without a GPU. --no-demo-suite leaves that to 'make test-demo', and the gate then fails while it is owed."
+    echo "The driver has a rehearsal on doubles: python tests/unit/test_du_grants_driver.py"
+}
+run_dir=""
+config="configs/integration/du_grants.json"
+jobs=""
+demo_suite=1
+while (( $# )); do
+    case "$1" in
+        --help|-h) usage; exit 0 ;;
+        --run-dir)
+            if (( $# < 2 )); then usage >&2; exit 2; fi
+            run_dir=$2; shift 2 ;;
+        --config)
+            if (( $# < 2 )); then usage >&2; exit 2; fi
+            config=$2; shift 2 ;;
+        --jobs)
+            if (( $# < 2 )) || ! [[ "$2" =~ ^[1-9][0-9]*$ ]]; then usage >&2; exit 2; fi
+            jobs=$2; shift 2 ;;
+        --no-demo-suite) demo_suite=0; shift ;;
+        *) usage >&2; exit 2 ;;
+    esac
+done
+cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+python="$PWD/isac/bin/python"
+if [[ ! -x "$python" ]]; then
+    echo "accept_s5_1: $python is missing. Run 'make env' first." >&2
+    exit 2
+fi
+if [[ ! -f "$config" ]]; then
+    echo "accept_s5_1: the configuration $config does not exist." >&2
+    exit 2
+fi
+if [[ -z "$run_dir" ]]; then
+    run_dir="results/runs/s51-$(hostname)-$(date -u +%Y%m%dT%H%M%SZ)"
+fi
+if [[ -e "$run_dir" ]]; then
+    echo "accept_s5_1: $run_dir already exists. Evidence is never overwritten." >&2
+    exit 2
+fi
+mkdir -p -- "$run_dir" || exit 2
+run_dir=$(cd -- "$run_dir" && pwd)
+run_id=$(basename -- "$run_dir")
+summary="$run_dir/summary.txt"
+failed=0
+held=0
+note() { echo "$*" | tee -a "$summary"; }
+pass() { note "PASS  $*"; }
+fail() { note "FAIL  $*"; failed=1; }
+# detail FILE: show the end of a failed gate's output under its FAIL line, on screen and in the summary.
+detail() {
+    [[ -s "$1" ]] || return 0
+    grep -v '^[[:space:]]*$' "$1" | tail -n 5 | cut -c 1-300 | sed 's/^/      /' | tee -a "$summary"
+}
+# step LABEL LOG COMMAND...: run one gate, keep its output, record the result.
+step() {
+    local label=$1 log=$2
+    shift 2
+    if "$@" > "$run_dir/$log" 2>&1; then
+        pass "$label"
+    else
+        fail "$label (see $log)"
+        detail "$run_dir/$log"
+    fi
+}
+# tests MODE LABEL LOG COMMAND...: run a unittest command. An empty run cannot close a gate, and
+# with MODE "complete" neither can a run that skipped a test.
+tests() {
+    local mode=$1 label=$2 log=$3 status ran verdict skipped
+    shift 3
+    "$@" > "$run_dir/$log" 2>&1
+    status=$?
+    ran=$(grep -E '^Ran [0-9]+ tests? in ' "$run_dir/$log" | tail -n 1 | awk '{print $2}')
+    verdict=$(grep -E '^(OK|FAILED)' "$run_dir/$log" | tail -n 1)
+    skipped=$(echo "$verdict" | sed -n 's/.*skipped=\([0-9][0-9]*\).*/\1/p')
+    ran=${ran:-0}
+    skipped=${skipped:-0}
+    if (( status != 0 )) || [[ "$verdict" != OK* ]]; then
+        fail "$label ($ran ran; see $log)"
+        grep -E '^(FAIL|ERROR): ' "$run_dir/$log" | head -n 10 | cut -c 1-300 | sed 's/^/      /' | tee -a "$summary"
+    elif (( ran == 0 )); then
+        fail "$label (none ran)"
+    elif [[ "$mode" == complete ]] && (( skipped > 0 )); then
+        fail "$label ($ran ran, $skipped skipped: the native unit cases need cmake, ctest, a C++17 compiler and the" \
+            "hydrated source of the receiver; see $log)"
+    else
+        pass "$label ($ran ran, $skipped skipped)"
+    fi
+}
+# guard CHECK LOG ARGUMENTS...: one check of the guard of the demonstration. Its lines are copied here.
+guard() {
+    local check=$1 log=$2 status
+    shift 2
+    "$python" scripts/demo_guard.py "$check" "$@" > "$run_dir/$log" 2>&1
+    status=$?
+    grep -E '^(PASS|FAIL|NOTE)  ' "$run_dir/$log" | tee -a "$summary"
+    if (( status != 0 )) || grep -qE '^FAIL  ' "$run_dir/$log"; then
+        failed=1
+        if ! grep -qE '^FAIL  ' "$run_dir/$log"; then
+            fail "S5.1 guard of the demonstration: $check ended with status $status (see $log)"
+            detail "$run_dir/$log"
+        fi
+        return 1
+    fi
+    return 0
+}
+release() {
+    if (( held )); then
+        "$python" scripts/demo_guard.py lock --release --pid $$ >> "$run_dir/lock.log" 2>&1
+        held=0
+    fi
+}
+trap release EXIT
+# The native tools must be found the way an activated shell finds them.
+venv_bin="$PWD/isac/bin"
+export VIRTUAL_ENV="$PWD/isac"
+export PATH="$venv_bin:$PATH"
+
+note "Sprint 5.1 acceptance on $(hostname), $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+if [[ -e .git ]]; then
+    note "commit $(git rev-parse HEAD)"
+    git status --short > "$run_dir/git-status.txt" 2>&1
+    if [[ -s "$run_dir/git-status.txt" ]]; then
+        fail "committed tree (uncommitted changes are listed in git-status.txt)"
+    else
+        pass "committed tree"
+    fi
+else
+    note "source export without Git metadata"
+fi
+"$python" -m pip freeze --all > "$run_dir/python-packages.txt" 2>&1
+
+# The guard first: the tree against the record of the demonstration. A new native file is added and
+# a build list that only gained lines is wired, and both pass with the rebuild this gate makes.
+guard static static.txt --record "$run_dir/static.json"
+
+# The demonstration suite is owed where a native file was added. It needs no GPU and holds nothing
+# of the host, so it runs before anything is built.
+if env PYTHONPATH=src "$python" scripts/run_tests.py --suite demo --current --complete \
+        > "$run_dir/demo-suite-current.log" 2>&1; then
+    pass "S5.1 demonstration suite: not owed, this host holds a pass of it on the bytes of this tree"
+elif (( demo_suite )); then
+    note "The demonstration suite is owed on the bytes of this tree. Running it: about 25 minutes, without a GPU."
+    tests complete "S5.1 demonstration suite, owed and run here: make test-demo" demo-suite.log \
+        env PYTHONPATH=src "$python" scripts/run_tests.py --suite demo
+else
+    fail "S5.1 demonstration suite: owed on the bytes of this tree. Run it: make test-demo"
+    detail "$run_dir/demo-suite-current.log"
+fi
+
+# The twin suite, then the unit commands of the cards exactly as the plan names them. The unit gate
+# of this ticket builds the cores on their own and compiles the scheduler's side against the pinned
+# source without the headers of the PHY, so none of its tests may be skipped here.
+tests any "twin suite: make test" twin-suite.log env PYTHONPATH=src "$python" scripts/run_tests.py --suite twin
+tests complete "S5.1 unit gate, run directly: python tests/unit/test_du_grants.py" du-grants-unit.log \
+    "$python" tests/unit/test_du_grants.py -v
+tests complete "S5.1 driver rehearsal on doubles: python tests/unit/test_du_grants_driver.py" du-grants-driver.log \
+    "$python" tests/unit/test_du_grants_driver.py -v
+tests complete "S5.6 first pass, host state: python tests/unit/test_host_state.py" host-state-unit.log \
+    "$python" tests/unit/test_host_state.py -v
+tests complete "S5.6 first pass, tuning ledger: python tests/unit/test_tuning_ledger.py" tuning-ledger-unit.log \
+    "$python" tests/unit/test_tuning_ledger.py -v
+
+# The state of the host, once, as it is. Nothing is tuned here, and the quiet-host check is asked
+# of an evidence run: a build acceptance writes its answer down and goes on.
+if "$python" scripts/host_state.py record --output "$run_dir/host_state.json" > "$run_dir/host-state.log" 2>&1; then
+    pass "S5.6 host state: $(sed -n 1p "$run_dir/host-state.log") (host_state.json)"
+    "$python" scripts/host_state.py check "$run_dir/host_state.json" > "$run_dir/quiet-host.log" 2>&1
+    sed 's/^host_state: /NOTE  S5.6 quiet-host check, recorded and not graded: /' "$run_dir/quiet-host.log" | tee -a "$summary"
+else
+    fail "S5.6 host state: the record could not be written (see host-state.log)"
+    detail "$run_dir/host-state.log"
+fi
+if "$python" scripts/tuning_ledger.py check > "$run_dir/tuning-ledger.log" 2>&1; then
+    pass "S5.6 $(sed -n 's/^tuning_ledger: //p' "$run_dir/tuning-ledger.log")"
+else
+    fail "S5.6 tuning ledger: experiments/conference/tuning_ledger.jsonl does not verify (see tuning-ledger.log)"
+    detail "$run_dir/tuning-ledger.log"
+fi
+
+# The host is taken for this run, as rule G5 asks of every launcher of the study.
+if "$python" scripts/demo_guard.py lock --hold "$run_id" --pid $$ > "$run_dir/lock.log" 2>&1; then
+    held=1
+    pass "S5.1 host: free, and held by $run_id while it builds and launches (lock.log)"
+else
+    grep -E '^(PASS|FAIL|NOTE)  ' "$run_dir/lock.log" | tee -a "$summary"
+    fail "S5.1 host: not free: a deployment of the demonstration, an MPS client or another run of the study holds it"
+fi
+
+grade_ok=0
+du_ok=0
+build_args=()
+if [[ -n "$jobs" ]]; then build_args=(--jobs "$jobs"); fi
+if (( held )); then
+    # The receipts of the two adapters bind every file of the adapter tree, which gained the two
+    # directories of this ticket. Both are rebuilt. No tool of theirs links the new code, and the
+    # guard compares the tools of the demonstration with the record below.
+    if "$python" scripts/native_adapter.py build --run-dir "$run_dir/adapter-build" ${build_args[@]+"${build_args[@]}"} \
+            > "$run_dir/adapter-build.log" 2>&1 \
+            && "$python" scripts/native_adapter.py verify > "$run_dir/adapter-receipt.json" 2> "$run_dir/adapter-verify.log"; then
+        cases=$(grep -cE '(grant_core|du_session|ingress_core)_[a-z0-9_]+ \.+ +Passed' "$run_dir/adapter-build/adapter-test.log")
+        pass "S5.1 control adapter: rebuilt against the Sprint 1.1 build and verified; ${cases:-0} cases of the new cores" \
+            "passed in it (adapter-receipt.json)"
+    else
+        fail "S5.1 control adapter: build or verification failed (see adapter-build.log, adapter-verify.log)"
+        detail "$run_dir/adapter-build.log"
+        detail "$run_dir/adapter-verify.log"
+    fi
+    if "$python" scripts/native_adapter.py build --o3 --run-dir "$run_dir/o3-adapter-build" \
+            ${build_args[@]+"${build_args[@]}"} > "$run_dir/o3-adapter-build.log" 2>&1 \
+            && "$python" scripts/native_adapter.py verify --o3 > "$run_dir/o3-adapter-receipt.json" \
+                2> "$run_dir/o3-adapter-verify.log"; then
+        pass "S5.1 O3 adapter: rebuilt against the patched receiver and verified: make adapter-build-o3" \
+            "(o3-adapter-receipt.json)"
+    else
+        fail "S5.1 O3 adapter: build or verification failed (see o3-adapter-build.log, o3-adapter-verify.log)"
+        detail "$run_dir/o3-adapter-build.log"
+        detail "$run_dir/o3-adapter-verify.log"
+    fi
+
+    # The DU: the gNB of the pinned source with the grant binding and the grid ingress, linked
+    # against the patched receiver into its own directory. Its output is shown while it runs.
+    note "Building the DU. The first build compiles the gNB application of the pin and links it."
+    "$python" scripts/native_du.py build --run-dir "$run_dir/du-build" ${build_args[@]+"${build_args[@]}"} 2>&1 \
+        | tee "$run_dir/du-build.log"
+    built=${PIPESTATUS[0]}
+    if (( built == 0 )) && "$python" scripts/native_du.py verify > "$run_dir/du-receipt.json" 2> "$run_dir/du-verify.log"; then
+        facts=$("$python" -c 'import json, sys
+receipt = json.load(open(sys.argv[1], encoding="utf-8"))
+side, names = receipt["scheduler_side"], receipt["executables"]
+if not side["compiled_without_phy_headers"] or not receipt["o3_route"]["compiled"] or not receipt["patch"]:
+    sys.exit("the scheduler side was not compiled without the headers of the PHY, or the DU has no route")
+print("du_gnb %s, the split %s with the ingress %s at %s, version %s, %d upstream symbols of the scheduler side in %d "
+      "files, compiled without a header of a PHY, %d adapter tests, %d compiler warnings"
+      % (names["du_gnb"]["sha256"][:12], receipt["split"], receipt["ingress"]["adapter"], receipt["ingress"]["seam"],
+         receipt["application"]["version"], len(side["upstream_symbols"]),
+         len({item["file"] for item in side["upstream_symbols"]}), receipt["tests_run"], receipt["compiler_warnings"]))' \
+            "$run_dir/du-receipt.json" 2>> "$run_dir/du-verify.log")
+        if [[ -n "$facts" ]]; then
+            du_ok=1
+            pass "S5.1 DU build: build/ocudu-du-o3 built against the patched receiver and verified: $facts (du-receipt.json)"
+        else
+            fail "S5.1 DU build: the receipt is unusable (see du-verify.log)"
+            detail "$run_dir/du-verify.log"
+        fi
+    else
+        fail "S5.1 DU build: build or verification failed (see du-build.log, du-verify.log)"
+        detail "$run_dir/du-build.log"
+        detail "$run_dir/du-verify.log"
+    fi
+
+    # The guard after the builds: the tools of the demonstration have the bytes of the record.
+    guard built built.txt --record "$run_dir/built.json"
+
+    if (( du_ok )); then
+        # Integration driver. It grades its own evidence, and its lines are copied here.
+        note "Launching the DU on the arms of $config."
+        "$python" tests/integration/du_grants.py --config "$config" --output-dir "$run_dir/du_grants" \
+            > "$run_dir/du-grants.log" 2>&1
+        status=$?
+        grade="$run_dir/du_grants/grade.txt"
+        graded=$(grep -cE '^(PASS|FAIL)  ' "$grade" 2>/dev/null)
+        graded=${graded:-0}
+        grep -E '^(PASS|FAIL|NOTE)  ' "$grade" 2>/dev/null | tee -a "$summary"
+        if grep -qE '^FAIL  ' "$grade" 2>/dev/null; then failed=1; fi
+        counts=$("$python" -c 'import json, sys
+grade = json.load(open(sys.argv[1], encoding="utf-8"))
+ok = grade["judgment"] == "pass" and grade["cases"] >= 1 and grade["cases_passed"] == grade["cases"] \
+    and grade["checks_failed"] == 0 and grade["hardware_gate"] == "closed"
+print("%d of %d cases, %d of %d checks, judgment %s, hardware gate %s"
+      % (grade["cases_passed"], grade["cases"], grade["checks_passed"], grade["checks"], grade["judgment"],
+         grade["hardware_gate"]))
+sys.exit(0 if ok else 1)' "$run_dir/du_grants/grade.json" 2> "$run_dir/grade-read.log")
+        counted=$?
+        if (( status == 0 && counted == 0 && graded > 0 )); then
+            grade_ok=1
+            pass "S5.1 integration grade: $counts (du_grants/grade.json)"
+        elif (( graded == 0 )); then
+            fail "S5.1 integration driver produced no graded checks (see du-grants.log)"
+            detail "$run_dir/du-grants.log"
+        else
+            fail "S5.1 integration grade: ${counts:-unreadable}, driver exit status $status (du_grants/grade.json)"
+        fi
+
+        # The account, as the acceptance names it, from the two files of every arm and with tools
+        # that are not the driver's: line counts by wc, keys by sort, and the first kept decode of
+        # the first arm against the transport block of its member by sha256sum.
+        accounted=1
+        words=""
+        for arm in "$run_dir"/du_grants/arms/*/; do
+            arm=${arm%/}
+            grants=$(wc -l < "$arm/du/grants.jsonl" 2>/dev/null)
+            radio=$(wc -l < "$arm/du/radio.jsonl" 2>/dev/null)
+            keys=$(sed -n 's/.*"key": "\([^"]*\)".*/\1/p' "$arm/du/grants.jsonl" 2>/dev/null | sort -u | wc -l)
+            joined=$(sed -n 's/.*"key": "\([^"]*\)".*/\1/p' "$arm/du/radio.jsonl" 2>/dev/null | sort -u | wc -l)
+            words="$words $(basename -- "$arm") ${grants:-0}/${radio:-0}/${keys:-0};"
+            if [[ -z "$grants" || "$grants" == 0 || "$grants" != "$radio" || "$grants" != "$keys" || "$keys" != "$joined" ]]; then
+                accounted=0
+            fi
+        done
+        if (( accounted )) && [[ -n "$words" ]]; then
+            pass "S5.1 account: lines of grants.jsonl, lines of radio.jsonl and different keys per arm:$words every" \
+                "offered grant is in both files exactly once, and no key joins two grants"
+        else
+            fail "S5.1 account: lines of grants.jsonl, lines of radio.jsonl and different keys per arm:${words:- none}"
+        fi
+        first=$(ls -d "$run_dir"/du_grants/arms/*/ 2>/dev/null | head -n 1)
+        wanted=$("$python" -c 'import json, sys
+arm, members = sys.argv[1], {item["member_id"]: item for item in json.load(open(sys.argv[2], encoding="utf-8"))["members"]}
+grants = [json.loads(line) for line in open(arm + "du/grants.jsonl", encoding="ascii")]
+radio = [json.loads(line) for line in open(arm + "du/radio.jsonl", encoding="ascii")]
+line = next(item for item in radio if item["kept"] == 0)
+member = members[grants[line["sequence"]]["member_id"]]
+print(member["tb_sha256"])
+print("grant %s of the member %s, blocks %d to %d of slot %d, %d bytes"
+      % (line["key"], member["member_id"], member["prb_start"], member["prb_start"] + member["prb_count"] - 1,
+         member["slot"], member["tbs_bytes"]))' "$first" "$run_dir/du_grants/grant_set.json" 2> "$run_dir/recovered.log")
+        found=$(sha256sum "${first}du/decoded/0000.bin" 2>> "$run_dir/recovered.log" | cut -d ' ' -f 1)
+        if [[ -n "$found" && "$found" == "$(echo "$wanted" | sed -n 1p)" ]]; then
+            pass "S5.1 a second reader recovers a decode: $(echo "$wanted" | sed -n 2p); SHA-256 of decoded/0000.bin" \
+                "${found:0:16} by sha256sum, the digest of the original transport block (grant_set.json)"
+        else
+            fail "S5.1 a second reader recovers a decode: decoded/0000.bin of the first arm has the digest" \
+                "${found:-unreadable}, and its member names $(echo "$wanted" | sed -n 1p) (see recovered.log)"
+        fi
+    else
+        note "SKIP  S5.1 integration driver, account and record recovery: no DU build"
+    fi
+else
+    note "SKIP  S5.1 builds, integration driver, account and record recovery: the host is not free"
+fi
+
+# The host is given back, and the guard deploys the demonstration once: it is what it was.
+release
+guard deployed deployed.txt --run-dir "$run_dir/guard-deployed" --record "$run_dir/deployed.json"
+
+# The upstream sources stay at the locked commits with no edited file.
+step "S5.1 sources at the locked revisions after the runs (sources-after.txt)" sources-after.txt \
+    "$python" scripts/check_pins.py --worktrees
+
+note "Evidence: $run_dir"
+if (( failed || ! grade_ok )); then
+    note "Sprint 5.1: NOT ACCEPTED on this host"
+    exit 1
+fi
+note "Sprint 5.1: BUILD ACCEPTED on this DGX Spark. The DU of the pinned source scheduled PUSCH with no UE and no core" \
+    "attached, every offered grant is in grants.jsonl and radio.jsonl exactly once under a key that no other grant has," \
+    "through the wrap of the frame number, the known payloads decoded to their original bytes with the tap off and on," \
+    "the CRC failure fixture failed apart from them, and the receiver's own estimate of the live allocations is the" \
+    "matched estimator's within the declared tolerances. Latency was recorded and not graded. Next: S5.3 sustained" \
+    "operation on this DU."
