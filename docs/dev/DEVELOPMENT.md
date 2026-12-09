@@ -5,7 +5,7 @@ The plan is three documents since 2026-12-07. Each is read top to bottom in the 
 | Document | Builds | Status |
 |---|---|---|
 | [DEVELOPMENT_DEMO.md](DEVELOPMENT_DEMO.md) | The demonstration on one DGX Spark: Sprints 0 to 4.5 with Sprint 5.2. It also holds the rules that every ticket follows: how a ticket is implemented and signed off, the command contract and the interfaces between tickets. | Accepted on 2026-12-01. A record: its cards do not change. |
-| [DEVELOPMENT_DIGITAL_TWIN.md](DEVELOPMENT_DIGITAL_TWIN.md) | Paper 1, protocol A: every simulated result, on DeepSig-OCUDU and on Aerial Framework, on one Spark, then the GB300, then two Sparks, ending with the analysis and the figures. | The work in hand. First sprint: S4.7, built on 2026-12-08 and awaiting its gate on the DGX Spark. |
+| [DEVELOPMENT_DIGITAL_TWIN.md](DEVELOPMENT_DIGITAL_TWIN.md) | Paper 1, protocol A: every simulated result, on DeepSig-OCUDU and on Aerial Framework, on one Spark, then the GB300, then two Sparks, ending with the analysis and the figures. | The work in hand. Stage T0 is accepted: S4.7 passed its gate on the DGX Spark on 2026-12-09. Next: stage T1, S5.1. |
 | [DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md) | Paper 2, protocol B: the same sensing core beside Aerial's L1, on the bench, under emulated radios and UEs, and end to end over the air. | Starts as its equipment arrives. |
 
 **A ticket keeps its ID.** An ID and a selector name a ticket and say nothing about when it is built. S5.2 was built in the demonstration and is S5.2. S4.6 is performed at the paper-writing stage of each paper and is S4.6. The order of work is the stage of each document: the checkpoints D0 to D4 of the demonstration, the stages T0 to T9 of the twin and H0 to H4 over the air. M1, M2 and M3 name the three placements, one Spark, two Sparks and the GB300, in every document.
@@ -30,6 +30,30 @@ A phase is the first number of a ticket ID. The anchors of this table are those 
 | <a id="phase-s9"></a>S9: Freeze and reproduce |  | [S9.1](DEVELOPMENT_DIGITAL_TWIN.md#s9-1), [S9.2](DEVELOPMENT_DIGITAL_TWIN.md#s9-2), [S9.3](DEVELOPMENT_DIGITAL_TWIN.md#s9-3), [S9.4](DEVELOPMENT_DIGITAL_TWIN.md#s9-4), [S9.5](DEVELOPMENT_DIGITAL_TWIN.md#s9-5) |  |
 | <a id="phase-s10"></a>S10: Port to Aerial Framework |  | [S10.1](DEVELOPMENT_DIGITAL_TWIN.md#s10-1), [S10.2](DEVELOPMENT_DIGITAL_TWIN.md#s10-2), [S10.3](DEVELOPMENT_DIGITAL_TWIN.md#s10-3), [S10.4](DEVELOPMENT_DIGITAL_TWIN.md#s10-4) |  |
 | <a id="phase-s11"></a>S11: Go over the air |  | [S11.2](DEVELOPMENT_DIGITAL_TWIN.md#s11-2), [S11.5](DEVELOPMENT_DIGITAL_TWIN.md#s11-5) | [S11.1](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s11-1), [S11.3](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s11-3), [S11.4](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s11-4), [S11.6](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s11-6), [S11.7](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s11-7), [S11.8](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s11-8), [S11.9](DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md#s11-9) |
+
+## Two unit suites
+
+Since Sprint 4.7 the unit tests are two suites, and a ticket does not run both. One command ran every test until then. It had reached 25 minutes on the DGX Spark, almost all of it in the rehearsals of the gates of Sprints 3 and 4, which run code that no later ticket may change.
+
+| Suite | Holds | Runs | Command |
+|---|---|---|---|
+| Twin | Every test module that `tests/suites.json` does not list: the tests of the study, the unit gate of the guard, the tests of the plan documents. A new test module is of this suite without an entry | With every ticket and every patch, and in the hosted workflow | `make test` |
+| Demonstration | The 69 modules that `tests/suites.json` lists: the tests of Sprints 0 to 4.5 and 5.2 and the rehearsal of the guard's driver | At the end of each stage of a plan (T0 to T9, H0 to H4: a major sprint of the work), in the gate of an amendment, and before a patch is accepted when the guard says that the suite is owed | `make test-demo` |
+
+`make test-all` runs both, as `make test` did before. The gates of Sprints 0 to 4.5 and 5.2 keep their own lines and still run every test when one of them is run again.
+
+**Why the tests of the demonstration may wait.** The requirements say that no ticket of the study changes what the demonstration runs ([rules G1 to G9](DEVELOPMENT_DIGITAL_TWIN.md#the-demonstration-stays-deployable)), and the twin suite holds the check that proves it for each patch. Its unit gate of the guard compares the tree with the committed record, `experiments/demo/baseline.json`: a frozen file, a native source, a recipe of the demonstration, a launch specification or a test of the demonstration that changed fails `make test` on any host, in seconds. What that check cannot see is the behavior of a shared tool that a ticket extended, and for that the guard says when the suite is owed.
+
+**What a ticket of the study runs.**
+
+1. `python scripts/demo_guard.py static` first, or `make demo-guard`: the tree against the record. A `FAIL` line stops the ticket: the file is reverted, or the ticket follows the amendment of rule G4.
+2. `make test`: the twin suite, with the ticket's own unit gate.
+3. The ticket's own gate, `make accept-s<ticket>`. On the DGX Spark it runs `static` first, the check `built` after its builds and the check `deployed` last.
+4. `make test-demo` only where step 1 printed the suite as owed: a file that a deployment runs has other bytes than at the last pass of the suite on that host. A ticket that only adds files, or that changes only documents, the Makefile or the hosted workflow, does not owe it.
+
+**What the end of a stage runs.** `make test-demo` on the DGX Spark with the interpreter of the environment, without a skip, once the last ticket of the stage is accepted. It runs apart from the gate of a ticket: by hand, while other work goes on, since it needs no GPU and holds nothing of the host. A pass leaves the receipt `build/demo/suite.json` with the hash of every file that the suite ran on, which is what step 1 reads on that host. The hosted workflow also runs the demonstration suite, in a job of its own on every push to `main` and every pull request, with what a CPU runner can run of it.
+
+**Where a new test goes.** A test of the study is a new module and is of the twin suite. The modules of the demonstration suite are frozen with what they test (rule G9): none is edited, except to follow a renamed document or under an amendment, and their count does not fall. The contract, the receipt and the three states that the guard reports are in [DEMO_GUARD.md](../interfaces/DEMO_GUARD.md#two-suites).
 
 ## Every ticket
 
@@ -57,7 +81,7 @@ A phase is the first number of a ticket ID. The anchors of this table are those 
 | S4.4 | [Derive a live KPI stream from the run records, `kpi_stream`](DEVELOPMENT_DEMO.md#phase-s4) | Demonstration | D |  |
 | S4.5 | [Show the KPIs on a lightweight page, `live_gui`](DEVELOPMENT_DEMO.md#phase-s4) | Demonstration | D |  |
 | S4.6 | [Calibrate deadlines and service levels on the implementation, `slo_calibration`](DEVELOPMENT_DIGITAL_TWIN.md#s4-6) | Twin | T8 | Again in H4 of the over-the-air document |
-| S4.7 | [Guard the accepted demonstration, `demo_guard`](DEVELOPMENT_DIGITAL_TWIN.md#s4-7) | Twin | T0 | Built 2026-12-08; gate `make accept-s4.7` |
+| S4.7 | [Guard the accepted demonstration, `demo_guard`](DEVELOPMENT_DIGITAL_TWIN.md#s4-7) | Twin | T0 | Accepted 2026-12-09 |
 | S5.1 | [Bind live allocations to received grids, `du_grants`](DEVELOPMENT_DIGITAL_TWIN.md#s5-1) | Twin | T1 |  |
 | S5.2 | [Export the executed estimator, `native_estimate`](DEVELOPMENT_DEMO.md#phase-s5) | Demonstration | D | Built in the demonstration |
 | S5.3 | [Sustain the paced DU and recover from observer loss, `du_soak`](DEVELOPMENT_DIGITAL_TWIN.md#s5-3) | Twin | T1 |  |

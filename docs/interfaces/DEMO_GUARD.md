@@ -2,7 +2,7 @@
 
 The contract of Sprint 4.7 (`demo_guard`), the first sprint of the digital twin study and the whole of its stage T0: the record `demo-baseline/v1` that defines the demonstration, the checks that compare a tree, its builds and a deployment with that record, the rule by which a deployment and a run of the study exclude each other on a host, the two unit suites, and the gate. The plan is in [the card of S4.7](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s4-7), and the nine rules that the guard checks are in [The demonstration stays deployable](../dev/DEVELOPMENT_DIGITAL_TWIN.md#the-demonstration-stays-deployable).
 
-**Status.** Built on 2026-12-08 on a development host without a GPU. The unit gate, the gate runner tests, the suite tests and the rehearsal of the driver pass there, and both suites pass. The gate `make accept-s4.7` has not run on the DGX Spark yet: until it has, the tree holds no `experiments/demo/baseline.json`, the unit gate skips the one case that reads it, and every statement below about the hardware part of the record is what the code does on stand-in controls.
+**Status.** Accepted on the DGX Spark `spark-ecf8` on 2026-12-09 (UTC): `make accept-s4.7` passed at commit `61be9a3`, run `s47-spark-ecf8-20261209T020729Z`, on the first run of the gate, with 49 gate lines passed and four notes, 8 of 8 cases and 35 of 35 checks. The record is in the tree since commit `aeb4586`. [Accepted on the Spark](#accepted-on-the-spark) holds what the run recorded, and [What the first run taught](#what-the-first-run-taught) what it changed.
 
 **What this build is.** The guard grades function and nothing else: the tree still deploys what Sprints 0 to 4.5 and 5.2 accepted, and the same input still gives the same logit. No latency and no detection rate is graded. The service levels stay `proposed` until stage T8, the medians of a deployment are recorded beside those of the record, and a median that moved beyond its tripwire is a note.
 
@@ -50,7 +50,7 @@ A record holds no path of a host and never names its checkout: a place is relati
 ```bash
 python scripts/demo_guard.py static     # no hardware, no build: under one second
 python scripts/demo_guard.py built      # the DGX Spark: the builds and the recorded inputs
-python scripts/demo_guard.py deployed   # the DGX Spark: two loops and the replay of the reference, about five minutes
+python scripts/demo_guard.py deployed   # the DGX Spark: two loops and the replay of the reference, about three minutes
 python scripts/demo_guard.py lock       # may a run of the study start on this host?
 make demo-guard                         # static; CHECK=built, CHECK=deployed or CHECK=lock for the others
 ```
@@ -81,7 +81,7 @@ The hold is `build/study/current`, the state `host-hold/v1`: lines `key=value`, 
 
 ## Two suites
 
-The unit suite took about 15 minutes on the DGX Spark, almost all of it in the rehearsals of the drivers of Sprints 3 and 4. Since this sprint it is two suites.
+One command ran every unit test until this sprint. It had reached 25 minutes on the DGX Spark, almost all of it in the rehearsals of the drivers of Sprints 3 and 4, and every ticket ran it. Those tests run code that no ticket of the study may change, so running them with each ticket proves again what the last ticket proved. Since this sprint the tests are two suites: a ticket runs the twin suite, and the tests of the demonstration are validated at the end of each stage, apart from the gate of a ticket.
 
 | Suite | Modules | Runs | Command |
 |---|---|---|---|
@@ -90,13 +90,15 @@ The unit suite took about 15 minutes on the DGX Spark, almost all of it in the r
 
 `make test-all` runs both, as `make test` did. `python scripts/run_tests.py --list` prints the modules of each suite with their test functions, `--module FILE` runs one module of a suite, and a module is loaded as `python -m unittest discover -s tests` loads it. A module that is not listed is of the twin suite, so a new test needs no entry. `make` puts a `PYTHON` of its command line into the environment of the tests as it was typed, and a test of the demonstration starts that interpreter from a scratch directory: the runner therefore makes a relative name such as `isac/bin/python` absolute, and keeps its links. The gates of the earlier sprints keep their own lines and still run the whole suite when they are run again.
 
-What makes it safe to leave the demonstration suite out of a patch is the record and a receipt. Rule G9 freezes the files of the suite by hash, rules G2 and G3 freeze what it tests most closely, and `static` fails on any of them in the twin suite. A pass of the demonstration suite leaves `build/demo/suite.json`, a `demo-suite-receipt/v1` object with the hash of every file that the suite ran on. `static` then reports one of three states:
+**Why the tests of the demonstration may wait.** The requirements of the study say that its features cannot break the demonstration: rules G1 to G9 keep what a deployment runs unchanged. The split holds only as far as that is checked, and this sprint is the check. What makes it safe to leave the demonstration suite out of a patch is the record and a receipt. Rule G9 freezes the files of the suite by hash, rules G2 and G3 freeze what it tests most closely, and `static` fails on any of them in the twin suite. A pass of the demonstration suite leaves `build/demo/suite.json`, a `demo-suite-receipt/v1` object with the hash of every file that the suite ran on. `static` then reports one of three states:
 
 | State | Means | Line |
 |---|---|---|
 | Not owed | Every file that a deployment runs and the suite covers has the bytes of its last pass on this host | `PASS`. It runs again at the end of the stage |
 | Not owed, documents changed | Only the Makefile, a document or the workflow changed, which tests of the suite read and no deployment runs | `PASS`, and the files are named |
 | Owed | A shared tool was touched, a native file was added, or this host holds no receipt | `NOTE`: run `make test-demo` before the patch is accepted |
+
+**Who runs what.** A ticket runs `python scripts/demo_guard.py static` and `make test`, and its gate runs `static` first, `built` after its builds and `deployed` last. The end of a stage runs `make test-demo` on the DGX Spark with the interpreter of the environment and without a skip; it needs no GPU and holds nothing of the host, so it runs while other work goes on. A stage is not closed while `static` reports the suite as owed there. The steps are in [the index of the plan](../dev/DEVELOPMENT.md#two-unit-suites), and the rule is G9.
 
 A gate that would otherwise run the suite reads the receipt strictly: `python scripts/run_tests.py --suite demo --current --complete` ends with status 0 only when the last pass ran on the bytes of every file of this tree, a document included, and skipped nothing.
 
@@ -107,7 +109,7 @@ A gate that would otherwise run the suite reads the receipt strictly: `python sc
 | Step | What it requires |
 |---|---|
 | Twin suite | `python scripts/run_tests.py --suite twin` passes |
-| Demonstration suite | Its receipt shows a pass without a skip on the bytes of this tree, or it runs now and passes without a skip. `make test-demo PYTHON=isac/bin/python` beforehand leaves that receipt |
+| Demonstration suite | Its receipt shows a pass without a skip on the bytes of this tree, or it runs now, 25 to 26 minutes, and passes without a skip. `make test-demo PYTHON=isac/bin/python` beforehand leaves that receipt |
 | Driver on stand-in controls | The rehearsal ran with the suite, or runs directly, without a skip |
 | Builds | The O3 adapter and the sensing core verify against their receipts and the tree |
 | Driver, `tests/integration/demo_guard.py` | Eight cases: `lock`, `write`, `static`, `built`, `deployed`, `faults`, `again`, `records` |
@@ -128,22 +130,97 @@ No tracked file is written by the gate: the two faults of the tree are seeded in
 
 The evidence is `results/runs/s47-<host>-<UTC>/`: `summary.txt`, the logs of the suites, both receipts, and under `demo_guard/` the three deployments, the reference with its replay, the copy that held the faults, `baseline.json` where the gate wrote one, `demo_guard.json`, `grade.json`, `grade.txt`, `comparison.json` and `manifest.json`. The reference records stay there: the record names them by that place, and rule G6 keeps them.
 
-## Accept on the DGX Spark
+## Accepted on the Spark
+
+`make accept-s4.7` on `spark-ecf8` (aarch64, Python 3.12.3) at commit `61be9a3`, run `s47-spark-ecf8-20261209T020729Z`, 2026-12-09 from 02:07 to 02:42 UTC, on the first run of the gate. 53 gate lines: 49 passed, four are notes, none failed and none was skipped.
+
+| Step | Recorded |
+|---|---|
+| Twin suite | 61 tests in 10.8 s, one skipped: the case that reads the record, which the tree did not hold yet |
+| Demonstration suite | 976 tests in 1,572 s, none skipped. The host held no receipt, so the suite ran in the gate; its seven cases of the rehearsal of the driver were counted from its log |
+| Builds | The O3 adapter and the sensing core verify against their receipts and the tree. Nothing was built |
+| Driver | 8 of 8 cases, 35 of 35 checks, hardware gate closed |
+| Readers | `grade.json` and `demo_guard.json` with the standard library; the third reader with `sha256sum`, `grep`, `find`, `wc` and `cmp` |
+| Tree | `git status` unchanged behind the three deployments and the faults; the sources at the locked revisions |
+| Record in the tree | Copied to `experiments/demo/baseline.json`. The unit gate ran 35 tests on it, none skipped, and `static` passed |
+
+**The record.** Version 1, SHA-256 `84546392ec4da16a` (first 16 digits), written on `spark-ecf8` at 2026-12-09T02:36:38Z at commit `61be9a317db2`.
+
+| Group | Holds |
+|---|---|
+| `frozen` | 10 files |
+| `native` | 89 files of the three trees |
+| `suite` | 108 files: 69 modules with 976 cases, and the 39 files beside them that they read |
+| `shared` | 127 files |
+| `recipes`, `schemas`, `launch` | 36 recipes with 3 variables, 104 schema names, 8 scenarios |
+| `hardware.tools` | The six tools of the adapter: `grant_fixture` `e189817602e4`, `grid_apply` `363a28959e41`, `obs_feed` `a9969a58e431`, `obs_tail` `04cde6b49d21`, `pilot_ls` `844aa4be0802`, `replay_pusch` `758c1a015c75`; the sources of the sensing core `ba5547ff47905f85` |
+| `hardware.units` | Nine: clutter `background_magnitude`, detector `frozen_threshold`, ingest `ocudu_o3_fp16`, input `o3_fp16`, model `cusense_cnn`, normalizer `zscore_global`, smoothing `map_mean_kalman`, symbols `dmrs_mean`, window `coherent_mean` |
+| `hardware.inputs` | The runs `s36-spark-ecf8-20261122T194723Z` and `s35-spark-ecf8-20261122T155753Z`, the episode set `demo-set-20261122T022210Z`, the model `f79cf8e924990703`, the engine `fd836c2d5333b525` |
+| `hardware.counts`, `schedule` | 78 counts over the eight scenarios; the offered schedule `f1a16f85962e0311` of 960 releases |
+| `hardware.reference` | The 959 O3 records and the consumer record of `0001/capture_only`, `b8b6496cb3a2f0d1`, under `results/runs/s47-spark-ecf8-20261209T020729Z/demo_guard/write/reference/records`; 319 windows, logits from -8.867373 to 18.293373 |
+
+**The checks on the unchanged tree.** `static`: every group has the bytes of the record, and the demonstration suite had passed on them at 02:33:53Z. `built`: the eight rows of `./build-demo.sh --check` are ok, both receipts verify, the tools and the nine units have the hashes of the record, and the inputs are where it names them. `deployed`, and once more behind the faults:
+
+| | `deployed` | Behind the faults |
+|---|---|---|
+| Visits that function | 16 of 16 | 16 of 16 |
+| Released blocks decoded to their original bytes | 13,401 of 13,401 | 13,388 of 13,388 |
+| Counts that the schedule fixes | 78 of 78 | 78 of 78 |
+| Launch specification of the graded visits | 8 of 8 | 8 of 8 |
+| Windows of the reference given the input of the record | 319 of 319 | 319 of 319 |
+| Largest difference of a logit | 0 | 0 |
+
+**The faults.** The copy of the tree held 384 files and passed `static` unchanged. The changed comment in `native/sense_core/host/sense_host.cpp` was reported by `static` as amended under rule G3, and the receipt of the sensing core no longer verified against the sources of the copy. The changed cadence was reported by `static` under rule G2. The second CUDA process was `sense_host`, process 656834, warm on the GB10 as a client of the MPS daemon: `lock` refused and named it. Each was reverted or ended, and the check passed again.
+
+## Performance validation
+
+Recorded and not graded: the service levels are `proposed` until stage T8, and the guard grades function. The medians of the graded loop of each of the three deployments of the gate, in us:
+
+| Figure | Record | `deployed` | Behind the faults |
+|---|---|---|---|
+| `concurrent`: PUSCH service | 178.4 | 180.7 | 180.6 |
+| `concurrent`: cuSense boundary | 150.2 | 147.4 | 147.2 |
+| `concurrent`: first sample to decision | 1,769.7 | 1,768.2 | 1,767.8 |
+| `ai_only`: first sample to decision | 1,500.1 | 1,498.6 | 1,497.3 |
+| `time_slicing`: first sample to decision | 1,838.6 | 1,839.6 | 1,862.0 |
+| `dsp_only`: PUSCH service | 176.8 | 178.6 | 169.9 |
+| `capture_only`: PUSCH service | 174.8 | 178.9 | 178.3 |
+| `reference_runtime`: PUSCH service | 180.4 | 181.8 | 182.8 |
+| `time_slicing`: PUSCH service | 177.9 | 177.0 | 181.1 |
+| `consumer_exit`: PUSCH service | 175.3 | 177.3 | 176.9 |
+| `consumer_restart`: PUSCH service | 181.1 | 178.5 | 179.9 |
+
+The first three rows are those that the record keeps and that `deployed` prints beside its own. The largest move against the record is 2.3 us for the PUSCH service and 3.0 us for the cuSense boundary, against proposed tripwires of 30 and 50 us. The other rows are read from the lines of the runner in `demo-guard.log`. One visit is no sample: a designed comparison belongs to stage T8.
+
+| Time on the Spark | |
+|---|---|
+| Twin suite | 11 s |
+| Demonstration suite | 1,514 s by hand and 1,572 s in the gate |
+| The driver: three deployments of two loops, the replays and the faults | About 8 min |
+| The gate | 35 min |
+
+## What the first run taught
+
+- **The same input gives the same logit bit for bit.** Three replays of the 959 records through the TensorRT engine on the GB10, the one that wrote the record and two that were compared with it, gave 319 identical input digests and 319 identical logits. The tolerance stays the 1e-6 of the card.
+- **An interpreter named by a relative path.** `make test-demo PYTHON=isac/bin/python`, run by hand before the gate, failed one of 976 tests, `test_replay.ReplayTest.test_shell_entry_point_is_reproducible`, with status 127. `make` puts a `PYTHON` of its command line into the environment as it was typed. That test starts `scripts/run_smoke.sh` in a scratch directory, and the script starts `${PYTHON:-python3}`: `isac/bin/python` names nothing there. Nothing of the guard or of the tested code was wrong, and the gate was not affected: it names the interpreter by its full path and passes no `PYTHON`. The runner now makes such a name absolute and keeps its links, and `tests/test_suites.py` holds the case. The fix was committed with the record, as `aeb4586`.
+- **The times.** The suite takes 25 to 26 minutes on the Spark, where the documents of the build said about 15, and a deployment of two loops about two and a half minutes, where they said five. The NOTE of the gate still says about 15 minutes: the gate script is a shared file and was left as accepted.
+- **The gate is silent while a suite runs.** It writes the output of a suite to `twin-suite.log` and `demo-suite.log` in its run directory and that of the driver to `demo-guard.log`, and prints one line per step. `tail -f` on the log shows the test in hand.
+- **The suite is owed after the fix.** The fix changed `scripts/run_tests.py`, a shared file, after the pass of 02:33:53Z. `static` therefore prints two notes on the Spark until the suite passes there again: the file as touched, and the suite as owed. That pass is run before S5.1 is accepted.
+
+## Run the gate again
 
 ```bash
 ./stop-demo.sh                                   # no deployment may be live
-make test                                        # the twin suite, under a minute
-make test-demo PYTHON=isac/bin/python            # optional: the gate runs it otherwise, about 15 minutes
-make accept-s4.7                                 # three deployments, about five minutes each
+make test                                        # the twin suite
+make test-demo PYTHON=isac/bin/python            # optional: the gate runs it otherwise, 25 to 26 minutes
+make accept-s4.7                                 # three deployments, about two and a half minutes each
 ```
 
-The gate ends with `Sprint 4.7: ACCEPTED on this DGX Spark` and, where it wrote the record, with the two commands that a person runs next: one commits `experiments/demo/baseline.json`, one tags its tree `demo-baseline-1`. The tag is the fallback for a showing. From then on `make test` fails on any host on a frozen file that changed, and every gate of the study runs `static` first, `built` after its builds and `deployed` last.
-
-A gate that is run again before the record is committed is refused as an uncommitted tree. One that is run after it finds the record in force, writes none, and checks the tree against it.
+The tree holds the record, so the gate finds it in force, writes none, and checks the tree against it. After a host change rule G7 asks for the check `deployed`; this gate runs `static`, `built` and `deployed` and seeds the three faults again. A gate that finds no record writes one, puts it into the tree when it ends ACCEPTED, and prints the two commands that a person runs next: one commits `experiments/demo/baseline.json`, one tags its tree `demo-baseline-1`. The tag is the fallback for a showing. A gate that is run again before the record is committed is refused as an uncommitted tree.
 
 ## Choices of this build
 
-- **Two suites.** Not in the card. Decided on 2026-12-08 with the sprint, because the suite had reached 15 minutes: the split, the list, the receipt and the three states above. Rule G9 was rewritten for it.
+- **Two suites.** Not in the card. Decided on 2026-12-08 with the sprint, because the suite had reached 25 minutes on the Spark and every ticket ran it: the split, the list, the receipt and the three states above. Rule G9 was rewritten for it.
 - **Faults in a copy.** The card seeds the changed comment in the tree and reverts it. The gate seeds it in a copy, so that it writes no tracked file and an interrupted gate leaves nothing to revert. `built` is shown on the copy by the builder of the copy, which verifies the receipt of the real build against the copy's sources.
 - **The record enters the tree at acceptance.** The card runs `write` first. The driver collects the same record into its output directory, checks the unchanged tree against it, and the gate copies it into the tree only when it ends ACCEPTED: a gate that fails leaves the tree as it was.
 - **Two more groups.** The card lists the frozen files, the native trees, the recipes, the schemas and the launch specifications. The record also lists the demonstration suite, for rule G9, and the shared files, so that a touched tool is named and the suite is known to be owed.
@@ -153,6 +230,7 @@ A gate that is run again before the record is committed is refused as an uncommi
 
 ## Open
 
-- The gate on the DGX Spark, the record in the tree and its tag.
-- Whether the same input gives the same logit bit for bit from run to run on the GB10 with the TensorRT engine is what the first `deployed` shows. The tolerance of the card is 1e-6.
+- The tag `demo-baseline-1` on a tree that holds the record. `static` prints a note until it is set.
+- A full pass of the demonstration suite on the Spark on the bytes behind the fix of the runner, before S5.1 is accepted.
+- The NOTE of the gate and its usage text say about 15 minutes for the suite. They are corrected with the next change of `scripts/accept_s4_7.sh`, which is a shared file.
 - The tripwires are proposed. Stage T8 calibrates the service levels, and until then every median is recorded and not graded.
