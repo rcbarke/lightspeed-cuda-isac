@@ -9,16 +9,22 @@ slots and two allocations. The double of the DU issues a grant in every uplink s
 so half of its grants lie outside the declared set, and it starts near frame 1023, so a short run
 passes the wrap of the frame number. Every check of the driver is shown to pass on a correct
 double and to fail on the fault that it exists for.
+
+The double gives the blocks the scheduler of the pinned source gives under the limits of the gNB
+configuration, and none where that scheduler gives none. The configuration of the second run on
+the DU, with two equal sizes, is therefore rehearsed here as it ran there: nothing is issued.
 """
 
 import contextlib
 import io
 import json
+import math
 import os
 from pathlib import Path
 import shlex
 import sys
 import tempfile
+import types
 import unittest
 from unittest import mock
 
@@ -159,9 +165,26 @@ class DriverTests(unittest.TestCase):
         arm = output / "arms" / "wide_on"
         plan = json.loads((arm / "plan.json").read_text())
         self.assertEqual((plan["schema"], plan["tap"]["mode"], plan["limits"]["stop_after_grants"]), ("du-plan/v1", "o3", 72))
-        self.assertEqual(plan["order"], ["flat", "varying", "noisy", "flat", "crc_failure"])
-        self.assertIn("    start_rb: 2\n    end_rb: 10\n    min_rb_size: 8\n    max_rb_size: 8\n",
-                      (arm / "gnb.yml").read_text())
+        self.assertEqual(plan["order"], ["flat", "varying", "noisy", "flat", "crc_failure", "varying", "noisy"])
+        self.assertIn("    start_rb: 2\n    end_rb: 10\n", (arm / "gnb.yml").read_text())
+        self.assertNotIn("rb_size", (arm / "gnb.yml").read_text())
+        # What every launch said and issued is kept beside the grade, with the directories of the arms left out.
+        for name, blocks in (("inner_off", "blocks   2 to   7"), ("wide_off", "blocks   2 to   9"),
+                             ("inner_on", "blocks   2 to   7"), ("wide_on", "blocks   2 to   9")):
+            kept = (output / f"launch-{name}.txt").read_text(encoding="ascii")
+            self.assertIn(f"arm {name}: exit status 0\n", kept)
+            self.assertIn(f"line(s) of arms/{name}/gnb.log, the log of the application:", kept)
+            self.assertIn("TEST_MODE cell=0: All 1 UE(s) established.", kept)
+            self.assertIn("du_gnb: split monolithic, ingress upper_phy_grid at ru_uplink_symbols, plan run-", kept)
+            self.assertIn(f"The first {driver.FIRST_GRANTS} of ", kept)
+            rows = [line for line in kept.splitlines() if blocks in line]
+            self.assertEqual(len(rows), driver.FIRST_GRANTS, kept[-1500:])
+            self.assertIn("admitted  ", rows[0])
+            self.assertIn("  flat  decoded  dispatched  ", rows[0])
+            self.assertTrue(any("no_stimulus (slot)  -  -  no_stimulus (slot)  offered  -" in row for row in rows), rows)
+        text_of = {item["case"] + " " + item["check"]: item["detail"] for item in grade["results"]}
+        self.assertIn("x slot 9 blocks 2 to 7 (slot)", text_of["inner_off admitted grants"])
+        self.assertIn("(launch-inner_off.txt)", text_of["inner_off admitted grants"])
         self.assertIn("du_gnb: split monolithic, ingress upper_phy_grid at ru_uplink_symbols", (arm / "du.log").read_text())
         lines = (output / "grade.txt").read_text().splitlines()
         self.assertTrue(all(line.startswith(("PASS  S5.1 ", "NOTE  S5.1 ", "du_grants: ")) for line in lines), lines[:3])
@@ -192,6 +215,62 @@ class DriverTests(unittest.TestCase):
         self.assertIn("inner_off launch", self.failed(grade))
         self.assertIn("tap inner arms", self.failed(grade))
         self.assertIn("after the driver had to stop it", (output / "launch-inner_off.txt").read_text())
+
+    def test_the_configuration_of_the_second_run_is_given_no_grant_and_the_run_says_so(self):
+        # What the second run on the DU of the pin did. Its configuration named min_rb_size and
+        # max_rb_size, both the blocks of the region. The scheduler of the pin issues no grant
+        # under it, the DU runs until it is stopped, ends with status 0 and writes records without
+        # a grant. The reader refuses such a configuration now, so the old one is written here.
+        real = dg.arm_configuration
+
+        def second_run(profile, allocation_name, log_path, time_scaling=1.0):
+            allocation = next(item for item in profile["grant_set"]["allocations"] if item["name"] == allocation_name)
+            end = f"    end_rb: {allocation['prb_start'] + allocation['prb_count']}\n"
+            text = real(profile, allocation_name, log_path, time_scaling)
+            self.assertEqual(text.count(end), 1)
+            return text.replace(end, end + f"    min_rb_size: {allocation['prb_count']}\n"
+                                           f"    max_rb_size: {allocation['prb_count']}\n")
+
+        config = small_config(self.root)
+        config["launch_timeout_s"] = 1
+        with mock.patch.object(dg, "arm_configuration", second_run):
+            status, grade, output, text = self.run_driver_once("", config)
+        self.assertEqual(status, 1, text[-1500:])
+        failed = self.failed(grade)
+        for arm in ("inner_off", "wide_off", "inner_on", "wide_on"):
+            for check in ("launch", "scheduler path", "accounting", "admitted grants", "outcomes"):
+                self.assertIn(f"{arm} {check}", failed)
+            kept = (output / f"launch-{arm}.txt").read_text(encoding="ascii")
+            self.assertIn(f"arm {arm}: exit status 0, after the driver had to stop it", kept)
+            self.assertIn("The first 0 of 0 offered grants", kept)
+            self.assertIn("Stopping...", kept)
+            self.assertIn("max_rb_size", (output / "arms" / arm / "gnb.yml").read_text())
+        detail = next(item["detail"] for item in grade["results"] if item["case"] == "inner_off"
+                      and item["check"] == "scheduler path")
+        self.assertIn("0 grants came from them", detail)
+        account = json.loads((output / "du_account.json").read_text())
+        self.assertEqual([arm["offered"] for arm in account["arms"]], [0, 0, 0, 0])
+        self.assertIn("NOTE  S5.1 wide_on the members wide-s07, wide-s08, wide-s17 are declared and were not issued by "
+                      "the scheduler in this launch", (output / "grade.txt").read_text().splitlines())
+
+    def test_the_start_and_the_end_of_a_long_log_are_kept(self):
+        directory = self.root / "long"
+        directory.mkdir()
+        (directory / "du.log").write_text("du_gnb: one line\n")
+        (directory / "gnb.log").write_text("".join(f"line {number}\n" for number in range(1, 151)))
+        arm = types.SimpleNamespace(name="inner_off", directory=directory, status=0, stopped=True, run=None)
+        self.assertEqual(driver.launch_record(directory, arm, {"order": ["flat"]}), ["du_gnb: one line"])
+        kept = (directory / "launch-inner_off.txt").read_text(encoding="ascii").splitlines()
+        self.assertEqual(kept[0], "arm inner_off: exit status 0, after the driver had to stop it")
+        self.assertIn(f"The first {driver.LOG_START_LINES} of 150 lines of arms/inner_off/gnb.log, the log of the "
+                      "application:", kept)
+        self.assertIn(f"The last {driver.LOG_END_LINES} lines of arms/inner_off/gnb.log:", kept)
+        self.assertIn(f"line {driver.LOG_START_LINES}", kept)
+        self.assertNotIn(f"line {driver.LOG_START_LINES + 1}", kept)
+        self.assertNotIn(f"line {150 - driver.LOG_END_LINES}", kept)
+        self.assertIn(f"line {151 - driver.LOG_END_LINES}", kept)
+        self.assertIn("line 150", kept)
+        self.assertFalse(any("offered grants" in line for line in kept))
 
     def test_a_du_that_is_ended_at_its_start_leaves_the_end_of_its_logs_beside_the_grade(self):
         # What the first run on the DU of the pin did: the pinned source ended the process before a
@@ -269,8 +348,11 @@ class DriverTests(unittest.TestCase):
         self.assertGreater(wrap["stop_after_grants"], 1024 * len(profile["carrier"]["uplink_slots"]))
         self.assertLessEqual(wrap["stop_after_grants"], config["limits"]["max_grants"])
         self.assertEqual(config["expect"]["members"], 12)
-        # The order gives every member every class: its length shares no factor with the slots of a frame.
-        self.assertEqual(len(config["order"]) % 2 and len(config["order"]) % 3 and 1, 1)
+        # The order gives every member every class, however many of the uplink slots of a frame
+        # the scheduler issues members in: its length shares no factor with any such number.
+        self.assertTrue(all(math.gcd(len(config["order"]), issued) == 1
+                            for issued in range(1, len(profile["carrier"]["uplink_slots"]) + 1)))
+        self.assertEqual(set(config["order"]), set(config["stimuli"]))
         self.assertTrue((ROOT / config["parity"]).is_file())
         self.assertLessEqual(config["limits"]["completion_slots"], config["limits"]["window_slots"] // 2)
 

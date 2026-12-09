@@ -17,6 +17,10 @@ without a CUDA device:
   * the launch profile of experiments/splits/: it names its binary, its split, its ingress adapter
     and its build options; a build without a required option is rejected with the option's name;
     a profile whose split differs from the one the binary names at startup fails;
+  * what the profile rests on in the scheduler and the MAC of the pinned source: the block limits
+    of a gNB configuration are read as its scheduler reads them, so that a configuration under
+    which it issues no grant is refused before a launch, and a known payload is one its MAC takes
+    nothing from; where the pinned source is present, the lines of it that both rest on are read;
   * the two parts of the binding: where the pinned source is present, the scheduler's side compiles
     with the headers of the PHY removed from its include path, and a file that includes one does not;
   * the one connection of the upper PHY's results: the receiver's side connects nothing itself and
@@ -34,6 +38,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
@@ -58,6 +63,50 @@ STAND_CASES = ("no_session", "session", "tap_without_route")
 # The class of the pinned source that takes the results of an upper PHY, and what it says to a second connection.
 PIN_WRAPPER = "lib/phy/upper/upper_phy_rx_results_notifier_wrapper"
 PIN_REFUSAL = "Results notifier already configured."
+# The lines of the pinned source that scheduled_blocks() and mac_reading() of the reader mirror, by file.
+PIN_LINES = {
+    # The two pairs of limits become two intervals, and both are half-open: an interval of two equal ends is empty.
+    "apps/units/flexible_o_du/o_du_high/du_high/du_high_config_translators.cpp": (
+        "out_cfg.ue.pusch_nof_rbs = {pusch.min_rb_size, pusch.max_rb_size};",
+        "out_cfg.ue.pusch_crb_limits = {pusch.start_rb, pusch.end_rb};"),
+    "include/ocudu/scheduler/config/scheduler_expert_config.h": (
+        "interval<unsigned> pusch_nof_rbs{1, MAX_NOF_PRBS};", "crb_interval pusch_crb_limits{0, MAX_NOF_PRBS};"),
+    "include/ocudu/ran/resource_block.h": ("constexpr std::size_t MAX_NOF_PRBS = 275;",),
+    "include/ocudu/adt/interval.h": (
+        "bool empty() const { return not RightClosed and stop_ == start_; }",
+        ": start_ < other.stop_ and other.start_ < stop_;",
+        "return interval{std::max(start(), other.start()), std::min(stop(), other.stop())};"),
+    # The number of blocks is cut with the region, an empty cut ends the grant without a word, and
+    # the upper end of the cut is the largest number of blocks: it is used inclusively.
+    "lib/scheduler/ue_scheduling/grant_params_selector.cpp": (
+        "const auto crb_lims = cell_cfg.expert_cfg.ue.pusch_crb_limits & ss.ul_crb_lims;",
+        "nof_rb_lims = nof_rb_lims & interval<unsigned>{0, vrb_lims.length()}; if (nof_rb_lims.empty()) { // Invalid RB "
+        "allocation range. return std::nullopt; }",
+        "pusch_cfg.nof_layers}, nof_rb_lims.stop());",
+        "unsigned nof_prbs = std::max(prbs_tbs.nof_prbs, nof_rb_lims.start());",
+        "nof_rbs = sched_ctxt.nof_rb_lims.clamp(nof_rbs);"),
+    # The application accepts two equal sizes.
+    "apps/units/flexible_o_du/o_du_high/du_high/du_high_config_validator.cpp": (
+        "if (config.max_rb_size < config.min_rb_size) { fmt::print(\"Invalid UE PUSCH RB range",),
+    # A decoded block of a test UE reaches the MAC, which discards a PDU with one malformed subPDU whole.
+    "lib/du/du_high/test_mode/mac_test_mode_adapter.cpp": (
+        "mac_pdu_handler& get_pdu_handler() override { // bypasses MAC adapter. return "
+        "parent.mac_adapted->get_pdu_handler(); }",),
+    "lib/mac/mac_ul/mac_ul_sch_pdu.cpp": (
+        "F_bit = (*subpdu_reader & 0x40U) > 0; lcid_val = *subpdu_reader & 0x3fU;",
+        "if (subpdu_len < (F_bit ? 3 : 2)) {",
+        "if (not ret.has_value()) { // Discard all decoded subPDUs. clear(); return ret; }"),
+    "lib/mac/mac_ul/mac_ul_sch_pdu.h": ("static constexpr size_t MAX_SUBPDUS_PER_PDU = 4096;",),
+    "lib/mac/mac_ul/lcid_ul_sch.h": (
+        "MIN_RESERVED = 33, MAX_RESERVED = 51,", "CCCH_SIZE_48 = 0b110100,", "SE_PHR = 0b111001,", "CRNTI = 0b111010,",
+        "SHORT_TRUNC_BSR = 0b111011,", "LONG_TRUNC_BSR = 0b111100,", "SHORT_BSR = 0b111101,", "LONG_BSR = 0b111110,",
+        "PADDING = 0b111111", "case CCCH_SIZE_48: return 6; case CCCH_SIZE_64: return 8; case CRNTI: return 2; case "
+        "SHORT_BSR: case SHORT_TRUNC_BSR: return 1; case SE_PHR: return 2;",
+        "return (is_sdu() || is_var_len_ce());"),
+    "lib/mac/mac_ul/pdu_rx_handler.cpp": (
+        "if (not ret.has_value()) { logger.info(\"{}: Failed to decode MAC UL PDU. Cause: {}\", create_prefix(ctx), "
+        "ret.error()); return false; }", "case lcid_ul_sch_t::PADDING: break;"),
+}
 
 
 def profile():
@@ -291,19 +340,158 @@ class ProfileTests(unittest.TestCase):
         made = profile()
         text = dg.arm_configuration(made, "inner", "/run/arms/inner_off/gnb.log", 2)
         self.assertTrue(text.isascii())
-        for line in ("cell_cfg:", "  pusch:", "    start_rb: 10", "    end_rb: 34", "    min_rb_size: 24",
-                     "    max_rb_size: 24", "    min_ue_mcs: 10", "    max_ue_mcs: 10", '    mcs_table: "qam64"',
+        for line in ("cell_cfg:", "  pusch:", "    start_rb: 10", "    end_rb: 34", "    min_ue_mcs: 10",
+                     "    max_ue_mcs: 10", '    mcs_table: "qam64"',
                      "    dmrs_additional_position: 1", "  nof_antennas_ul: 4", "ru_dummy:", "  time_scaling: 2.0",
                      "test_mode:", "  test_ue:", "    rnti: 4660", "    pusch_active: true", "    pdsch_active: false",
                      "cu_cp:", "  amf:", "    no_core: true", '  filename: "/run/arms/inner_off/gnb.log"',
-                     '  plmn: "00101"', '  pusch_acceleration_mode: "enabled"'):
+                     '  plmn: "00101"', '  pusch_acceleration_mode: "enabled"', '  all_level: "warning"',
+                     '  du_level: "info"'):
             self.assertIn("\n" + line + "\n", "\n" + text)
         self.assertIn("    end_rb: 42\n", dg.arm_configuration(made, "wide", "/log"))
+        # The number of blocks is left to the region. Two equal sizes, which the configuration of
+        # the second run on the DU held, leave the scheduler of the pin no grant it may issue.
+        for name in ("inner", "wide"):
+            self.assertNotIn("rb_size", dg.arm_configuration(made, name, "/log"))
         self.assertEqual(made, profile())  # the profile itself is not changed
         with self.assertRaisesRegex(dg.DuGrantsError, "declares no allocation 'full'"):
             dg.arm_configuration(made, "full", "/log")
         with self.assertRaisesRegex(dg.DuGrantsError, "cannot be written into the gNB configuration"):
             dg.yaml_text({"log": {"filename": 'a"b'}})
+
+
+class PinRuleTests(unittest.TestCase):
+    """What the profile and the declared set rest on in the scheduler and the MAC of the pinned source."""
+
+    def test_the_block_limits_are_read_as_the_scheduler_of_the_pin_reads_them(self):
+        # On a carrier of 51 blocks: the limits of a gNB configuration, and the blocks of a new
+        # grant of a UE with a full buffer, or None where the scheduler issues no grant.
+        vectors = (
+            ({"start_rb": 10, "end_rb": 34}, (10, 24)),  # the arm of the allocation inner
+            ({"start_rb": 10, "end_rb": 42}, (10, 32)),  # the arm of the allocation wide
+            ({}, (0, 51)),  # the defaults of the pin: the whole carrier
+            # What the second run on the DU was given: sizes equal to the blocks of the region.
+            ({"start_rb": 10, "end_rb": 34, "min_rb_size": 24, "max_rb_size": 24}, None),
+            ({"start_rb": 10, "end_rb": 42, "min_rb_size": 32, "max_rb_size": 32}, None),
+            ({"min_rb_size": 5, "max_rb_size": 5}, None),  # two equal sizes are an empty interval anywhere
+            ({"start_rb": 10, "end_rb": 34, "min_rb_size": 24}, None),  # the smallest size is the region: no overlap
+            ({"start_rb": 10, "end_rb": 34, "min_rb_size": 23}, (10, 24)),
+            ({"start_rb": 10, "end_rb": 34, "min_rb_size": 0, "max_rb_size": 10}, (10, 10)),
+            ({"start_rb": 10, "end_rb": 34, "max_rb_size": 20}, (10, 20)),  # the upper end is inclusive
+            ({"start_rb": 10, "end_rb": 34, "max_rb_size": 24}, (10, 24)),
+            ({"start_rb": 10, "end_rb": 34, "max_rb_size": 400}, (10, 24)),
+            ({"start_rb": 40, "end_rb": 64}, (40, 11)),  # the region is cut with the carrier
+            ({"start_rb": 51, "end_rb": 60}, None),
+            ({"start_rb": 20, "end_rb": 20}, None),
+            ({"min_rb_size": 300, "max_rb_size": 310}, None),
+            ({"min_rb_size": 0, "max_rb_size": 0}, None),
+            ({"min_rb_size": 9, "max_rb_size": 4}, None))
+        for limits, issued in vectors:
+            self.assertEqual(dg.scheduled_blocks(limits, 51), issued, limits)
+        self.assertEqual(dg.scheduled_blocks({"dmrs_additional_position": 1, "max_rank": 1}, 273), (0, 273))
+        with self.assertRaisesRegex(dg.DuGrantsError, "whole numbers"):
+            dg.scheduled_blocks({"min_rb_size": "many"}, 51)
+
+    def test_a_configuration_under_which_the_scheduler_issues_no_grant_is_refused_before_a_launch(self):
+        made = profile()
+        for allocation in made["grant_set"]["allocations"]:
+            # Every arm of the shipped profile gives a UE with a full buffer exactly its allocation.
+            text = dg.arm_configuration(made, allocation["name"], "/log")
+            limits = {key: int(re.search(rf"^    {key}: (\d+)$", text, re.M)[1]) for key in ("start_rb", "end_rb")}
+            self.assertEqual(dg.scheduled_blocks(limits, made["carrier"]["grid_size_rb"]),
+                             (allocation["prb_start"], allocation["prb_count"]))
+        # The profile of the second run on the DU, had it named the sizes itself.
+        for count in (24, 32):
+            equal = profile()
+            equal["configuration"]["cell_cfg"]["pusch"].update(min_rb_size=count, max_rb_size=count)
+            with self.assertRaisesRegex(dg.DuGrantsError, "would not issue the allocation inner, blocks 10 to 33: it "
+                                                          "would issue no grant at all. min_rb_size and max_rb_size "
+                                                          "are a half-open interval"):
+                dg.check_profile(equal)
+            with self.assertRaisesRegex(dg.DuGrantsError, "no grant at all"):
+                dg.arm_configuration(equal, "wide", "/log")
+        capped = profile()
+        capped["configuration"]["cell_cfg"]["pusch"]["max_rb_size"] = 30
+        with self.assertRaisesRegex(dg.DuGrantsError, "the allocation wide, blocks 10 to 41: it would issue 30 blocks "
+                                                      "from block 10"):
+            dg.check_profile(capped)
+        lower = profile()
+        lower["configuration"]["cell_cfg"]["pusch"]["min_rb_size"] = 23
+        dg.check_profile(lower)
+        lower["configuration"]["cell_cfg"]["pusch"] = "wide"
+        with self.assertRaisesRegex(dg.DuGrantsError, "cell_cfg.pusch of the configuration is a block of keys"):
+            dg.check_profile(lower)
+
+    def test_an_uplink_pdu_is_read_as_the_mac_of_the_pin_reads_it(self):
+        vectors = (
+            (b"", []),
+            (bytes([63]), [(63, 0)]),
+            (bytes([63, 1, 2]), [(63, 2)]),  # padding takes the rest of the PDU
+            (bytes([0x80 | 63, 9]), [(63, 1)]),  # the reserved bit is skipped
+            (bytes([1, 2, 0xAA, 0xBB]), [(1, 2)]),  # an SDU of a signalling bearer with a length of one byte
+            (bytes([0x41, 0, 2, 0xAA, 0xBB, 63]), [(1, 2), (63, 0)]),  # and with a length of two bytes
+            (bytes([32, 0]), [(32, 0)]),
+            (bytes([1, 5, 0xAA]), "discarded"),  # the SDU is longer than the PDU
+            (bytes([1]), "discarded"),  # no length
+            (bytes([0x41, 0]), "discarded"),
+            (bytes([33]), "discarded"),  # a reserved identity
+            (bytes([51, 0, 0]), "discarded"),
+            (bytes([63 - 2, 0x1F]), [(61, 1)]),  # a short buffer status report
+            (bytes([61]), "discarded"),
+            (bytes([59, 7, 63]), [(59, 1), (63, 0)]),
+            (bytes([62, 3, 1, 2, 3]), [(62, 3)]),  # a long buffer status report has a length
+            (bytes([60, 1]), "discarded"),
+            (bytes([57, 1, 2]), [(57, 2)]),  # a power headroom report
+            (bytes([58, 0x12, 0x34]), [(58, 2)]),  # a C-RNTI
+            (bytes([58, 0x12]), "discarded"),
+            (bytes([0] + [7] * 8), [(0, 8)]),  # a CCCH message of 64 bits has no length
+            (bytes([52] + [7] * 6), [(52, 6)]),
+            (bytes([52] + [7] * 5), "discarded"),
+            (bytes([53, 63]), [(53, 0), (63, 0)]),
+            (bytes([1, 1, 9, 33]), "discarded"))  # one malformed subPDU discards the whole PDU
+        for pdu, reading in vectors:
+            self.assertEqual(dg.mac_reading(pdu), reading, pdu.hex())
+        self.assertEqual(len(dg.mac_reading(bytes([53]) * 5000)), dg.MAC_MAX_SUBPDUS)
+        for pdu, nothing in ((b"", True), (bytes([63, 1, 2]), True), (bytes([33, 1]), True), (bytes([1, 1, 9]), False),
+                             (bytes([61, 0x1F]), False), (bytes([57, 1, 2, 63]), False), (bytes([53]), False)):
+            self.assertEqual(dg.mac_takes_nothing(pdu), nothing, pdu.hex())
+
+    def test_every_known_payload_is_one_the_mac_takes_nothing_from(self):
+        members = dg.expand(profile(), base_record())
+        for member in members:
+            self.assertTrue(dg.mac_takes_nothing(member.grant.tb), member.member_id)
+            # The block of the member's own name is such a block for every member of the shipped set.
+            self.assertEqual(member.record["tb"]["seed"], member.record["grant_id"])
+        # Where the block of a name is one the MAC would act on, the name is tried with a counter.
+        refused = {members[0].grant.tb, members[3].grant.tb}
+        with mock.patch.object(dg, "mac_takes_nothing", lambda tb: tb not in refused):
+            again = dg.expand(profile(), base_record())
+        for index, (before, after) in enumerate(zip(members, again)):
+            if index in (0, 3):
+                self.assertEqual(after.record["tb"]["seed"], after.record["grant_id"] + "#1")
+                self.assertNotEqual(after.grant.tb, before.grant.tb)
+                self.assertEqual(len(after.grant.tb), len(before.grant.tb))
+            else:
+                self.assertEqual((after.record, after.grant.tb), (before.record, before.grant.tb))
+        with mock.patch.object(dg, "mac_takes_nothing", lambda tb: False), \
+                self.assertRaisesRegex(dg.DuGrantsError, "no transport block of the member inner-s07 is one the MAC"):
+            dg.expand(profile(), base_record())
+
+    def test_where_the_pinned_source_is_present_it_holds_the_lines_both_readings_mirror(self):
+        try:
+            source = native_du.native_adapter.locked_source()
+        except (OSError, ValueError, KeyError):
+            self.skipTest("ext/lock.json names no OCUDU source")
+        if not all((source / name).is_file() for name in PIN_LINES):
+            self.skipTest("the pinned OCUDU source is not hydrated on this host")
+        for name, lines in PIN_LINES.items():
+            text = " ".join((source / name).read_text(encoding="utf-8", errors="replace").split())
+            for line in lines:
+                self.assertIn(line, text, f"{name} no longer holds: {line}")
+        self.assertEqual(dg.PIN_MAX_BLOCKS, 275)
+        self.assertEqual((dg.MAC_MAX_SUBPDUS, dg.MAC_PADDING, dg.MAC_LENGTH_CES), (4096, 0b111111, (0b111100, 0b111110)))
+        self.assertEqual(dg.MAC_CE_BYTES, {0: 8, 0b110100: 6, 0b111001: 2, 0b111010: 2, 0b111011: 1, 0b111101: 1})
+        self.assertEqual((dg.MAC_SDU_LCIDS, dg.MAC_RESERVED_LCIDS), (range(1, 33), range(33, 52)))
 
 
 class NativeTests(unittest.TestCase):

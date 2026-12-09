@@ -102,8 +102,9 @@
       "ul_cuda_visible_grid_mode": "auto"
     },
     "log": {
-      "all_level": "warning"
+      "all_level": "warning",
+      "du_level": "info"
     }
   },
-  "note": "CU and DU in one process, with the dummy radio unit of the pin for timing and the upper-PHY grid ingress in front of it. The TDD pattern is the default of the pin for a TDD band: six downlink slots, one special slot and three uplink slots in ten, so the uplink slots of a frame are 7, 8, 9, 17, 18 and 19. Both allocations lie inside the band, clear of the PUCCH resources the pin places at its two edges: the scheduler is held to exactly the blocks of one allocation in each launch."
+  "note": "CU and DU in one process, with the dummy radio unit of the pin for timing and the upper-PHY grid ingress in front of it. The TDD pattern is the default of the pin for a TDD band: six downlink slots, one special slot and three uplink slots in ten, so the uplink slots of a frame are 7, 8, 9, 17, 18 and 19. Both allocations lie inside the band, clear of the PUCCH resources the pin places at its two edges: the scheduler is held to the region of one allocation in each launch, by start_rb and end_rb alone, and a UE with a full buffer is given all of it. min_rb_size and max_rb_size stay at the defaults of the pin: they are a half-open interval in its scheduler, and two equal values leave it no grant to issue. The PRACH of the pin's default configuration takes blocks 8 to 25 of slot 19 in every frame, with its guard, so a grant of slot 19 is given the blocks above it and is a grant outside the set: the two members of slot 19 are declared and are not issued. The log of the DU is kept at info for the lines of the test mode: the F1 setup, the RRC setup of the test UE and its establishment."
 }

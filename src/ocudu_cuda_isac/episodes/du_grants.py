@@ -60,6 +60,18 @@ ADMISSIONS = ("admitted", "no_stimulus", "late")
 REASONS = ("uci", "transform_precoding", "frequency_hopping", "not_contiguous", "layers", "retransmission", "rv", "cell",
            "rnti", "slot", "bwp", "symbols", "dmrs", "n_id", "mcs", "prb", "tbs")
 SFN_PERIOD = 1024
+# MAX_NOF_PRBS of the pin: the default of pusch.max_rb_size and of pusch.end_rb of its gNB.
+PIN_MAX_BLOCKS = 275
+# The logical channel identities of an uplink MAC PDU as the pin reads them (lib/mac/mac_ul/lcid_ul_sch.h):
+# those of an SDU, the reserved ones, the control elements with a length field, and the bytes of
+# every other control element. Identity 63 is padding and takes the rest of the PDU.
+MAC_SDU_LCIDS = range(1, 33)
+MAC_RESERVED_LCIDS = range(33, 52)
+MAC_LENGTH_CES = (60, 62)
+MAC_CE_BYTES = {0: 8, 52: 6, 57: 2, 58: 2, 59: 1, 61: 1}
+MAC_PADDING = 63
+MAC_MAX_SUBPDUS = 4096
+MAC_SEED_TRIES = 256
 MEMBER_FIELDS = ("member_id", "grant_id", "record_sha256", "cell", "rnti", "slot", "bwp_start", "bwp_size", "prb_start",
                  "prb_count", "symbol_start", "symbol_count", "mcs_table", "mcs_index", "rv", "layers", "dmrs_type",
                  "dmrs_symbol_mask", "dmrs_cdm_groups", "dmrs_scrambling_id", "n_scid", "n_id", "tb")
@@ -93,7 +105,9 @@ def check_profile(profile):
     """Validate one split-profile/v1 object and return it.
 
     A profile names its binary, its split, its ingress adapter and the build options it requires.
-    The adapter and the options must be those of the split, and the grant set must be legal.
+    The adapter and the options must be those of the split, the grant set must be legal, and the
+    PUSCH limits of its gNB configuration must be ones under which the scheduler of the pin issues
+    every allocation of the set (check_issued).
     """
     _keys(profile, PROFILE_FIELDS, "a launch profile")
     if profile["schema"] != PROFILE_SCHEMA:
@@ -151,9 +165,37 @@ def check_profile(profile):
     _keys(grant_set["mcs"][0], ("table", "index"), "grant_set.mcs[0]")
     if grant_set["rv"] != [0]:
         raise DuGrantsError("grant_set.rv is [0]: a retransmission is a grant outside the set")
-    if not isinstance(profile["configuration"], dict) or "cell_cfg" not in profile["configuration"]:
+    if not isinstance(profile["configuration"], dict) or not isinstance(profile["configuration"].get("cell_cfg"), dict):
         raise DuGrantsError("configuration holds the gNB configuration of the profile, with its cell_cfg")
+    for allocation in grant_set["allocations"]:
+        # An allocation that is no legal grant of the carrier is refused by expand(), with the name of its member.
+        start, count = allocation["prb_start"], allocation["prb_count"]
+        if type(start) is int and type(count) is int and 0 <= start and 0 < count \
+                and type(carrier["grid_size_rb"]) is int and start + count <= carrier["grid_size_rb"]:
+            check_issued(profile, allocation, profile["configuration"]["cell_cfg"].get("pusch", {}))
     return profile
+
+
+def check_issued(profile, allocation, pusch):
+    """Refuse a PUSCH configuration with which the scheduler of the pin would not issue an allocation.
+
+    pusch is the block cell_cfg.pusch of a gNB configuration. The region of the launch of the
+    allocation is put over it, as arm_configuration does, and scheduled_blocks says what the
+    scheduler of the pin makes of the result for a UE with a full buffer.
+    """
+    start, count = allocation["prb_start"], allocation["prb_count"]
+    if type(start) is not int or type(count) is not int or start < 0 or count < 1:
+        raise DuGrantsError(f"the allocation {allocation['name']} names its first block and its number of blocks")
+    if not isinstance(pusch, dict):
+        raise DuGrantsError("cell_cfg.pusch of the configuration is a block of keys")
+    issued = scheduled_blocks(dict(pusch, start_rb=start, end_rb=start + count), profile["carrier"]["grid_size_rb"])
+    if issued != (start, count):
+        raise DuGrantsError(
+            f"with the PUSCH limits of the profile the scheduler of the pin would not issue the allocation "
+            f"{allocation['name']}, blocks {start} to {start + count - 1}: it would issue "
+            + ("no grant at all. min_rb_size and max_rb_size are a half-open interval there, [min, max), which is cut "
+               "with [0, blocks of the region) and must not be empty: leave both out, or keep min below max and below "
+               "the blocks of the allocation" if issued is None else f"{issued[1]} blocks from block {issued[0]}"))
 
 
 def load_profile(path):
@@ -237,11 +279,93 @@ class Member:
                 "tb": {"path": str(tb_path) if tb_path is not None else "", "sha256": self.tb_sha256}}
 
 
+def mac_reading(tb):
+    """What the MAC of the pin makes of a transport block that its PHY decoded for an existing UE.
+
+    A known payload that decodes is handed to the MAC of the DU like any uplink PDU: the test mode
+    of the pin forces the CRC towards the MAC and lets the decoded bytes through. This is
+    mac_ul_sch_pdu::unpack of the pin (lib/mac/mac_ul/mac_ul_sch_pdu.cpp), byte for byte: a PDU
+    with one malformed subPDU is discarded whole, and one of more subPDUs than the MAC holds is
+    read up to that number. Returns the string "discarded", or the list of (logical channel
+    identity, payload bytes) of its subPDUs.
+    """
+    found, at = [], 0
+    while at < len(tb) and len(found) < MAC_MAX_SUBPDUS:
+        long_length, lcid, left = bool(tb[at] & 0x40), tb[at] & 0x3F, len(tb) - at
+        if lcid in MAC_RESERVED_LCIDS:
+            return "discarded"
+        if lcid in MAC_SDU_LCIDS or lcid in MAC_LENGTH_CES:
+            head = 3 if long_length else 2
+            if left < head:
+                return "discarded"
+            length = (tb[at + 1] << 8 | tb[at + 2]) if long_length else tb[at + 1]
+            if left < head + length:
+                return "discarded"
+        elif lcid == MAC_PADDING:
+            head, length = 1, left - 1
+        else:
+            head, length = 1, MAC_CE_BYTES.get(lcid, 0)
+            if left < head + length:
+                return "discarded"
+        found.append((lcid, length))
+        at += head + length
+    return found
+
+
+def mac_takes_nothing(tb):
+    """Whether the MAC of the pin takes nothing from a decoded transport block: discarded, or padding alone.
+
+    Any other reading reaches the L2 of the DU: an SDU goes to the RLC of a signalling bearer, a
+    buffer status report and a power headroom report go to the scheduler, which sizes the grants
+    that follow from them. A known payload must be none of those.
+    """
+    reading = mac_reading(tb)
+    return reading == "discarded" or all(lcid == MAC_PADDING for lcid, _ in reading)
+
+
+def scheduled_blocks(pusch, bwp_blocks):
+    """The blocks of a new uplink grant of a UE with a full buffer, as the scheduler of the pin derives them.
+
+    pusch holds the keys start_rb, end_rb, min_rb_size and max_rb_size of the gNB configuration of
+    the pin, each optional. Returns (first block, number of blocks), or None where the scheduler
+    issues no grant at all.
+
+    This is get_ul_sched_context of lib/scheduler/ue_scheduling/grant_params_selector.cpp. Both
+    pairs are half-open intervals there. [start_rb, end_rb) is the region. [min_rb_size,
+    max_rb_size) is cut with [0, blocks of the region), and where that is empty the function
+    returns without a grant and without a line of log: equal values of min_rb_size and
+    max_rb_size are such a case, although the validation of the application accepts them. The
+    largest number of blocks a grant may take is the upper end of the cut, inclusive, and a UE
+    with a full buffer takes it, from the first free block of the region.
+    """
+    try:
+        low, high = int(pusch.get("min_rb_size", 1)), int(pusch.get("max_rb_size", PIN_MAX_BLOCKS))
+        start, end = int(pusch.get("start_rb", 0)), min(int(pusch.get("end_rb", PIN_MAX_BLOCKS)), int(bwp_blocks))
+    except (TypeError, ValueError, AttributeError):
+        raise DuGrantsError("the limits of a PUSCH configuration are whole numbers") from None
+    if not 0 <= start < end or not 0 <= low <= high:
+        return None
+    region = end - start
+    # interval<unsigned>{low, high} & {0, PIN_MAX_BLOCKS}, then & {0, region}: operator& of the pin
+    # gives an empty interval where the two do not overlap, and the two ends are cut otherwise.
+    if not (low < PIN_MAX_BLOCKS and 0 < high):
+        return None
+    high = min(high, PIN_MAX_BLOCKS)
+    if not (low < region and 0 < high):
+        return None
+    high = min(high, region)
+    if low == high:
+        return None
+    return start, high
+
+
 def expand(profile, base_record):
     """The members of the declared set, in the order slot, allocation: one grant record each.
 
     Every member is the base grant with its own slot, allocation and modulation and coding scheme,
     and a transport block of the size that allocation carries, generated from the member's name.
+    The block is one the MAC of the DU takes nothing from (mac_takes_nothing): where the block of
+    the member's name is not, the name is tried with a counter until one is.
     """
     check_profile(profile)
     grant_set, members = profile["grant_set"], []
@@ -268,8 +392,16 @@ def expand(profile, base_record):
                                                    record["layers"])
                 if size % 8:
                     raise DuGrantsError(f"the member {member_id} carries {size} bits, no whole number of bytes")
-                record["tb"] = {"generator": grants.TB_GENERATOR, "seed": record["grant_id"], "bytes": size // 8}
-                members.append(Member(len(members), member_id, allocation["name"], record, grants.build(record)))
+                for attempt in range(MAC_SEED_TRIES):
+                    seed = record["grant_id"] if attempt == 0 else f"{record['grant_id']}#{attempt}"
+                    record["tb"] = {"generator": grants.TB_GENERATOR, "seed": seed, "bytes": size // 8}
+                    grant = grants.build(record)
+                    if mac_takes_nothing(grant.tb):
+                        break
+                else:
+                    raise DuGrantsError(f"no transport block of the member {member_id} is one the MAC of the DU takes "
+                                        "nothing from")
+                members.append(Member(len(members), member_id, allocation["name"], record, grant))
             except (GrantError, KeyError, IndexError, TypeError) as error:
                 raise DuGrantsError(f"the member {member_id} of the declared set is no legal grant: {error}") from None
     return members
@@ -512,6 +644,10 @@ def arm_configuration(profile, allocation_name, log_path, time_scaling=1.0):
 
     The scheduler is left to schedule. It is given one modulation and coding scheme and a region of
     exactly the blocks of the allocation, so that the grants it issues are members of the set.
+    The number of blocks is left to the region: min_rb_size and max_rb_size are not written. They
+    are a half-open interval in the scheduler of the pin, so two equal values, which read as "this
+    many blocks", leave it no grant it may issue (scheduled_blocks). The configuration is refused
+    here where the scheduler of the pin would not give a UE with a full buffer the allocation.
     """
     check_profile(profile)
     allocation = next((item for item in profile["grant_set"]["allocations"] if item["name"] == allocation_name), None)
@@ -522,12 +658,13 @@ def arm_configuration(profile, allocation_name, log_path, time_scaling=1.0):
         raise DuGrantsError("time_scaling is a positive number")
     override = {"cell_cfg": {"pusch": {"mcs_table": mcs["table"], "min_ue_mcs": mcs["index"], "max_ue_mcs": mcs["index"],
                                        "start_rb": allocation["prb_start"],
-                                       "end_rb": allocation["prb_start"] + allocation["prb_count"],
-                                       "min_rb_size": allocation["prb_count"], "max_rb_size": allocation["prb_count"]}},
+                                       "end_rb": allocation["prb_start"] + allocation["prb_count"]}},
                 "ru_dummy": {"dl_processing_delay": 1, "time_scaling": float(time_scaling)},
                 "log": {"filename": str(log_path)}}
+    configuration = merged(profile["configuration"], override)
+    check_issued(profile, allocation, configuration["cell_cfg"]["pusch"])
     return ("# Written by ocudu_cuda_isac.episodes.du_grants for the arm of one run. Do not edit.\n"
-            + yaml_text(merged(profile["configuration"], override)) + "\n")
+            + yaml_text(configuration) + "\n")
 
 
 # ---------------------------------------------------------------- records of a run

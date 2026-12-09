@@ -15,7 +15,9 @@
     "varying",
     "noisy",
     "flat",
-    "crc_failure"
+    "crc_failure",
+    "varying",
+    "noisy"
   ],
   "limits": {
     "max_grants": 8192,

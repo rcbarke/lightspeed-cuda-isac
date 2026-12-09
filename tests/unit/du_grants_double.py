@@ -12,12 +12,18 @@ every data element, and the report of the adapter.
 
 du stands in for du_gnb. It reads the plan the way the DU does and the gNB configuration the driver
 wrote, and plays a scheduler, a radio unit and a receiver: every uplink slot of every frame the
-scheduler issues one grant of the allocation the configuration holds it to, the grant is admitted
+scheduler issues one grant of the blocks the configuration leaves it, the grant is admitted
 against the declared set, the stored grid of its stimulus is read, and the receiver's answer is
 taken from that grid: an estimate of the channel on the pilots, and a decode that succeeds where
 the equalized data elements are those of the transmit grid. It writes what the DU writes:
 grants.jsonl, radio.jsonl, du_run.json, decoded/ and, with the tap on, estimates/ and
 estimates.jsonl. The estimate of a grant is the matched estimator on the stage O2 of its grid.
+
+The blocks of a grant are those the scheduler of the pin gives a UE with a full buffer under the
+limits of the configuration: start_rb, end_rb, min_rb_size and max_rb_size, read by
+du_grants.scheduled_blocks. Where that scheduler issues no grant, the double issues none either:
+it runs until it is asked to stop, as the DU of the pin did on the second run of the gate, and
+then writes its records, without a grant, and ends with status 0.
 
 DU_DOUBLE_FAULT names one fault to inject, so that each check of the driver can be shown to fail:
 
@@ -48,6 +54,7 @@ import os
 from pathlib import Path
 import re
 import resource
+import signal
 import struct
 import sys
 import time
@@ -63,6 +70,8 @@ from ocudu_cuda_isac.sensing import pilot_ls as pilots  # noqa: E402
 START_SFN = 1000  # the frame the double starts in, so that a short run passes frame 1023
 UPLINK_SLOTS = (7, 8, 9, 17, 18, 19)
 UCI_EVERY = 41  # every such grant carries control information and is a grant outside the set
+PUSCH_LIMITS = ("start_rb", "end_rb", "min_rb_size", "max_rb_size")
+IDLE_RESULTS = 60  # the uplink results the scheduler notifies, each without a PUSCH, where it issues no grant
 
 
 def fixture(argv):
@@ -178,7 +187,16 @@ def du(argv):
     text = Path(argv[argv.index("-c") + 1]).read_text()
     print(f"du_gnb: split {'split_8' if fault == 'split' else 'monolithic'}, ingress upper_phy_grid at ru_uplink_symbols, "
           f"plan {plan['run_id']}, arm {plan['arm']}, tap {plan['tap']['mode']}", flush=True)
-    start, stop = int(configured(text, "start_rb")), int(configured(text, "end_rb"))
+    issued = dg.scheduled_blocks({key: int(configured(text, key)) for key in PUSCH_LIMITS
+                                  if configured(text, key) is not None}, plan["members"][0]["bwp_size"])
+    if configured(text, "filename"):
+        # The log of the application, with the lines the test mode of the pin writes at the level info of the DU.
+        Path(configured(text, "filename")).write_text(
+            "[GNB     ] [I] Built in Release mode using commit 0000000 on branch HEAD\n"
+            "[DU      ] [I] TEST_MODE: Injected F1 Setup Response\n"
+            f"[DU      ] [I] TEST_MODE rnti={plan['members'][0]['rnti']:#x}: Injected DL RRC Message (rrcSetup)\n"
+            "[DU      ] [I] TEST_MODE cell=0: All 1 UE(s) established.\n[GNB     ] [I] ==== gNB started ===\n",
+            encoding="ascii")
     if fault == "abort":
         # What the first run on the DU of the pin left: its fatal error, and no record.
         print("\n".join(f"du_gnb: line {number} of the double before its end" for number in range(1, 9)))
@@ -186,7 +204,8 @@ def du(argv):
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
         os.abort()
     if fault == "other-allocation":
-        start, stop = 0, 25
+        issued = (0, 25)
+    start, count = issued or (0, 0)
     index_of = int(configured(text, "min_ue_mcs"))
     table = configured(text, "mcs_table")
     members = [(item, Path(item["tb"]["path"]).stat().st_size) for item in plan["members"]]
@@ -203,7 +222,14 @@ def du(argv):
     sfn, tap_changed, outside_admitted = START_SFN, False, False
     if fault == "hang":
         time.sleep(3600)
-    while len(lines) < limits["stop_after_grants"]:
+    if issued is None:
+        # The scheduler has no grant it may issue. The DU runs, its scheduler notifies results
+        # without a PUSCH, and nothing closes the run: it ends when it is asked to.
+        signal.signal(signal.SIGINT, lambda number, frame: None)
+        signal.pause()
+        print("Stopping...", flush=True)
+        results = IDLE_RESULTS
+    while issued is not None and len(lines) < limits["stop_after_grants"]:
         for slot in UPLINK_SLOTS:
             if len(lines) >= limits["stop_after_grants"]:
                 break
@@ -211,12 +237,12 @@ def du(argv):
             sequence = len(lines)
             bits, rate = grants.MCS[table][index_of]
             found = {"cell": 0, "rnti": members[0][0]["rnti"], "slot": slot, "bwp_start": members[0][0]["bwp_start"],
-                     "bwp_size": members[0][0]["bwp_size"], "prb_start": start, "prb_count": stop - start,
+                     "bwp_size": members[0][0]["bwp_size"], "prb_start": start, "prb_count": count,
                      "contiguous": True, "symbol_start": 0, "symbol_count": 14, "mcs_table": table, "mcs_index": index_of,
                      "rv": 0, "new_data": True, "layers": 1, "dmrs_type": 1, "dmrs_symbol_mask": (1 << 2) | (1 << 11),
                      "dmrs_cdm_groups": 2, "dmrs_scrambling_id": members[0][0]["dmrs_scrambling_id"], "n_scid": 0,
                      "n_id": members[0][0]["n_id"],
-                     "tbs_bytes": grants.transport_block_size(stop - start, 14, 24, bits, rate, 1) // 8,
+                     "tbs_bytes": grants.transport_block_size(count, 14, 24, bits, rate, 1) // 8,
                      "uci": sequence % UCI_EVERY == UCI_EVERY - 1, "transform_precoding": False,
                      "frequency_hopping": False}
             absolute = clock.advance(sfn, slot)
@@ -233,7 +259,7 @@ def du(argv):
                     "sfn": sfn, "slot": slot, "harq_id": sequence % 16, "new_data": True, "rv": 0,
                     "mcs": {"table": table, "index": index_of}, "bwp": {"start_rb": found["bwp_start"],
                                                                          "size_rb": found["bwp_size"]},
-                    "allocation": {"prb_start": start, "prb_count": stop - start, "contiguous": True, "symbol_start": 0,
+                    "allocation": {"prb_start": start, "prb_count": count, "contiguous": True, "symbol_start": 0,
                                    "symbol_count": 14},
                     "dmrs": {"config_type": 1, "symbol_mask": found["dmrs_symbol_mask"], "symbols": [2, 11],
                              "cdm_groups_without_data": 2, "scrambling_id": found["dmrs_scrambling_id"], "n_scid": 0},
@@ -323,8 +349,8 @@ def du(argv):
         "schema": dg.RUN_SCHEMA, "run_id": plan["run_id"], "arm": plan["arm"], "plan_schema": dg.PLAN_SCHEMA,
         "numerology": numerology, "cells": 1, "carrier": {key: plan["cell"][key] for key in ("rx_ports", "symbols",
                                                                                               "subcarriers")},
-        "limits": limits, "closed": True,
-        "scheduler": {"results": results, "empty_results": 0, "offered": len(lines), "after_close": 0,
+        "limits": limits, "closed": issued is not None,
+        "scheduler": {"results": results, "empty_results": 0 if lines else results, "offered": len(lines), "after_close": 0,
                       "duplicate_offers": 0, "overflow": 0, "sfn_wraps": clock.wraps, "epochs": 1},
         "ledger": {"lines": len(lines), "admitted": admitted, "delivered": admitted, "dispatched": admitted,
                    "completions": admitted, "stale_completions": 0, "unknown_completions": 0, "duplicate_completions": 0,

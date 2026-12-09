@@ -72,10 +72,13 @@ FIXED_CASES = ("build", "grant_set", "stimulus")
 CLOSING_CASES = ("tap", "parity", "fallbacks")
 TOOL_TIMEOUT_S = 1800
 STOP_GRACE_S = 30
-# Of a launch that did not end as declared: the lines of each log that are kept beside the grade,
-# and the lines of the DU's output that are printed as notes.
+# Of every launch: the lines of each log and the offered grants that are kept beside the grade. Of a
+# launch that did not end as declared: the lines of the DU's output that are printed as notes.
+LOG_START_LINES = 40
 LOG_END_LINES = 60
 NOTE_END_LINES = 6
+FIRST_GRANTS = 24
+OUTSIDE_SHAPES = 4
 
 
 class ConfigError(ValueError):
@@ -98,14 +101,19 @@ def last_line(path):
     return lines[-1][:240] if lines else "no output"
 
 
-def log_end(path, lines):
-    """The last non-empty lines of a log, each cut to a width that a summary can hold."""
+def log_lines(path):
+    """The non-empty lines of a log, each in ASCII and cut to a width that a summary can hold."""
     try:
         text = Path(path).read_text(errors="replace")
     except OSError:
         return []
-    kept = [line.rstrip() for line in text.splitlines() if line.strip()]
-    return ["".join(letter if 32 <= ord(letter) < 127 else "?" for letter in line)[:300] for line in kept[-lines:]]
+    return ["".join(letter if 32 <= ord(letter) < 127 else "?" for letter in line.rstrip())[:300]
+            for line in text.splitlines() if line.strip()]
+
+
+def log_end(path, lines):
+    """The last non-empty lines of a log."""
+    return log_lines(path)[-lines:]
 
 
 def git_commit():
@@ -395,21 +403,65 @@ def run_stimulus(grader, config, profile, receipt, members, stores, out):
 
 
 # ---------------------------------------------------------------- one arm
-def launch_end(grader, out, arm):
-    """Keep how a launch that did not end as declared ended: beside the grade, and in its lines.
+def first_grants(arm, config):
+    """The first offered grants of a launch, one line each: what the scheduler issued and how it ended."""
+    rows = []
+    for line, result in list(zip(arm.run.grants, arm.run.radio))[:FIRST_GRANTS]:
+        allocation = line["allocation"]
+        kind = "-" if line["admitted_ordinal"] is None else \
+            config["order"][line["admitted_ordinal"] % len(config["order"])]
+        took = f"{(result['t_complete_ns'] - result['t_deliver_ns']) / 1e6:.2f} ms" if result["completed"] else "-"
+        rows.append(f"  {line['sequence']:4d}  {line['sfn']:4d}.{line['slot']:<2d}  blocks {allocation['prb_start']:3d} to "
+                    f"{allocation['prb_start'] + allocation['prb_count'] - 1:3d}  {line['tbs_bytes']:5d} B  mask "
+                    f"{line['dmrs']['symbol_mask']:5d}  {line['admission']}"
+                    + (f" ({line['reason']})" if line["reason"] else "") + f"  {line['member_id'] or '-'}  {kind}  "
+                    f"{result['outcome']}" + (f" ({result['reason']})" if result["reason"] else "")
+                    + f"  {result['stage']}  {took}")
+    return rows
 
-    The directory of an arm is large and is often left out when a run is handed on. The end of
-    what the DU and the application of the pin said is therefore written next to the grade
-    (launch-<arm>.txt), and the last lines of the DU are printed as notes of the case.
+
+def launch_record(out, arm, config):
+    """Keep what a launch said and issued beside the grade: launch-<arm>.txt, of every launch.
+
+    The directory of an arm is large and is often left out when a run is handed on. The start and
+    the end of the log of the application, the end of what the DU printed and the first grants the
+    scheduler issued are therefore written next to the grade. The start of the log holds what the
+    test mode of the pin said of its UE. Returns the kept end of the DU's output.
     """
-    said, logged = log_end(arm.directory / "du.log", LOG_END_LINES), log_end(arm.directory / "gnb.log", LOG_END_LINES)
-    text = [f"arm {arm.name}: exit status {arm.status}" + (", after the driver had to stop it" if arm.stopped else ""),
-            "", f"The last {len(said)} line(s) of arms/{arm.name}/du.log, the output of du_gnb:", *said,
-            "", f"The last {len(logged)} line(s) of arms/{arm.name}/gnb.log, the log of the application:", *logged]
+    said, logged = log_end(arm.directory / "du.log", LOG_END_LINES), log_lines(arm.directory / "gnb.log")
+    text = [f"arm {arm.name}: exit status {arm.status}" + (", after the driver had to stop it" if arm.stopped else ""), ""]
+    if len(logged) <= LOG_START_LINES + LOG_END_LINES:
+        text += [f"The {len(logged)} line(s) of arms/{arm.name}/gnb.log, the log of the application:", *logged]
+    else:
+        text += [f"The first {LOG_START_LINES} of {len(logged)} lines of arms/{arm.name}/gnb.log, the log of the "
+                 "application:", *logged[:LOG_START_LINES], "",
+                 f"The last {LOG_END_LINES} lines of arms/{arm.name}/gnb.log:", *logged[-LOG_END_LINES:]]
+    text += ["", f"The last {len(said)} line(s) of arms/{arm.name}/du.log, the output of du_gnb:", *said]
+    if arm.run is not None:
+        rows = first_grants(arm, config)
+        text += ["", f"The first {len(rows)} of {len(arm.run.grants)} offered grants of arms/{arm.name}/du/grants.jsonl and "
+                 "radio.jsonl: sequence, frame.slot, blocks, bytes, DM-RS mask, admission, member, class, terminal "
+                 "state, stage reached, time from the grid to the result:", *rows]
     (out / f"launch-{arm.name}.txt").write_text("\n".join(text) + "\n", encoding="ascii")
+    return said
+
+
+def launch_notes(grader, arm, said):
+    """Of a launch that did not end as declared: the last lines of the DU as notes of its case."""
     for line in said[-NOTE_END_LINES:]:
         grader.note(arm.name, f"du.log: {line}")
-    grader.note(arm.name, f"the end of both logs of this launch is kept in launch-{arm.name}.txt")
+    grader.note(arm.name, f"the logs and the first grants of this launch are kept in launch-{arm.name}.txt")
+
+
+def outside(run):
+    """The grants of a run outside the declared set, by slot, blocks and reason: the most frequent first."""
+    found = {}
+    for line in run.grants:
+        if line["admission"] == "no_stimulus":
+            shape = (line["slot"], line["allocation"]["prb_start"], line["allocation"]["prb_count"], line["reason"])
+            found[shape] = found.get(shape, 0) + 1
+    return [f"{count} x slot {slot} blocks {start} to {start + blocks - 1} ({reason})"
+            for (slot, start, blocks, reason), count in sorted(found.items(), key=lambda item: (-item[1], item[0]))]
 
 
 class Arm:
@@ -446,9 +498,10 @@ def run_arm(grader, config, profile, facts, members, stores, stimuli, out, spec)
     except DuGrantsError as error:
         grader.check(name, "launch", False, f"exit status {arm.status}: {error}; the log ends with: "
                                             f"{last_line(arm.directory / 'du.log')} (arms/{name}/du.log)")
-        launch_end(grader, out, arm)
+        launch_notes(grader, arm, launch_record(out, arm, config))
         return arm
     report = arm.run.report
+    said = launch_record(out, arm, config)
     grader.check(name, "launch", arm.status == 0 and not arm.stopped and report["closed"] is True
                  and arm.said["tap"] == spec["tap"] and report["run_id"] == arm.plan["run_id"],
                  f"du_gnb started as the split {arm.said['split']} with the ingress {arm.said['adapter']} at "
@@ -457,7 +510,7 @@ def run_arm(grader, config, profile, facts, members, stores, stimuli, out, spec)
                  f"du_gnb ended with status {arm.status}" + (", after it had to be stopped" if arm.stopped else "")
                  + f"; the log ends with: {last_line(arm.directory / 'du.log')}")
     if arm.status != 0 or arm.stopped or report["closed"] is not True:
-        launch_end(grader, out, arm)
+        launch_notes(grader, arm, said)
 
     # ---- The DU path: the three seams were entered, and the grants came from the scheduler's result.
     seams = {item["name"]: item for item in report["seams"]}
@@ -509,7 +562,9 @@ def run_arm(grader, config, profile, facts, members, stores, stimuli, out, spec)
                  f"{admitted} grants of the scheduler are members of the declared set, all of the allocation "
                  f"{spec['allocation']}: {len({item['member_id'] for item in classes})} of {len(of_arm)} members; "
                  f"{account['admissions']['no_stimulus']} grants outside the set ended as no_stimulus ("
-                 f"{text_counts(account['reasons'])}) and {account['admissions']['late']} were offered too late"
+                 f"{text_counts(account['reasons'])}"
+                 + "".join(f"; {shape}" for shape in outside(arm.run)[:OUTSIDE_SHAPES])
+                 + f") and {account['admissions']['late']} were offered too late (launch-{name}.txt)"
                  if admitted >= config["expect"]["min_admitted"] and not others else
                  f"{admitted} grants were admitted, {config['expect']['min_admitted']} are needed; the scheduler issued: "
                  + "; ".join(f"{item['grants']} x slot {item['slot']} blocks {item['prb_start']} to "
@@ -517,6 +572,11 @@ def run_arm(grader, config, profile, facts, members, stores, stimuli, out, spec)
                              f"{item['tbs_bytes']} bytes, symbols {item['symbol_start']}+{item['symbol_count']}, DM-RS mask "
                              f"{item['dmrs_symbol_mask']}" for item in account["shapes"][:6])
                  + f"; reasons: {text_counts(account['reasons'])} (arms/{name}/account.json lists every shape)")
+    unseen = sorted(of_arm - {item["member_id"] for item in classes})
+    if unseen:
+        # A member is a grant the scheduler may issue. One it never issues is said, and judged nowhere.
+        grader.note(name, f"the members {', '.join(unseen)} are declared and were not issued by the scheduler in this "
+                          "launch")
     tail = account["offered"] - config["tail_grants"]
     wrong, open_tail = [], 0
     for line, result in zip(arm.run.grants, arm.run.radio):
