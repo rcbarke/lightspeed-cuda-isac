@@ -271,6 +271,53 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
             self.assertIn(said, done.stderr, target)
 
+    def test_an_interpreter_that_make_names_by_a_relative_path_is_found_from_any_directory(self):
+        # make puts a variable of its command line into the environment of a recipe as it was typed. A test of
+        # the demonstration starts scripts/run_smoke.sh in a scratch directory, and that script starts the
+        # interpreter that PYTHON names: with PYTHON=isac/bin/python it found none there and ended with status
+        # 127, on the first "make test-demo PYTHON=isac/bin/python" of the DGX Spark. The runner makes such a
+        # name absolute. Here a module of the suite does what that test does.
+        (self.root / "isac/bin").mkdir(parents=True)
+        (self.root / "isac/bin/python").symlink_to(sys.executable)
+        (self.root / "scripts/entry.sh").write_text('#!/usr/bin/env sh\nset -eu\nexec "${PYTHON:-python3}" -c "print(6 * 7)"\n')
+        (self.root / "scripts/entry.sh").chmod(0o755)
+        (self.root / "tests/test_radio.py").write_text(
+            "import os\nfrom pathlib import Path\nimport subprocess\nimport tempfile\nimport unittest\n\n"
+            "ROOT = Path(__file__).resolve().parents[1]\n\n\nclass Radio(unittest.TestCase):\n"
+            "    def test_entry_point(self):\n        with tempfile.TemporaryDirectory() as temp:\n"
+            "            done = subprocess.run([str(ROOT / 'scripts/entry.sh')], cwd=temp, check=True, capture_output=True,\n"
+            "                                  text=True)\n        self.assertEqual(done.stdout, '42\\n')\n\n"
+            "    def test_name(self):\n        print('PYTHON=' + os.environ.get('PYTHON', 'unset'))\n")
+        shutil.copy(ROOT / "Makefile", self.root / "Makefile")
+        env = {key: value for key, value in self.env.items() if key not in ("MAKEFLAGS", "MFLAGS", "MAKELEVEL", "PYTHON")}
+        done = subprocess.run(["make", "test-demo", "PYTHON=isac/bin/python"], capture_output=True, text=True, timeout=300,
+                              cwd=self.root, env=env)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("Ran 4 tests in ", done.stderr)
+        # The name that the tests see is the file in the checkout and not what it links to: an environment
+        # is entered through its link.
+        self.assertIn(f"PYTHON={self.root}/isac/bin/python\n", done.stdout)
+        self.assertTrue(os.path.islink(self.root / "isac/bin/python"))
+
+        def named(value, cwd):
+            done = subprocess.run([sys.executable, str(self.root / RUNNER), "--suite", "demo", "--module",
+                                   "tests/test_radio.py"], capture_output=True, text=True, timeout=300, cwd=cwd,
+                                  env=dict(env, PYTHON=value) if value is not None else env)
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            return [line for line in done.stdout.splitlines() if line.startswith("PYTHON=")]
+
+        # Relative to the directory that the runner was started in, wherever that is.
+        self.assertEqual(named("checkout/isac/bin/python", self.root.parent), [f"PYTHON={self.root}/isac/bin/python"])
+        self.assertEqual(named("./python", self.root / "isac/bin"), [f"PYTHON={self.root}/isac/bin/python"])
+        # An absolute name, a bare name, which is looked up on PATH, and no name are left as they are.
+        self.assertEqual(named(sys.executable, self.root), [f"PYTHON={sys.executable}"])
+        bare = dict(env, PATH=f"{self.root / 'isac/bin'}{os.pathsep}{env['PATH']}")
+        done = subprocess.run([sys.executable, str(self.root / RUNNER), "--suite", "demo", "--module", "tests/test_radio.py"],
+                              capture_output=True, text=True, timeout=300, cwd=self.root, env=dict(bare, PYTHON="python"))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("PYTHON=python\n", done.stdout)
+        self.assertEqual(named(None, self.root), ["PYTHON=unset"])
+
 
 if __name__ == "__main__":
     unittest.main()

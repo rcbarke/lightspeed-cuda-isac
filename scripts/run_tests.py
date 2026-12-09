@@ -46,6 +46,7 @@ SUITES = ("twin", "demo", "all")
 
 def environment():
     """Make this process what python -m unittest discover -s tests is, started in the checkout with PYTHONPATH=src."""
+    started = os.getcwd()
     os.chdir(ROOT)
     # With -m the first entry of the path is the working directory, and not the directory of a script.
     here = str(Path(__file__).resolve().parent)
@@ -58,6 +59,15 @@ def environment():
     paths = [entry for entry in os.environ.get("PYTHONPATH", "").split(os.pathsep) if entry]
     if "src" not in paths and str(ROOT / "src") not in paths:
         os.environ["PYTHONPATH"] = os.pathsep.join(["src"] + paths)
+    # A test may start the interpreter that PYTHON names from another directory, as the test of
+    # scripts/run_smoke.sh does. make puts a PYTHON of its command line into the environment of a recipe as
+    # it was typed, so "make test-demo PYTHON=isac/bin/python" names a file that only the checkout holds. A
+    # name with a directory in it is therefore made absolute, from the directory that this runner was started
+    # in. Its links are kept, since the interpreter of an environment is a link to that of the host. A bare
+    # name is looked up on PATH and stays as it is.
+    named = os.environ.get("PYTHON", "")
+    if os.path.dirname(named) and not os.path.isabs(named):
+        os.environ["PYTHON"] = os.path.abspath(os.path.join(started, named))
 
 
 class Loader(unittest.TestLoader):

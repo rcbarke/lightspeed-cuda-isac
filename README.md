@@ -603,7 +603,7 @@ Built on 2026-12-08 on a development host; `make accept-s4.7` has not run on the
 
 | Suite | Command | Modules | Tests | On a development host |
 |---|---|---|---|---|
-| Twin | `make test` | 4 | 61 | 16 s |
+| Twin | `make test` | 4 | 62 | 16 s |
 | Demonstration | `make test-demo` | 69 | 976 | 30 min with PyTorch, on two cores |
 
 - **What a development host checked.** Both suites pass, the demonstration suite without a skip, and the twin suite on Python 3.11, 3.12 and 3.13. Before the split the one suite held 975 tests and took 28 min there; the Spark needs about 15 min for the demonstration suite. The rehearsal of the driver deploys three times on stand-in controls with the real runner and the real `sense_host` of the host twin: it writes a record, passes `static`, `built` and `deployed` on the unchanged tree, and catches each of the three seeded faults with the check that the card names. A logit that is two millionths off and a count that is not that of the record each fail `deployed`. Nothing here ran on a GPU.
