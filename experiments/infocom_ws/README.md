@@ -55,7 +55,7 @@ A step of the workshop paper is a lean pass of tickets whose cards stay in the [
 
 ## The gate of a step
 
-`make accept-i<NN>` runs `scripts/ws_gate.sh --step i<NN>`, and `make check-i<NN>` the quick check beside it. [The lean gate](../../docs/dev/DEVELOPMENT_INFOCOM_WS.md#the-lean-gate) A step adds one file, `gates/i<NN>.json`, and changes neither the script nor the Makefile:
+`make accept-i<NN>` runs `scripts/ws_gate.sh --step i<NN>`, and `make check-i<NN>` the quick check beside it. Neither runs the demonstration suite. `make accept-i<NN>-d` is the gate with `--demo-check`: it runs the suite where the guard holds it as owed for a file that a deployment runs or that its tests are, 25 to 26 minutes more, and is run on purpose. [The lean gate](../../docs/dev/DEVELOPMENT_INFOCOM_WS.md#the-lean-gate) A step adds one file, `gates/i<NN>.json`, and changes neither the script nor the Makefile:
 
 ```json
 {
@@ -75,7 +75,7 @@ A step of the workshop paper is a lean pass of tickets whose cards stay in the [
 |---|---|
 | `unit` | Runs these modules alone, through `scripts/run_tests.py --suite twin --module`. With `documents` it adds `tests/test_plan_documents.py`. A skipped case fails. |
 | `build` | Runs each command in order and stops at the first that fails. `{python}`, `{run_dir}` and `{jobs}` are filled in. A step with a build holds the host. |
-| `driver` | Runs `script --config config --output-dir <run>/<output>`, copies the lines of its `grade.txt` and reads its `grade.json`: every case passed, no check failed, hardware gate closed. The quick check runs `script --config ... --plan` first, on `check_config` where the step names one. `holds_host` takes the lock of rule G5. |
+| `driver` | Runs `script --config config --output-dir <run>/<output>`, copies the lines of its `grade.txt`, read as text whatever bytes it holds, and reads its `grade.json`: every case passed, no check failed, hardware gate closed. The quick check runs `script --config ... --plan` first, on `check_config` where the step names one. `holds_host` takes the lock of rule G5. |
 | `built`, `deployed` | Asks the guard to check the builds, behind the builds, and to deploy the demonstration, last. Only a step that touched a native tree, a build list, a shared tool or the host sets them. |
 | `accepts`, `closes` | The verdict, `ACCEPTED` or `BUILD ACCEPTED`, and the sentence behind it. |
 

@@ -1,6 +1,6 @@
 # The sharing controls with forced overlap
 
-Implementation index I-05 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-05), selector `memory_paths`: a pass of [Sprint 5.5](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s5-5). Built on 2026-12-10 and not yet run on the Spark: [what a development host showed](#what-a-development-host-showed) and [the readings to confirm](#readings-of-the-card-to-confirm) are below. It builds the five sharing entries of the sensor's client, each read back from the MPS control interface or blocked with its reason, the two factors that force the two clients to overlap, and the overlap as it is measured. No memory path and no in-process cell: those stay with DT-19.
+Implementation index I-05 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-05), selector `memory_paths`: a pass of [Sprint 5.5](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s5-5). Accepted on 2026-12-10 as a build acceptance: [the accepted run](#accepted-run), with [what the run changed](#what-the-run-changed). It builds the five sharing entries of the sensor's client, each read back from the MPS control interface or blocked with its reason, the two factors that force the two clients to overlap, and the overlap as it is measured. No memory path and no in-process cell: those stay with DT-19.
 
 The receiver here is the staged harness of [Sprint 4.1](MPS_PACING.md), `pilot_ls` on its paced plan. The launcher takes its receiver by name, and I-11 launches the same cells on `du_gnb`, the gNB of record.
 
@@ -56,12 +56,12 @@ Each entry is set on the sensor's client and never on the receiver. Both launche
 | `mps_default` | Ended and started again | Nothing is set. The default active thread percentage is read and is 100. The default client priority is read | Nothing | The daemon does not answer. This entry is the base of every pair: blocked, it fails its case |
 | `mps_priority` | Ended and started again; the default client priority reads 0 | `set_default_client_priority 1`, read back as 1. The sensor names `CUDA_MPS_CLIENT_PRIORITY=1` | `set_default_client_priority 0`, read back as 0 | The release does not answer `get_default_client_priority`, or a value does not read back |
 | `mps_thread_pct` | Ended and started again | `set_default_active_thread_percentage 50`, and `set_active_thread_percentage <server> 50` for a server that exists, each read back. The sensor names `CUDA_MPS_ACTIVE_THREAD_PERCENTAGE=50` | One server is listed and reads 50. It is set to 100 and read back, and so is the default. A client keeps the limit it was created with | A value does not read back, or the server cannot be raised again, which would limit the receiver as well |
-| `mps_static_sm` | Ended, and started with `-S` | Once per cell: `lspart`, `sm_partition add <GPU UUID> <chunks>` for half of the chunks, and `lspart` again, which lists the partition with its chunks. The sensor names `CUDA_MPS_SM_PARTITION` | `lspart`, while the sensor is the one CUDA process of the launch: its partition is in use | The daemon does not start with `-S`, the table names no device, no partition is created, the partition is not in use while the sensor runs, or the receiver does not run without a partition |
+| `mps_static_sm` | Ended, and started with `-S` | Once per cell: `lspart`, `sm_partition add <GPU UUID> <chunks>` for half of the chunks, and `lspart` again, which lists the partition with its chunks. The sensor names `CUDA_MPS_SM_PARTITION` | `lspart`, while the sensor is the one CUDA process of the launch: its partition is in use | The daemon does not start with `-S`, the table names no device, no partition is created, the partition is not in use while the sensor runs, or the receiver does not run without a partition. **On the Spark: blocked**, the control of the installed release does not know `-S` |
 | `time_slicing` | Ended. No daemon answers on the pipe directory of this checkout, and none at the default location | Nothing: both processes start outside any daemon | Nothing | A daemon answers at the default location |
 
 **Blocked, never a silent default.** Where a read does not give what was set before a process exists, the launcher starts nothing and its record has the status `blocked`. Where it does not read back between the sensor and the receiver, the launch ran and its record has the status `not_read_back`. In both cases the cell is a blocked cell of the matrix with what the control interface was asked and what it answered, none of its launches is a run of the entry, and the case of the entry passes with one line that begins `BLOCKED CELL`. The cells of the entry behind a blocked cell are blocked with its reason and not tried: what a release does not offer, it does not offer a second time. What was set for the sensor is taken back in every case.
 
-**The receiver of `mps_static_sm`.** The entry is on the sensor's client alone, so the receiver names no partition (`"receiver": "unpartitioned"` in the record). The documentation of MPS does not say whether a client without a partition runs beside a daemon with static partitioning, and nothing is assumed: the first launch of a cell, which has no sensor, shows it. Where that launch does not run clean, the cells of the entry are blocked with what the launch said and the last lines of its log. A launch of this step is given three minutes in place of the fifteen of Sprint 4.1, so that a receiver that does not start costs minutes. The record declares `"receiver": "complement"` as the alternative: the receiver is given the chunks that the partition of the sensor leaves. That is a setting on the receiver, and choosing it is [a reading to confirm](#readings-of-the-card-to-confirm).
+**The receiver of `mps_static_sm`.** The entry is on the sensor's client alone, so the receiver names no partition (`"receiver": "unpartitioned"` in the record). The documentation of MPS does not say whether a client without a partition runs beside a daemon with static partitioning, and nothing is assumed: the first launch of a cell, which has no sensor, shows it. Where that launch does not run clean, the cells of the entry are blocked with what the launch said and the last lines of its log. A launch of this step is given three minutes in place of the fifteen of Sprint 4.1, so that a receiver that does not start costs minutes. The record declares `"receiver": "complement"` as the alternative: the receiver is given the chunks that the partition of the sensor leaves. That is a setting on the receiver, and choosing it is [a reading to confirm](#readings-of-the-card-to-confirm). The accepted run did not reach this question: the daemon of the Spark's release does not start with `-S`.
 
 **Every cell starts from its own state.** `Daemon.open_cell` ends the daemon and starts it again for each cell, so that no server, no default and no partition of another cell is left, and every launch of a cell reads the state again before it starts. After the sweep, in a `finally` of the driver, `Daemon.restore_default` starts the daemon of the default state again and reads back the percentage 100, the priority and an empty client list: a deployment of the demonstration follows the gate.
 
@@ -123,11 +123,12 @@ results/runs/i05-<host>-<time>/memory_paths/
 ## Gate
 
 ```sh
-make check-i05     # the quick check, on the applied patch
-make accept-i05    # the acceptance, on the commit
+make check-i05       # the quick check, on the applied patch: under 3 min
+make accept-i05      # the acceptance, on the commit: about 8 min. It never runs the demonstration suite
+make accept-i05-d    # the same gate with the demonstration suite where it is owed: about 26 min more
 ```
 
-Both run the unit modules of the step and `tests/test_plan_documents.py`, the guard's check `static`, and the rebuild of the sensing core, `scripts/native_core.py build`. The quick check then resolves the plan of the driver and runs it on `memory_paths_check.json`. The acceptance runs it on `memory_paths.json` and adds the guard's checks `built` and `deployed`, because the patch adds files to a native tree. `built` says that `sense_host` has other bytes than the baseline, as a core that grew has, and `deployed` replays the reference. Neither runs the demonstration suite, which is owed when W2 ends.
+Both run the unit modules of the step and `tests/test_plan_documents.py`, the guard's check `static`, and the rebuild of the sensing core, `scripts/native_core.py build`. Since the acceptance, the unit modules of the step are four: its own two, and `tests/test_ws_gate.py` and `tests/test_suites.py`, because the acceptance changed the lean gate and the list of deferred tests, and a gate tests what its step changed. Those two add about 25 s. The quick check then resolves the plan of the driver and runs it on `memory_paths_check.json`. The acceptance runs it on `memory_paths.json` and adds the guard's checks `built` and `deployed`, because the patch adds files to a native tree. `built` says that `sense_host` has other bytes than the baseline, as a core that grew has, and `deployed` replays the reference. Where the guard holds the demonstration suite as owed, `make accept-i05` says so in a `NOTE` line and does not run it; `make accept-i05-d` does ([decided with this step](#what-the-run-changed)).
 
 | Case | What passes |
 |---|---|
@@ -139,7 +140,86 @@ Both run the unit modules of the step and `tests/test_plan_documents.py`, the gu
 | `restore` | The default state of the daemon, read back after the sweep |
 | `record` | `sharing_matrix.json` holds every cell of the launch, executed or blocked |
 
-A summary of a gate holds 80 lines. The grade of this driver is 30 lines for the gate and 25 for the quick check: the checks of an accepted case are kept one by one in `grade.json` and said in one line, a failed check is always printed whole, and a cell is one line of at most 600 characters. In the line of a cell, times are in microseconds as median, 99th percentile and largest value, each with its sample count.
+A summary of a gate holds 80 lines. The grade of this driver is 30 lines for the gate and 25 for the quick check, and fewer where an entry is blocked: the checks of an accepted case are kept one by one in `grade.json` and said in one line, a failed check is always printed whole, and a cell is one line of at most 600 characters. In the line of a cell, times are in microseconds as median, 99th percentile and largest value, each with its sample count. Every line is one line of printable ASCII, whatever a tool printed into its reason: a line break of an answer is written ` | ` and a byte that is no printable text as its escape, such as `\x00`.
+
+## Accepted run
+
+`i05-spark-ecf8-20261210T194045Z` on `spark-ecf8`, at commit `33d3100`, 2026-12-10. A build acceptance: nothing is graded.
+
+**The verdict, as it is on record.** Every line of the step passed. The last line of the gate reads `NOT ACCEPTED`, for one line that is no line of this step: the gate ran the demonstration suite, because `scripts/run_tests.py` had other bytes than at the suite's last pass on the host, from a patch of the same day, and one of its 975 tests failed. That test, of Sprint 4.7, pins a count of its own tree and fails since I-02 added three grant records. The step was accepted on 2026-12-10 on that evidence, by decision and not by the last line of the gate. [What the run changed](#what-the-run-changed) says what was corrected with the acceptance.
+
+| Part of the gate | What it showed |
+|---|---|
+| Unit | 63 cases, none skipped: 53 of the step and the 10 of the plan documents |
+| Core rebuild | 54 unit cases with the device vectors, none skipped, no warning: sources `f9d6538a3fa67393`, TensorRT 11.5.0.63, CUDA architecture 121 |
+| `built` | The six tools of the adapter have the bytes of the baseline. `sense_host` and `sense_engine` have other bytes, as a core that grew has, and `sense_host --registry` names the nine units of the cuSense plan with the hashes of the baseline |
+| Driver | 12 of 12 cases, 34 of 34 checks, hardware gate closed: 10 cells executed, 2 blocked, 4 contention cells. 61 launches and the reference in 4 min 49 s |
+| `deployed` | 16 visits, 13,406 of 13,406 released blocks decoded to their bytes, the 78 counts of the baseline, and `sense_host` of this tree gave each of the 319 reference windows the logit of the baseline, largest difference 0. 2 min 44 s |
+| Demonstration suite | 975 ran and 1 was deferred: 1 failed, in 26 min 5 s of the 33 min 45 s of the gate. The step's own part of the gate took 7 min 39 s |
+
+The quick check before it, `i05-check-spark-ecf8-20261210T193745Z`, passed on the applied patch in 2 min 47 s: 12 of 12 cases, 30 of 30 checks, 36 launches of 4 validation pairs.
+
+**What each entry read back.**
+
+| Entry | Read back from the MPS control interface | The sensor's own context |
+|---|---|---|
+| `mps_default` | The default active thread percentage 100.0, and the server at 100.0 | 48 multiprocessors, and no variable of an MPS client |
+| `mps_priority` | The default client priority 0 when the cell opened, 1 before the sensor started and 0 before the receiver started | `CUDA_MPS_CLIENT_PRIORITY=1`, 48 multiprocessors |
+| `mps_thread_pct` | The server and the default at 50.0 before the sensor started; one server, at 50.0, when the context of the sensor existed; the server and the default at 100.0 before the receiver started | `CUDA_MPS_ACTIVE_THREAD_PERCENTAGE=50`, and **24 of the 48 multiprocessors**: the limit reached the context of the sensor |
+| `mps_static_sm` | **Blocked.** `nvidia-cuda-mps-control -d -S` of the driver 580.178.04 ended with the status 0, printed `Unrecognized option` with its usage text, and started no daemon: the installed release has no static partitioning. Both cells are blocked cells of the matrix with that answer, and nothing ran in their place | |
+| `time_slicing` | No daemon on the pipe directory of the checkout, and none at the default location | 48 multiprocessors, and no variable of an MPS client |
+
+After the sweep the daemon was started again and read 100.0, 0 and an empty client list. Whether the server honours a client priority is not shown by a read-back, and one launch per arm does not separate it from the scatter between launches.
+
+**The overlap, measured.** 8 validation pairs: 384 releases and 128 windows per launch, 112 where a window ends at the first slot of a burst. One launch per arm.
+
+| Cell | Windows of the sensor beside the receiver | Submissions | That met a decode | Decodes met | Time shared by an overlapping submission, us: median, p99, largest |
+|---|---|---|---|---|---|
+| `mps_default`, `third-x1` | 128 of 128 | 128 | 0 of 128, 0.000 | 0 of 384 | - |
+| `mps_default`, `first-x1` | 112 of 112 | 112 | 0 of 112, 0.000 | 0 of 384 | - |
+| `mps_default`, `third-x4` | 128 of 128 | 512 | 0 of 512, 0.000 | 0 of 384 | - |
+| `mps_default`, `first-x4` | 112 of 112 | 448 | **202 of 448, 0.451** | 113 of 384 | 87.8, 191.1, 194.5 |
+| `mps_priority`, `third-x1` | 128 of 128 | 128 | 0 of 128, 0.000 | 0 of 384 | - |
+| `mps_priority`, `first-x4` | 112 of 112 | 448 | **186 of 448, 0.415** | 113 of 384 | 91.2, 198.1, 268.4 |
+| `mps_thread_pct`, `third-x1` | 128 of 128 | 128 | 0 of 128, 0.000 | 0 of 384 | - |
+| `mps_thread_pct`, `first-x4` | 112 of 112 | 448 | **199 of 448, 0.444** | 112 of 384 | 125.1, 186.9, 186.9 |
+| `mps_static_sm`, `third-x1` | Blocked | | | | |
+| `mps_static_sm`, `first-x4` | Blocked | | | | |
+| `time_slicing`, `third-x1` | 128 of 128 | 128 | 0 of 128, 0.000 | 0 of 384 | - |
+| `time_slicing`, `first-x4` | 109 of 112 | 436 | **379 of 436, 0.869** | 215 of 381 | 74.0, 405.4, 624.8 |
+
+Each factor alone gave no overlap, in every entry that ran: neither a window that ends at the first slot of a burst with one submission, nor four submissions behind the burst. Together they did, as the times had suggested: under MPS 41.5 to 45.1 percent of the submissions met a decode, and without a daemon 86.9 percent. In `first-x1` of `mps_default` a submission began a median of 10.8 us after the decode of the last slot of its window had finished, 14.3 us at most, and it ended a median of 189 us before the next decode began, 16.6 us at the least; in `third-x1`, 3.69 ms before. So `first-x1` is no contention cell here, and it lies near the edge: the quick check of the same hour, on half the schedule and a busier host, measured 15 of its 56 submissions inside the next decode. The line of a cell holds what its launch measured, and a cell is a contention cell by that count alone.
+
+**Times, recorded and not graded.** In us, as median and 99th percentile, of one launch per arm.
+
+| Cell | Sensor latency beside the receiver | Sensor latency alone | One submission on the device, beside | PUSCH service beside the sensor | PUSCH service, capture only | PUSCH service, tap off | Releases skipped, late starts, overruns beside the sensor |
+|---|---|---|---|---|---|---|---|
+| `mps_default`, `third-x1` | 140.9, 158.9 | 139.1, 174.6 | 121.5, 139.5 | 179.1, 196.7 | 179.0, 197.8 | 179.6, 192.9 | 0 of 384, 0, 0 |
+| `mps_default`, `first-x1` | 142.0, 151.3 | 140.5, 206.7 | 121.4, 130.3 | 176.0, 189.1 | 176.5, 264.8 | 176.5, 227.9 | 0 of 384, 0, 0 |
+| `mps_default`, `third-x4` | 141.4, 167.8 | 138.6, 150.5 | 119.3, 124.9 | 180.3, 198.2 | 176.6, 238.0 | 184.8, 196.3 | 0 of 384, 0, 0 |
+| `mps_default`, `first-x4` | 141.4, 322.9 | 139.2, 149.6 | 121.7, 271.3 | 178.9, 206.3 | 177.7, 195.3 | 183.2, 196.4 | 0 of 384, 0, 0 |
+| `mps_priority`, `third-x1` | 141.6, 167.4 | 139.2, 176.8 | 121.7, 140.6 | 179.3, 191.9 | 180.7, 198.3 | 184.1, 251.2 | 0 of 384, 0, 0 |
+| `mps_priority`, `first-x4` | 142.0, 183.8 | 138.6, 162.7 | 121.8, 271.3 | 180.4, 258.1 | 179.5, 261.3 | 181.8, 199.9 | 0 of 384, 0, 0 |
+| `mps_thread_pct`, `third-x1` | 153.1, 236.5 | 151.4, 174.8 | 132.1, 211.4 | 177.1, 251.6 | 176.6, 191.9 | 176.0, 185.7 | 0 of 384, 0, 0 |
+| `mps_thread_pct`, `first-x4` | 153.3, 161.4 | 151.0, 165.8 | 132.6, 274.4 | 183.5, 200.6 | 180.6, 197.7 | 180.6, 192.6 | 0 of 384, 0, 0 |
+| `time_slicing`, `third-x1` | 216.5, 389.7 | 141.1, 350.3 | 192.8, 349.6 | 173.6, 559.0 | 176.5, 355.1 | 181.4, 392.5 | 0 of 384, 10, 10 |
+| `time_slicing`, `first-x4` | 437.4, 545.5 | 334.2, 401.7 | 227.9, 502.0 | 287.8, 808.0 | 180.7, 422.3 | 180.6, 462.0 | 3 of 384, 18, 37 |
+
+In the contention cell under MPS the PUSCH service time beside the sensor is 178.9 to 183.5 us in the median, against 180.6 to 183.2 us with the tap off, and its 99th percentile is 200.6 to 258.1 us against 192.6 to 199.9 us. Without a daemon it is 287.8 us in the median and 808.0 us at the 99th percentile, against 180.6 and 462.0 us, with 3 of 384 releases skipped, 18 late starts and 37 overruns. Under `mps_thread_pct` the sensor's median is 151.0 to 153.3 us in its four launches, where the four of `mps_priority` and the eight of `mps_default` give 138.6 to 142.0 us. These are single launches of 384 releases. They state that each control ran and what was measured once, and no cost of an entry: the 99th percentile of the arm with the tap off alone runs from 185.7 to 251.2 us across the cells under MPS. I-11 repeats the cells on the gNB of record.
+
+Over the 30 arms with a receiver, 11,517 of 11,517 released grids gave the bytes of their transport block with a true CRC on the resident CUDA path, 3 of 11,520 offered releases were skipped, and every arm that skipped none decoded the opportunities of its arm with the tap off.
+
+**Parity.** `sense_overlap` with the phase `third` and one submission per window scored the 128 windows that `sense_host` scored on the same kept records, with logits 5.0e-08 apart at most, 1e-06 allowed, and no decision that differs.
+
+**What a development host could not show, and what the Spark answered.** `sense_overlap` links with CUDA and TensorRT, and its context reports its multiprocessors under MPS, 48 or the 24 of the limit. The release takes `set_default_client_priority` and reads it back. A server can be limited and raised again, and the default with it. The daemon does not start with `-S`, so what `lspart` prints and whether a receiver runs without a partition stay unanswered on this release. Every arm ran under the four entries that the release offers, and the overlap was measured in each.
+
+<a id="what-the-run-changed"></a>
+
+**What the run changed.** Three things, each with this acceptance.
+
+1. **No line of the driver reached the summary.** The answer of `nvidia-cuda-mps-control` to `-S` holds a NUL byte and line breaks, and the launcher put it into the reason of the blocked cells as it came. One line of `grade.txt` therefore held a NUL byte, `grep` read the file as binary, and the gate counted 27 graded lines, passed the grade from `grade.json` and showed none of them: the summary of both runs holds the line of the grade and no line of a cell. The cause was read from the returned `grade.txt`. Corrected in three places: `gpu_sharing.printable` makes what a tool printed one line of printable ASCII before it enters a step or a reason; the driver writes every line of its grade through it; and the gate reads a grade as text, leaves out a byte that is no printable text and counts it in a `NOTE`. Replayed on the returned grade: the gate of that day shows 0 of its 27 lines, the corrected writer gives 27 lines that the same gate shows, and the corrected gate shows 27 of 27 on the returned file as it is.
+2. **The gate ran the demonstration suite, 26 minutes, for a file of another patch.** Decided on 2026-12-10: the gate of a step never runs the suite. `make accept-i<NN>` says in a `NOTE` line where the guard holds it as owed, and `make accept-i<NN>-d` runs it there, with `--demo-check`. [Which tests run where](../dev/TESTING.md)
+3. **The one failure of the suite is no fault of the demonstration.** `test_a_rehearsal_writes_the_record_and_passes_every_case_and_leaves_the_hardware_gate_open` of `tests/unit/test_demo_guard_driver.py` pins the line in which a record of its tree freezes 10 files. A record freezes every grant record of `configs/grants/`, and the tree holds three more since I-02, so the rehearsal says 13, as it should. It printed no `FAIL` line, and the 30 other lines that the test pins are in its output. The module is frozen by rule G9, so the test is deferred in `tests/suites.json`, as the first test of that kind was on the same day, until the next amendment of the baseline. The suite has therefore not passed on this tree and stays owed: `python scripts/run_tests.py --suite demo --module tests/unit/test_demo_guard_driver.py` runs the six other tests of the module alone.
 
 ## What a development host showed
 
@@ -148,12 +228,14 @@ On an x86-64 host without a GPU, without MPS and without the builds of the Spark
 - `native/sense_core/overlap/` builds on its own with a C++17 compiler without a warning and passes its nine cases. The host twin of the whole core builds with the directory in it: 51 cases, none skipped, no warning, and `sense_overlap` links.
 - With the real plan of the host twin on synthetic records: `sense_overlap` with `third` and one submission scores the same 12 windows as `sense_host`, with logits 4.1e-11 apart at most. With `first` and `second` the plan accepts every shown header, and 10 of 12 windows are submitted, the first window of each episode being a gap. A load of 4 gives 48 submissions of 12 windows with one logit per window. On a live ring fed by `sense_feed`, `first` with a load of 8 closed cleanly. The plan made no device call while a window was open in any of them.
 - The branch of `sense_overlap` that asks the CUDA runtime passes the compiler's syntax check against the runtime header, with the warnings of the build.
-- The launcher on a double of the MPS control interface: each of the five entries sets, reads back and restores in the stated order, and every refusal makes a blocked record. The two unit modules pass, 53 cases, none skipped.
+- The launcher on a double of the MPS control interface: each of the five entries sets, reads back and restores in the stated order, and every refusal makes a blocked record. The two unit modules of the step pass, none skipped: 53 cases as built, and 54 with the acceptance.
 - The parity case joins real lines of both tools. The driver resolves with `--plan` on both configurations. The guard's check `static` passes.
 
 **What it could not show.** The link of `sense_overlap` with CUDA and TensorRT, and what its context reports under MPS. Every answer of the MPS control interface on the GB10: whether the installed release takes `set_default_client_priority`, whether a server can be limited and raised again, whether the daemon starts with `-S`, what `lspart` prints there for a partition in use, and whether a receiver without a partition runs beside it. The accepted run of Sprint 4.1 read `100.0` and `0` for the two defaults on this release, and the accepted records hold no other answer of these. The arms under each entry, and every measured overlap. Each of these ends as a passed check, as a blocked cell with what was answered, or as a failed check with the reason in its line.
 
 ## Readings of the card, to confirm
+
+The step was accepted with these readings as they were built. The third was not reached on the Spark, whose release starts no daemon with `-S`.
 
 1. **The factors are a process of their own.** `sense_overlap` is built beside `sense_host` from new files, and `sense_host` is not changed. In a launch specification of `scripts/run_m1.py` it carries the kind `sense_host`, because that launcher has a fixed list of kinds and is not edited.
 2. **An entry is set through the daemon and named by the sensor.** For `mps_priority` and `mps_thread_pct` the default of the daemon is set before the sensor starts and restored before the receiver starts, each read back, and the sensor names the same value in its environment. The read-back that the card asks for is the one of the daemon: the control interface reports no value per client.
@@ -174,6 +256,7 @@ The memory paths, the payloads, the wait modes, the in-process control cell, the
 |---|---|
 | The build fails, or `build study sensor` | `core-build.log` of the run. `sense_overlap` is built by `native/sense_core/overlap/CMakeLists.txt` inside the core |
 | A line `BLOCKED CELL` | No failure. The reason holds the command and the answer. The steps are under `daemon_states` and in the row of the cell in `sharing_matrix.json` |
+| The summary holds the line of the grade and no line of a case | `memory_paths/grade.txt` of the run holds them. The gate says in a `NOTE` how many bytes of it are no printable text; a driver writes none |
 | `mps_default blocked`, as a FAIL | The daemon of this checkout did not answer in the default state: `python scripts/run_sharing.py state` |
 | `<entry> arms`, launches that did not run clean | The line names the launch by its place, and the NOTE lines under it hold the last lines of the log of the process. Then `arms/<entry>/<cell>/<arm>/launch.json` and the logs beside it |
 | `<entry> setting`, a label that is not proven | `launch.json` of the launch, part `launch.sharing`: the reading of the client list and why it names no client |

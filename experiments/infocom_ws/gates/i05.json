@@ -8,7 +8,9 @@
   "title": "the sharing controls with forced overlap on the staged harness: five entries of gpu_sharing on the sensor's client, each read back from the MPS control interface or blocked with its reason, the factors window_phase and sensor_load, and the overlap of the two clients as measured",
   "unit": [
     "tests/unit/test_memory_paths.py",
-    "tests/unit/test_memory_paths_driver.py"
+    "tests/unit/test_memory_paths_driver.py",
+    "tests/test_ws_gate.py",
+    "tests/test_suites.py"
   ],
   "documents": true,
   "build": [

@@ -56,7 +56,8 @@ help:
 	@echo "make adapter-build-o3 Build the adapter against the patched receiver, with the O3 route, into build/ocudu-adapter-o3"
 	@echo "make du-build        Build the DU of the grant binding, du_gnb, against the patched receiver into build/ocudu-du-o3, with the one corrected source of the pinned scheduler (JOBS=8)"
 	@echo "make du-check        Check the DU alone, in minutes and without an acceptance: the static guard, the unit gate of Sprint 5.1, the DU build and its launches with their grade; neither suite, no adapter of the demonstration and no deployment (CONFIG=, JOBS=8). The acceptance stays make accept-s5.1"
-	@echo "make accept-i<NN>    Run the lean gate of one step of the workshop paper, I-01 to I-17: the static guard with the sort of what it named, the unit modules of the step alone, its build and its driver; the guard's checks of the builds and of a deployment only where the step touched a native tree; summary.txt of at most 80 lines in results/runs/i<NN>-* is what is sent back (make accept-i01; JOBS=8, DRIVER=\"--station-preflight FILE\", WS=\"--no-demo-suite\")"
+	@echo "make accept-i<NN>    Run the lean gate of one step of the workshop paper, I-01 to I-17: the static guard with the sort of what it named, the unit modules of the step alone, its build and its driver; the guard's checks of the builds and of a deployment only where the step touched a native tree; summary.txt of at most 80 lines in results/runs/i<NN>-* is what is sent back. It never runs the demonstration suite (make accept-i01; JOBS=8, DRIVER=\"--station-preflight FILE\")"
+	@echo "make accept-i<NN>-d  The same gate with the demonstration suite: where the static guard says that the suite is owed for a file that a deployment runs or that its tests are, the gate runs it, about 25 minutes without a GPU, and fails where it fails. make accept-i<NN> never runs the suite: it says in a NOTE line that it is owed (make accept-i05-d)"
 	@echo "make check-i<NN>     Check one step of the workshop paper beside its gate, without an acceptance: the static guard, the unit modules of the step, its build and its driver, first with --plan and then on its smallest launch (make check-i01)"
 	@echo "make episode-pair    Trace the reference pair alone into a new directory under data/episodes (CONFIG=, OUT=)"
 	@echo "make episode-set     Trace an episode set into a new directory under data/episodes (CONFIG=, OUT=, VARIANT=)"
@@ -376,9 +377,19 @@ du-check:
 # only where the step touched a native tree. It writes results/runs/i<NN>-<host>-<time>, and summary.txt in
 # it, at most 80 lines, is what is sent back. check-i<NN> is the quick check beside the gate: it resolves the
 # plan of the driver first, runs neither suite and accepts nothing. DRIVER passes further arguments to the
-# driver of the step and WS to the gate, for example WS="--no-demo-suite".
+# driver of the step and WS to the gate, for example WS="--run-dir results/runs/i05-again".
+#
+# The demonstration suite, 25 minutes without a GPU, is run by no gate of a step unless it is asked for
+# (2026-12-10): accept-i<NN> says in a NOTE line where the guard holds it as owed, and accepts the step on
+# its own lines. accept-i<NN>-d is the same gate with --demo-check: it runs the suite where the sort of the
+# gate says it is owed for a file that a deployment runs or that its tests are, and fails where it fails.
+# Of two pattern rules that match a target, make takes the one with the shorter stem: accept-i05-d is the
+# second rule with the stem 05.
 accept-i%:
 	bash scripts/ws_gate.sh --step i$* $(if $(JOBS),--jobs $(JOBS)) $(if $(DRIVER),--driver-args "$(DRIVER)") $(WS)
+
+accept-i%-d:
+	bash scripts/ws_gate.sh --step i$* --demo-check $(if $(JOBS),--jobs $(JOBS)) $(if $(DRIVER),--driver-args "$(DRIVER)") $(WS)
 
 check-i%:
 	bash scripts/ws_gate.sh --step i$* --check $(if $(JOBS),--jobs $(JOBS)) $(if $(DRIVER),--driver-args "$(DRIVER)") $(WS)

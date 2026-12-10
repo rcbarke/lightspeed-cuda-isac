@@ -10,6 +10,13 @@
       "baseline": 1,
       "decided": "2026-12-10",
       "reason": "The test lists configs/grants/ and expects the three grant records of the demonstration and no other file. Rule G2 gives a study grant records of its own, and the guard lets one lie beside those of the demonstration. On a tree that holds one the test fails, although the three records of the demonstration have the bytes of the baseline."
+    },
+    {
+      "test": "unit.test_demo_guard_driver.DriverTests.test_a_rehearsal_writes_the_record_and_passes_every_case_and_leaves_the_hardware_gate_open",
+      "module": "tests/unit/test_demo_guard_driver.py",
+      "baseline": 1,
+      "decided": "2026-12-10",
+      "reason": "The test pins one line of the rehearsal, in which a record that the rehearsal writes of the tree it runs in freezes 10 files. Such a record freezes every grant record of configs/grants/, and rule G2 gives a study grant records of its own beside those of the demonstration: on a tree that holds three more the rehearsal says 13 files, as it should, and the test fails, although the ten files of the baseline have its bytes. The rehearsal itself printed no FAIL line and every other line that the test pins, and the six other tests of the module run it and hold its status and its seeded faults."
     }
   ],
   "demonstration": [

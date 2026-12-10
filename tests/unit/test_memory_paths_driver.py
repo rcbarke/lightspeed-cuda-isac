@@ -16,6 +16,7 @@ import io
 import json
 from pathlib import Path
 import re
+import shutil
 import stat
 import subprocess
 import sys
@@ -370,6 +371,41 @@ class Said(unittest.TestCase):
                           ("control", "transmit grids", True)])
         self.assertEqual(grader.notes, [{"case": "control", "note": "a note of the accepted case"}])
         self.assertEqual(grader.lines, printed.getvalue().splitlines())
+
+    def test_a_line_of_the_grade_is_one_line_of_printable_text_whatever_a_tool_printed(self):
+        driver = self.driver
+        # The reason of the blocked cells of the gate of I-05, as sharing_matrix.json of the run
+        # i05-spark-ecf8-20261210T194045Z holds it, cut behind the first words of the usage text: a NUL byte and
+        # line breaks, in what nvidia-cuda-mps-control printed. Written into the grade as it came, it made
+        # grade.txt a binary file to grep, and the gate showed none of the lines of the driver.
+        reason = ("nvidia-cuda-mps-control -d -S started no daemon that answers within 10 s: Unrecognized option \x00\nCUDA "
+                  "MPS Control for Linux/Unix/QNX.\nCopyright (C) 2003 - 2025 NVIDIA Corporation.\n\n  This program allows "
+                  "multiple CUDA processes to share a single GPU context.")
+        grader = driver.Grade()
+        with contextlib.redirect_stdout(io.StringIO()) as printed:
+            grader.check("mps_static_sm", "blocked", True, f"BLOCKED CELL: f7-20-mps_static_sm-third-x1. Reason: {reason}")
+            grader.note("mps_static_sm", "a note\twith a tab\nand a second line")
+            grader.check("time_slicing", "cell third-x1", True, "beside the receiver 128 of 128 windows")
+        lines = printed.getvalue().split("\n")[:-1]
+        self.assertEqual(len(lines), 3)
+        self.assertEqual(lines[0], "PASS  I-05 mps_static_sm blocked: BLOCKED CELL: f7-20-mps_static_sm-third-x1. Reason: "
+                                   "nvidia-cuda-mps-control -d -S started no daemon that answers within 10 s: Unrecognized "
+                                   "option \\x00 | CUDA MPS Control for Linux/Unix/QNX. | Copyright (C) 2003 - 2025 NVIDIA "
+                                   "Corporation. | This program allows multiple CUDA processes to share a single GPU context.")
+        self.assertEqual(lines[1], "NOTE  I-05 mps_static_sm a note with a tab | and a second line")
+        # The kind of a line and the two spaces behind it are what a gate matches, and they stay.
+        self.assertTrue(all(re.match(r"(PASS|FAIL|NOTE)  I-05 ", line) for line in lines), lines)
+        self.assertTrue(all(line.isascii() and line.isprintable() for line in lines))
+        self.assertEqual(grader.lines, lines)
+        # The record of the grade holds the same text: grade.json has no byte that is not text either.
+        self.assertTrue(all(item["detail"].isprintable() for item in grader.results))
+        # grep reads what the driver writes as text: it shows as many lines as it counts.
+        if shutil.which("grep"):
+            with tempfile.TemporaryDirectory() as temp:
+                path = Path(temp) / "grade.txt"
+                path.write_text("\n".join(grader.lines + ["memory_paths: 12 of 12 cases passed"]) + "\n", encoding="ascii")
+                shown = subprocess.run(["grep", "-E", "^(PASS|FAIL|NOTE)  ", str(path)], capture_output=True, text=True)
+                self.assertEqual(shown.stdout.splitlines(), lines, shown.stderr)
 
     def test_a_cell_is_one_line_that_a_summary_keeps_whole(self):
         driver = self.driver

@@ -224,6 +224,15 @@ class Pairs(unittest.TestCase):
                 gs.check_setting(wrong)
 
 
+# What nvidia-cuda-mps-control of the driver 580.178.04 printed on the Spark when it was started with -d -S, as far as
+# the record of the run kept it (i05-spark-ecf8-20261210T194045Z, sharing_matrix.json, the step static_start): it
+# ended with the status 0, started no daemon, and its answer holds a NUL byte and its usage text over several lines.
+NO_STATIC_ANSWER = ("Unrecognized option \x00\nCUDA MPS Control for Linux/Unix/QNX.\nCopyright (C) 2003 - 2025 NVIDIA "
+                    "Corporation.\n\n  This program allows multiple CUDA processes to share a single GPU context. For "
+                    "information on how to use the CUDA MPS, see the nvidia-cuda-mps-control manual page.\n\n"
+                    "nvidia-cuda-mps-control [op")
+
+
 # ---------------------------------------------------------------- a double of the MPS control interface
 class Control:
     """The MPS control interface and the device query, as the launcher's host object reaches them.
@@ -260,8 +269,10 @@ class Control:
             return 0, f"0, {UUID}, NVIDIA GB10\n" if "--query-gpu=index,uuid,name" in words else ""
         mine = "CUDA_MPS_PIPE_DIRECTORY" in (env or {})
         if words[1:] and words[1] == "-d":
+            if "-S" in words and self.offers["static"] == "status":
+                return 1, ""    # a control that ends with a status and says nothing
             if "-S" in words and not self.offers["static"]:
-                return 1, "nvidia-cuda-mps-control: invalid option -- 'S'"
+                return 0, NO_STATIC_ANSWER    # the release of the Spark: no daemon, and the status zero
             self.alive, self.static = True, "-S" in words
             return 0, ""
         asked = text.strip()
@@ -515,10 +526,24 @@ class Readback(unittest.TestCase):
     def test_a_release_without_static_partitioning_is_a_blocked_cell_with_what_it_answered(self):
         control, daemon, _ = self.bench(static=False)
         refusal = daemon.open_cell("mps_static_sm", self.parameters("mps_static_sm"))
-        self.assertIn("nvidia-cuda-mps-control -d -S ended with status 1", refusal)
-        self.assertIn("invalid option -- 'S'", refusal)
+        self.assertTrue(refusal.startswith("nvidia-cuda-mps-control -d -S ended with status 0 and started no daemon that "
+                                           "answers within 10 s. It printed: Unrecognized option \\x00 | CUDA MPS Control "
+                                           "for Linux/Unix/QNX. | Copyright (C) 2003 - 2025 NVIDIA Corporation. | This "
+                                           "program allows multiple CUDA processes to share a single GPU context."), refusal)
+        # The answer held a NUL byte and line breaks. The reason is one line of printable ASCII: it goes into a line
+        # of a grade, which a gate reads with grep, and into a line of a summary.
+        self.assertTrue(refusal.isascii() and refusal.isprintable(), refusal)
         self.assertFalse(control.alive)
-        self.assertEqual(daemon.cell_steps[-1]["step"], "static_start")
+        step = daemon.cell_steps[-1]
+        self.assertEqual((step["step"], step["value"], step["expect"], step["ok"]), ("static_start", False, True, False))
+        self.assertTrue(step["text"].isascii() and step["text"].isprintable())
+        self.assertEqual(json.loads(json.dumps(gs.blocked("mps_static_sm", refusal)))["reason"], refusal)
+        # A control that ends with a status is blocked with that status.
+        control, daemon, _ = self.bench(static="status")
+        self.assertEqual(daemon.open_cell("mps_static_sm", self.parameters("mps_static_sm")),
+                         "nvidia-cuda-mps-control -d -S ended with status 1: ")
+        control, daemon, _ = self.bench(static=False)
+        daemon.open_cell("mps_static_sm", self.parameters("mps_static_sm"))
         # The sweep goes on: the next cell starts its own daemon.
         self.assertIsNone(daemon.open_cell("mps_default", {}))
         self.assertTrue(control.alive and not control.static)
@@ -597,6 +622,16 @@ class Readback(unittest.TestCase):
             found = gs.parse_lspart(row + printed + "\n")["partitions"][0]
             self.assertEqual((found["clients_printed"], found["clients"], found["in_use"]), (printed, clients, in_use))
         self.assertIsNone(gs.parse_lspart("Unrecognized command: lspart"))
+        # What is kept of an answer is one line of printable ASCII, and a value is parsed from the answer as it came.
+        self.assertEqual(gs.printable("100.0\n"), "100.0")
+        self.assertTrue(gs.printable(NO_STATIC_ANSWER).startswith("Unrecognized option \\x00 | CUDA MPS Control for "
+                                                                 "Linux/Unix/QNX. | Copyright (C) 2003 - 2025 NVIDIA"))
+        self.assertEqual(gs.printable("a\tb  c\r\nd \x1b[0m e\u00e9"), "a b c | d \\x1b[0m e\\xe9")
+        made = gs.step("default_percent", "get_default_active_thread_percentage", 0, " 100.0\n", 100.0, 100.0)
+        self.assertEqual((made["text"], made["ok"]), ("100.0", True))
+        made = gs.step("static_start", "nvidia-cuda-mps-control -d -S", 0, NO_STATIC_ANSWER, False, True)
+        self.assertTrue(made["text"].isascii() and made["text"].isprintable() and "\n" not in made["text"])
+        self.assertIn("answered 'Unrecognized option \\\\x00 | CUDA MPS Control", gs.verdict([made])[1])
         self.assertEqual((gs.chunks_for(10, 50), gs.chunks_for(10, 1), gs.chunks_for(2, 99), gs.chunks_for(15, 50)),
                          (5, 1, 1, 8))
         with self.assertRaisesRegex(SharingError, "cannot be divided between two clients"):
@@ -918,7 +953,10 @@ class Tree(unittest.TestCase):
     def test_the_gate_names_this_step(self):
         gate = json.loads((ROOT / "experiments/infocom_ws/gates/i05.json").read_text())
         self.assertEqual((gate["index"], gate["selector"], gate["tickets"]), ("I-05", "memory_paths", ["S5.5"]))
-        self.assertEqual(gate["unit"], ["tests/unit/test_memory_paths.py", "tests/unit/test_memory_paths_driver.py"])
+        # The two modules of the step, and those of the lean gate and of the suite list, which the acceptance of this
+        # step changed: the gate no longer runs the demonstration suite unless it is asked to, and one test is deferred.
+        self.assertEqual(gate["unit"], ["tests/unit/test_memory_paths.py", "tests/unit/test_memory_paths_driver.py",
+                                        "tests/test_ws_gate.py", "tests/test_suites.py"])
         # The patch adds files to the sensing core: the gate rebuilds the core, and asks for built and deployed.
         self.assertTrue(gate["built"] and gate["deployed"] and gate["driver"]["holds_host"])
         commands = [re.sub(r" --run-dir \S+", "", " ".join(item["command"])) for item in gate["build"]]

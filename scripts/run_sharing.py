@@ -120,12 +120,12 @@ class Daemon(run_m1.Mps):
         self.log_dir.mkdir(parents=True, exist_ok=True)
         status, text = self.host.run([self.control, "-d", STATIC_FLAG], env=dict(self.base_env, **self.env()), timeout=60)
         if status != 0:
-            return False, f"{self.control} -d {STATIC_FLAG} ended with status {status}: {text.strip()[:300]}"
+            return False, f"{self.control} -d {STATIC_FLAG} ended with status {status}: {gs.printable(text)[:300]}"
         deadline = self.host.now_ns() + int(wait_s * 1e9)
         while not self.alive():
             if self.host.now_ns() > deadline:
-                return False, f"{self.control} -d {STATIC_FLAG} started no daemon that answers within {wait_s:.0f} s: " \
-                              f"{text.strip()[:300]}"
+                return False, f"{self.control} -d {STATIC_FLAG} ended with status 0 and started no daemon that answers " \
+                              f"within {wait_s:.0f} s. It printed: {gs.printable(text)[:300]}"
             self.host.sleep(0.1)
         return True, None
 
@@ -182,7 +182,7 @@ class Daemon(run_m1.Mps):
                          kind="set", cell=True)
             if not rows:
                 return ("the partition table of the daemon names no device: the installed release of MPS or this device "
-                        f"offers no static partition. lspart answered: {' '.join(table['text'].split())[:220]!r}")
+                        f"offers no static partition. lspart answered: {table['text'][:220]!r}")
         row = rows[0]
         total = (row["free_chunks"] or 0) + (row["used_chunks"] or 0)
         try:
@@ -203,7 +203,7 @@ class Daemon(run_m1.Mps):
             found = listed.get(made["id"].partition("/")[2])
             made["multiprocessors"] = None if found is None else found["used_sm"]
             name = made["id"].partition("/")[2]
-            said = f"the partition {name} is not in the table: {' '.join(table['text'].split())}" if found is None else \
+            said = f"the partition {name} is not in the table: {table['text']}" if found is None else \
                 f"the partition {name} holds {found['used_chunks']} chunks and {found['used_sm']} multiprocessors"
             self.note(f"{role}_partition", said, None if found is None else found["used_chunks"], made["chunks"],
                       cell=True, command="lspart")
@@ -300,7 +300,7 @@ class Daemon(run_m1.Mps):
             # identifier is kept beside it and decides nothing: the documentation does not say what
             # the column prints.
             text = "the partition table was not read" if table is None else \
-                f"the partition {name} is not in the table: {' '.join(table['text'].split())}" if mine is None else \
+                f"the partition {name} is not in the table: {table['text']}" if mine is None else \
                 f"the partition {name} lists as its clients: {mine['clients_printed']!r}"
             self.note("sensor_in_its_partition", text, mine is not None and mine["in_use"], True, command="lspart")
             self.note("sensor_named_in_its_partition", "" if mine is None else mine["clients_printed"],

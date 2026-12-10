@@ -9,7 +9,10 @@ the script in a scratch tree whose interpreter is a double:
     builds nothing, runs neither suite and deploys nothing, and it writes summary.txt, gate.txt
     and gate.json;
   * the sort of what the static check named is the step of the gate of Sprint 5.1, byte for
-    byte, and decides here as it decides there;
+    byte. What it decides is said, and the demonstration suite is run by no gate that was not
+    asked to: with --demo-check, which make accept-i<NN>-d passes, the gate runs the suite where
+    the sort says it is owed and fails where it fails;
+  * the lines of a driver's grade are shown whatever bytes the file holds;
   * a step that adds a native file holds the host, builds, has the guard check the builds
     and deploy the demonstration, in the order of the lean gate;
   * the quick check resolves the plan of the driver before its launch and accepts nothing;
@@ -70,7 +73,7 @@ case "$*" in
     "scripts/demo_guard.py lock --hold "*) answer "PASS  S4.7 lock host: no deployment, no client, no run of the study" \\
         "${{FAKE_LOCK_STATUS:-0}}" ;;
     "scripts/demo_guard.py lock --release "*) answer "demo_guard: the hold of the host was removed" ;;
-    "scripts/run_tests.py --suite demo") answer "$FAKE_UNIT" ;;
+    "scripts/run_tests.py --suite demo") answer "${{FAKE_DEMO:-$FAKE_UNIT}}" ;;
     "scripts/run_tests.py --suite twin --module "*) answer "$FAKE_UNIT" ;;
     "scripts/native_adapter.py build --run-dir "*) answer "adapter built" "${{FAKE_BUILD_STATUS:-0}}" ;;
     "tests/integration/"*" --plan"*) answer "PLAN  the configuration resolves" "${{FAKE_PLAN_STATUS:-0}}" ;;
@@ -183,33 +186,64 @@ class GateTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0)
         self.assertTrue(calls[-1].endswith("/run/ws_protocol --station-preflight /a/report.json"), calls[-1])
 
-    def test_the_sort_is_that_of_the_gate_of_sprint_5_1_and_decides_as_it_does(self):
+    def test_the_sort_is_that_of_the_gate_of_sprint_5_1_and_the_suite_runs_only_where_it_is_asked_for(self):
         self.assertEqual(sort_of(SCRIPT), sort_of(EARLIER))
-        # Files that the study added under native/: the suite is not run, and this step rebuilds nothing.
-        done, summary, calls = self.run_gate(FAKE_STATIC_RECORD=static_record(True, ADDED))
-        self.assertEqual(done.returncode, 0, done.stdout[-2000:])
-        self.assertIn("NOTE  I-01 demonstration suite: not run by this gate: 2 file(s) changed since its last pass on "
-                      f"this host, each one added by the study under native/ or a build list or README that gained lines "
-                      f"({ADDED[0]}, {ADDED[1]})", summary)
-        self.assertIn("NOTE  I-01 adds no file to a native tree: the files named above were rebuilt and checked by the "
-                      "gate of the step that added them", summary)
-        self.assertNotIn("scripts/run_tests.py --suite demo", calls)
-        # A shared tool, a native source of the baseline or a module of the suite owes it before the patch is accepted.
-        for changed in (["scripts/run_m1.py"], ADDED + [HELD], ["tests/test_accept_s4_5.py"]):
-            done, summary, calls = self.run_gate(FAKE_STATIC_RECORD=static_record(True, changed))
+        # Files that the study added under native/: the suite is not run, asked for or not, and this step rebuilds nothing.
+        for arguments in ((), ("--demo-check",)):
+            done, summary, calls = self.run_gate(*arguments, FAKE_STATIC_RECORD=static_record(True, ADDED))
             self.assertEqual(done.returncode, 0, done.stdout[-2000:])
-            self.assertIn("scripts/run_tests.py --suite demo", calls)
+            self.assertIn("NOTE  I-01 demonstration suite: not run by this gate: 2 file(s) changed since its last pass on "
+                          f"this host, each one added by the study under native/ or a build list or README that gained "
+                          f"lines ({ADDED[0]}, {ADDED[1]})", summary)
+            self.assertIn("NOTE  I-01 adds no file to a native tree: the files named above were rebuilt and checked by the "
+                          "gate of the step that added them", summary)
+            self.assertNotIn("scripts/run_tests.py --suite demo", calls)
+        failing = "Ran 975 tests in 1564.730s\n\nFAILED (failures=1)"
+        # A shared tool, a native source of the baseline or a module of the suite owes the suite. The gate says so and
+        # does not run it: 25 minutes are spent where they are asked for, and a step is accepted on its own lines.
+        for changed in (["scripts/run_m1.py"], ADDED + [HELD], ["tests/test_accept_s4_5.py"]):
+            done, summary, calls = self.run_gate(FAKE_STATIC_RECORD=static_record(True, changed), FAKE_DEMO=failing)
+            self.assertEqual(done.returncode, 0, done.stdout[-2000:])
+            self.assertNotIn("scripts/run_tests.py --suite demo", calls)
+            self.assertFalse((self.root / "run/demo-suite.log").exists())
+            self.assertIn(f"NOTE  I-01 demonstration suite: owed: {changed[-1]} has other bytes than at its last pass on "
+                          "this host, and a deployment runs them or the suite tests them. This gate does not run it, and "
+                          "it stays owed in the words of the guard: 25 minutes without a GPU, where it is asked for, with "
+                          "make accept-i01-d or make test-demo", summary)
+            self.assertNotIn("FAIL  ", summary)
+            self.assertIn("Workshop step I-01: ACCEPTED on this host.", summary)
+            # Asked for, it runs here, before the unit modules of the step, and its pass is a line of the gate.
+            done, summary, calls = self.run_gate("--demo-check", FAKE_STATIC_RECORD=static_record(True, changed))
+            self.assertEqual(done.returncode, 0, done.stdout[-2000:])
+            self.assertLess(calls.index("scripts/run_tests.py --suite demo"),
+                            self.place_of(calls, "scripts/run_tests.py --suite twin --module"))
             self.assertIn(f"The demonstration suite is owed: {changed[-1]} has other bytes than at its last pass",
                           (self.root / "run/gate.txt").read_text())
+            self.assertIn("Running it, as --demo-check asks: about 25 minutes, without a GPU.",
+                          (self.root / "run/gate.txt").read_text())
             self.assertIn("PASS  I-01 demonstration suite, owed and run here: make test-demo (42 ran, 0 skipped)", summary)
-        done, summary, calls = self.run_gate("--no-demo-suite", FAKE_STATIC_RECORD=static_record(True, [HELD]))
+        # Asked for, a suite that fails fails the gate, and the lines of the step are still run and shown.
+        done, summary, calls = self.run_gate("--demo-check", FAKE_STATIC_RECORD=static_record(True, [HELD]), FAKE_DEMO=failing)
         self.assertEqual(done.returncode, 1)
-        self.assertIn(f"FAIL  I-01 demonstration suite: owed: {HELD} has other bytes than at its last pass on this host",
+        self.assertIn("FAIL  I-01 demonstration suite, owed and run here: make test-demo (975 ran; see demo-suite.log)",
                       summary)
+        self.assertIn("PASS  I-01 integration grade: 5 of 5 cases, 2 of 2 checks", summary)
         self.assertIn("Workshop step I-01: NOT ACCEPTED on this host", summary)
-        done, summary, _ = self.run_gate("--no-demo-suite", FAKE_STATIC_RECORD=static_record(True))
-        self.assertEqual(done.returncode, 1)
-        self.assertIn("FAIL  I-01 demonstration suite: owed: this host holds no pass of it. Run it: make test-demo", summary)
+        # A host without a pass of the suite: said, and run where it is asked for.
+        done, summary, calls = self.run_gate(FAKE_STATIC_RECORD=static_record(True))
+        self.assertEqual(done.returncode, 0, done.stdout[-2000:])
+        self.assertIn("NOTE  I-01 demonstration suite: owed: this host holds no pass of it. This gate does not run it",
+                      summary)
+        self.assertNotIn("scripts/run_tests.py --suite demo", calls)
+        done, summary, calls = self.run_gate("--demo-check", FAKE_STATIC_RECORD=static_record(True))
+        self.assertEqual(done.returncode, 0, done.stdout[-2000:])
+        self.assertIn("scripts/run_tests.py --suite demo", calls)
+        # A suite that is not owed is run by neither.
+        done, summary, calls = self.run_gate("--demo-check")
+        self.assertEqual(done.returncode, 0, done.stdout[-2000:])
+        self.assertIn("PASS  I-01 demonstration suite: not owed", summary)
+        self.assertNotIn("scripts/run_tests.py --suite demo", calls)
+        # A record of the static check that names no state of the suite is a fault of the gate, asked or not.
         done, summary, _ = self.run_gate(FAKE_STATIC_RECORD="{}")
         self.assertEqual(done.returncode, 1)
         self.assertIn("FAIL  I-01 demonstration suite: the record of the static check names no state", summary)
@@ -217,6 +251,52 @@ class GateTests(unittest.TestCase):
         done, summary, _ = self.run_gate(FAKE_STATIC="FAIL  S4.7 static frozen: gui/index.html changed", FAKE_STATIC_STATUS="1")
         self.assertEqual(done.returncode, 1)
         self.assertIn("FAIL  S4.7 static frozen: gui/index.html changed", summary)
+        # A quick check runs no suite, so it takes no --demo-check. The switch of the first gates, which left the suite
+        # out and failed while it was owed, is gone with the default it switched off.
+        for arguments, words in ((["--check", "--demo-check"], "--demo-check belongs to an acceptance: a quick check runs "
+                                                               "no suite. Run: make accept-i<NN>-d"),
+                                 (["--no-demo-suite"], "Usage: bash scripts/ws_gate.sh --step i<NN> [--check] [--demo-check]")):
+            refused = subprocess.run(["bash", str(self.root / "scripts/ws_gate.sh"), "--step", "i01", "--run-dir",
+                                      str(self.root / "refused"), *arguments], capture_output=True, text=True,
+                                     env=self.environment, check=False)
+            self.assertEqual(refused.returncode, 2, arguments)
+            self.assertIn(words, refused.stderr)
+            self.assertFalse((self.root / "refused").exists())
+
+    def test_the_lines_of_a_grade_are_shown_whatever_bytes_it_holds(self):
+        # The grade of the gate of I-05, run i05-spark-ecf8-20261210T194045Z: nvidia-cuda-mps-control answered an option
+        # it does not know with a NUL byte and its usage text, and the driver of that day wrote the answer into one
+        # line. grep read the file as binary: the gate counted its lines, passed the grade and showed none of them.
+        # The bytes of that line are copied from the returned grade.txt, cut behind the first words of the usage.
+        blocked = ("PASS  I-05 mps_static_sm blocked: BLOCKED CELL: f7-20-mps_static_sm-third-x1, "
+                   "f7-20-mps_static_sm-first-x4: the entry mps_static_sm is no run on this host and no default stands in "
+                   "its place. Reason: nvidia-cuda-mps-control -d -S started no daemon that answers within 10 s: "
+                   "Unrecognized option \x00\nCUDA MPS Control for Linux/Unix/QNX.\nCopyright (C) 2003 - 2025 NVIDIA "
+                   "Corporation.\n\n  This program allows multiple CUDA processes to share a single GPU context.")
+        before = "PASS  I-05 mps_thread_pct cell first-x4: beside the receiver 112 of 112 windows in 448 submissions"
+        after = "PASS  I-05 time_slicing cell first-x4: beside the receiver 109 of 112 windows in 436 submissions"
+        self.driver_output("\n".join([before, blocked, after, "memory_paths: 12 of 12 cases passed, 34 of 34 checks"]),
+                           dict(GRADE_JSON, cases=12, cases_passed=12, checks=34, checks_passed=34))
+        done, summary, _ = self.run_gate()
+        self.assertEqual(done.returncode, 0, done.stdout[-3000:] + done.stderr[-2000:])
+        lines = summary.splitlines()
+        for line in (before, after, blocked.split("\x00")[0].rstrip()):
+            self.assertTrue(any(shown.startswith(line) for shown in lines), line)
+        self.assertIn("NOTE  I-01 the grade of the driver holds 1 byte(s) that are no printable text: they are left out of "
+                      "the lines above (ws_protocol/grade.txt)", lines)
+        for name in ("summary.txt", "gate.txt"):
+            data = (self.root / "run" / name).read_bytes()
+            self.assertNotIn(b"\x00", data, name)
+            self.assertTrue(data.isascii(), name)
+        self.assertIn("PASS  I-01 integration grade: 12 of 12 cases, 34 of 34 checks", summary)
+        record = json.loads((self.root / "run/gate.json").read_text())
+        self.assertIn(before, record["lines"])
+        self.assertIn(after, record["lines"])
+        # A grade of printable lines draws no such note.
+        self.driver_output()
+        done, summary, _ = self.run_gate()
+        self.assertEqual(done.returncode, 0)
+        self.assertNotIn("no printable text", summary)
 
     def test_a_step_that_adds_a_native_file_holds_the_host_builds_and_asks_the_guard_twice(self):
         self.place("i04", NATIVE_STEP)
@@ -376,12 +456,19 @@ class GateTests(unittest.TestCase):
         makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
         self.assertIn("accept-i%:\n\tbash scripts/ws_gate.sh --step i$*", makefile)
         self.assertIn("check-i%:\n\tbash scripts/ws_gate.sh --step i$* --check", makefile)
+        # The gate with the demonstration suite is a target of its own: the gate of a step never runs the suite.
+        self.assertIn("accept-i%-d:\n\tbash scripts/ws_gate.sh --step i$* --demo-check", makefile)
+        self.assertNotIn("--demo-check", makefile.split("accept-i%:\n")[1].split("\n")[0])
         if shutil.which("make"):
             for target, wanted in (("accept-i01", "bash scripts/ws_gate.sh --step i01"),
-                                   ("check-i07", "bash scripts/ws_gate.sh --step i07 --check")):
+                                   ("check-i07", "bash scripts/ws_gate.sh --step i07 --check"),
+                                   ("accept-i05-d", "bash scripts/ws_gate.sh --step i05 --demo-check")):
                 said = subprocess.run(["make", "-n", "-C", str(ROOT), target], capture_output=True, text=True, check=False)
                 self.assertEqual(said.returncode, 0, said.stderr)
                 self.assertIn(wanted, said.stdout)
+            for target in ("accept-i01", "accept-i05", "check-i05"):
+                said = subprocess.run(["make", "-n", "-C", str(ROOT), target], capture_output=True, text=True, check=False)
+                self.assertNotIn("--demo-check", said.stdout, target)
             said = subprocess.run(["make", "-n", "-C", str(ROOT), "accept-i01", "JOBS=8", "DRIVER=--station-preflight x.json"],
                                   capture_output=True, text=True, check=False)
             self.assertIn('--jobs 8 --driver-args "--station-preflight x.json"', said.stdout)

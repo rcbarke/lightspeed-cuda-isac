@@ -6,7 +6,7 @@
 # A gate tests what its patch can have changed, and nothing else (2026-12-09):
 #   static    the tree against the record of the demonstration, and the sort of what the check
 #             named, taken as the gate of Sprint 5.1 holds it: which changed files owe the tests
-#             of the demonstration before this patch is accepted, and which do not.
+#             of the demonstration, and which do not. What is owed is said, and not run.
 #   unit      the unit modules of the step alone, through scripts/run_tests.py --suite twin
 #             --module, with tests/test_plan_documents.py where the patch touches a document.
 #   build     only what the step added, with the tests of that build.
@@ -20,33 +20,38 @@
 #             gate.txt beside it holds every line in full, and gate.json the same for a program.
 #
 # It does not run the whole twin suite: that runs when a stage of the document ends, and in the
-# hosted workflow on every push. It does not run the demonstration suite unless the sort says
-# that it is owed. It does not rehearse a driver on doubles: a driver has a mode --plan that
-# resolves its configuration, its registry entries and its inputs by hash and launches nothing,
-# and the unit gate of its step runs that mode.
+# hosted workflow on every push. It does not run the demonstration suite (decided 2026-12-10,
+# after the gate of I-05 ran it for 26 minutes on a file of another patch): where the sort says
+# that the suite is owed, the gate says so in a NOTE line and accepts the step on its own lines.
+# The suite, 25 minutes without a GPU, is run where it is asked for: with --demo-check, which
+# make accept-i<NN>-d passes, the gate runs it where the sort says it is owed and fails where it
+# fails, and make test-demo runs it alone. It does not rehearse a driver on doubles: a driver
+# has a mode --plan that resolves its configuration, its registry entries and its inputs by hash
+# and launches nothing, and the unit gate of its step runs that mode.
 #
 # With --check it is the quick check beside the gate and never an acceptance: static, the unit
 # modules, the build and the driver, first with --plan and then on its smallest launch. Neither
 # suite, no sort, no check of the builds and no deployment. make check-i<NN> runs it.
 set -uo pipefail
 usage() {
-    echo "Usage: bash scripts/ws_gate.sh --step i<NN> [--check] [--run-dir DIR] [--jobs N] [--no-demo-suite]"
+    echo "Usage: bash scripts/ws_gate.sh --step i<NN> [--check] [--demo-check] [--run-dir DIR] [--jobs N]"
     echo "                               [--driver-args \"ARGUMENTS\"]"
     echo "The lean gate of a step of the workshop paper: make accept-i<NN>. The step names its unit modules, its"
     echo "build and its driver in experiments/infocom_ws/gates/i<NN>.json. Evidence goes to a new directory,"
     echo "results/runs/i<NN>-<host>-<time>, and summary.txt in it is what is sent back: at most 80 lines."
     echo "--check runs the quick check beside the gate: make check-i<NN>. It accepts nothing, and its evidence goes"
     echo "to results/runs/i<NN>-check-<host>-<time>."
-    echo "The demonstration suite runs here only where a file changed that a deployment runs or that its tests are:"
-    echo "25 minutes, without a GPU. --no-demo-suite leaves that to 'make test-demo', and the gate then fails while"
-    echo "it is owed for such a file."
+    echo "The demonstration suite is not run by this gate: 25 minutes, without a GPU. Where the static check says"
+    echo "that it is owed, the gate says so in a NOTE line and accepts the step on its own lines."
+    echo "--demo-check runs it here where it is owed for a file that a deployment runs or that its tests are, and"
+    echo "the gate then fails where the suite fails: make accept-i<NN>-d. 'make test-demo' runs the suite alone."
     echo "--driver-args passes further arguments to the driver of the step, as one quoted word."
 }
 step=""
 check=0
 run_dir=""
 jobs=""
-demo_suite=1
+demo_check=0
 driver_args=""
 while (( $# )); do
     case "$1" in
@@ -64,10 +69,14 @@ while (( $# )); do
         --driver-args)
             if (( $# < 2 )); then usage >&2; exit 2; fi
             driver_args=$2; shift 2 ;;
-        --no-demo-suite) demo_suite=0; shift ;;
+        --demo-check) demo_check=1; shift ;;
         *) usage >&2; exit 2 ;;
     esac
 done
+if (( check && demo_check )); then
+    echo "ws_gate: --demo-check belongs to an acceptance: a quick check runs no suite. Run: make accept-i<NN>-d" >&2
+    exit 2
+fi
 # A step is named i01 or I-01. Its files are named by the first form.
 step=$(echo "$step" | tr 'A-Z' 'a-z' | tr -d '-')
 if ! [[ "$step" =~ ^i[0-9][0-9]$ ]]; then
@@ -370,12 +379,14 @@ sys.exit(3)' "$run_dir/static.json" experiments/demo/baseline.json 2> "$run_dir/
             note "NOTE  $index adds no file to a native tree: the files named above were rebuilt and checked by the gate" \
                 "of the step that added them, and this gate rebuilds nothing"
         fi
-    elif (( owed_status == 1 && demo_suite )); then
-        note "The demonstration suite is $owed. Running it: about 25 minutes, without a GPU."
+    elif (( owed_status == 1 && demo_check )); then
+        note "The demonstration suite is $owed. Running it, as --demo-check asks: about 25 minutes, without a GPU."
         tests "$index demonstration suite, owed and run here: make test-demo" demo-suite.log \
             env PYTHONPATH=src "$python" scripts/run_tests.py --suite demo
     elif (( owed_status == 1 )); then
-        fail "$index demonstration suite: $owed. Run it: make test-demo"
+        # Owed, and not run: the suite is run where it is asked for, and this gate accepts the step on its own lines.
+        note "NOTE  $index demonstration suite: $owed. This gate does not run it, and it stays owed in the words of" \
+            "the guard: 25 minutes without a GPU, where it is asked for, with make accept-$step-d or make test-demo"
     else
         fail "$index demonstration suite: ${owed:-its state could not be read} (see demo-suite-state.log)"
     fi
@@ -458,10 +469,20 @@ else
             > "$run_dir/driver.log" 2>&1
         status=$?
         grade="$run_dir/$driver_output/grade.txt"
-        graded=$(grep -cE '^(PASS|FAIL)  ' "$grade" 2>/dev/null)
+        # The lines of the grade are shown whatever bytes the file holds. A grade that held one NUL byte, in
+        # what a tool of the vendor had printed, was a binary file to grep: its count was read and none of its
+        # lines was shown (the gate of I-05, 2026-12-10). The file is read as text, and a byte that is no
+        # printable text is left out of the lines and counted in a NOTE.
+        graded=$(LC_ALL=C grep -acE '^(PASS|FAIL)  ' "$grade" 2>/dev/null)
         graded=${graded:-0}
-        grep -E '^(PASS|FAIL|NOTE)  ' "$grade" 2>/dev/null | tee -a "$lines"
-        if grep -qE '^FAIL  ' "$grade" 2>/dev/null; then failed=1; fi
+        LC_ALL=C grep -aE '^(PASS|FAIL|NOTE)  ' "$grade" 2>/dev/null | LC_ALL=C tr -cd '\11\12\40-\176' | tee -a "$lines"
+        odd=0
+        if [[ -f "$grade" ]]; then odd=$(LC_ALL=C tr -d '\11\12\40-\176' < "$grade" | wc -c); fi
+        if (( odd > 0 )); then
+            note "NOTE  $index the grade of the driver holds $odd byte(s) that are no printable text: they are left out" \
+                "of the lines above ($driver_output/grade.txt)"
+        fi
+        if LC_ALL=C grep -aqE '^FAIL  ' "$grade" 2>/dev/null; then failed=1; fi
         counts=$("$python" -c 'import json, sys
 grade = json.load(open(sys.argv[1], encoding="utf-8"))
 ok = grade["judgment"] == "pass" and grade["cases"] >= 1 and grade["cases_passed"] == grade["cases"] \

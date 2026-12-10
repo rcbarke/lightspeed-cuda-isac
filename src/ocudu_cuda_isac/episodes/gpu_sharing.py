@@ -299,9 +299,25 @@ def chunks_for(total_chunks, share_percent):
     return min(total_chunks - 1, max(1, round(total_chunks * share_percent / 100.0)))
 
 
+def printable(text):
+    """What a tool printed, as one line of printable ASCII.
+
+    The answer of a tool goes into a reason, and a reason into one line of a grade and of a
+    summary. nvidia-cuda-mps-control answers an option it does not know with a NUL byte and its
+    usage text over several lines (the gate of I-05, 2026-12-10): written as it came, that made
+    the grade a binary file to grep, and none of its lines reached the summary. A run of white
+    space is one space, a line break is " | ", and a character that is no printable ASCII is
+    written as its escape, so that what was printed can still be read.
+    """
+    lines = [" ".join(line.split()) for line in str(text).splitlines()]
+    joined = " | ".join(line for line in lines if line)
+    return "".join(char if " " <= char <= "~" else "\\x%02x" % ord(char) if ord(char) < 256 else "\\u%04x" % ord(char)
+                   for char in joined)
+
+
 def step(name, command, status, text, value=None, expect=None, kind="read"):
     """One exchange with the control interface, as a record keeps it. A read with an expectation is ok or not."""
-    made = {"step": name, "kind": kind, "command": command, "status": status, "text": str(text).strip()[:600],
+    made = {"step": name, "kind": kind, "command": command, "status": status, "text": printable(text)[:600],
             "value": value, "expect": expect, "ok": None}
     if kind == "read" and expect is not None:
         made["ok"] = status == 0 and value == expect

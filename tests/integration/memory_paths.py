@@ -108,23 +108,31 @@ class Grade:
         self.results, self.lines, self.notes = [], [], []
         self._folded = None
 
-    def _line(self, text):
+    def _line(self, kind, said):
+        """One line of the grade: its kind, two spaces, and what is said, as one line of printable ASCII.
+
+        Whatever a tool printed into a reason, the line stays one line of text: the gate reads this
+        file with grep, and a NUL byte in one line took every line of the grade of I-05 out of its
+        summary (2026-12-10).
+        """
+        text = f"{kind}  {gs.printable(said)}"
         self.lines.append(text)
         print(text, flush=True)
 
     def check(self, case, name, passed, detail):
+        detail = gs.printable(detail)
         self.results.append({"case": case, "check": name, "passed": bool(passed), "detail": detail})
         if passed and self._folded is not None:
             self._folded.append(name)
             return True
-        self._line(("PASS" if passed else "FAIL") + f"  {INDEX} {case} {name}: {detail}")
+        self._line("PASS" if passed else "FAIL", f"{INDEX} {case} {name}: {detail}")
         return bool(passed)
 
     def note(self, case, text):
         if self._folded is not None:
-            self.notes.append({"case": case, "note": text})
+            self.notes.append({"case": case, "note": gs.printable(text)})
             return
-        self._line(f"NOTE  {INDEX} {case} {text}")
+        self._line("NOTE", f"{INDEX} {case} {text}")
 
     @contextlib.contextmanager
     def accepted(self, case, what):
@@ -136,8 +144,8 @@ class Grade:
             names, self._folded = self._folded, None
             total = len(self.results) - before
             if names:
-                self._line(f"PASS  {INDEX} {case} accepted case: {len(names)} of {total} checks of {what} passed, "
-                           f"{', '.join(names)}: each is in grade.json with its detail, and its notes beside them")
+                self._line("PASS", f"{INDEX} {case} accepted case: {len(names)} of {total} checks of {what} passed, "
+                                   f"{', '.join(names)}: each is in grade.json with its detail, and its notes beside them")
 
 
 def load_driver(path):
