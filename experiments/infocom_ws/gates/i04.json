@@ -1,0 +1,61 @@
+{
+  "schema": "ws-gate/v1",
+  "index": "I-04",
+  "selector": "du_soak",
+  "tickets": [
+    "S5.3"
+  ],
+  "title": "the sensor beside the scheduled gNB: the observer pool with the ring and the timed path on the DU of Sprint 5.1, the ledger that reconciles a launch, and the arms tap off, capture only and concurrent",
+  "unit": [
+    "tests/unit/test_du_soak.py",
+    "tests/unit/test_du_soak_driver.py"
+  ],
+  "documents": true,
+  "build": [
+    {
+      "label": "the control adapter rebuilt: its receipt binds the new files of native/ocudu_adapter, and the cases of the observer pool ran in it",
+      "command": [
+        "{python}",
+        "scripts/native_adapter.py",
+        "build",
+        "--run-dir",
+        "{run_dir}/adapter-build"
+      ],
+      "log": "adapter-build"
+    },
+    {
+      "label": "the O3 adapter rebuilt: the tools of the demonstration are compiled as before",
+      "command": [
+        "{python}",
+        "scripts/native_adapter.py",
+        "build",
+        "--o3",
+        "--run-dir",
+        "{run_dir}/o3-adapter-build"
+      ],
+      "log": "o3-adapter-build"
+    },
+    {
+      "label": "the DU rebuilt with the device side of the observer pool: du_gnb, with the tests of its build",
+      "command": [
+        "{python}",
+        "scripts/native_du.py",
+        "build",
+        "--run-dir",
+        "{run_dir}/du-build"
+      ],
+      "log": "du-build"
+    }
+  ],
+  "driver": {
+    "script": "tests/integration/du_soak.py",
+    "config": "configs/integration/du_soak.json",
+    "check_config": null,
+    "output": "du_soak",
+    "holds_host": true
+  },
+  "built": true,
+  "deployed": true,
+  "accepts": "BUILD ACCEPTED",
+  "closes": "The sensor runs beside the scheduled gNB at demo_20mhz: the observer pool publishes the receiver's estimate of every admitted grant to the ring in the timed mode, every offered grant is in both record files exactly once in each arm, the known payloads decode to their bytes with the tap off and on, every credit came back at shutdown, and sense_host left one decision for every complete window under the label load_only. Every time is recorded as its distribution and none is graded. Next: I-05, the sharing controls, and I-11, which launches these arms with them at both cells."
+}

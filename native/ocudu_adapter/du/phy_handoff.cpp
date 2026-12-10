@@ -30,12 +30,17 @@
 //
 // The capture runs in the mode audit and publishes to no ring: the payload of a captured
 // estimate is kept in memory, up to the number the plan names, and written after the DU has
-// stopped. The ring and the timed mode of a DU belong to Sprint 5.3.
+// stopped. The ring and the timed mode of a DU belong to Sprint 5.3: its pass in the workshop
+// step I-04 is soak/. A run whose environment names an observer plan publishes through the pool
+// of soak/obs_pool.h, and this file hands over to it in four places (soak/ring_handoff.h): before
+// the O-DU low is made, before the grid of a slot is handed over, when a result arrives and
+// after the DU has stopped. A run without an observer plan is the run of Sprint 5.1.
 //
 // ASCII only.
 
 #include "du_low_tap.h"
 #include "du_runtime.h"
+#include "soak/ring_handoff.h"
 #include "ocudu/du/du_low/du_low.h"
 #include "ocudu/du/du_low/du_low_config.h"
 #include "ocudu/du/du_low/du_low_factory.h"
@@ -346,6 +351,9 @@ public:
       if (index >= 0 && keeper) {
         keeper->resolve(index);
       }
+      if (index >= 0) {
+        observe_result(index); // the observer on the ring, where the run has one
+      }
 #else
       (void)index;
 #endif
@@ -387,6 +395,10 @@ void expect_estimates(unsigned, const long* lines, std::size_t count, std::uint6
       active_session()->tap().skipped += count - 1;
     }
   }
+  session* run = active_session();
+  if (run != nullptr && count != 0) {
+    observe_grants(*run, lines, count, generation); // the observer on the ring, where the run has one
+  }
 #else
   (void)lines;
   (void)count;
@@ -401,6 +413,10 @@ void finish_receiver()
     keeper->finish();
     keeper.reset();
   }
+  session* run = active_session();
+  if (run != nullptr) {
+    finish_observer(*run);
+  }
 #endif
   taps.clear();
 }
@@ -411,6 +427,16 @@ namespace {
 /// the pinned source exists by now, so its device context does too.
 void prepare_receiver(session& run)
 {
+#ifdef ISAC_O3_ROUTE
+  // The observer on the ring, where the environment names an observer plan. It waits for its consumer.
+  prepare_observer(run);
+#else
+  const char* observer = std::getenv(OBSERVER_VARIABLE);
+  if (observer != nullptr && *observer != '\0') {
+    throw input_error("the environment names an observer plan, and this executable was built without the route to the "
+                      "receiver's estimate. Build it against the patched receiver: python scripts/native_du.py build");
+  }
+#endif
   if (!run.tapped()) {
     return;
   }

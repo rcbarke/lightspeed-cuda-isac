@@ -55,6 +55,13 @@ set_target_properties(du_session PROPERTIES
   CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF POSITION_INDEPENDENT_CODE ON)
 target_compile_options(du_session PRIVATE -O2 -Wall -Wextra -Wshadow -Wnon-virtual-dtor -Wsuggest-override)
 
+# Workshop step I-04, a pass of Sprint 5.3: the observer pool of a scheduled DU, host-free, with
+# its unit target. It reads the capture core of Sprint 5.2, so it exists in every adapter build
+# and not in the build of this directory on its own, whose cases are those of Sprint 5.1.
+if(TARGET estimate_core AND NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+  add_subdirectory(soak)
+endif()
+
 # Unit targets: the cores, doubles and the counting allocator of the ring's producer glue.
 # One CTest case per unit case.
 add_executable(grant_core_test tests/grant_core_test.cpp
@@ -227,6 +234,10 @@ if(TARGET ocudu_pin_fixture AND OCUDU_GNB_IMPORT)
     target_include_directories(du_gnb PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../observer")
     target_compile_definitions(du_gnb PRIVATE ISAC_O3_ROUTE)
     target_link_libraries(du_gnb PRIVATE estimate_core)
+    # Workshop step I-04: the device side of the observer pool. A run whose environment names an
+    # observer plan publishes the estimate of every admitted grant to a ring while the DU runs.
+    target_sources(du_gnb PRIVATE soak/ring_handoff.cpp)
+    target_link_libraries(du_gnb PRIVATE obs_pool)
     set(DU_RUNTIME_LINKED OFF)
     foreach(item IN LISTS OCUDU_GNB_LINK_ITEMS OCUDU_GNB_ARCHIVES)
       if(item MATCHES "cudart")

@@ -1,0 +1,62 @@
+{
+  "schema": "integration-config/du_soak/v1",
+  "selector": "du_soak",
+  "index": "I-04",
+  "grants_driver": "tests/integration/du_grants.py",
+  "grants_config": "configs/integration/du_grants.json",
+  "du_build": "build/ocudu-du-o3",
+  "adapter_build": "build/ocudu-adapter-o3",
+  "core_build": "build/sense-core",
+  "cell": "demo_20mhz",
+  "allocation": "wide",
+  "stop_after_grants": 3000,
+  "ring": {
+    "credits": 8,
+    "attach_ms": 120000,
+    "drain_ms": 5000,
+    "timeout_us": 2000,
+    "expire_slots": 64,
+    "service_us": 5000
+  },
+  "window": {
+    "period_slots": 10,
+    "slots": [
+      7,
+      8,
+      9
+    ]
+  },
+  "sensor": {
+    "s36_run": null,
+    "sense_core": "sense_core",
+    "cusense_frontend": "cusense_frontend",
+    "wait": "spin",
+    "budget_us": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "record_bytes": 131072
+  },
+  "mps": {
+    "pipe_dir": "build/mps/pipe",
+    "log_dir": "build/mps/log",
+    "inventory_period_ms": 100
+  },
+  "timeouts": {
+    "ready_s": 180,
+    "run_s": 120,
+    "stop_s": 30,
+    "grace_s": 60
+  },
+  "arms": [
+    "tap_off",
+    "capture_only",
+    "concurrent"
+  ],
+  "expect": {
+    "min_admitted": 1500,
+    "min_complete_windows": 100
+  }
+}

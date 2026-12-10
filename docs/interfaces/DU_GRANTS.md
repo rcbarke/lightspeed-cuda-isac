@@ -148,7 +148,7 @@ Reader and second implementation: `src/ocudu_cuda_isac/episodes/du_grants.py`. I
 
 The capture core of Sprint 5.2 takes its expectation from the PDU of the decode it is about to start. On the DU that PDU comes from the scheduler binding. `expect` is called on the thread of the radio unit, before the first symbol of the slot is handed to the upper PHY, which is the thread that hands the PDU to the processor. The copy stream is `producer`, because a DU decodes PDUs back to back. An estimate of a PDU that was not expected is counted as `unexpected` and never copied.
 
-Three limits hold in this sprint and are for S5.3 to lift.
+Three limits hold in this sprint and are for S5.3 to lift. The pass of S5.3 in the workshop paper, implementation index I-04, lifts them for a run that names an observer plan: [the sensor beside the scheduled gNB](DU_SENSING.md). A run without one is the run of this sprint, with these limits.
 
 - **Audit only.** The estimates are kept in the DU and written at the end of the run. No ring is attached and nothing is published while the DU runs.
 - **Handles are prepared before the run.** The capture core binds an opportunity before the run starts, so the DU prepares one handle per member and frame number.
