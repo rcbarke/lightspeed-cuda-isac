@@ -39,7 +39,8 @@
     "ws_pusch_100": {"cell_profile": "ota_100mhz", "source": "pusch_dmrs", "built_in": "I-03", "sha256": null, "splits_sha256": null},
     "ws_srs_20": {"cell_profile": "demo_20mhz", "source": "srs", "built_in": "I-03", "sha256": null, "splits_sha256": null},
     "ws_srs_100": {"cell_profile": "ota_100mhz", "source": "srs", "built_in": "I-03", "sha256": null, "splits_sha256": null},
-    "ws_sources_20": {"cell_profile": "demo_20mhz", "source": ["pucch_dmrs", "pdsch_dmrs", "pdcch_dmrs", "csi_rs", "prs", "ssb"], "built_in": "I-03", "sha256": null, "splits_sha256": null}
+    "ws_sources_20": {"cell_profile": "demo_20mhz", "source": ["pucch_dmrs", "pdsch_dmrs", "pdcch_dmrs", "csi_rs", "prs", "ssb"], "built_in": "I-03", "sha256": null, "splits_sha256": null},
+    "ws_sources_100": {"cell_profile": "ota_100mhz", "source": ["pucch_dmrs", "pdsch_dmrs", "pdcch_dmrs", "csi_rs", "prs", "ssb"], "built_in": "I-03", "sha256": null, "splits_sha256": null}
   },
   "artifacts": [],
   "engines": {"spark": [], "station": []},

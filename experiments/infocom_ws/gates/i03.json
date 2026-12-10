@@ -1,0 +1,28 @@
+{
+  "schema": "ws-gate/v1",
+  "index": "I-03",
+  "selector": "paired_episodes",
+  "tickets": [
+    "S6.1",
+    "S6.4"
+  ],
+  "title": "the research sets, their groups and the join of the stages: six sets in the room of the demonstration at both cells, their budget reviewed before the trace, the split, the windows and the join",
+  "unit": [
+    "tests/unit/test_paired_episodes.py",
+    "tests/unit/test_causal_windows.py",
+    "tests/unit/test_paired_episodes_driver.py"
+  ],
+  "documents": true,
+  "build": [],
+  "driver": {
+    "script": "tests/integration/paired_episodes.py",
+    "config": "configs/integration/paired_episodes.json",
+    "check_config": "configs/integration/paired_episodes_check.json",
+    "output": "paired_episodes",
+    "holds_host": false
+  },
+  "built": false,
+  "deployed": false,
+  "accepts": "BUILD ACCEPTED",
+  "closes": "The six research sets are traced under the approved budget and every file has the hash of its manifest: PUSCH, SRS and the further sources at both cells, in the room of the demonstration, with three noise levels, three clutter states and the groups training, validation, held_out and reserve. The split was made before a window was cut, the window index of the open groups and the coverage of each stage are written with their denominators, and the parameter table of the generator is beside them. Nothing is graded. Next: I-06, I-07 and I-09 replay these sets, and the twin suite runs once, because the stage W1 ends."
+}

@@ -13,6 +13,8 @@ This directory holds the study of the workshop paper as records, in the draft th
 
 **The cell profiles (I-02).** The slots `cell_profiles` of the protocol hold the SHA-256 of `configs/cells/demo_20mhz.json` and `configs/cells/ota_100mhz.json`, the records `cell-profile/v1` that implementation index I-02 wrote. A profile does not change once a set is traced against it, so a change of one is made before I-03 traces and fills its slot again. [Cell profile](../../docs/interfaces/CELL_PROFILE.md)
 
+**The research sets (I-03).** The slots `sets` of the protocol name the six sets that implementation index I-03 traces: `ws_pusch`, `ws_srs` and `ws_sources`, each at `demo_20mhz` and at `ota_100mhz`. Their budget is reviewed before the trace. `sets/approval.json`, a `research-set-approval/v1` record, is the recorded approval of one budget: it binds the hash of the plan, and `scripts/research_sets.py trace` refuses to start without it. The hash of each traced set and of its split is filled into its slot with the acceptance of the step. [Research sets](../../docs/interfaces/RESEARCH_SETS.md)
+
 ## Validate
 
 ```sh

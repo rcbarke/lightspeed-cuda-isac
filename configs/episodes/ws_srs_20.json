@@ -1,0 +1,56 @@
+{
+  "schema": "research-set-config/v1",
+  "set_id": "ws_srs_20",
+  "status": "proposed",
+  "kind": "srs",
+  "cell": "demo_20mhz",
+  "common": "ws_common.json",
+  "grant": "../grants/demo_51prb_4rx.json",
+  "sources": [
+    "srs"
+  ],
+  "trace": {
+    "slots": [
+      7
+    ],
+    "periods": 32
+  },
+  "episodes": {
+    "training": {
+      "per_trajectory": 18,
+      "stride_s": 2.0
+    },
+    "validation": {
+      "per_trajectory": 32,
+      "stride_s": 1.1
+    },
+    "held_out": {
+      "per_trajectory": 16,
+      "stride_s": 2.2
+    },
+    "reserve": {
+      "per_trajectory": 8,
+      "stride_s": 4.4
+    }
+  },
+  "windows": {
+    "periods": 8,
+    "stride_periods": 8
+  },
+  "chains": [
+    {
+      "chain": "aerial_isac_sdk",
+      "model": null,
+      "label": "aerial_isac_sdk",
+      "unit": "episode"
+    },
+    {
+      "chain": "project",
+      "model": "none",
+      "label": "delay_doppler",
+      "unit": "window"
+    }
+  ],
+  "min_training_coverage": 0.1,
+  "note": "32 TDD periods on the slot of the SRS occasion: one occasion per 5 ms and an interval of 160 ms. The released chain reads one interval, the whole episode. The window of this project's chain on SRS is a choice of this step, eight occasions, and I-07 may cut it again from the same set."
+}

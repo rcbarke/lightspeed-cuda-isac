@@ -1,0 +1,97 @@
+{
+  "approved_by": "Ryan Barker",
+  "assignment_sha256": "ce52deb7e1dcaae29dc0425a2734acdf345e42a3b6dd63bcf672d54497ebafb0",
+  "below_target": [
+    "ws_srs_20 aerial_isac_sdk: 128 per set resolve 0.03906",
+    "ws_srs_100 aerial_isac_sdk: 128 per set resolve 0.03906",
+    "ws_sources_20 delay_doppler: 144 per source resolve 0.03472",
+    "ws_sources_100 delay_doppler: 144 per source resolve 0.03472"
+  ],
+  "bound_bytes": 300000000000,
+  "common_sha256": "2ab1b9584ce88e9db59959a1f0f5f47acdc68b86499669c0559f3d7bad1dcd0a",
+  "index": "I-03",
+  "note": null,
+  "plan_sha256": "0d9b3bc43bd8d2c381abaf3945c0b6c84fd5783d976fee271de87d07e76c38f6",
+  "schema": "research-set-approval/v1",
+  "sets": {
+    "ws_pusch_100": {
+      "bytes": 64670676480,
+      "config_sha256": "a6c9b5b171395a1225056fe3afebe0fcd86d34267d6060368b175210327dfdb9",
+      "episodes": {
+        "held_out": 72,
+        "reserve": 36,
+        "training": 360,
+        "validation": 144
+      },
+      "excluded_trajectories": [],
+      "opportunities": 14688
+    },
+    "ws_pusch_20": {
+      "bytes": 12081526272,
+      "config_sha256": "176ae67bbbbd7c4e8b6db39fa8ae746b4dc3002f93a3cb152cf9621c134c8687",
+      "episodes": {
+        "held_out": 72,
+        "reserve": 36,
+        "training": 360,
+        "validation": 144
+      },
+      "excluded_trajectories": [],
+      "opportunities": 14688
+    },
+    "ws_sources_100": {
+      "bytes": 126804844800,
+      "config_sha256": "aea9c39532544834743a87fcb2593958c9e1397e6b4b67be21be9cf63cec7691",
+      "episodes": {
+        "held_out": 16,
+        "reserve": 8,
+        "training": 90,
+        "validation": 36
+      },
+      "excluded_trajectories": [],
+      "opportunities": 28800
+    },
+    "ws_sources_20": {
+      "bytes": 23688864000,
+      "config_sha256": "e0c510946f8796f72e335937fccbcb233e94d4e4d13c6b3fef254259c6f8085d",
+      "episodes": {
+        "held_out": 16,
+        "reserve": 8,
+        "training": 90,
+        "validation": 36
+      },
+      "excluded_trajectories": [],
+      "opportunities": 28800
+    },
+    "ws_srs_100": {
+      "bytes": 54667101696,
+      "config_sha256": "0cab47114b4813ef19d28debd1a9ad122f9a453be93abec90285f61e92a12de8",
+      "episodes": {
+        "held_out": 64,
+        "reserve": 16,
+        "training": 180,
+        "validation": 128
+      },
+      "excluded_trajectories": [],
+      "opportunities": 12416
+    },
+    "ws_srs_20": {
+      "bytes": 10212656640,
+      "config_sha256": "3b9824a642dd5efddb128b89572e366a08117f69bf6c008c906e5188fd8736b9",
+      "episodes": {
+        "held_out": 64,
+        "reserve": 16,
+        "training": 180,
+        "validation": 128
+      },
+      "excluded_trajectories": [],
+      "opportunities": 12416
+    }
+  },
+  "total": {
+    "bytes": 292125669888,
+    "cut_trajectories": 0,
+    "episodes": 2300,
+    "opportunities": 111808
+  },
+  "utc": "2026-12-10T01:48:10Z"
+}

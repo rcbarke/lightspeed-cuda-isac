@@ -1,0 +1,4 @@
+{
+  "base": "paired_episodes.json",
+  "mode": "probe"
+}

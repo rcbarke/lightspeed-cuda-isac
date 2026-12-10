@@ -1,0 +1,346 @@
+{
+  "schema": "research-common/v1",
+  "list_id": "ws-trajectories-v1",
+  "status": "proposed",
+  "scene_entry": "demo_room",
+  "scene": {
+    "kind": "open_room",
+    "size_m": [
+      8.0,
+      13.0,
+      3.2
+    ],
+    "materials": {
+      "floor": "concrete",
+      "ceiling": "ceiling_board",
+      "walls": "plasterboard"
+    },
+    "thickness_m": 0.1
+  },
+  "endpoints": {
+    "ue_tx_m": [
+      5.2,
+      12.3,
+      1.0
+    ],
+    "gnb_rx_m": [
+      4.0,
+      0.6,
+      2.0
+    ],
+    "gnb_yaw_rad": 1.5707963267948966
+  },
+  "array": {
+    "spacing_wavelengths": 0.5,
+    "pattern": "iso",
+    "polarization": "V"
+  },
+  "target": {
+    "model": "tr38901_human",
+    "center_height_m": 0.875
+  },
+  "solver": {
+    "seed": 42,
+    "background": {
+      "max_depth": 2,
+      "samples_per_src": 100000,
+      "max_num_paths_per_src": 100000,
+      "los": true,
+      "specular_reflection": true,
+      "refraction": false
+    },
+    "scattered": {
+      "max_depth": 2,
+      "samples_per_sp": 100000,
+      "buffer_size_per_sp": 100000,
+      "los": true,
+      "specular_reflection": true,
+      "refraction": false
+    }
+  },
+  "area": {
+    "x_m": [
+      0.61,
+      7.39
+    ],
+    "y_m": [
+      1.47,
+      11.53
+    ]
+  },
+  "position_grid": {
+    "rows": 50,
+    "cols": 34
+  },
+  "clutter": {
+    "c0_empty": {
+      "title": "the room of the demonstration, with nothing added",
+      "objects": []
+    },
+    "c1_cabinet": {
+      "title": "one metal cabinet against the wall x = 0",
+      "objects": [
+        {
+          "id": "cabinet-west",
+          "kind": "box",
+          "material": "metal",
+          "thickness_m": 0.02,
+          "min_m": [
+            0.05,
+            5.0,
+            0.02
+          ],
+          "max_m": [
+            0.55,
+            6.2,
+            1.9
+          ]
+        }
+      ]
+    },
+    "c2_cabinet_panel": {
+      "title": "the cabinet against the wall x = 8 and a metal panel on the wall behind the UE",
+      "objects": [
+        {
+          "id": "cabinet-east",
+          "kind": "box",
+          "material": "metal",
+          "thickness_m": 0.02,
+          "min_m": [
+            7.45,
+            3.0,
+            0.02
+          ],
+          "max_m": [
+            7.95,
+            4.2,
+            1.9
+          ]
+        },
+        {
+          "id": "panel-north",
+          "kind": "box",
+          "material": "metal",
+          "thickness_m": 0.02,
+          "min_m": [
+            1.0,
+            12.5,
+            0.8
+          ],
+          "max_m": [
+            3.0,
+            12.6,
+            2.0
+          ]
+        }
+      ]
+    }
+  },
+  "noise": {
+    "levels_snr_db": [
+      10.0,
+      20.0,
+      30.0
+    ],
+    "seed": 20261210
+  },
+  "trajectories": [
+    {
+      "id": "ws-training-lawnmower-y8",
+      "group": "training",
+      "kind": "lawnmower",
+      "axis": "y",
+      "lanes": 8,
+      "margin_m": 0.4,
+      "speed_m_s": 1.2,
+      "start_s": 0.0
+    },
+    {
+      "id": "ws-training-lawnmower-x12",
+      "group": "training",
+      "kind": "lawnmower",
+      "axis": "x",
+      "lanes": 12,
+      "margin_m": 0.4,
+      "speed_m_s": 1.2,
+      "start_s": 0.0
+    },
+    {
+      "id": "ws-training-spiral-4",
+      "group": "training",
+      "kind": "spiral",
+      "turns": 4,
+      "margin_m": 0.3,
+      "speed_m_s": 1.2,
+      "start_s": 0.0
+    },
+    {
+      "id": "ws-training-random-101",
+      "group": "training",
+      "kind": "random",
+      "seed": 101,
+      "waypoints": 40,
+      "margin_m": 0.3,
+      "speed_m_s": 1.2,
+      "start_s": 0.0
+    },
+    {
+      "id": "ws-training-random-102",
+      "group": "training",
+      "kind": "random",
+      "seed": 102,
+      "waypoints": 40,
+      "margin_m": 0.3,
+      "speed_m_s": 1.2,
+      "start_s": 0.0
+    },
+    {
+      "id": "ws-training-random-103",
+      "group": "training",
+      "kind": "random",
+      "seed": 103,
+      "waypoints": 40,
+      "margin_m": 0.5,
+      "speed_m_s": 1.2,
+      "start_s": 0.0
+    },
+    {
+      "id": "ws-training-lawnmower-y6-slow",
+      "group": "training",
+      "kind": "lawnmower",
+      "axis": "y",
+      "lanes": 6,
+      "margin_m": 0.8,
+      "speed_m_s": 0.8,
+      "start_s": 0.0
+    },
+    {
+      "id": "ws-training-lawnmower-x9-fast",
+      "group": "training",
+      "kind": "lawnmower",
+      "axis": "x",
+      "lanes": 9,
+      "margin_m": 0.7,
+      "speed_m_s": 1.5,
+      "start_s": 0.0
+    },
+    {
+      "id": "ws-training-spiral-3-slow",
+      "group": "training",
+      "kind": "spiral",
+      "turns": 3,
+      "margin_m": 0.6,
+      "speed_m_s": 1.0,
+      "start_s": 0.0
+    },
+    {
+      "id": "ws-training-random-104-fast",
+      "group": "training",
+      "kind": "random",
+      "seed": 104,
+      "waypoints": 60,
+      "margin_m": 0.3,
+      "speed_m_s": 1.5,
+      "start_s": 0.0
+    },
+    {
+      "id": "ws-validation-lawnmower-y5",
+      "group": "validation",
+      "kind": "lawnmower",
+      "axis": "y",
+      "lanes": 5,
+      "margin_m": 0.9,
+      "speed_m_s": 1.2,
+      "start_s": 0.0
+    },
+    {
+      "id": "ws-validation-random-201",
+      "group": "validation",
+      "kind": "random",
+      "seed": 201,
+      "waypoints": 30,
+      "margin_m": 0.5,
+      "speed_m_s": 1.2,
+      "start_s": 0.0
+    },
+    {
+      "id": "ws-validation-spiral-3",
+      "group": "validation",
+      "kind": "spiral",
+      "turns": 3,
+      "margin_m": 0.45,
+      "speed_m_s": 1.0,
+      "start_s": 0.0
+    },
+    {
+      "id": "ws-validation-random-202-slow",
+      "group": "validation",
+      "kind": "random",
+      "seed": 202,
+      "waypoints": 30,
+      "margin_m": 0.5,
+      "speed_m_s": 0.8,
+      "start_s": 0.0
+    },
+    {
+      "id": "ws-held-out-spiral-3",
+      "group": "held_out",
+      "kind": "spiral",
+      "turns": 3,
+      "margin_m": 0.7,
+      "speed_m_s": 1.2,
+      "start_s": 1.0
+    },
+    {
+      "id": "ws-held-out-random-301",
+      "group": "held_out",
+      "kind": "random",
+      "seed": 301,
+      "waypoints": 30,
+      "margin_m": 0.5,
+      "speed_m_s": 1.2,
+      "start_s": 1.0
+    },
+    {
+      "id": "ws-held-out-random-302-fast",
+      "group": "held_out",
+      "kind": "random",
+      "seed": 302,
+      "waypoints": 40,
+      "margin_m": 0.5,
+      "speed_m_s": 1.5,
+      "start_s": 1.0
+    },
+    {
+      "id": "ws-held-out-lawnmower-x7",
+      "group": "held_out",
+      "kind": "lawnmower",
+      "axis": "x",
+      "lanes": 8,
+      "margin_m": 1.0,
+      "speed_m_s": 1.2,
+      "start_s": 1.0
+    },
+    {
+      "id": "ws-reserve-random-401",
+      "group": "reserve",
+      "kind": "random",
+      "seed": 401,
+      "waypoints": 30,
+      "margin_m": 0.5,
+      "speed_m_s": 1.2,
+      "start_s": 0.5
+    },
+    {
+      "id": "ws-reserve-lawnmower-y7",
+      "group": "reserve",
+      "kind": "lawnmower",
+      "axis": "y",
+      "lanes": 7,
+      "margin_m": 0.6,
+      "speed_m_s": 1.2,
+      "start_s": 0.5
+    }
+  ],
+  "note": "One list for the six research sets of the workshop paper. The scene, the endpoints, the array, the target, the solver, the area and the position grid are those of the frozen demonstration set, value for value. A clutter state changes the static scene of the target-absent and the target-present member of a pair alike. The group of a trajectory is fixed here, before a set is traced and before a window is cut, and the group reserve is read by no run of protocol version 1."
+}

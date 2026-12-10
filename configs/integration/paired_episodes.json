@@ -1,0 +1,81 @@
+{
+  "schema": "integration-config/paired_episodes/v1",
+  "selector": "paired_episodes",
+  "index": "I-03",
+  "mode": "sets",
+  "records": "experiments/infocom_ws",
+  "sets": [
+    "configs/episodes/ws_pusch_20.json",
+    "configs/episodes/ws_pusch_100.json",
+    "configs/episodes/ws_srs_20.json",
+    "configs/episodes/ws_srs_100.json",
+    "configs/episodes/ws_sources_20.json",
+    "configs/episodes/ws_sources_100.json"
+  ],
+  "demonstration_set": "configs/episodes/demo_set.json",
+  "data_root": "data/episodes",
+  "approval": "experiments/infocom_ws/sets/approval.json",
+  "variant": "llvm_ad_mono_polarized",
+  "bound": {
+    "gigabytes": 300,
+    "hours": 12
+  },
+  "declared_seconds_per_opportunity": {
+    "demo_20mhz": 0.25,
+    "ota_100mhz": 0.4
+  },
+  "probe": {
+    "trajectories": [
+      "ws-training-lawnmower-y8",
+      "ws-training-random-102",
+      "ws-training-spiral-3-slow",
+      "ws-validation-lawnmower-y5",
+      "ws-held-out-spiral-3",
+      "ws-reserve-random-401"
+    ],
+    "periods": 2
+  },
+  "tolerance": {
+    "direct_relative": 0.0002,
+    "solver_cfr_relative": 0.0005
+  },
+  "verify_workers": 8,
+  "expect": {
+    "sets": 6,
+    "cells": [
+      "demo_20mhz",
+      "ota_100mhz"
+    ],
+    "kinds": [
+      "pusch",
+      "srs",
+      "sources"
+    ],
+    "noise_levels": 3,
+    "clutter_states": 3,
+    "training_trajectories_more_than": 5,
+    "periods": {
+      "pusch": 8,
+      "srs": 32,
+      "sources": 32
+    },
+    "slots": {
+      "pusch": [
+        7,
+        8,
+        9
+      ],
+      "srs": [
+        7
+      ],
+      "sources": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        8
+      ]
+    }
+  }
+}

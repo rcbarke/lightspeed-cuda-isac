@@ -1,0 +1,60 @@
+{
+  "schema": "research-set-config/v1",
+  "set_id": "ws_sources_20",
+  "status": "proposed",
+  "kind": "sources",
+  "cell": "demo_20mhz",
+  "common": "ws_common.json",
+  "grant": "../grants/demo_51prb_4rx.json",
+  "sources": [
+    "pucch_dmrs",
+    "pdsch_dmrs",
+    "pdcch_dmrs",
+    "csi_rs",
+    "prs",
+    "ssb"
+  ],
+  "trace": {
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      8
+    ],
+    "periods": 32
+  },
+  "episodes": {
+    "training": {
+      "per_trajectory": 9,
+      "stride_s": 4.0
+    },
+    "validation": {
+      "per_trajectory": 9,
+      "stride_s": 4.0
+    },
+    "held_out": {
+      "per_trajectory": 4,
+      "stride_s": 9.0
+    },
+    "reserve": {
+      "per_trajectory": 4,
+      "stride_s": 9.0
+    }
+  },
+  "windows": {
+    "periods": 8,
+    "stride_periods": 8
+  },
+  "chains": [
+    {
+      "chain": "project",
+      "model": "none",
+      "label": "delay_doppler",
+      "unit": "window"
+    }
+  ],
+  "min_training_coverage": 0.1,
+  "note": "32 TDD periods on the slots that the default entries of the six further sources name in the profile of the cell. A source of I-09 reports accuracy alone (rule 7). The window of eight occasions is a choice of this step, and I-09 may cut it again from the same set."
+}
