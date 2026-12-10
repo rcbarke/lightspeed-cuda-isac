@@ -2,7 +2,7 @@
 
 Implementation index I-02 of the [workshop paper](../dev/DEVELOPMENT_INFOCOM_WS.md#i-02), a pass of Sprint 6.14 (`cell_profiles`), makes the cell an entry of the [ablation axes](../architecture/ABLATIONS.md) with a record of its own. `src/ocudu_cuda_isac/episodes/cell.py` validates the record `cell-profile/v1` and derives every number that a grant, an episode set and a plan of the cell must reproduce. It is of the standard library: no device, no build and no simulator.
 
-Built on 2026-12-09. The unit gate passes on a development host. The hardware gate, `make accept-i02`, is run on the Spark by the person who accepts the step: until then nothing below is accepted, and no decode at the new cell is on record.
+Accepted on 2026-12-10 as a build acceptance: `make accept-i02` passed on `spark-ecf8` at commit `51aebbf`, run `i02-spark-ecf8-20261210T004933Z`. [Accepted run](#accepted-run)
 
 ## Run it
 
@@ -107,3 +107,34 @@ The grants and the episodes of the demonstration are not replayed, and no deploy
 **The tolerances of the parity are declared for this cell.** `scripts/estimate_study.py --blocks 273 --seeds 12` runs the CPU model of the receiver's estimate on 1,200 calibration channels of 273 blocks. The filter of the receiver spans 15 pilots, so what an in-place order changes is local: the largest in-place deviation is 0.21 of the bound it is held to. The values of Sprint 5.2 are therefore declared again, with that study in the configuration.
 
 **Accept.** `cell_profiles.json` in the run: both profiles with their hashes and what follows from them, the grant records, each stage with its grade, the executed paths of the decodes, the parity classes, the storage a set needs and the Table II row. Where a stage does not close at the cell, the record has the status `blocked`, says which path executed and why, and lists what of the paper waits for the repair. `--through <stage>` stops a run by hand after one stage for a first look: such a run is partial and closes nothing.
+
+## Accepted run
+
+`make accept-i02` on `spark-ecf8`, 2026-12-10, commit `51aebbf`, run `i02-spark-ecf8-20261210T004933Z`: BUILD ACCEPTED in 4 min 47 s, with 52 unit cases, 11 of 11 cases and 30 of 30 checks of the driver, hardware gate closed. Nothing is graded.
+
+| Stage at `ota_100mhz` | Cases | Checks | Time | Shows |
+|---|---|---|---|---|
+| Sprint 2.1, `grant_fixture` | 3 of 3 | 38 of 38 | 6 s | Three grants, both transmit references |
+| Sprint 2.2, `episode_pair` | 4 of 4 | 26 of 26 | 13 s | The grant of six slots, the reference pair and the smoke set, on the CPU variant |
+| Sprint 2.3, `grid_apply` | 5 of 5 | 25 of 25 | 8 s | 48 grids of 733,824 stored bytes |
+| Sprint 2.4, `replay_pusch` | 8 of 8 | 35 of 35 | 71 s | 254 of 254 decodes: 127 host, 127 resident, no fallback |
+| Sprint 3.1, `pilot_ls` | 9 of 9 | 23 of 23 | 60 s | The stage O2, 104,832 bytes a record |
+| Sprint 5.2, `native_estimate` | 10 of 10 | 44 of 44 | 121 s | The stage O3 at 273 blocks, the three parity classes and the timed rings |
+
+| Parity class | Estimates | Samples on the pilot support | NMSE | Largest deviation |
+|---|---|---|---|---|
+| Flat | 7 of 7 | 78,648 | 0 | 0 FP16 spacings |
+| Varying | 24 of 24 | 314,496 | 5.72e-10, bound 1e-6 | 1 FP16 spacing |
+| Noisy | 48 of 48 | 628,992 | 4.30e-9; the largest of one estimate 1.53e-8 against 9.83e-5 | 4 FP16 spacings |
+
+| Recorded, not graded, on a host that is not tuned | Here | Beside it |
+|---|---|---|
+| PUSCH service time, host path, 273 blocks on four RX, 122 decodes | 1,027 us mean, 942 us median | |
+| PUSCH service time, resident path, the same decodes | 230 us mean, 228 us median | |
+| Table II row, 100 MHz one layer, CPU mean | 964.8 us | 980.3 us in the paper |
+| Table II row, GPU mean | 296.3 us | 245.2 us in the paper |
+| Table II row, speedup | 3.26x | 4.0x in the paper |
+| Stored pair, bytes per opportunity | 4,402,960 | 5.35 times `demo_20mhz` |
+| Smoke set, bytes per opportunity with its manifests | 4,409,342 | The budget of I-03 is written from it |
+
+Two quick checks failed before this run, each on one check, and both corrections are in the sections above: the grant of the Table II workload is left out of the unity case of Sprint 2.4, and Sprint 5.2 is run through the launcher that names the record size of the ring. On a unity channel the resident path reports an SINR of 60.00 dB where the host path reports 96.99 and 103.01 dB. Sprint 2.4 grades the host value alone: the difference is recorded and not explained here.
