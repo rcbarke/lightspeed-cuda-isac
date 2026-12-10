@@ -1,6 +1,6 @@
 # The sensor beside the scheduled gNB
 
-Implementation index I-04 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-04), selector `du_soak`: a pass of [Sprint 5.3](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s5-3). Built on 2026-12-10 and not yet accepted: its gate, `make accept-i04`, runs on the DGX Spark. It builds the ring and the timed path on the DU of [Sprint 5.1](DU_GRANTS.md), the ledger that reconciles a launch, and the arms tap off, capture only and concurrent. No soak: the 30-minute runs, the consumer stall, the kill and the restart of the sensor stay with DT-03.
+Implementation index I-04 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-04), selector `du_soak`: a pass of [Sprint 5.3](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s5-3). Accepted on 2026-12-10 as a build acceptance: [the accepted run](#accepted-run). It builds the ring and the timed path on the DU of [Sprint 5.1](DU_GRANTS.md), the ledger that reconciles a launch, and the arms tap off, capture only and concurrent. No soak: the 30-minute runs, the consumer stall, the kill and the restart of the sensor stay with DT-03.
 
 Sprint 5.1 captured the receiver's estimate on the DU with the capture core of [Sprint 5.2](NATIVE_ESTIMATE.md), audited, one capture at a time, and wrote what it kept when the DU had stopped. That left 3 and 5 percent of the admitted members of its two arms without an estimate, because a DU decodes the slots of an uplink burst back to back. This step publishes every estimate to [the observation ring](SNAPSHOT_RING.md) while the DU runs, and `sense_host` reads it as the second MPS client.
 
@@ -142,7 +142,48 @@ The demonstration suite is not run by this gate: it is owed when stage W2 ends.
 
 **The shipped configuration.** `configs/integration/du_soak.json`: `demo_20mhz`, the allocation `wide`, 3,000 declared grants per arm, about five seconds at the 600 grants a second of the cell, a ring of 8 credits, and the window 7, 8, 9 of ten. It expects 1,500 admitted members and 100 complete windows per arm with a ring: the accepted run of Sprint 5.1 admitted 71 to 74 percent of its grants.
 
+## Accepted run
+
+`make accept-i04` passed on `spark-ecf8` at commit `c0f19c9`, run `i04-spark-ecf8-20261210T162852Z`, on 2026-12-10 (UTC), in 3 min 36 s: 28 unit cases of the step with none skipped, 9 of 9 cases and 39 of 39 checks of the driver, hardware gate closed, 62 PASS, 13 NOTE and no FAIL. The control adapter and the O3 adapter were rebuilt with 129 tests each and the DU with 139, without a compiler warning; `du_gnb` is `e38fdfa37e58`.
+
+| | `tap_off` | `capture_only` | `concurrent` |
+|---|---|---|---|
+| Offered grants, each once in both record files | 3,000 | 3,000 | 3,000 |
+| Admitted members of `wide` | 2,210 | 2,147 | 2,236 |
+| Decoded to their bytes, and failed their CRC as the fixture says | 1,894 and 316 | 1,840 and 307 | 1,917 and 319 |
+| Too late, or without a result | 0 and 0 | 0 and 0 | 0 and 0 |
+| Lines of the observer, all published | | 2,147 of 2,147 | 2,236 of 2,236 |
+| Credits taken and returned, open at shutdown | | 2,147, 2,147, 0 | 2,236, 2,236, 0 |
+| Most captures open, most records held, of 8 credits | | 2 and 1 | 2 and 3 |
+| Windows, complete | | 1,000, 242 | 1,001, 249 |
+| Ineligible: `outside_set`, `no_grant` | | 757 and 1 | 750 and 2 |
+| Decisions, for the complete windows | | | 249 for 249, one each |
+| Clients of the MPS server | `du_gnb` | `du_gnb` | `du_gnb`, `sense_host` |
+
+**Recorded and not graded.** One launch of about five seconds per arm. Times in microseconds: median, 99th percentile, longest.
+
+| Time | `tap_off` | `capture_only` | `concurrent` | Samples |
+|---|---|---|---|---|
+| Grid of a slot to its result, members | 236.3, 696.4, 1,024.7 | 248.6, 717.5, 779.5 | 248.3, 712.9, 993.3 | 2,210, 2,147, 2,236 |
+| The tap inside the decode | | 4.8, 33.0, 69.6 | 4.7, 10.0, 62.1 | 2,147, 2,236 |
+| The publication behind the result | | 5.1, 9.6, 26.0 | 4.9, 8.6, 45.0 | 2,147, 2,236 |
+| From the tap to the publication store | | 129.4, 554.0, 602.5 | 129.9, 555.7, 854.7 | 2,147, 2,236 |
+| The sensor, from the notification of the last record of a window | | | 141.6, 243.6, 303.2 | 249 |
+
+- *How to read them.* The medians of the three arms lie within 13 us of each other, and the two quick checks of the same hour moved the median of one arm by 8 us: 244.7 and 246.1 us with the tap off, 247.3 and 255.4 us with capture only. One launch per arm states no cost of the observer. I-11 repeats the arms and grades nothing either; a difference between arms is claimed where the repeats bear it.
+- *From the tap to the publication.* About 130 us in the median is the rest of the decode: a record is published when the result of its grant arrives, and the copy had ended by then on the first request in every case (`polls` is 1 for every record). The observer's own share is the tap and the publication, under 10 us together in the median.
+- *The lock of the pool.* A thread found it taken once in the arm `concurrent` and never in `capture_only`.
+- *Every decision is `invalid`, as the page says above.* 3,072 of 4,896 elements of a window hold a valid sample, 63 percent against the share 0.9 of the specification. The receiver of the DU reports the chain of steps the model was trained on, so no window was answered without device work.
+- *The sensor's other answers* are those of a consumer that sees every record: 1,736 lines of a window that is filling, 737 gaps of one slot and 15 of two, which are the windows that the census counts as ineligible.
+- *Behind the close.* 146 grants were issued behind the close of the ledger in each arm, and 143 to 145 results attached to no grant. The pool counted 143 and 145 estimates behind the close and copied none.
+- *The correction of the attach order has acted on the Spark.* The seam `scheduler_attach` counted one call in the arm `concurrent` of the quick check `i04-check-spark-ecf8-20261210T162734Z`, the first count above zero on this host, as [Sprint 5.1 asks to be recorded](DU_GRANTS.md#accepted-on-the-spark). The launch closed and passed every check. The three arms of the accepted run counted none.
+- *The demonstration.* `built` found the six tools of the O3 adapter with the bytes of the baseline, and `deployed` ran its 16 visits: 13,432 of 13,432 blocks decoded, and the medians of the scenario `concurrent` are 178.8 us for the PUSCH service and 146.2 us for the cuSense boundary, 178.4 and 150.2 in the baseline.
+
+**The two quick checks before it.** The first failed on one check of 39, `concurrent decisions`, in about three minutes: the reader of this step matched a decision to its window by a field `slot` of the trigger, and `sense_host` names it `absolute_slot`. The fixture of the unit case had been written with the same wrong name, so the unit gate passed. The correction is two lines, was replayed on the records of the failed check before it was delivered, and the fixture now has the trigger as `sense_host` writes it. The second check passed. Nothing native changed between the two. [What the tests of this step taught](../dev/TESTING.md#the-parts)
+
 ## Readings of the card, to confirm
+
+The gate passed with these five readings, and none was objected to before the acceptance. Each stays open to a later patch.
 
 1. **New files, and four calls.** The card asks for new files under `native/ocudu_adapter/du/`. The pool, its device side, its plan reader and its cases are new, in `du/soak/`. `phy_handoff.cpp` gained four calls and one include, each inside the part of the build with the route, and `du/CMakeLists.txt` gained the directory. No other accepted source changed, and the build of `du/` on its own still holds the cases of Sprint 5.1 alone.
 2. **The observer pool of S3.2 is the ring's credit rule.** Sprint 3.2 built the fixed-capacity ring with cumulative credits. What this step adds on top of it is the part a DU needs: more than one capture open, each with a credit.
