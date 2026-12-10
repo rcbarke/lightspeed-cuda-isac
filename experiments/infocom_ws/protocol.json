@@ -35,12 +35,12 @@
     "ota_100mhz": {"record": "cell-profile/v1", "built_in": "I-02", "sha256": "6dd2aad7b81cef8fa8b36d5cc01a70a249c4374ec402c551247fcd637437753a", "states": "273 blocks at 30 kHz with the DM-RS layout of the demonstration, so that bandwidth is the one factor between the two cells"}
   },
   "sets": {
-    "ws_pusch_20": {"cell_profile": "demo_20mhz", "source": "pusch_dmrs", "built_in": "I-03", "sha256": null, "splits_sha256": null},
-    "ws_pusch_100": {"cell_profile": "ota_100mhz", "source": "pusch_dmrs", "built_in": "I-03", "sha256": null, "splits_sha256": null},
-    "ws_srs_20": {"cell_profile": "demo_20mhz", "source": "srs", "built_in": "I-03", "sha256": null, "splits_sha256": null},
-    "ws_srs_100": {"cell_profile": "ota_100mhz", "source": "srs", "built_in": "I-03", "sha256": null, "splits_sha256": null},
-    "ws_sources_20": {"cell_profile": "demo_20mhz", "source": ["pucch_dmrs", "pdsch_dmrs", "pdcch_dmrs", "csi_rs", "prs", "ssb"], "built_in": "I-03", "sha256": null, "splits_sha256": null},
-    "ws_sources_100": {"cell_profile": "ota_100mhz", "source": ["pucch_dmrs", "pdsch_dmrs", "pdcch_dmrs", "csi_rs", "prs", "ssb"], "built_in": "I-03", "sha256": null, "splits_sha256": null}
+    "ws_pusch_20": {"cell_profile": "demo_20mhz", "source": "pusch_dmrs", "built_in": "I-03", "sha256": "ed72b1e43e01455edf9393e2a02357507f53b70c332a2e76a85a119d15f54e4f", "splits_sha256": "781ba1fb13b127d8c3e30a5a29d3b819e803586a96b219b516fcb87d4a03af3c"},
+    "ws_pusch_100": {"cell_profile": "ota_100mhz", "source": "pusch_dmrs", "built_in": "I-03", "sha256": "ec895c5121a75d7728183256ffe018e83b9a339d6ef81bacb99da950f11fa965", "splits_sha256": "781ba1fb13b127d8c3e30a5a29d3b819e803586a96b219b516fcb87d4a03af3c"},
+    "ws_srs_20": {"cell_profile": "demo_20mhz", "source": "srs", "built_in": "I-03", "sha256": "41e120a5d92b30882146264fdee8104f46ce41474ed04434a4f414bccc6f37fa", "splits_sha256": "781ba1fb13b127d8c3e30a5a29d3b819e803586a96b219b516fcb87d4a03af3c"},
+    "ws_srs_100": {"cell_profile": "ota_100mhz", "source": "srs", "built_in": "I-03", "sha256": "ce26b123c04701c404cbb532e3038aaeceaf843761b509c6c55fdbb1a9fe03bd", "splits_sha256": "781ba1fb13b127d8c3e30a5a29d3b819e803586a96b219b516fcb87d4a03af3c"},
+    "ws_sources_20": {"cell_profile": "demo_20mhz", "source": ["pucch_dmrs", "pdsch_dmrs", "pdcch_dmrs", "csi_rs", "prs", "ssb"], "built_in": "I-03", "sha256": "3d82eafcc9565601f98d577b64a0eac17f3af9be12d3fae1e71815026a13f8df", "splits_sha256": "781ba1fb13b127d8c3e30a5a29d3b819e803586a96b219b516fcb87d4a03af3c"},
+    "ws_sources_100": {"cell_profile": "ota_100mhz", "source": ["pucch_dmrs", "pdsch_dmrs", "pdcch_dmrs", "csi_rs", "prs", "ssb"], "built_in": "I-03", "sha256": "38c927482fba0ca068642f234310e32483d26852b4c0efbfa55a38273dd92c15", "splits_sha256": "781ba1fb13b127d8c3e30a5a29d3b819e803586a96b219b516fcb87d4a03af3c"}
   },
   "artifacts": [],
   "engines": {"spark": [], "station": []},

@@ -2,7 +2,7 @@
 
 Implementation index I-03 of the [workshop paper](../dev/DEVELOPMENT_INFOCOM_WS.md#i-03), a lean pass of Sprint 6.1 (`paired_episodes`) and of Sprint 6.4 (`causal_windows`), traces everything that the study replays, once. Six sets are traced with the exporter that Sprint 2.2 accepted, in the room of the demonstration, on one list of trajectories and at both [cells](CELL_PROFILE.md). `src/ocudu_cuda_isac/episodes/research_set.py` plans a set, states its budget before a ray is traced, drives the accepted exporter as it is and reads a set back. `src/ocudu_cuda_isac/sensing/windows.py` makes the split before a window is cut, the window index, the causal features and the join of the four stages. No file of the accepted exporter is edited, and an entry of a set is an entry of the [episode contract](EPISODE.md), which its accepted reader verifies.
 
-**Status.** Built on 2026-12-10 and not yet accepted. The budget is reviewed before the trace: the quick check writes it and the step stops until its approval is recorded. [Run it](#run-it)
+Accepted on 2026-12-10 as a build acceptance: `make accept-i03` passed on `spark-ecf8` at commit `1b150df`, run `i03-spark-ecf8-20261210T125139Z`. The budget was reviewed before the trace, and its approval is recorded. [Accepted run](#accepted-run)
 
 ## Run it
 
@@ -102,13 +102,55 @@ A budget over its bound is cut by whole trajectories, at `ota_100mhz` first, fro
 
 At the gate of I-03 the window index holds the groups `training` and `validation`: the protocol is a draft, and a reader refuses the other two. O0 covers every opportunity of those groups. O1, O2 and O3 are produced by the replay of a set, in I-06 for PUSCH, I-07 for SRS and I-09 for the further sources, and are 0 of the same denominator until then.
 
-## Decided with the step, to confirm with the budget
+## Decided with the step, and confirmed with the approval of the budget
 
 1. **The episodes of each group**, as the table above states them, and with them what each chain resolves. The released SRS chain decides once per interval and the further sources once per window of eight occasions, and neither reaches 500 validation negatives inside the bound: they are reported at the target they resolve.
 2. **The noise levels** 10, 20 and 30 dB, and **the clutter states**: one metal cabinet of 0.5 by 1.2 by 1.88 m against the wall x = 0, and the cabinet against the wall x = 8 with a metal panel of 2.0 by 1.2 m on the wall behind the UE.
 3. **The windows on SRS and on the further sources**, eight occasions without overlap. The index is cut from a set and is no part of it: I-07 and I-09 may cut it again, and the sets keep their hashes.
 4. **The schedule record of a set of the further sources** marks its traced slots as the slots of the record, with the pattern of the cell in the labels.
 5. **Default entries of the sources.** A profile does not change once a set is traced against it. The slots of the further sources are those that [I-02 chose](../dev/DEVELOPMENT_INFOCOM_WS.md#i-02): approving the budget confirms them.
+
+## Accepted run
+
+`make accept-i03` on `spark-ecf8`, commit `1b150df`, run `i03-spark-ecf8-20261210T125139Z`, 2026-12-10: BUILD ACCEPTED, 31 PASS, 15 NOTE, no FAIL. 64 unit cases with none skipped, 5 of 5 cases and 20 of 20 checks of the driver, hardware gate closed. No lock of the host, no build, no deployment, and the demonstration suite was not run. Nothing is graded.
+
+| Part | When (UTC) | Took | Result |
+|---|---|---|---|
+| Quick check, `make check-i03` | 01:45 | Under 3 min | Passed on its first run, 21 of 21 checks: six probes, 36 matched pairs, 240 opportunities, 0.156 to 0.186 s per opportunity for one process alone |
+| Approval | 01:48 | | Plan `0d9b3bc43bd8d2c3`, by Ryan Barker, as proposed. 2,904 GB free at `data/episodes` |
+| Trace, `research_sets.py trace --jobs 3` | From about 01:50 | About 4.2 h on the clock, 11.0 h summed over the six processes | Six sets, no restart, variant `llvm_ad_mono_polarized` on the CPU. Three processes at a time ran at 0.28 to 0.43 s per opportunity |
+| Gate, `make accept-i03` | 12:51 | About 1 min 30 s | Every hash of 9,200 files and 292.13 GB again in 67 s, the counts of the approved budget, the index, the split, the windows and the coverage |
+
+Software of the trace, as every entry records it: Sionna RT 2.2.0, Mitsuba 3.9.1, Dr.Jit 1.5.0, NumPy 2.5.5, Python 3.12.3, aarch64.
+
+| Set | Pairs | Opportunities | GB | Trace | SHA-256 of `manifest.json` |
+|---|---|---|---|---|---|
+| `ws_pusch_20` | 612 | 14,688 | 12.08 | 5,495 s | `ed72b1e43e01455edf9393e2a02357507f53b70c332a2e76a85a119d15f54e4f` |
+| `ws_pusch_100` | 612 | 14,688 | 64.67 | 6,355 s | `ec895c5121a75d7728183256ffe018e83b9a339d6ef81bacb99da950f11fa965` |
+| `ws_srs_20` | 388 | 12,416 | 10.21 | 4,670 s | `41e120a5d92b30882146264fdee8104f46ce41474ed04434a4f414bccc6f37fa` |
+| `ws_srs_100` | 388 | 12,416 | 54.67 | 5,294 s | `ce26b123c04701c404cbb532e3038aaeceaf843761b509c6c55fdbb1a9fe03bd` |
+| `ws_sources_20` | 150 | 28,800 | 23.69 | 9,011 s | `3d82eafcc9565601f98d577b64a0eac17f3af9be12d3fae1e71815026a13f8df` |
+| `ws_sources_100` | 150 | 28,800 | 126.80 | 8,943 s | `38c927482fba0ca068642f234310e32483d26852b4c0efbfa55a38273dd92c15` |
+| Total | 2,300 | 111,808 | 292.13 | | `splits.json` `781ba1fb13b127d8c3e30a5a29d3b819e803586a96b219b516fcb87d4a03af3c` |
+
+These hashes are in the slots `sets` of the draft of [protocol W](../../experiments/infocom_ws/README.md). They are of the sets on `spark-ecf8`: `data/episodes/` is not tracked, and the sets exist on that host alone.
+
+| Checked | Result |
+|---|---|
+| Counts | Every set holds the episodes of its plan in order, with the counts by group, the opportunities and the bytes of the approved budget, traced from the configurations and the profiles of the tree |
+| Analytic checks of Sprint 2.2, on one validation entry of each set, opened by the accepted reader | Direct path within 1.6e-07 of free space, agreement with `Paths.cfr` within 9.3e-05, 13 scattered paths at every opportunity |
+| Conditions | The training and the validation group of every set hold the three noise levels in each of the three clutter states. The scattered power lies 34.0 to 10.8 dB under the background per resource element, over the episode medians of those groups |
+| Cells of the position grid that the target visits, of 1,700 | PUSCH: 397 training, 162 validation, 81 held_out, 48 reserve. SRS: 320, 235, 127, 32. Further sources: 170, 72, 33, 15 |
+| Split | `splits.json`, 10, 4, 4 and 2 trajectories, both members of every pair in one group. The manifests in another order give the same record |
+| Window index | `window_index.jsonl` `6c2f790ccad93409`: 33,152 complete windows of `training` and `validation`, none incomplete |
+| Eligible validation negatives | 1,152 for each PUSCH set, 512 for each SRS set, 144 for each further source of each sources set: the numbers of the approved budget |
+| Coverage | O0 covers 24,192 opportunities of each PUSCH set, 19,712 of each SRS set and 48,384 of each sources set, 184,576 in all: both members of every training and validation episode. O1, O2 and O3 are 0 of the same denominators |
+| Join | One validation entry of each set joins by episode, grant and time on its pilot support: 24 of 24, 32 of 32 and 192 of 192 opportunities, on 612 pilots at `demo_20mhz` and 3,276 at `ota_100mhz` |
+| Refusals | 9 of 9 seeded faults refused, each with its reason |
+
+**Not done by this run.** The windows of `held_out` and of `reserve` were not cut: the protocol is a draft, and the reader refuses both groups. The accepted reader opened one entry of each set and not all 2,300: the other entries are held by their hashes. No receiver stage was produced. That a second trace of a whole set gives the same bytes is the determinism that Sprint 2.2 accepted for its exporter, and this step did not trace a set twice to show it again.
+
+**One line of the gate is mislabeled.** `I-03 budget bound` reports the sets as `traced in 10.7 h in one process`, and `set_budget.json` of the gate gives the basis of each time as the probe. In the gate the rate is that of the trace itself, three sets at a time, and 10.7 h is the six sets summed. The clock time was about 4.2 h, and the estimate of the probe for one process alone was 5.3 h. No check reads that line. It is corrected with the next patch that touches the driver.
 
 ## Left to the twin
 
