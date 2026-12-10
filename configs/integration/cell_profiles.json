@@ -1,0 +1,295 @@
+{
+  "schema": "integration-config/cell_profiles/v1",
+  "selector": "cell_profiles",
+  "index": "I-02",
+  "cell": "ota_100mhz",
+  "beside": "demo_20mhz",
+  "records": "experiments/infocom_ws",
+  "registry": "docs/architecture/ABLATIONS.md",
+  "baseline": "experiments/demo/baseline.json",
+  "builds": {
+    "adapter": "build/ocudu-adapter",
+    "o3_adapter": "build/ocudu-adapter-o3"
+  },
+  "expect": {
+    "ota_100mhz": {
+      "subcarriers": 3276,
+      "occupied_mhz": 98.28,
+      "delay_bin_ns": 10.2,
+      "pilots_per_dmrs_symbol": 1638,
+      "unambiguous_delay_us": 16.67,
+      "estimate_values": 26208,
+      "estimate_bytes_fp16": 104832,
+      "grid_bytes_stored": 733824,
+      "window_estimates": 78624,
+      "fft_size": 4096,
+      "srs_blocks": 272,
+      "srs_pilots": 1632,
+      "srs_zadoff_chu_length": 1627,
+      "srs_occupied_mhz": 97.92,
+      "srs_delay_bin_ns": 10.2
+    },
+    "demo_20mhz": {
+      "subcarriers": 612,
+      "occupied_mhz": 18.36,
+      "delay_bin_ns": 54.5,
+      "pilots_per_dmrs_symbol": 306,
+      "unambiguous_delay_us": 16.67,
+      "estimate_values": 4896,
+      "estimate_bytes_fp16": 19584,
+      "grid_bytes_stored": 137088,
+      "window_estimates": 14688,
+      "fft_size": 1024,
+      "srs_blocks": 48,
+      "srs_pilots": 288,
+      "srs_zadoff_chu_length": 283,
+      "srs_occupied_mhz": 17.28,
+      "srs_delay_bin_ns": 57.9
+    }
+  },
+  "frozen": [
+    "configs/grants/demo_51prb_4rx.json",
+    "configs/episodes/demo_set.json"
+  ],
+  "grants": [
+    {
+      "role": "base",
+      "path": "configs/grants/ota_273prb_4rx.json",
+      "pinned_dmrs_reference": null,
+      "expect": {
+        "tbs_bits": 52224,
+        "tb_sha256": "e6d45416acc22f7352fe8617e1322492b780053dfca5198f99c3c918d702d78f",
+        "pilot": {
+          "index": 0,
+          "symbol": 2,
+          "subcarrier": 0,
+          "reference": [
+            -0.998814876483345,
+            0.998814876483345
+          ]
+        },
+        "data": [
+          {
+            "index": 0,
+            "symbol": 0,
+            "subcarrier": 0,
+            "value": [
+              0.31622776601683794,
+              -0.9486832980505138
+            ]
+          },
+          {
+            "index": 39311,
+            "symbol": 13,
+            "subcarrier": 3275,
+            "value": [
+              0.9486832980505138,
+              -0.9486832980505138
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "role": "table2",
+      "path": "configs/grants/table2_273prb_1rx.json",
+      "pinned_dmrs_reference": "identical",
+      "expect": {
+        "tbs_bits": 295176,
+        "tb_sha256": "b578c628f20db21661cc9fd0828256fb2013c9df47318ecba4ae3462fd36147e",
+        "pilot": {
+          "index": 0,
+          "symbol": 2,
+          "subcarrier": 0,
+          "reference": [
+            0.998814876483345,
+            0.998814876483345
+          ]
+        },
+        "data": [
+          {
+            "index": 0,
+            "symbol": 0,
+            "subcarrier": 0,
+            "value": [
+              1.1504474832710556,
+              -0.9970544855015815
+            ]
+          },
+          {
+            "index": 39311,
+            "symbol": 13,
+            "subcarrier": 3275,
+            "value": [
+              -0.07669649888473704,
+              0.9970544855015815
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "role": "offset",
+      "path": "configs/grants/two_prb_offset_273.json",
+      "pinned_dmrs_reference": "differs",
+      "expect": {
+        "tbs_bits": 384,
+        "tb_sha256": "76dccd9e2ed11ce0a9d0eb52b0baaf1a51fa2b755f52df583593120bc72e2f8e",
+        "pilot": {
+          "index": 0,
+          "symbol": 2,
+          "subcarrier": 180,
+          "reference": [
+            -0.998814876483345,
+            -0.998814876483345
+          ]
+        },
+        "data": [
+          {
+            "index": 0,
+            "symbol": 0,
+            "subcarrier": 180,
+            "value": [
+              0.31622776601683794,
+              0.31622776601683794
+            ]
+          },
+          {
+            "index": 287,
+            "symbol": 13,
+            "subcarrier": 203,
+            "value": [
+              -0.31622776601683794,
+              0.31622776601683794
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "episodes": {
+    "pair": {
+      "config": "configs/episodes/reference_pair_100.json",
+      "rehearsal_sha256": {
+        "a_h.npy": "986bc6de7580f728b13b00a67564d06149ba49d6f194c2f8ff32845add9bedc4",
+        "b_h.npy": "0343eb2a9951932d84777d0e025b4980885aef2a95171a6dea4f5ec4345cd8bb",
+        "w.npy": "6d23162af6f3ae1b194d3eed8eb12c4314efc971af62de1da1981e5719355a2b"
+      }
+    },
+    "set": {
+      "config": "configs/episodes/smoke_set_100.json"
+    }
+  },
+  "stages": {
+    "grant_fixture": {
+      "driver": "tests/integration/grant_fixture.py",
+      "base": "configs/integration/grant_fixture.json",
+      "timeout_s": 3600
+    },
+    "episode_pair": {
+      "driver": "tests/integration/episode_pair.py",
+      "base": "configs/integration/episode_pair.json",
+      "timeout_s": 7200
+    },
+    "grid_apply": {
+      "driver": "tests/integration/grid_apply.py",
+      "base": "configs/integration/grid_apply.json",
+      "timeout_s": 7200
+    },
+    "replay_pusch": {
+      "driver": "tests/integration/replay_pusch.py",
+      "base": "configs/integration/replay_pusch.json",
+      "timeout_s": 7200
+    },
+    "pilot_ls": {
+      "driver": "tests/integration/pilot_ls.py",
+      "base": "configs/integration/pilot_ls.json",
+      "timeout_s": 10800
+    },
+    "native_estimate": {
+      "driver": "tests/integration/native_estimate.py",
+      "base": "configs/integration/native_estimate.json",
+      "timeout_s": 14400
+    }
+  },
+  "tolerance": {
+    "flat": {
+      "abs_ulps": 1.0,
+      "relative": 0.002,
+      "nmse": 1e-06,
+      "smoothing_fraction": null
+    },
+    "varying": {
+      "abs_ulps": null,
+      "relative": null,
+      "nmse": 1e-06,
+      "smoothing_fraction": 0.25
+    },
+    "noisy": {
+      "abs_ulps": null,
+      "relative": null,
+      "nmse": 1e-06,
+      "smoothing_fraction": 0.25
+    },
+    "race_free_ulps": 1.0
+  },
+  "study": {
+    "what": "CPU model of the three steps of the receiver's estimate on calibration channels of 273 resource blocks: 2 to 6 paths with excess delays up to 50, 100, 200, 400 and 800 ns, without noise and at 30, 20 and 10 dB, 12 seeds each, 1200 channels. The matched estimator reads every unfiltered pilot. Beside it: the same without a fused multiply-add, and the in-place filter in ascending order, in descending order and in four random orders of the blocks per channel.",
+    "module": "ocudu_cuda_isac.sensing.native_estimate",
+    "tool": "python scripts/estimate_study.py --blocks 273 --seeds 12",
+    "blocks": 273,
+    "seeds": 12,
+    "cases": 1200,
+    "orders_per_case": 6,
+    "found": {
+      "flat_max_fp16_ulps": 0.0,
+      "flat_value": 1.0009765625,
+      "max_fraction_of_smoothing_effect": 0.05196722984858973,
+      "max_nmse_at_30_db": 2.8434154572065358e-05,
+      "max_nmse_noiseless": 3.6449992422957422e-06,
+      "max_nmse_over_declared_bound": 0.20786891939435892,
+      "max_nmse_where_the_floor_decides": 1.8522698788900478e-07,
+      "min_unsmoothed_nmse_at_30_db": 0.0003925068491484152,
+      "no_fused_multiply_add_max_fp16_ulps": 1.0
+    },
+    "declared": "The tolerances of Sprint 5.2 are declared again for this cell, on a study of this cell. The filter of the receiver spans 15 pilots, so what an in-place order changes is local and does not grow with the allocation: over 273 blocks the largest in-place deviation is 0.21 of the bound it is held to, an NMSE of 1e-6 against the matched estimator or a quarter of what the smoothing step itself makes on the same pilots when that is larger. A flat channel is filtered to itself in every order and is held to one FP16 spacing. An estimate that was never smoothed lies at an NMSE of 3.9e-4 or more at 30 dB, more than ten times the largest in-place deviation at that noise."
+  },
+  "element": [
+    1,
+    3,
+    2,
+    5
+  ],
+  "table2": {
+    "prb": 273,
+    "mcs": 27,
+    "mcs_table": "qam256",
+    "layers": 1,
+    "ports": 1,
+    "dmrs_symbols": [
+      2,
+      11
+    ],
+    "sinr_db": 30.0,
+    "iterations": 200,
+    "warmup": 5,
+    "timeout": "10m",
+    "paper": {
+      "comparison": "Pennybacker et al., arXiv:2608.04338v1, Table II, 100 MHz 1L",
+      "revision": "wg/nvcuda_accel_01 at 3c89cdee",
+      "tbs_kbit": 295.2,
+      "cpu_mean_us": 980.3,
+      "gpu_mean_us": 245.2,
+      "speedup": 4.0,
+      "cpu_crc_pass": 200,
+      "gpu_crc_pass": 200,
+      "measured": 200
+    }
+  },
+  "blocks": [
+    "every planned cell of protocol W at ota_100mhz, families F1 to F12",
+    "the research sets ws_pusch_100, ws_srs_100 and ws_sources_100 of I-03",
+    "the rows of the Framework of I-10, which are at ota_100mhz alone",
+    "the scheduled gNB at ota_100mhz of I-11"
+  ]
+}

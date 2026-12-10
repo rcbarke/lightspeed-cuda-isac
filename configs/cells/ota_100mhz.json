@@ -1,0 +1,410 @@
+{
+  "schema": "cell-profile/v1",
+  "cell": "ota_100mhz",
+  "title": "The cell of the radio and of the published system: 273 blocks at 30 kHz",
+  "status": "study",
+  "carrier": {
+    "scs_khz": 30,
+    "cyclic_prefix": "normal",
+    "grid_size_rb": 273,
+    "carrier_hz": 3500000000,
+    "n_cell_id": 1,
+    "fft_size": 4096,
+    "channel_bandwidth_mhz": 100
+  },
+  "tdd": {
+    "pattern": "DDDDDDSUUU",
+    "ul_slots": [
+      7,
+      8,
+      9
+    ]
+  },
+  "antennas": {
+    "rx_ports": 4,
+    "rx_spacing_wavelengths": 0.5,
+    "tx_ports": 1,
+    "layers": 1
+  },
+  "pusch": {
+    "mcs": {
+      "table": "qam64",
+      "index": 10
+    },
+    "mapping_type": "A",
+    "symbol_start": 0,
+    "symbol_count": 14,
+    "dmrs": {
+      "config_type": 1,
+      "length": 1,
+      "type_a_position": 2,
+      "additional_position": 1,
+      "symbols": [
+        2,
+        11
+      ],
+      "ports": [
+        0
+      ],
+      "scrambling_id": 1,
+      "n_scid": 0,
+      "cdm_groups_without_data": 2
+    }
+  },
+  "sources": {
+    "pusch_dmrs": {
+      "link_direction": "uplink",
+      "observed_at": "gnb",
+      "slot": 7,
+      "period_slots": 10,
+      "band": {
+        "start_rb": 0,
+        "blocks": 273
+      },
+      "segments": [
+        {
+          "signal": "dmrs",
+          "symbols": [
+            2,
+            11
+          ],
+          "first_subcarrier": 0,
+          "count": 1638,
+          "step": 2
+        }
+      ],
+      "ports": 1,
+      "processor": "pusch_processor",
+      "configuration": {
+        "dmrs_type": "type1",
+        "scrambling_id": 1,
+        "n_scid": 0,
+        "nof_cdm_groups_without_data": 2,
+        "dmrs_symbol_mask": [
+          2,
+          11
+        ],
+        "reference_point": "crb0",
+        "uplink_slots": [
+          7,
+          8,
+          9
+        ]
+      },
+      "note": "The source of the demonstration: the DM-RS of the default grant, on every uplink slot of the period. Its slot is the first of them."
+    },
+    "pucch_dmrs": {
+      "link_direction": "uplink",
+      "observed_at": "gnb",
+      "slot": 8,
+      "period_slots": 10,
+      "band": {
+        "start_rb": 0,
+        "blocks": 1
+      },
+      "segments": [
+        {
+          "signal": "dmrs",
+          "symbols": [
+            12,
+            13
+          ],
+          "first_subcarrier": 1,
+          "count": 4,
+          "step": 3
+        }
+      ],
+      "ports": 1,
+      "processor": "dmrs_pucch_estimator",
+      "configuration": {
+        "format": 2,
+        "group_hopping": "neither",
+        "start_symbol_index": 12,
+        "nof_symbols": 2,
+        "starting_prb": 0,
+        "second_hop_prb": null,
+        "nof_prb": 1,
+        "n_id_0": 1
+      },
+      "note": "PUCCH format 2 as the scheduler of the pin builds it by default: two symbols on one block. The pin holds an estimator and no generator for it."
+    },
+    "pdsch_dmrs": {
+      "link_direction": "downlink",
+      "observed_at": "ue",
+      "slot": 2,
+      "period_slots": 10,
+      "band": {
+        "start_rb": 0,
+        "blocks": 273
+      },
+      "segments": [
+        {
+          "signal": "dmrs",
+          "symbols": [
+            2,
+            11
+          ],
+          "first_subcarrier": 0,
+          "count": 1638,
+          "step": 2
+        }
+      ],
+      "ports": 1,
+      "processor": "dmrs_pdsch_processor",
+      "configuration": {
+        "reference_point_k_rb": 0,
+        "type": "type1",
+        "scrambling_id": 1,
+        "n_scid": 0,
+        "amplitude": 1.4125375446227544,
+        "symbols_mask": [
+          2,
+          11
+        ],
+        "rb_mask": [
+          0,
+          273
+        ]
+      },
+      "note": "The comb of the PUSCH DM-RS over the whole grid, at the amplitude of two CDM groups without data."
+    },
+    "pdcch_dmrs": {
+      "link_direction": "downlink",
+      "observed_at": "ue",
+      "slot": 1,
+      "period_slots": 10,
+      "band": {
+        "start_rb": 0,
+        "blocks": 24
+      },
+      "segments": [
+        {
+          "signal": "dmrs",
+          "symbols": [
+            0,
+            1
+          ],
+          "first_subcarrier": 1,
+          "count": 72,
+          "step": 4
+        }
+      ],
+      "ports": 1,
+      "processor": "dmrs_pdcch_processor",
+      "configuration": {
+        "reference_point_k_rb": 0,
+        "rb_mask": [
+          0,
+          24
+        ],
+        "start_symbol_index": 0,
+        "duration": 2,
+        "n_id": 1,
+        "amplitude": 1.0
+      },
+      "note": "A CORESET of 24 blocks and two symbols with every resource element group occupied: subcarriers 1, 5 and 9 of each block."
+    },
+    "srs": {
+      "link_direction": "uplink",
+      "observed_at": "gnb",
+      "slot": 7,
+      "period_slots": 10,
+      "band": {
+        "start_rb": 0,
+        "blocks": 272
+      },
+      "segments": [
+        {
+          "signal": "srs",
+          "symbols": [
+            13
+          ],
+          "first_subcarrier": 0,
+          "count": 1632,
+          "step": 2
+        }
+      ],
+      "ports": 1,
+      "processor": "srs_estimator",
+      "configuration": {
+        "nof_antenna_ports": 1,
+        "nof_symbols": 1,
+        "start_symbol": 13,
+        "configuration_index": 61,
+        "sequence_id": 1,
+        "bandwidth_index": 0,
+        "comb_size": 2,
+        "comb_offset": 0,
+        "cyclic_shift": 0,
+        "freq_position": 0,
+        "freq_shift": 0,
+        "freq_hopping": 0,
+        "hopping": "neither",
+        "periodicity": {
+          "slots": 10,
+          "offset": 7
+        }
+      },
+      "note": "The default entry of the card of Sprint 6.9: one port and one symbol per occasion, comb 2, the full sounding band from the first block, no hopping, one occasion per TDD period."
+    },
+    "csi_rs": {
+      "link_direction": "downlink",
+      "observed_at": "ue",
+      "slot": 3,
+      "period_slots": 10,
+      "band": {
+        "start_rb": 0,
+        "blocks": 272
+      },
+      "segments": [
+        {
+          "signal": "nzp_csi_rs",
+          "symbols": [
+            4
+          ],
+          "first_subcarrier": 0,
+          "count": 816,
+          "step": 4
+        }
+      ],
+      "ports": 1,
+      "processor": "nzp_csi_rs_generator",
+      "configuration": {
+        "start_rb": 0,
+        "nof_rb": 272,
+        "csi_rs_mapping_table_row": 1,
+        "freq_allocation_ref_idx": [
+          0
+        ],
+        "symbol_l0": 4,
+        "symbol_l1": 0,
+        "cdm": "no_cdm",
+        "freq_density": "three",
+        "scrambling_id": 1,
+        "amplitude": 1.0
+      },
+      "note": "One port on row 1 of TS 38.211 Table 7.4.1.5.3-1, density 3: subcarriers 0, 4 and 8 of each block, on the widest band in multiples of four blocks that the grid holds."
+    },
+    "prs": {
+      "link_direction": "downlink",
+      "observed_at": "ue",
+      "slot": 4,
+      "period_slots": 10,
+      "band": {
+        "start_rb": 0,
+        "blocks": 272
+      },
+      "segments": [
+        {
+          "signal": "prs",
+          "symbols": [
+            2
+          ],
+          "first_subcarrier": 0,
+          "count": 1632,
+          "step": 2
+        },
+        {
+          "signal": "prs",
+          "symbols": [
+            3
+          ],
+          "first_subcarrier": 1,
+          "count": 1632,
+          "step": 2
+        }
+      ],
+      "ports": 1,
+      "processor": "prs_generator",
+      "configuration": {
+        "n_id_prs": 1,
+        "comb_size": 2,
+        "comb_offset": 0,
+        "duration": 2,
+        "start_symbol": 2,
+        "prb_start": 0,
+        "freq_alloc": [
+          0,
+          272
+        ],
+        "power_offset_dB": 0.0
+      },
+      "note": "Comb 2 over two symbols, whose offsets are 0 and 1, on the widest band in multiples of four blocks. The scheduler of the pin places no PRS, so this source is staged on any plan."
+    },
+    "ssb": {
+      "link_direction": "downlink",
+      "observed_at": "ue",
+      "slot": 0,
+      "period_slots": 10,
+      "band": {
+        "start_rb": 126,
+        "blocks": 20
+      },
+      "segments": [
+        {
+          "signal": "pss",
+          "symbols": [
+            2
+          ],
+          "first_subcarrier": 1568,
+          "count": 127,
+          "step": 1
+        },
+        {
+          "signal": "dmrs_pbch",
+          "symbols": [
+            3,
+            5
+          ],
+          "first_subcarrier": 1513,
+          "count": 60,
+          "step": 4
+        },
+        {
+          "signal": "sss",
+          "symbols": [
+            4
+          ],
+          "first_subcarrier": 1568,
+          "count": 127,
+          "step": 1
+        },
+        {
+          "signal": "dmrs_pbch",
+          "symbols": [
+            4
+          ],
+          "first_subcarrier": 1513,
+          "count": 12,
+          "step": 4
+        },
+        {
+          "signal": "dmrs_pbch",
+          "symbols": [
+            4
+          ],
+          "first_subcarrier": 1705,
+          "count": 12,
+          "step": 4
+        }
+      ],
+      "ports": 1,
+      "processor": "ssb_processor",
+      "configuration": {
+        "phys_cell_id": 1,
+        "beta_pss": "dB_0",
+        "ssb_idx": 0,
+        "L_max": 8,
+        "common_scs_khz": 30,
+        "subcarrier_offset": 0,
+        "offset_to_pointA": 252,
+        "pattern_case": "C",
+        "ssb_first_subcarrier": 1512,
+        "ssb_first_symbol": 2,
+        "periodicity_ms": 5
+      },
+      "note": "One block of 20 resource blocks in the middle of the grid, pattern case C, index 0: the PSS, the SSS and the DM-RS of the PBCH with v = 1. It spans 7.2 MHz at both cells."
+    }
+  },
+  "note": "The DM-RS layout is that of the demonstration, symbols 2 and 11, so that the two cells differ in bandwidth and in nothing else. The entry with three DM-RS symbols is registered beside this default by the twin and edits no default. A profile does not change once an episode set is traced against it."
+}

@@ -31,8 +31,8 @@
     "station": {"model": "GB300 station", "placement": "gb300_instances", "role": "the cells of family F11, behind the short chain of I-12; its preflight is run on the first day"}
   },
   "cell_profiles": {
-    "demo_20mhz": {"record": "cell-profile/v1", "built_in": "I-02", "sha256": null, "states": "51 blocks at 30 kHz, DDDDDDSUUU, one uplink layer, four RX, DM-RS type 1 on symbols 2 and 11: the cell of the demonstration, whose grant record and episode set stay frozen"},
-    "ota_100mhz": {"record": "cell-profile/v1", "built_in": "I-02", "sha256": null, "states": "273 blocks at 30 kHz with the DM-RS layout of the demonstration, so that bandwidth is the one factor between the two cells"}
+    "demo_20mhz": {"record": "cell-profile/v1", "built_in": "I-02", "sha256": "d8c90eb9873b684dd8bf3559d493e4d17f0898b03f563c6bf610c4c2ad4a4cd6", "states": "51 blocks at 30 kHz, DDDDDDSUUU, one uplink layer, four RX, DM-RS type 1 on symbols 2 and 11: the cell of the demonstration, whose grant record and episode set stay frozen"},
+    "ota_100mhz": {"record": "cell-profile/v1", "built_in": "I-02", "sha256": "6dd2aad7b81cef8fa8b36d5cc01a70a249c4374ec402c551247fcd637437753a", "states": "273 blocks at 30 kHz with the DM-RS layout of the demonstration, so that bandwidth is the one factor between the two cells"}
   },
   "sets": {
     "ws_pusch_20": {"cell_profile": "demo_20mhz", "source": "pusch_dmrs", "built_in": "I-03", "sha256": null, "splits_sha256": null},

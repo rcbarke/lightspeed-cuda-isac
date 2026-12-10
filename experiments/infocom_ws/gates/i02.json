@@ -1,0 +1,26 @@
+{
+  "schema": "ws-gate/v1",
+  "index": "I-02",
+  "selector": "cell_profiles",
+  "tickets": [
+    "S6.14"
+  ],
+  "title": "the second cell on the staged harness: the record cell-profile/v1 for both cells, the grant of ota_100mhz, the default entry of every source, and the decode with the parity of O2 and O3 at that cell",
+  "unit": [
+    "tests/unit/test_cell_profiles.py",
+    "tests/unit/test_cell_profiles_driver.py"
+  ],
+  "documents": true,
+  "build": [],
+  "driver": {
+    "script": "tests/integration/cell_profiles.py",
+    "config": "configs/integration/cell_profiles.json",
+    "check_config": null,
+    "output": "cell_profiles",
+    "holds_host": true
+  },
+  "built": false,
+  "deployed": false,
+  "accepts": "BUILD ACCEPTED",
+  "closes": "Both cells are registered with their profiles, and ota_100mhz runs on the staged harness: its grants are realized by both transmit references, a reference pair and a smoke set are traced, every grid decodes on the host path and on the resident CUDA path, the stages O2 and O3 are exported and the three parity classes hold with the tolerances declared for the cell. The Table II row at 100 MHz is recorded beside the paper. Nothing is graded. Next: I-03, the research sets, whose budget is reviewed before a set is traced."
+}

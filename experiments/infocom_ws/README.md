@@ -11,6 +11,8 @@ This directory holds the study of the workshop paper as records, in the draft th
 | `tables.json` | `ws-tables-config/v1` | The run of record of each accepted sprint that a table of the environment reads, and the files it reads there. |
 | `gates/i<NN>.json` | `ws-gate/v1` | What the lean gate runs for one step: its unit modules, its build, its driver, and whether it asks the guard to check the builds and to deploy. |
 
+**The cell profiles (I-02).** The slots `cell_profiles` of the protocol hold the SHA-256 of `configs/cells/demo_20mhz.json` and `configs/cells/ota_100mhz.json`, the records `cell-profile/v1` that implementation index I-02 wrote. A profile does not change once a set is traced against it, so a change of one is made before I-03 traces and fills its slot again. [Cell profile](../../docs/interfaces/CELL_PROFILE.md)
+
 ## Validate
 
 ```sh
