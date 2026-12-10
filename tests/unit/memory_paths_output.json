@@ -1,0 +1,737 @@
+{
+ "note": "The output of sense_overlap, copied from the tool: the host twin of the sensing core on one episode of three periods of synthetic records, with two submissions per window, in the phase of the demonstration and with a window that ends at the first slot of a burst. A fixture of a tool's output is copied from that tool (docs/dev/TESTING.md, rule 10). It is no measurement: the host twin times nothing. The part tool holds what the same build of the tool printed for --build and for --study.",
+ "tool": {
+  "build": {
+   "schema": "sense-core-build/v1",
+   "api_version": 1,
+   "sources_sha256": "f9d6538a3fa67393046ac280e3af1409a86ecf70c343683cc1a7ce25309d9ffd",
+   "source_files": 49,
+   "device": "host",
+   "cuda": false,
+   "cuda_architectures": "",
+   "cuda_compiler": "",
+   "cxx_compiler": "GNU 13.3.0",
+   "build_type": "Release",
+   "processor": "x86_64",
+   "tensorrt": null,
+   "libtorch": null,
+   "engine_sources": {
+    "host_reference": "d777aef85413c469c1b00b68648d7b341230d0a3b2f9f969ee7a6c11c2dd3511",
+    "tensorrt": "a072d3c4f0cbb17b101113df1b571da42a4ba8f49070dadba4d3236971f9e990",
+    "libtorch": "fcb4c7dd7ecc042a261d98bb025e7460c8bb4d85e00a4a7d250587066f61d163"
+   },
+   "record_header_bytes": 256
+  },
+  "study": {
+   "tool": "sense_overlap",
+   "schema": "sense-overlap-submission/v1",
+   "report": "sense-overlap-report/v1",
+   "factors": [
+    "window_phase",
+    "sensor_load"
+   ],
+   "phases": [
+    "first",
+    "second",
+    "third",
+    "fourth",
+    "fifth",
+    "sixth",
+    "seventh",
+    "eighth"
+   ],
+   "max_load": 64,
+   "labels": [
+    "window",
+    "load_only"
+   ],
+   "reads_the_device": false
+  }
+ },
+ "runs": {
+  "third": {
+   "report": {
+    "schema": "sense-overlap-report/v1",
+    "tool": "sense_overlap",
+    "window_phase": "third",
+    "sensor_load": 2,
+    "window": {
+     "period_slots": 10,
+     "slots": [
+      7,
+      8,
+      9
+     ],
+     "ends_at": 2,
+     "shift_uplink_slots": 0,
+     "scs_khz": 30
+    },
+    "artifact": {
+     "directory": "artifact",
+     "sha256": "df848757f43114bce7878f680b239af1a22d150b5cf23f7d220cd55268339cf7",
+     "model_id": "unit-fixture-model",
+     "spec_sha256": "ea206f08fd37c0f03c8f241a15261061bb63f073d2b4d75c735347274ff1581a",
+     "threshold_logit": -0.2
+    },
+    "runtime": {
+     "entry": "native",
+     "device": "host",
+     "device_name": "host twin on x86_64",
+     "engine_backend": "host_reference",
+     "engine_detail": "cusense_cnn in C++ on the CPU, float32, from weights.f32",
+     "engine_sha256": "c89dbafe57fbbc231812793777c8dda39a36784d4aa643589ca8139b5717ebc3",
+     "engine_graph": false,
+     "timing_valid": false,
+     "core_sources_sha256": "f9d6538a3fa67393046ac280e3af1409a86ecf70c343683cc1a7ce25309d9ffd",
+     "plan_sha256": "bf659b1f2c3f1b1fdc7e6dbfcc10b22a3a8d580e6b36c4eba018b9a763522b64"
+    },
+    "client": {
+     "pid": 6551,
+     "cpu": -1,
+     "multiprocessors": null,
+     "multiprocessors_reason": "this build holds no CUDA device",
+     "environment": {
+      "CUDA_MPS_PIPE_DIRECTORY": null,
+      "CUDA_MPS_ACTIVE_THREAD_PERCENTAGE": null,
+      "CUDA_MPS_CLIENT_PRIORITY": null,
+      "CUDA_MPS_SM_PARTITION": null,
+      "CUDA_VISIBLE_DEVICES": null
+     }
+    },
+    "source": {
+     "kind": "archive",
+     "directory": "archive",
+     "records": 9
+    },
+    "warm_up_ms": 0.050762,
+    "counts": {
+     "records": 9,
+     "stale_reads": 0,
+     "shown_under_another_slot": 0,
+     "filling": 6,
+     "gap": 0,
+     "invalid": 0,
+     "rejected": 0,
+     "complete": 3,
+     "stale_skipped": 0,
+     "closed_open": 0,
+     "windows": 3,
+     "submissions": 6,
+     "repeats": 3,
+     "repeats_cut": 0,
+     "lines": 6,
+     "label_window": 3,
+     "label_load_only": 3,
+     "ok": 6,
+     "invalid_decisions": 0,
+     "stale": 0,
+     "open_at_end": {
+      "have": 0,
+      "need": 3
+     }
+    },
+    "plan_counts": {
+     "records": 18,
+     "passed": 0,
+     "resets": 3,
+     "ready": 6,
+     "submissions": 6,
+     "decisions": 6,
+     "scored": 6,
+     "late": 0,
+     "device_calls": 32,
+     "device_calls_in_an_open_window": 0,
+     "device_allocations": 5
+    },
+    "budget_us": {
+     "ingest": 0,
+     "kernels": 0,
+     "engine": 0,
+     "window": 0
+    },
+    "files": {
+     "submissions.jsonl": 6
+    }
+   },
+   "lines": [
+    {
+     "schema": "sense-overlap-submission/v1",
+     "line": 0,
+     "window": 0,
+     "repeat": 0,
+     "of": 2,
+     "label": "window",
+     "window_phase": "third",
+     "status": "ok",
+     "epoch": 1,
+     "episode": "0000000000003000",
+     "contributing": [
+      {
+       "sequence": 0,
+       "opportunity": "0000000000000064",
+       "absolute_slot": 7,
+       "shown_slot": 7
+      },
+      {
+       "sequence": 1,
+       "opportunity": "0000000000000065",
+       "absolute_slot": 8,
+       "shown_slot": 8
+      },
+      {
+       "sequence": 2,
+       "opportunity": "0000000000000066",
+       "absolute_slot": 9,
+       "shown_slot": 9
+      }
+     ],
+     "marks": {
+      "t_ready_ns": 2000000,
+      "t_publish_ns": 2000010,
+      "t_notify_ns": 4133049321846,
+      "t_submit_ns": 4133049324921,
+      "t_ingest_ns": 4133049334652,
+      "t_kernels_ns": 4133049338178,
+      "t_engine_ns": 4133049348623,
+      "t_decision_ns": 4133049354098
+     },
+     "logit": 0.0111486185,
+     "present": true,
+     "valid": 384,
+     "elements": 384,
+     "late": false
+    },
+    {
+     "schema": "sense-overlap-submission/v1",
+     "line": 1,
+     "window": 0,
+     "repeat": 1,
+     "of": 2,
+     "label": "load_only",
+     "window_phase": "third",
+     "status": "ok",
+     "epoch": 1,
+     "episode": "0000000000003000",
+     "contributing": [
+      {
+       "sequence": 0,
+       "opportunity": "0000000000000064",
+       "absolute_slot": 7,
+       "shown_slot": 7
+      },
+      {
+       "sequence": 1,
+       "opportunity": "0000000000000065",
+       "absolute_slot": 8,
+       "shown_slot": 8
+      },
+      {
+       "sequence": 2,
+       "opportunity": "0000000000000066",
+       "absolute_slot": 9,
+       "shown_slot": 9
+      }
+     ],
+     "marks": {
+      "t_ready_ns": 2000000,
+      "t_publish_ns": 2000010,
+      "t_notify_ns": 4133049321846,
+      "t_submit_ns": 4133049355790,
+      "t_ingest_ns": 4133049363995,
+      "t_kernels_ns": 4133049367001,
+      "t_engine_ns": 4133049373264,
+      "t_decision_ns": 4133049373684
+     },
+     "logit": 0.0111486185,
+     "present": true,
+     "valid": 384,
+     "elements": 384,
+     "late": false
+    },
+    {
+     "schema": "sense-overlap-submission/v1",
+     "line": 2,
+     "window": 1,
+     "repeat": 0,
+     "of": 2,
+     "label": "window",
+     "window_phase": "third",
+     "status": "ok",
+     "epoch": 1,
+     "episode": "0000000000003000",
+     "contributing": [
+      {
+       "sequence": 3,
+       "opportunity": "0000000000000067",
+       "absolute_slot": 17,
+       "shown_slot": 17
+      },
+      {
+       "sequence": 4,
+       "opportunity": "0000000000000068",
+       "absolute_slot": 18,
+       "shown_slot": 18
+      },
+      {
+       "sequence": 5,
+       "opportunity": "0000000000000069",
+       "absolute_slot": 19,
+       "shown_slot": 19
+      }
+     ],
+     "marks": {
+      "t_ready_ns": 7000000,
+      "t_publish_ns": 7000010,
+      "t_notify_ns": 4133049374455,
+      "t_submit_ns": 4133049375143,
+      "t_ingest_ns": 4133049383453,
+      "t_kernels_ns": 4133049386397,
+      "t_engine_ns": 4133049392472,
+      "t_decision_ns": 4133049393081
+     },
+     "logit": 0.0263057947,
+     "present": true,
+     "valid": 384,
+     "elements": 384,
+     "late": false
+    },
+    {
+     "schema": "sense-overlap-submission/v1",
+     "line": 3,
+     "window": 1,
+     "repeat": 1,
+     "of": 2,
+     "label": "load_only",
+     "window_phase": "third",
+     "status": "ok",
+     "epoch": 1,
+     "episode": "0000000000003000",
+     "contributing": [
+      {
+       "sequence": 3,
+       "opportunity": "0000000000000067",
+       "absolute_slot": 17,
+       "shown_slot": 17
+      },
+      {
+       "sequence": 4,
+       "opportunity": "0000000000000068",
+       "absolute_slot": 18,
+       "shown_slot": 18
+      },
+      {
+       "sequence": 5,
+       "opportunity": "0000000000000069",
+       "absolute_slot": 19,
+       "shown_slot": 19
+      }
+     ],
+     "marks": {
+      "t_ready_ns": 7000000,
+      "t_publish_ns": 7000010,
+      "t_notify_ns": 4133049374455,
+      "t_submit_ns": 4133049394055,
+      "t_ingest_ns": 4133049406077,
+      "t_kernels_ns": 4133049408929,
+      "t_engine_ns": 4133049414866,
+      "t_decision_ns": 4133049415432
+     },
+     "logit": 0.0263057947,
+     "present": true,
+     "valid": 384,
+     "elements": 384,
+     "late": false
+    },
+    {
+     "schema": "sense-overlap-submission/v1",
+     "line": 4,
+     "window": 2,
+     "repeat": 0,
+     "of": 2,
+     "label": "window",
+     "window_phase": "third",
+     "status": "ok",
+     "epoch": 1,
+     "episode": "0000000000003000",
+     "contributing": [
+      {
+       "sequence": 6,
+       "opportunity": "000000000000006a",
+       "absolute_slot": 27,
+       "shown_slot": 27
+      },
+      {
+       "sequence": 7,
+       "opportunity": "000000000000006b",
+       "absolute_slot": 28,
+       "shown_slot": 28
+      },
+      {
+       "sequence": 8,
+       "opportunity": "000000000000006c",
+       "absolute_slot": 29,
+       "shown_slot": 29
+      }
+     ],
+     "marks": {
+      "t_ready_ns": 12000000,
+      "t_publish_ns": 12000010,
+      "t_notify_ns": 4133049416428,
+      "t_submit_ns": 4133049417163,
+      "t_ingest_ns": 4133049425671,
+      "t_kernels_ns": 4133049428504,
+      "t_engine_ns": 4133049434468,
+      "t_decision_ns": 4133049434892
+     },
+     "logit": 0.0200176872,
+     "present": true,
+     "valid": 384,
+     "elements": 384,
+     "late": false
+    },
+    {
+     "schema": "sense-overlap-submission/v1",
+     "line": 5,
+     "window": 2,
+     "repeat": 1,
+     "of": 2,
+     "label": "load_only",
+     "window_phase": "third",
+     "status": "ok",
+     "epoch": 1,
+     "episode": "0000000000003000",
+     "contributing": [
+      {
+       "sequence": 6,
+       "opportunity": "000000000000006a",
+       "absolute_slot": 27,
+       "shown_slot": 27
+      },
+      {
+       "sequence": 7,
+       "opportunity": "000000000000006b",
+       "absolute_slot": 28,
+       "shown_slot": 28
+      },
+      {
+       "sequence": 8,
+       "opportunity": "000000000000006c",
+       "absolute_slot": 29,
+       "shown_slot": 29
+      }
+     ],
+     "marks": {
+      "t_ready_ns": 12000000,
+      "t_publish_ns": 12000010,
+      "t_notify_ns": 4133049416428,
+      "t_submit_ns": 4133049435869,
+      "t_ingest_ns": 4133049444155,
+      "t_kernels_ns": 4133049446932,
+      "t_engine_ns": 4133049452366,
+      "t_decision_ns": 4133049452792
+     },
+     "logit": 0.0200176872,
+     "present": true,
+     "valid": 384,
+     "elements": 384,
+     "late": false
+    }
+   ]
+  },
+  "first": {
+   "report": {
+    "schema": "sense-overlap-report/v1",
+    "tool": "sense_overlap",
+    "window_phase": "first",
+    "sensor_load": 2,
+    "window": {
+     "period_slots": 10,
+     "slots": [
+      7,
+      8,
+      9
+     ],
+     "ends_at": 0,
+     "shift_uplink_slots": 2,
+     "scs_khz": 30
+    },
+    "artifact": {
+     "directory": "artifact",
+     "sha256": "df848757f43114bce7878f680b239af1a22d150b5cf23f7d220cd55268339cf7",
+     "model_id": "unit-fixture-model",
+     "spec_sha256": "ea206f08fd37c0f03c8f241a15261061bb63f073d2b4d75c735347274ff1581a",
+     "threshold_logit": -0.2
+    },
+    "runtime": {
+     "entry": "native",
+     "device": "host",
+     "device_name": "host twin on x86_64",
+     "engine_backend": "host_reference",
+     "engine_detail": "cusense_cnn in C++ on the CPU, float32, from weights.f32",
+     "engine_sha256": "c89dbafe57fbbc231812793777c8dda39a36784d4aa643589ca8139b5717ebc3",
+     "engine_graph": false,
+     "timing_valid": false,
+     "core_sources_sha256": "f9d6538a3fa67393046ac280e3af1409a86ecf70c343683cc1a7ce25309d9ffd",
+     "plan_sha256": "bf659b1f2c3f1b1fdc7e6dbfcc10b22a3a8d580e6b36c4eba018b9a763522b64"
+    },
+    "client": {
+     "pid": 6553,
+     "cpu": -1,
+     "multiprocessors": null,
+     "multiprocessors_reason": "this build holds no CUDA device",
+     "environment": {
+      "CUDA_MPS_PIPE_DIRECTORY": null,
+      "CUDA_MPS_ACTIVE_THREAD_PERCENTAGE": null,
+      "CUDA_MPS_CLIENT_PRIORITY": null,
+      "CUDA_MPS_SM_PARTITION": null,
+      "CUDA_VISIBLE_DEVICES": null
+     }
+    },
+    "source": {
+     "kind": "archive",
+     "directory": "archive",
+     "records": 9
+    },
+    "warm_up_ms": 0.039247,
+    "counts": {
+     "records": 9,
+     "stale_reads": 0,
+     "shown_under_another_slot": 9,
+     "filling": 6,
+     "gap": 1,
+     "invalid": 0,
+     "rejected": 0,
+     "complete": 2,
+     "stale_skipped": 0,
+     "closed_open": 0,
+     "windows": 2,
+     "submissions": 4,
+     "repeats": 2,
+     "repeats_cut": 0,
+     "lines": 4,
+     "label_window": 0,
+     "label_load_only": 4,
+     "ok": 4,
+     "invalid_decisions": 0,
+     "stale": 0,
+     "open_at_end": {
+      "have": 2,
+      "need": 3
+     }
+    },
+    "plan_counts": {
+     "records": 15,
+     "passed": 0,
+     "resets": 2,
+     "ready": 4,
+     "submissions": 4,
+     "decisions": 4,
+     "scored": 4,
+     "late": 0,
+     "device_calls": 26,
+     "device_calls_in_an_open_window": 0,
+     "device_allocations": 5
+    },
+    "budget_us": {
+     "ingest": 0,
+     "kernels": 0,
+     "engine": 0,
+     "window": 0
+    },
+    "files": {
+     "submissions.jsonl": 4
+    }
+   },
+   "lines": [
+    {
+     "schema": "sense-overlap-submission/v1",
+     "line": 0,
+     "window": 0,
+     "repeat": 0,
+     "of": 2,
+     "label": "load_only",
+     "window_phase": "first",
+     "status": "ok",
+     "epoch": 1,
+     "episode": "0000000000003000",
+     "contributing": [
+      {
+       "sequence": 1,
+       "opportunity": "0000000000000065",
+       "absolute_slot": 8,
+       "shown_slot": 17
+      },
+      {
+       "sequence": 2,
+       "opportunity": "0000000000000066",
+       "absolute_slot": 9,
+       "shown_slot": 18
+      },
+      {
+       "sequence": 3,
+       "opportunity": "0000000000000067",
+       "absolute_slot": 17,
+       "shown_slot": 19
+      }
+     ],
+     "marks": {
+      "t_ready_ns": 6000000,
+      "t_publish_ns": 6000010,
+      "t_notify_ns": 4133065422629,
+      "t_submit_ns": 4133065425628,
+      "t_ingest_ns": 4133065435543,
+      "t_kernels_ns": 4133065439001,
+      "t_engine_ns": 4133065447926,
+      "t_decision_ns": 4133065449939
+     },
+     "logit": 0.0303383283,
+     "present": true,
+     "valid": 384,
+     "elements": 384,
+     "late": false
+    },
+    {
+     "schema": "sense-overlap-submission/v1",
+     "line": 1,
+     "window": 0,
+     "repeat": 1,
+     "of": 2,
+     "label": "load_only",
+     "window_phase": "first",
+     "status": "ok",
+     "epoch": 1,
+     "episode": "0000000000003000",
+     "contributing": [
+      {
+       "sequence": 1,
+       "opportunity": "0000000000000065",
+       "absolute_slot": 8,
+       "shown_slot": 17
+      },
+      {
+       "sequence": 2,
+       "opportunity": "0000000000000066",
+       "absolute_slot": 9,
+       "shown_slot": 18
+      },
+      {
+       "sequence": 3,
+       "opportunity": "0000000000000067",
+       "absolute_slot": 17,
+       "shown_slot": 19
+      }
+     ],
+     "marks": {
+      "t_ready_ns": 6000000,
+      "t_publish_ns": 6000010,
+      "t_notify_ns": 4133065422629,
+      "t_submit_ns": 4133065451609,
+      "t_ingest_ns": 4133065459844,
+      "t_kernels_ns": 4133065462580,
+      "t_engine_ns": 4133065468831,
+      "t_decision_ns": 4133065469261
+     },
+     "logit": 0.0303383283,
+     "present": true,
+     "valid": 384,
+     "elements": 384,
+     "late": false
+    },
+    {
+     "schema": "sense-overlap-submission/v1",
+     "line": 2,
+     "window": 1,
+     "repeat": 0,
+     "of": 2,
+     "label": "load_only",
+     "window_phase": "first",
+     "status": "ok",
+     "epoch": 1,
+     "episode": "0000000000003000",
+     "contributing": [
+      {
+       "sequence": 4,
+       "opportunity": "0000000000000068",
+       "absolute_slot": 18,
+       "shown_slot": 27
+      },
+      {
+       "sequence": 5,
+       "opportunity": "0000000000000069",
+       "absolute_slot": 19,
+       "shown_slot": 28
+      },
+      {
+       "sequence": 6,
+       "opportunity": "000000000000006a",
+       "absolute_slot": 27,
+       "shown_slot": 29
+      }
+     ],
+     "marks": {
+      "t_ready_ns": 11000000,
+      "t_publish_ns": 11000010,
+      "t_notify_ns": 4133065470339,
+      "t_submit_ns": 4133065471235,
+      "t_ingest_ns": 4133065505469,
+      "t_kernels_ns": 4133065508330,
+      "t_engine_ns": 4133065519562,
+      "t_decision_ns": 4133065520245
+     },
+     "logit": 0.0182145648,
+     "present": true,
+     "valid": 384,
+     "elements": 384,
+     "late": false
+    },
+    {
+     "schema": "sense-overlap-submission/v1",
+     "line": 3,
+     "window": 1,
+     "repeat": 1,
+     "of": 2,
+     "label": "load_only",
+     "window_phase": "first",
+     "status": "ok",
+     "epoch": 1,
+     "episode": "0000000000003000",
+     "contributing": [
+      {
+       "sequence": 4,
+       "opportunity": "0000000000000068",
+       "absolute_slot": 18,
+       "shown_slot": 27
+      },
+      {
+       "sequence": 5,
+       "opportunity": "0000000000000069",
+       "absolute_slot": 19,
+       "shown_slot": 28
+      },
+      {
+       "sequence": 6,
+       "opportunity": "000000000000006a",
+       "absolute_slot": 27,
+       "shown_slot": 29
+      }
+     ],
+     "marks": {
+      "t_ready_ns": 11000000,
+      "t_publish_ns": 11000010,
+      "t_notify_ns": 4133065470339,
+      "t_submit_ns": 4133065521858,
+      "t_ingest_ns": 4133065530124,
+      "t_kernels_ns": 4133065532890,
+      "t_engine_ns": 4133065538325,
+      "t_decision_ns": 4133065538746
+     },
+     "logit": 0.0182145648,
+     "present": true,
+     "valid": 384,
+     "elements": 384,
+     "late": false
+    }
+   ]
+  }
+ }
+}

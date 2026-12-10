@@ -1,0 +1,93 @@
+{
+  "schema": "integration-config/memory_paths/v1",
+  "selector": "memory_paths",
+  "index": "I-05",
+  "receiver": "staged_harness",
+  "cell": "demo_20mhz",
+  "sharing": "experiments/infocom_ws/sharing/sharing.json",
+  "base_cell": "f7-20-mps_default",
+  "pacing_driver": "tests/integration/mps_pacing.py",
+  "pacing_config": "configs/integration/mps_pacing.json",
+  "pacing_overrides": {
+    "episodes": {
+      "group": "validation",
+      "pairs": 8
+    },
+    "repetitions": 1,
+    "warmup": 0,
+    "sensor": {
+      "o2_consumer": "obs_tail"
+    },
+    "time_slicing_control": false,
+    "timeouts": {
+      "run_s": 180
+    }
+  },
+  "s36_run": null,
+  "launch": {
+    "mps_default": [
+      [
+        "third",
+        1
+      ],
+      [
+        "first",
+        1
+      ],
+      [
+        "third",
+        4
+      ],
+      [
+        "first",
+        4
+      ]
+    ],
+    "mps_priority": [
+      [
+        "third",
+        1
+      ],
+      [
+        "first",
+        4
+      ]
+    ],
+    "mps_thread_pct": [
+      [
+        "third",
+        1
+      ],
+      [
+        "first",
+        4
+      ]
+    ],
+    "mps_static_sm": [
+      [
+        "third",
+        1
+      ],
+      [
+        "first",
+        4
+      ]
+    ],
+    "time_slicing": [
+      [
+        "third",
+        1
+      ],
+      [
+        "first",
+        4
+      ]
+    ]
+  },
+  "warmup": 1,
+  "record_bytes": 131072,
+  "expect": {
+    "min_window_share": 0.9,
+    "parity_logit_tolerance": 1e-06
+  }
+}

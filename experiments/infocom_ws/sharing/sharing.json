@@ -1,0 +1,63 @@
+{
+  "schema": "ws-sharing/v1",
+  "index": "I-05",
+  "family": "F7",
+  "tickets": [
+    "S5.5"
+  ],
+  "decided": "2026-12-10",
+  "receivers": [
+    "staged_harness",
+    "du_gnb"
+  ],
+  "base": {
+    "gpu_sharing": "mps_default",
+    "window_phase": "third",
+    "sensor_load": 1
+  },
+  "entries": {
+    "mps_default": {
+      "what": "nothing is set: both processes are clients of one MPS server with its defaults"
+    },
+    "mps_priority": {
+      "what": "the sensor's client below normal, the receiver normal: the default client priority of the daemon is set and read back before each of the two starts, and the sensor names its priority in its environment",
+      "sensor_priority": 1,
+      "receiver_priority": 0
+    },
+    "mps_thread_pct": {
+      "what": "the active threads of the sensor's client limited, the receiver at 100 percent: the percentage a new client is given is set and read back before each of the two starts, and the sensor names its limit in its environment",
+      "sensor_percent": 50,
+      "receiver_percent": 100
+    },
+    "mps_static_sm": {
+      "what": "the sensor's client in a static partition of the multiprocessors, created on a daemon that was started with static partitioning and read back from its partition table. With the receiver unpartitioned it names no partition. With the receiver complement it is given the chunks the sensor's partition leaves, for a release that takes no client without a partition",
+      "sensor_share_percent": 50,
+      "receiver": "unpartitioned"
+    },
+    "time_slicing": {
+      "what": "both processes outside any MPS daemon: the daemon of this checkout is stopped and none answers at the default location"
+    }
+  },
+  "factors": {
+    "window_phase": [
+      "third",
+      "first",
+      "second"
+    ],
+    "sensor_load": [
+      1,
+      2,
+      4,
+      8
+    ]
+  },
+  "arms": [
+    "tap_off",
+    "capture_only",
+    "sensor_only",
+    "concurrent"
+  ],
+  "label_rule": "the first submission of a window in the phase third is the decision of that window and carries the label window. Every other submission carries the label load_only and is in no detection count",
+  "blocked_rule": "an entry whose setting does not read back from the MPS control interface, or that the installed release or the device does not offer, is a blocked cell with what the control interface answered, and never a run under a default",
+  "note": "the setting of an entry belongs to the entry and is no factor of a pair: a cell names its entry, its window_phase and its sensor_load. The values 50 are those of the contention controls of Sprint 4.1, which were never applied in an accepted run. The share of the static partition equals the thread percentage, so that the two entries differ in how the share is enforced and not in its size."
+}

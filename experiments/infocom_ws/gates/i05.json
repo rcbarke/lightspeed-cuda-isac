@@ -1,0 +1,38 @@
+{
+  "schema": "ws-gate/v1",
+  "index": "I-05",
+  "selector": "memory_paths",
+  "tickets": [
+    "S5.5"
+  ],
+  "title": "the sharing controls with forced overlap on the staged harness: five entries of gpu_sharing on the sensor's client, each read back from the MPS control interface or blocked with its reason, the factors window_phase and sensor_load, and the overlap of the two clients as measured",
+  "unit": [
+    "tests/unit/test_memory_paths.py",
+    "tests/unit/test_memory_paths_driver.py"
+  ],
+  "documents": true,
+  "build": [
+    {
+      "label": "the sensing core rebuilt: its receipt binds the new files of native/sense_core/overlap, the cases of the overlap core ran in it, and sense_overlap lies beside sense_host",
+      "command": [
+        "{python}",
+        "scripts/native_core.py",
+        "build",
+        "--run-dir",
+        "{run_dir}/core-build"
+      ],
+      "log": "core-build"
+    }
+  ],
+  "driver": {
+    "script": "tests/integration/memory_paths.py",
+    "config": "configs/integration/memory_paths.json",
+    "check_config": "configs/integration/memory_paths_check.json",
+    "output": "memory_paths",
+    "holds_host": true
+  },
+  "built": true,
+  "deployed": true,
+  "accepts": "BUILD ACCEPTED",
+  "closes": "The sharing controls run on the staged harness at demo_20mhz: each of the five entries was set on the sensor's client and read back from the MPS control interface, or is a blocked cell with what the control interface answered; every arm with a receiver decoded every released grid to its bytes; the overlap of the two clients was measured under the factors window_phase and sensor_load, and a cell is called a contention cell only where it is not zero; the default state of the daemon was read back after the sweep. Every time is recorded as its distribution and none is graded. Next: I-11, which launches these cells on the scheduled gNB at both cells."
+}

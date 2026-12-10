@@ -325,3 +325,8 @@ target_compile_options(sense_api_cxx20 PRIVATE -Wall -Wextra -Wpedantic -Werror)
 # What this configuration holds, for the receipt.
 file(WRITE "${CMAKE_BINARY_DIR}/sense-core-config.json"
 "{\"schema\": \"sense-core-config/v1\", \"sources_sha256\": \"${SENSE_CORE_SOURCES_SHA256}\", \"device\": \"${SENSE_CORE_DEVICE_KIND}\", \"cuda_architectures\": \"${SENSE_CORE_CUDA_ARCHITECTURES_TEXT}\", \"cuda_compiler\": \"${SENSE_CORE_CUDA_COMPILER_TEXT}\", \"cxx_compiler\": \"${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}\", \"cxx_compiler_path\": \"${CMAKE_CXX_COMPILER}\", \"tensorrt\": \"${SENSE_TENSORRT_VERSION}\", \"tensorrt_include\": \"${SENSE_TENSORRT_INCLUDE}\", \"tensorrt_library\": \"${SENSE_TENSORRT_NVINFER}\", \"libtorch\": \"${SENSE_CORE_LIBTORCH}\", \"python_binding\": \"${SENSE_HAVE_PYTHON}\", \"build_type\": \"${CMAKE_BUILD_TYPE}\"}\n")
+
+# ------------------------------------------------------------------------------------------------
+# Workshop step I-05 (memory_paths): the sensor process of the study of GPU sharing, in a directory
+# of its own. Nothing above links it, and sense_host is built from the files it was built from.
+add_subdirectory(overlap)
