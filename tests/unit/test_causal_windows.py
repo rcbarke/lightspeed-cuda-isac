@@ -16,13 +16,18 @@ import sys
 import tempfile
 import unittest
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:
+    np = None
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
+from ocudu_cuda_isac.evaluation import workshop as ws  # noqa: E402
 from ocudu_cuda_isac.sensing import windows  # noqa: E402
 from ocudu_cuda_isac.sensing.windows import WindowError  # noqa: E402
 
+NEEDS = "a scaler, the features and the O0 reference are NumPy on the CPU"
 GROUPS = ("training", "validation", "held_out", "reserve")
 PERIOD_TC = 5 * windows.TC_PER_SECOND // 1000
 SLOT_TC = PERIOD_TC // 10
@@ -62,6 +67,14 @@ def opportunities(slots, periods):
 
 
 class Split(unittest.TestCase):
+    def test_the_groups_and_the_truth_stage_are_those_of_the_protocol(self):
+        # The sensing package imports no evaluator module, so windows.py writes these names out.
+        self.assertEqual((windows.GROUPS, windows.OPEN_GROUPS, windows.TRUTH_STAGE),
+                         (ws.GROUPS, ws.OPEN_GROUPS, ws.TRUTH_STAGE))
+        self.assertEqual(windows.GROUPS, GROUPS)
+        self.assertIn(windows.FIT_GROUP, windows.OPEN_GROUPS)
+        self.assertIn(windows.TRUTH_STAGE, windows.STAGES)
+
     def test_a_trajectory_of_two_groups_and_a_pair_in_two_groups_are_refused(self):
         rows = windows.member_rows(manifest())
         self.assertEqual(len(rows), 12)
@@ -106,6 +119,7 @@ class Split(unittest.TestCase):
         other = dict(copy.deepcopy(second), assignment_sha256="0" * 64)
         self.assertIn("their assignment hashes differ", refusal(self, lambda: windows.split([first, other])))
 
+    @unittest.skipIf(np is None, NEEDS)
     def test_a_scaler_is_fitted_on_training_samples_and_on_their_valid_values(self):
         samples = [{"group": "training", "values": [1.0, 3.0 + 4.0j], "valid": [True, True]},
                    {"group": "training", "values": [3.0, 99.0], "valid": [True, False]}]
@@ -177,6 +191,7 @@ class Windows(unittest.TestCase):
         self.assertTrue(lines.isascii())
 
 
+@unittest.skipIf(np is None, NEEDS)
 class Features(unittest.TestCase):
     SUPPORT = [(2, 0), (2, 2), (11, 0), (11, 2)]
 
@@ -272,6 +287,7 @@ class Join(unittest.TestCase):
         self.assertEqual(table["o3_executed"], {"present": 0, "of": 48, "fraction": 0.0})
         self.assertNotIn("o0_reference", windows.RUNTIME_STAGES)
 
+    @unittest.skipIf(np is None, NEEDS)
     def test_o0_is_the_stored_channel_on_the_pilot_elements(self):
         generator = np.random.default_rng(5)
         stored = (generator.standard_normal((2, 4, 1, 14, 24)) + 1j * generator.standard_normal((2, 4, 1, 14, 24))).astype("<c8")

@@ -18,7 +18,10 @@ import sys
 import tempfile
 import unittest
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:
+    np = None
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
@@ -29,8 +32,11 @@ from ocudu_cuda_isac.episodes import research_set as research  # noqa: E402
 from ocudu_cuda_isac.episodes import rt_channel  # noqa: E402
 from ocudu_cuda_isac.episodes.research_set import ResearchError  # noqa: E402
 from ocudu_cuda_isac.evaluation import workshop as ws  # noqa: E402
-import paired_episodes_double as double  # noqa: E402
 
+if np is not None:
+    import paired_episodes_double as double  # noqa: E402
+
+NEEDS = "the tracer double writes the arrays of an episode with NumPy"
 CONFIGS = ROOT / "configs/episodes"
 NAMES = tuple(f"ws_{kind}_{tag}" for kind in ("pusch", "srs", "sources") for tag in ("20", "100"))
 # One trajectory of each group, at positions of the list whose first episodes meet the three clutter states.
@@ -311,6 +317,7 @@ class Budget(Tree):
         self.assertIn("is no research-set-approval/v1 record", refusal(self, lambda: research.check_approval({}, self.budget)))
 
 
+@unittest.skipIf(np is None, NEEDS)
 class Trace(Tree):
     @classmethod
     def setUpClass(cls):

@@ -8,6 +8,11 @@ module of the other, and a pass of the demonstration suite is taken for one on o
 it ran on. The runner is exercised on a scratch checkout with four small modules, so that this
 module, which is of the twin suite, starts no suite of this checkout. No compiler, NumPy or GPU
 is needed.
+
+Since 2026-12-10 a fourth thing is checked: a test of the demonstration suite that a later tree
+outgrew is deferred in tests/suites.json and not edited. The runner leaves it out of a run and
+names it, as no skip and no failure, and refuses the entry once the baseline it was deferred
+under is no longer the one in force, so that the amendment brings the test back.
 """
 
 import json
@@ -71,6 +76,28 @@ class SuiteListTests(unittest.TestCase):
             self.assertIn(name, split["twin"])
         self.assertEqual((suites["schema"], suites["decided"]), ("test-suites/v1", "2026-12-08"))
 
+    def test_a_test_that_this_tree_defers_is_of_the_demonstration_suite_under_the_baseline_in_force(self):
+        suites, split = bl.load_suites(ROOT), bl.suites_of(ROOT)
+        listed = suites.get("deferred", [])
+        # The runner reads the list as every run of the demonstration suite does. It refuses an entry that names no
+        # test function of a frozen module, and one under another version of the baseline than the one in force: the
+        # check that fails here, on any host, once an amendment has left a deferred test behind.
+        done = subprocess.run([sys.executable, str(ROOT / RUNNER), "--list"], capture_output=True, text=True, timeout=120,
+                              env={key: value for key, value in os.environ.items() if key != "PYTHONPATH"})
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual("run_tests: deferred until the baseline is amended" in done.stdout, bool(listed))
+        for entry in listed:
+            self.assertIn(f"        {entry['test']} (version {entry['baseline']} of the baseline, {entry['decided']})\n",
+                          done.stdout)
+            self.assertIn(entry["module"], split["demo"])
+            self.assertGreater(len(entry["reason"].split()), 12, "a deferral says why the test fails on a later tree")
+        if listed:
+            # What brings a deferred test back is written beside the list, and the list needs a baseline to name.
+            for needed in ("is deferred and not edited", "No amendment is made for a deferred test alone",
+                           "The next amendment under rule G4, whichever ticket makes it, brings every deferred test back"):
+                self.assertIn(needed, suites["deferral"])
+            self.assertEqual({entry["baseline"] for entry in listed}, {bl.load_record(ROOT / bl.BASELINE_FILE)[0]["version"]})
+
     def test_the_makefile_the_gate_and_the_hosted_workflow_run_the_suites_by_the_runner(self):
         make = (ROOT / "Makefile").read_text(encoding="ascii")
         for line in ("test:\n\tPYTHONPATH=src $(PYTHON) scripts/run_tests.py --suite twin\n",
@@ -122,6 +149,22 @@ class RunnerTests(unittest.TestCase):
     def receipt(self):
         path = self.root / bl.RECEIPT_FILE
         return json.loads(path.read_text()) if path.is_file() else None
+
+    def baseline(self, version=1):
+        """Put a baseline of the scratch tree in force, of the version asked for."""
+        if not (self.root / bl.PROFILE).is_file():
+            (self.root / bl.PROFILE).parent.mkdir(parents=True)
+            (self.root / bl.PROFILE).write_text("{}\n")
+            shutil.copy(ROOT / "Makefile", self.root / "Makefile")
+        before = None if version == 1 else {"version": version - 1, "sha256": "0" * 64, "tag": f"demo-baseline-{version - 1}"}
+        record = bl.new_record(bl.collect(self.root, strict=False), None, "a scratch tree",
+                               {"utc": "2026-12-10T12:00:00Z", "host": "scratch", "commit": None}, version, before)
+        (self.root / bl.BASELINE_FILE).write_text(bl.record_text(record), encoding="ascii")
+
+    def defer(self, *entries, **other):
+        """Write the suite list of the scratch tree with these deferred tests."""
+        suites = dict(json.loads(MODULES["tests/suites.json"]), deferred=list(entries))
+        (self.root / "tests/suites.json").write_text(json.dumps(dict(suites, **other)))
 
     def test_each_suite_runs_its_modules_and_no_other_under_the_names_of_discovery(self):
         done = self.run_suite("--list")
@@ -267,6 +310,122 @@ class RunnerTests(unittest.TestCase):
         done = self.run_suite("--suite", "demo", "--current")
         self.assertEqual(done.returncode, 1)
         self.assertIn("is owed: scripts/run_tests.py has other bytes", done.stdout)
+
+    def test_a_deferred_test_is_not_run_is_named_and_comes_back_with_the_next_baseline(self):
+        # A later tree outgrew one test of a frozen module: it fails, and no file of the demonstration changed.
+        (self.root / "tests/test_radio.py").write_text(PASSES.format(name="Radio").replace("assertTrue(True)",
+                                                                                              "assertTrue(False)", 1))
+        self.baseline()
+        self.assertEqual(self.run_suite("--suite", "demo").returncode, 1)
+        entry = {"test": "test_radio.Radio.test_first", "module": "tests/test_radio.py", "baseline": 1,
+                 "decided": "2026-12-10", "reason": "a later tree holds a file beside those that the test lists"}
+        self.defer(entry)
+        done = self.run_suite("--suite", "demo")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        for needed in ("run_tests: suite demo: 2 modules, 3 tests and 1 deferred (",
+                       "run_tests: deferred until the baseline is amended, and not run: test_radio.Radio.test_first "
+                       "(tests/suites.json, under version 1 of the baseline)\n",
+                       "(test_radio.Radio.test_second) ... ok", "\nRan 3 tests in ", "\nOK\n",
+                       "run_tests: the demonstration suite passed on the bytes of this tree: 3 tests, 0 skipped, 1 deferred, "):
+            self.assertIn(needed, done.stderr)
+        self.assertEqual(sorted(self.ran(done)), ["test_double", "test_name", "test_second"])
+        # It is no skip, so a gate that needs a pass without one takes this pass. The receipt names what was left out.
+        receipt = self.receipt()
+        self.assertEqual((receipt["ran"], receipt["skipped"], receipt["deferred"]), (3, 0, ["test_radio.Radio.test_first"]))
+        done = self.run_suite("--suite", "demo", "--current", "--complete")
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertIn(": 3 tests, 0 skipped, ", done.stdout)
+        self.assertTrue(done.stdout.endswith("(build/demo/suite.json); 1 deferred until the baseline is amended\n"), done.stdout)
+        # The list, a run of both suites and a part of the suite say the same. The twin suite reads no deferral.
+        done = self.run_suite("--list")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertTrue(done.stdout.endswith(
+            "run_tests: deferred until the baseline is amended: 1 of the test functions of the suite demo\n"
+            "        test_radio.Radio.test_first (version 1 of the baseline, 2026-12-10)\n"), done.stdout)
+        done = self.run_suite("--suite", "all")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("run_tests: suite all: 4 modules, 6 tests and 1 deferred (", done.stderr)
+        self.assertIn("\nRan 6 tests in ", done.stderr)
+        done = self.run_suite("--suite", "demo", "--module", "tests/test_radio.py")
+        self.assertEqual((done.returncode, self.ran(done)), (0, ["test_second"]), done.stderr)
+        done = self.run_suite("--suite", "demo", "--module", "tests/unit/test_sensor.py")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertNotIn("deferred", done.stderr)
+        done = self.run_suite()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertNotIn("deferred", done.stderr)
+        # A test of a module in a package is named as discovery names it.
+        self.defer(entry, dict(entry, test="unit.test_sensor.Sensor.test_name", module="tests/unit/test_sensor.py"))
+        done = self.run_suite("--suite", "demo")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("run_tests: suite demo: 2 modules, 2 tests and 2 deferred (", done.stderr)
+        self.assertEqual(sorted(self.ran(done)), ["test_double", "test_second"])
+        # An entry that is removed brings its test back at once: the last pass is none for it, and the test that
+        # still fails fails the suite.
+        self.defer()
+        done = self.run_suite("--suite", "demo", "--current")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("is owed: test_radio.Radio.test_first was deferred at its last pass on this host", done.stdout)
+        self.assertIn("and is deferred no longer: it has not run", done.stdout)
+        done = self.run_suite("--suite", "demo")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("FAILED (failures=1)", done.stderr)
+        # ---- The amendment. Version 2 of the baseline is in force, and the entry of version 1 was left behind: it
+        # is refused wherever the demonstration suite is run, listed or asked for. The twin suite runs.
+        self.defer(entry)
+        self.baseline(2)
+        for arguments in (("--suite", "demo"), ("--suite", "all"), ("--list",), ("--suite", "demo", "--current")):
+            done = self.run_suite(*arguments)
+            self.assertEqual(done.returncode, 2, arguments)
+            self.assertIn("run_tests: the list deferred of tests/suites.json defers test_radio.Radio.test_first under "
+                          "version 1 of the baseline, and the baseline in force is version 2: an amendment brings every "
+                          "deferred test back. Amend the test, remove its entry and run the suite whole\n", done.stderr)
+            self.assertNotIn(" ... ", done.stderr)
+        self.assertEqual(self.run_suite().returncode, 0)
+        # The amendment amended the test and removed the entry: the suite runs whole and names nothing.
+        (self.root / "tests/test_radio.py").write_text(PASSES.format(name="Radio"))
+        self.defer()
+        done = self.run_suite("--suite", "demo")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("\nRan 4 tests in ", done.stderr)
+        self.assertNotIn("deferred", done.stderr)
+        self.assertNotIn("deferred", self.receipt())
+
+    def test_an_entry_that_defers_nothing_is_refused_before_a_test_runs(self):
+        self.baseline()
+        entry = {"test": "test_radio.Radio.test_first", "module": "tests/test_radio.py", "baseline": 1,
+                 "decided": "2026-12-10", "reason": "a later tree holds a file beside those that the test lists"}
+        fields = "holds the fields test, module, baseline, decided, reason and no other"
+        for changed, said in (
+                (dict(entry, test="test_radio.Radio.test_third"), "and tests/test_radio.py defines no such test function"),
+                (dict(entry, test="Radio.test_first"),
+                 "a deferral names its test as discovery does, test_radio.Class.test_function"),
+                (dict(entry, test="test_radio.Radio.test_first.again"), "defines no such test function"),
+                (dict(entry, test="test_sensor.Sensor.test_name", module="tests/unit/test_sensor.py"),
+                 "names its test as discovery does, unit.test_sensor.Class.test_function"),
+                (dict(entry, test="test_study.Study.test_first", module="tests/test_study.py"),
+                 "which is no module of the demonstration suite: a test of the twin suite is edited, not deferred"),
+                (dict(entry, baseline=0), "under the version of a baseline, an integer from 1"),
+                (dict(entry, baseline=True), "under the version of a baseline, an integer from 1"),
+                (dict(entry, reason=" "), "names its test, its module, its day and its reason, each as a text"),
+                ({key: value for key, value in entry.items() if key != "reason"}, fields),
+                (dict(entry, until="never"), fields), ("test_radio.Radio.test_first", fields)):
+            self.defer(changed)
+            done = self.run_suite("--suite", "demo")
+            self.assertEqual(done.returncode, 2, changed)
+            self.assertIn(said, done.stderr, changed)
+            self.assertNotIn(" ... ", done.stderr)
+        self.defer(entry, entry)
+        self.assertIn("names test_radio.Radio.test_first twice", self.run_suite("--suite", "demo").stderr)
+        self.defer(deferred={"test": entry})
+        self.assertIn("the list deferred of tests/suites.json is a list of entries", self.run_suite("--suite", "demo").stderr)
+        # A test is deferred until the baseline in force is amended: without a baseline there is nothing to defer.
+        (self.root / bl.BASELINE_FILE).unlink()
+        self.defer(entry)
+        done = self.run_suite("--suite", "demo")
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("under version 1 of the baseline, and this tree holds no baseline", done.stderr)
+        self.assertIsNone(self.receipt())
 
     def test_make_runs_the_runner(self):
         shutil.copy(ROOT / "Makefile", self.root / "Makefile")

@@ -21,15 +21,19 @@ episodes/research_set.py:
 
 A missing pilot has a false validity bit and a stored zero a true one: validity says whether a
 value was observed, never whether it is large.
+
+The module is of the sensing package and keeps its import rule, which the demonstration suite
+checks from Sprint 3.3 on (tests/unit/test_core_imports.py): it imports the standard library, the
+package itself and NumPy, and no evaluator module. The split, the cut, the index, the join and
+the coverage are of the standard library. A scaler, the features and the O0 reference are NumPy
+on the CPU and import it when they are called, so that the module also imports on a host without
+NumPy, where that check imports every module of the package but those it lists by name.
 """
 
 import hashlib
 import json
 from pathlib import Path
 
-import numpy as np
-
-from ..evaluation import workshop as ws
 from .sources import pusch_dmrs
 
 SPLITS_SCHEMA = "research-splits/v1"
@@ -37,10 +41,12 @@ WINDOW_SCHEMA = "research-window/v1"
 FIT_SCHEMA = "research-fit-manifest/v1"
 JOIN_SCHEMA = "stage-join/v1"
 FEATURE_SCHEMA = "causal-window-features/v1"
-GROUPS = ws.GROUPS
-OPEN_GROUPS = ws.OPEN_GROUPS
+# The groups and the truth stage of the protocol of the workshop paper, evaluation/workshop.py, written out:
+# the evaluation package is no import of the sensing package. tests/unit/test_causal_windows.py compares them.
+GROUPS = ("training", "validation", "held_out", "reserve")
+OPEN_GROUPS = ("training", "validation")
 FIT_GROUP = "training"
-TRUTH_STAGE = ws.TRUTH_STAGE
+TRUTH_STAGE = "o0_reference"
 STAGES = ("o0_reference", "o1_grid", "o2_pilot_ls", "o3_executed")
 RUNTIME_STAGES = tuple(stage for stage in STAGES if stage != TRUTH_STAGE)
 CASES = {"a": False, "b": True}
@@ -155,6 +161,8 @@ def fit_scaler(samples):
         if sample.get("group") != FIT_GROUP:
             raise WindowError(f"a sample of the group {sample.get('group')} is declared as a fit input: scalers and "
                               "backgrounds are fitted on the training group alone")
+    import numpy as np
+
     values = np.stack([np.abs(np.asarray(sample["values"], dtype=np.complex64)) for sample in samples])
     valid = np.stack([np.asarray(sample["valid"], dtype=bool) for sample in samples])
     count = np.maximum(valid.sum(axis=0), 1)
@@ -257,6 +265,8 @@ def features(stream, index, length, support):
     support = [tuple(element) for element in support]
     if len(set(support)) != len(support) or not support:
         raise WindowError("the pilot support of a feature request lists every element once")
+    import numpy as np
+
     values = np.zeros((length, len(support)), dtype="<c8")
     valid = np.zeros((length, len(support)), dtype=np.uint8)
     age = np.zeros(length, dtype="<f4")
@@ -351,6 +361,8 @@ def o0_reference(entry_directory, case, opportunity, pilots):
 
     The file is the array of the episode contract, read in place. Evaluator only.
     """
+    import numpy as np
+
     stored = np.load(Path(entry_directory) / f"{case}_h.npy", mmap_mode="r", allow_pickle=False)
     symbols = [element[0] for element in pilots]
     subcarriers = [element[1] for element in pilots]

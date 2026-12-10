@@ -1061,13 +1061,22 @@ class TreeTests(unittest.TestCase):
         record = bl.new_record(bl.collect(ROOT, launch), None, "this tree", WRITTEN)
         found = bl.compare_static(record, ROOT, launch)
         self.assertEqual(set(states(found).values()), {"pass"}, [item for item in found if item["state"] != "pass"])
-        # What rule G2 freezes of this tree, by name.
-        self.assertEqual(sorted(record["frozen"]),
-                         ["configs/episodes/demo_set.json", "configs/grants/demo_51prb_4rx.json",
-                          "configs/grants/table2_51prb_1rx.json", "configs/grants/two_prb_offset.json",
-                          "configs/integration/demo_scorecard.json", "configs/integration/mps_pacing.json",
-                          "experiments/demo/profile.json", "gui/index.html",
-                          "patches/ocudu/0001-pusch-resident-estimate-tap.patch", "patches/ocudu/series.json"])
+        # What rule G2 freezes of the demonstration, by name: every one of these files is in a record of this tree.
+        held = ["configs/episodes/demo_set.json", "configs/grants/demo_51prb_4rx.json",
+                "configs/grants/table2_51prb_1rx.json", "configs/grants/two_prb_offset.json",
+                "configs/integration/demo_scorecard.json", "configs/integration/mps_pacing.json",
+                "experiments/demo/profile.json", "gui/index.html",
+                "patches/ocudu/0001-pusch-resident-estimate-tap.patch", "patches/ocudu/series.json"]
+        frozen = sorted(record["frozen"])
+        self.assertEqual([name for name in frozen if name in held], held)
+        # Rule G2 gives a study grant records of its own, and one may lie beside those of the demonstration, as in
+        # the scratch tree of StaticTests. The glob of the rule lists such a record in a record of this tree, so a
+        # record holds the ten files above and grant records, and nothing else: a further configuration of the
+        # profile or a further receiver patch is named here. The committed baseline holds the ten, and the tree is
+        # compared with it below.
+        beside = [name for name in frozen if name not in held]
+        self.assertEqual([name for name in beside if not (name.startswith("configs/grants/") and name.endswith(".json"))],
+                         [])
         self.assertEqual(sorted(record["recipes"]["targets"]), sorted(bl.RECORDED_TARGETS))
         self.assertEqual(len(bl.RECORDED_TARGETS), 36)
         # The receipts of the two builds bind the same files as the group native: a file that is wired or added

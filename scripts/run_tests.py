@@ -27,10 +27,21 @@ the same name, so a test runs here as it ran there. The output is that of unitte
 lines "Ran N tests" and "OK" or "FAILED" that the gates read. A run that loads no test ends
 with status 1: an empty run closes nothing. A pass of the whole demonstration suite writes the
 receipt build/demo/suite.json, the hash of every file it read, from which the guard says whether
-the suite is owed. Standard library only. ASCII only.
+the suite is owed.
+
+A test of the demonstration suite may be deferred. Rule G9 freezes the modules of that suite, so
+a test that a later tree outgrows, with no file of the demonstration changed, is not edited: the
+list deferred of tests/suites.json names it with its module, the version of the baseline in
+force, the day and the reason. A run of the suite does not run such a test and names it, so it is
+no skip and no failure, and every other test of its module runs. The entry holds until the
+baseline is amended under rule G4: the amendment amends the test, removes the entry and runs the
+suite whole. An entry under another version than the one in force is refused with status 2, as
+is one that names no test function of a module of the demonstration suite, so a deferral does
+not outlive an amendment and hides nothing by a wrong name. Standard library only. ASCII only.
 """
 
 import argparse
+import ast
 from datetime import datetime, timezone
 import json
 import os
@@ -42,6 +53,11 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITES = ("twin", "demo", "all")
+DEFERRED_FIELDS = ("test", "module", "baseline", "decided", "reason")
+
+
+class Refused(ValueError):
+    """The list deferred of tests/suites.json holds an entry that defers nothing."""
 
 
 def environment():
@@ -99,6 +115,69 @@ def module_of(case):
         return None
 
 
+def defines(path, owner, function):
+    """Does a module define the test function of that class? By its syntax tree: nothing is imported."""
+    tree = ast.parse(Path(path).read_text(encoding="utf-8"))
+    return any(isinstance(node, ast.ClassDef) and node.name == owner
+               and any(isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name == function
+                       for item in node.body) for node in tree.body)
+
+
+def deferrals(root, suites, demo, version):
+    """The tests that the suite list defers: {the name discovery gives a test: its entry}. Raises Refused.
+
+    demo is the list of the modules of the demonstration suite, and version that of the
+    baseline in force, None on a tree that holds none.
+    """
+    listed = suites.get("deferred", [])
+    where = "the list deferred of tests/suites.json"
+    if not isinstance(listed, list):
+        raise Refused(f"{where} is a list of entries")
+    found = {}
+    for entry in listed:
+        if not isinstance(entry, dict) or sorted(entry) != sorted(DEFERRED_FIELDS):
+            raise Refused(f"an entry of {where} holds the fields " + ", ".join(DEFERRED_FIELDS) + " and no other")
+        name, module = entry["test"], entry["module"]
+        texts = [entry[field] for field in DEFERRED_FIELDS if field != "baseline"]
+        if any(not isinstance(text, str) or not text.strip() for text in texts):
+            raise Refused(f"an entry of {where} names its test, its module, its day and its reason, each as a text")
+        if type(entry["baseline"]) is not int or entry["baseline"] < 1:
+            raise Refused(f"{where} defers {name} under the version of a baseline, an integer from 1")
+        if module not in demo:
+            raise Refused(f"{where} defers {name} of {module}, which is no module of the demonstration suite: a test of "
+                          "the twin suite is edited, not deferred")
+        # The name that discovery gives a test: its module below tests/, its class and its function.
+        prefix = ".".join(Path(module).relative_to("tests").with_suffix("").parts) + "."
+        owner, _, function = name[len(prefix):].partition(".")
+        if not name.startswith(prefix) or "." in function or not defines(Path(root) / module, owner, function):
+            raise Refused(f"{where} defers {name}, and {module} defines no such test function: a deferral names its "
+                          "test as discovery does, " + prefix + "Class.test_function")
+        if name in found:
+            raise Refused(f"{where} names {name} twice")
+        if version is None:
+            raise Refused(f"{where} defers {name} under version {entry['baseline']} of the baseline, and this tree "
+                          "holds no baseline: a test is deferred until the baseline in force is amended")
+        if entry["baseline"] != version:
+            raise Refused(f"{where} defers {name} under version {entry['baseline']} of the baseline, and the baseline "
+                          f"in force is version {version}: an amendment brings every deferred test back. Amend the "
+                          "test, remove its entry and run the suite whole")
+        found[name] = entry
+    return found
+
+
+def without(suite, names, met):
+    """The suite without the cases that are named, nested as discovery nested it. met gains each name that was met."""
+    kept = suite.__class__()
+    for item in suite:
+        if isinstance(item, unittest.TestSuite):
+            kept.addTest(without(item, names, met))
+        elif item.id() in names:
+            met.add(item.id())
+        else:
+            kept.addTest(item)
+    return kept
+
+
 class Result(unittest.TextTestResult):
     """The result of unittest, with the time that each module took: its fixtures count for the test behind them."""
 
@@ -134,12 +213,28 @@ def main(argv=None):
         split = baseline.suites_of(ROOT)
     except baseline.BaselineError as error:
         parser.exit(2, f"run_tests: {error}\n")
+    # The tests that the suite list defers are read wherever the demonstration suite is run, listed or asked for.
+    # The baseline is read for its version only where an entry names one.
+    deferred = {}
+    if args.list or args.current or args.suite != "twin":
+        try:
+            suites, version = baseline.load_suites(ROOT), None
+            if suites.get("deferred") and (ROOT / baseline.BASELINE_FILE).is_file():
+                version = baseline.load_record(ROOT / baseline.BASELINE_FILE)[0]["version"]
+            deferred = deferrals(ROOT, suites, split["demo"], version)
+        except (baseline.BaselineError, Refused) as error:
+            parser.exit(2, f"run_tests: {error}\n")
     if args.list:
         for name in ("demo", "twin"):
             cases = {module: baseline.count_cases(ROOT / module) for module in split[name]}
             print(f"run_tests: suite {name}: {len(cases)} modules, {sum(cases.values())} test functions")
             for module in split[name]:
                 print(f"  {cases[module]:4d}  {module}")
+        if deferred:
+            print(f"run_tests: deferred until the baseline is amended: {len(deferred)} of the test functions of the "
+                  "suite demo")
+            for name, entry in deferred.items():
+                print(f"        {name} (version {entry['baseline']} of the baseline, {entry['decided']})")
         return 0
     if args.current:
         if args.suite != "demo" or args.module:
@@ -150,7 +245,17 @@ def main(argv=None):
                 record = baseline.load_record(ROOT / baseline.BASELINE_FILE)[0]
             except baseline.BaselineError as error:
                 parser.exit(2, f"run_tests: {error}\n")
-        current, said = baseline.receipt_state(ROOT, baseline.load_receipt(ROOT), record, args.complete)
+        found = baseline.load_receipt(ROOT)
+        current, said = baseline.receipt_state(ROOT, found, record, args.complete)
+        if current:
+            # The suite list is no file of the receipt. A test that the last pass left out and that is deferred
+            # no longer has not run on these bytes.
+            back = sorted(set(found.get("deferred") or []) - set(deferred))
+            if back:
+                current, said = False, (f"{back[0]} was deferred at its last pass on this host ({found.get('utc')}) and "
+                                        "is deferred no longer: it has not run")
+            elif deferred:
+                said += f"; {len(deferred)} deferred until the baseline is amended"
         print("run_tests: the demonstration suite is " + ("not run again: " if current else "owed: ") + said)
         return 0 if current else 1
     wanted = split["demo"] + split["twin"] if args.suite == "all" else split[args.suite]
@@ -167,8 +272,22 @@ def main(argv=None):
     foreign = sorted({module_of(case) for case in cases_of(loaded)} - set(wanted) - {None})
     if foreign:
         parser.exit(2, f"run_tests: discovery loaded {foreign[0]}, which is not of the suite {args.suite}\n")
+    # A deferred test is taken out of the run before it starts: it is no skip, which a gate would refuse, and no
+    # failure. Every other test of its module runs. A module that did not load is left to fail as it does.
+    met = set()
+    if deferred:
+        loaded = without(loaded, set(deferred), met)
+        held = {module_of(case) for case in cases_of(loaded)}
+        absent = sorted(name for name, entry in deferred.items() if entry["module"] in held and name not in met)
+        if absent:
+            parser.exit(2, f"run_tests: {baseline.SUITES_FILE} defers {absent[0]}, and discovery loaded no such test of "
+                           f"{deferred[absent[0]]['module']}\n")
     print(f"run_tests: suite {args.suite}: {len(wanted)} modules, {loaded.countTestCases()} tests "
-          f"({sys.executable}, Python {platform.python_version()})", file=sys.stderr, flush=True)
+          + (f"and {len(met)} deferred " if met else "")
+          + f"({sys.executable}, Python {platform.python_version()})", file=sys.stderr, flush=True)
+    for name in sorted(met):
+        print(f"run_tests: deferred until the baseline is amended, and not run: {name} ({baseline.SUITES_FILE}, under "
+              f"version {deferred[name]['baseline']} of the baseline)", file=sys.stderr, flush=True)
     # Counted before the run, which lets go of each case behind it: the cases of the twin in a run of both suites.
     twin = set(split["twin"])
     beside = sum(1 for case in cases_of(loaded) if module_of(case) in twin)
@@ -193,11 +312,13 @@ def main(argv=None):
             "utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "host": platform.node(),
             "python": platform.python_version(), "modules": len(split["demo"]),
             "slowest": [{"module": name, "seconds": round(took, 1)} for name, took in slowest]})
+        if met:
+            made["deferred"] = sorted(met)
         path = ROOT / baseline.RECEIPT_FILE
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(made, indent=2, sort_keys=True) + "\n", encoding="ascii")
         print(f"run_tests: the demonstration suite passed on the bytes of this tree: {ran} tests, {skipped} skipped, "
-              f"{seconds:.0f} s ({baseline.RECEIPT_FILE})", file=sys.stderr)
+              + (f"{len(met)} deferred, " if met else "") + f"{seconds:.0f} s ({baseline.RECEIPT_FILE})", file=sys.stderr)
     return 0
 
 

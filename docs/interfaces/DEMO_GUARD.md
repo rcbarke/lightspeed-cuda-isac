@@ -104,6 +104,17 @@ One command ran every unit test until this sprint. It had reached 25 minutes on 
 
 A gate that would otherwise run the suite reads the receipt strictly: `python scripts/run_tests.py --suite demo --current --complete` ends with status 0 only when the last pass ran on the bytes of every file of this tree, a document included, and skipped nothing.
 
+**A deferred test (since 2026-12-10).** A test of a frozen module can fail on a later tree although no file that the record holds has changed. It is deferred, not edited, and the record is not amended for it. The list `deferred` of `tests/suites.json` holds one entry per test, with exactly these fields:
+
+| Field | Holds |
+|---|---|
+| `test` | The name that discovery gives the test: its module below `tests/`, its class and its function, such as `unit.test_grant_fixture.GrantRecordTests.test_shipped_grants_load_with_their_known_sizes` |
+| `module` | The file of that module, which the list `demonstration` names |
+| `baseline` | The version of the record in force when the test was deferred |
+| `decided`, `reason` | The day, and why the test fails on a later tree |
+
+`scripts/run_tests.py` takes a deferred test out of a run of the suite before the run starts and names it on a line of its own, so it is no skip, which a gate refuses, and no failure. Every other test of its module runs, the count of rule G9 is that of the files and does not fall, and the receipt of a pass lists the deferred tests under `deferred`. A test that is deferred no longer has not run: `--current` then says that the suite is owed. The runner ends with status 2, before a test runs, on an entry that names no test function of a module of the demonstration suite, on an entry of a tree without a record, and on an entry under another version than the one in force. That last refusal is the requirement of the plan in code: the next amendment under rule G4, whichever ticket makes it, amends the test to the tree it then holds, removes the entry and runs the suite whole. The suite list is no file of the record, so an entry changes no state of the guard. `python tests/unit/test_grant_fixture.py -v` and a gate of Sprints 0 to 4.5 that is run again load the module without the runner and still run the test.
+
 ## The gate
 
 `make accept-s4.7` runs on the DGX Spark that passed `make accept-s4.5`, at a committed tree, with no deployment live. It builds nothing.
@@ -236,3 +247,5 @@ The tree holds the record, so the gate finds it in force, writes none, and check
 - Closed on 2026-12-09: the demonstration suite passed on the Spark at 12:49:53 UTC, in the first run of the gate of Sprint 5.1, on the bytes of the runner behind its fix. Its receipt names that pass, and no shared tool has changed since. The suite is owed again for the files that Sprint 5.1 added under `native/`: it runs when stage T1 ends, and the stage is not closed before.
 - The NOTE of the gate and its usage text say about 15 minutes for the suite. They are corrected with the next change of `scripts/accept_s4_7.sh`, which is a shared file.
 - The tripwires are proposed. Stage T8 calibrates the service levels, and until then every median is recorded and not graded.
+- Deferred under version 1 of the record since 2026-12-10: `test_shipped_grants_load_with_their_known_sizes` of `tests/unit/test_grant_fixture.py`. The next amendment brings it back: the test then names the three grant records of the demonstration and judges no file that lies beside them.
+- To decide before the first amendment: `amend` collects the tree as `write` did, so version 2 would hold every file of the three native trees and every file under `tests/` beside the twin modules, those that a study added among them, and rules G3 and G9 would freeze them from then on. Whether a record of the demonstration holds files of a study is decided before an amendment is made.
