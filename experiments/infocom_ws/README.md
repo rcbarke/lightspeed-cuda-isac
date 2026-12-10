@@ -11,6 +11,7 @@ This directory holds the study of the workshop paper as records, in the draft th
 | `tables.json` | `ws-tables-config/v1` | The run of record of each accepted sprint that a table of the environment reads, and the files it reads there. |
 | `gates/i<NN>.json` | `ws-gate/v1` | What the lean gate runs for one step: its unit modules, its build, its driver, and whether it asks the guard to check the builds and to deploy. |
 | `sharing/sharing.json` | `ws-sharing/v1` | The five entries of the axis `gpu_sharing` with the setting each puts on the sensor's client, and the overlap factors `window_phase` and `sensor_load` of family F7, written by implementation index I-05. [Its page](sharing/README.md) |
+| `matrix/matrix.json` | `ws-stage-matrix/v1` | The declared study of implementation index I-06: both cells on their PUSCH sets, the two chains, the three seeds and the seed of record, one budget per chain, the operating point of rule 2, the tolerance of the control, the export, the replay, the quick check, and the readings of the card to confirm. [Its page](../../docs/interfaces/DOMAIN_MATRIX.md) |
 
 **The cell profiles (I-02).** The slots `cell_profiles` of the protocol hold the SHA-256 of `configs/cells/demo_20mhz.json` and `configs/cells/ota_100mhz.json`, the records `cell-profile/v1` that implementation index I-02 wrote. A profile does not change once a set is traced against it, so a change of one is made before I-03 traces and fills its slot again. [Cell profile](../../docs/interfaces/CELL_PROFILE.md)
 

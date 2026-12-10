@@ -1,0 +1,19 @@
+{
+  "schema": "integration-config/domain_matrix/v1",
+  "selector": "domain_matrix",
+  "index": "I-06",
+  "mode": "matrix",
+  "study": "experiments/infocom_ws/matrix/matrix.json",
+  "records": "experiments/infocom_ws",
+  "expect": {
+    "cells": [
+      "demo_20mhz",
+      "ota_100mhz"
+    ],
+    "rows": 33,
+    "pairs": {
+      "F1": 6,
+      "F2": 2
+    }
+  }
+}

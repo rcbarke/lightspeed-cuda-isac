@@ -1,0 +1,28 @@
+{
+  "schema": "ws-gate/v1",
+  "index": "I-06",
+  "selector": "domain_matrix",
+  "tickets": [
+    "S6.7",
+    "S6.5"
+  ],
+  "title": "the stage matrix and its chains: the open groups of both PUSCH sets through the staged harness, the four stages on one pilot support, both chains fitted per stage on one budget and three seeds, each threshold frozen on the validation negatives of its own arm, the deployed entry exported and built at both cells",
+  "unit": [
+    "tests/unit/test_domain_matrix.py",
+    "tests/unit/test_stage_views.py",
+    "tests/unit/test_domain_matrix_driver.py"
+  ],
+  "documents": true,
+  "build": [],
+  "driver": {
+    "script": "tests/integration/domain_matrix.py",
+    "config": "configs/integration/domain_matrix.json",
+    "check_config": "configs/integration/domain_matrix_check.json",
+    "output": "domain_matrix",
+    "holds_host": true
+  },
+  "built": false,
+  "deployed": false,
+  "accepts": "BUILD ACCEPTED",
+  "closes": "The stage matrix is built at both cells: the training and the validation entries of ws_pusch_20 and ws_pusch_100 were replayed through the staged harness with every released block decoded, o1_grid equals o2_pilot_ls on the pilot support within the declared tolerance at seven times the bytes, both chains were fitted on every stage with one budget and the same seeds, each threshold was frozen on the validation negatives of its own arm, the matrix of trained stage by tested stage is whole and its pairs pass the checker, and the deployed entry of the cuSense-like chain was exported, built and compared with the reference at both cells. domain_matrix.json, model_registry.json and runtime_parity.json are written per cell and nothing is graded; the PUSCH service time and the latency of the sensor at ota_100mhz are recorded for I-15. Next: I-07 and I-09 fit the other sources, and the held-out entries are read under the frozen protocol."
+}

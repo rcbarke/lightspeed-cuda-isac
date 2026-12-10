@@ -1,0 +1,184 @@
+{
+  "schema": "ws-stage-matrix/v1",
+  "index": "I-06",
+  "selector": "domain_matrix",
+  "families": [
+    "F1",
+    "F2"
+  ],
+  "cells": {
+    "demo_20mhz": {
+      "set": "ws_pusch_20",
+      "config": "configs/episodes/ws_pusch_20.json"
+    },
+    "ota_100mhz": {
+      "set": "ws_pusch_100",
+      "config": "configs/episodes/ws_pusch_100.json"
+    }
+  },
+  "chains": {
+    "cusense_like": {
+      "window": "the uplink slots of one TDD period, as the research sets declare it"
+    },
+    "delay_doppler": {
+      "window": "the DM-RS symbols of the uplink slots of one TDD period, as the research sets declare it",
+      "static": "none",
+      "delay_bins": 32,
+      "doppler_grid": {
+        "bins": 5,
+        "step_hz": 360.0
+      },
+      "floor_db": 120.0
+    }
+  },
+  "seeds": [
+    20261213,
+    20261214,
+    20261215
+  ],
+  "seed_of_record": 20261213,
+  "budget": {
+    "cusense_like": {
+      "model": {
+        "stem_channels": 64,
+        "stem_kernel": 7,
+        "block_channels": [
+          128,
+          256,
+          512
+        ],
+        "block_kernel": 3,
+        "hidden": [
+          512,
+          256
+        ],
+        "dropout": [
+          0.3,
+          0.15
+        ]
+      },
+      "loss": {
+        "grid_weight": 1.0,
+        "sigma_cells": 8.0
+      },
+      "optimizer": {
+        "entry": "adam",
+        "learning_rate": 0.001,
+        "batch_size": 256,
+        "epochs": 100,
+        "weight_decay": 0.0
+      },
+      "device": "auto",
+      "min_per_class": 20,
+      "smoothing": {
+        "entry": "map_mean_kalman",
+        "maps": 10,
+        "process_noise_m2_s3": 1.0,
+        "measurement_noise_m2": 0.25,
+        "initial_speed_m_s": 1.5
+      }
+    },
+    "delay_doppler": {
+      "columns": [
+        "peak_to_median_db",
+        "profile_db@*"
+      ],
+      "l2": 0.01,
+      "max_iterations": 200,
+      "min_per_class": 20
+    }
+  },
+  "operating_point": {
+    "target": 0.01,
+    "expected_alerts": 5,
+    "group": "validation"
+  },
+  "tolerance": {
+    "o1_o2": {
+      "absolute": 1e-09,
+      "relative": 4e-06
+    },
+    "diagonal_logit": 0.0001
+  },
+  "export": {
+    "core_build": "build/sense-core",
+    "precision": "fp32",
+    "score_device": "cpu",
+    "live": {
+      "ring_slots": 8,
+      "repeat": 3,
+      "wait": "spin",
+      "ready_timeout_ms": 180000,
+      "budget_us": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "replay": {
+    "data_root": "data/episodes",
+    "records": "experiments/infocom_ws",
+    "adapter_build": "build/ocudu-adapter-o3",
+    "entries_per_run": 25,
+    "record_bytes": 131072,
+    "keep_grids": false,
+    "rings": {
+      "o2": {
+        "stream": "o2",
+        "window_records": 3,
+        "burst_records": 3,
+        "slots": 8,
+        "wait": "wait",
+        "attach_timeout_ms": 30000,
+        "drain_ms": 5000
+      },
+      "o3": {
+        "stream": "o3",
+        "window_records": 3,
+        "burst_records": 3,
+        "slots": 8,
+        "wait": "wait",
+        "attach_timeout_ms": 30000,
+        "drain_ms": 5000
+      }
+    },
+    "estimate": {
+      "copy_stream": "producer",
+      "landing": "slot",
+      "timeout_us": 2000
+    },
+    "observer": {
+      "epoch": 1,
+      "source": "pusch_dmrs"
+    },
+    "reference_entries": {
+      "demo_20mhz": [
+        "results/runs/*/episode_pair/reference_pair/store"
+      ],
+      "ota_100mhz": [
+        "results/runs/*/cell_profiles/stages/episode_pair/reference_pair/store"
+      ]
+    }
+  },
+  "probe": {
+    "entries": {
+      "training": 6,
+      "validation": 4
+    },
+    "entries_per_run": 5,
+    "epochs": 3,
+    "min_per_class": 8
+  },
+  "readings": [
+    "Support. Every arm of a pair reads the pilot support: the pilot elements of the grant, on which all four stages exist. The receiver's estimate on every subcarrier, the layout that the native core ingests, is a fifth arm, the deployed entry: it is the artifact that is exported, and it is an arm of no pair.",
+    "o0_reference. The reference stage is g H on the pilot elements: the stored channel with the grid gain of the replay, without noise, storage or an estimator, so that it is in the units of the other three stages.",
+    "o1_grid. The grid at ingress is formed offline from the stored H, X and W by the arithmetic of the channel application and estimated with the kernel of the observer. No grid is kept by a replay. The control compares it with o2_pilot_ls on every opportunity.",
+    "Window of the delay-Doppler branch. One TDD period, as the approved budget of I-03 counts it (1,152 validation negatives per set, which resolve 0.01). Its six samples span about 1.4 ms, so the Doppler of a walker is not resolved inside a window and nothing moves in it: static removal by the window mean would leave noise alone, and nothing at all of a target-absent window of o0_reference. The static step is therefore none, and the head reads the delay profile of the window. A window of eight periods, as Sprint 3.4 accepted it, restores the Doppler axis, gives 144 validation negatives and resolves 0.035.",
+    "Threshold of a cell off the diagonal. A model fitted on one stage and tested on another is thresholded on the validation negatives of the stage it reads, after the whole chain (rule 2).",
+    "Budget. The architecture, the loss and the optimizer of Sprint 3.5 with 100 epochs, for every arm and seed; three seeds for the cuSense-like chain. The linear head has no seed: its fit is deterministic.",
+    "Export. The deployed entry of the seed of record is exported and built at each cell. Parity and the sensor latency are read on validation archives: held_out is closed while the protocol is a draft.",
+    "Groups. The build reads training and validation entries. The numbers of the matrix are those of the windows its thresholds were frozen on: they describe the build and are no result."
+  ]
+}
