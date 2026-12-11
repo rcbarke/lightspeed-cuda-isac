@@ -6,8 +6,8 @@ family in [S6.7](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-7). **Accepted on 2026-12
 [the accepted run](#accepted-run).** Nothing on this page is a result: the step runs on validation entries, and
 it grades nothing. [What the paper can state of it](#what-the-paper-can-state), and what it cannot, is listed
 with the run. A half step behind it, I-08.5, states the pair at four intervals and the alerts of
-the released chain at the target: [the half step](#the-half-step). It ran once on the Spark and is not
-accepted: [the first run](#the-first-run-of-the-half-step) holds why.
+the released chain at the target: [the half step](#the-half-step). **It was accepted on 2026-12-11
+as a build acceptance, on its second run: [the accepted run of the half step](#accepted-run-of-the-half-step).**
 
 The released chain is the detection of the NVIDIA Aerial ISAC SDK, pinned at v1.1.0,
 `c8c4f2ceadddccd744165030de7ed379a9ad0db8`. It is the arm that the chain of this project is compared with in
@@ -577,9 +577,10 @@ a study is declared (rule 28), and a figure of a quick job is no figure of the j
 
 Implementation index I-08.5 of [the workshop paper](../dev/DEVELOPMENT_INFOCOM_WS.md#i-08-5), selector
 `srs_sdk_baseline`: of [S6.15](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-15) the arm `at_point` at further
-intervals, and of [S6.7](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-7) the rows. **Built on 2026-12-11, run once on
-the Spark the same day, and not accepted: [the first run](#the-first-run-of-the-half-step) recorded a failed
-run of the SDK as a blocked cell, and the job is run again under a corrected plan.** It launches no receiver and traces no set. It reads what the
+intervals, and of [S6.7](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-7) the rows. **Accepted on 2026-12-11 as a build
+acceptance: [the accepted run](#accepted-run-of-the-half-step).** A [first run](#the-first-run-of-the-half-step)
+the same day recorded a failed run of the SDK as a blocked cell and was not accepted; the job of record ran
+under the corrected plan. It launches no receiver and traces no set. It reads what the
 jobs of I-07 and I-08 kept, and it edits no byte of `baseline.json`, of the tool of I-08 or of its checker.
 
 ### What it adds
@@ -713,8 +714,9 @@ The job needs the GPU for the runs of the SDK and holds the host by rule G5. It 
 The draft of the cell list gains 12 planned cells of F4, `f4-<cell>-i<occasions>-sdk-at_point` and
 `f4-<cell>-i<occasions>-project` at 4, 8 and 16 occasions, with the factor `interval_occasions`; a cell holds
 both targets of its entry, as a cell of F13 does. The family states the common target of 5 alerts of 128. The
-cell list holds 207 cells. A cell of the released chain at an entry that the SDK refuses is marked blocked,
-with the reason of the run, when the step is accepted.
+cell list holds 207 cells. The four cells of the released chain at the entries that the SDK refuses are marked blocked,
+with the reason of the run, by the freeze of I-15, which takes it from the registry of the job: the draft of
+the cell list is not edited behind a gate that read it.
 
 ### The gate of the half step
 
@@ -844,6 +846,134 @@ under 80 ms, because its shipped configuration does not fit a Doppler axis that 
 needs the arm with a narrower guard that [the first reading](#readings-of-the-half-step-to-confirm) leaves
 to a study of its own.
 
+<a id="accepted-run-of-the-half-step"></a>
+
+### The accepted run of the half step
+
+**Accepted on 2026-12-11 as a build acceptance.** `make accept-i08` passed on `spark-ecf8` at commit `545cc7d`,
+run `i08-spark-ecf8-20261211T224845Z`, in under a minute: 79 PASS, 39 NOTE and no FAIL, 149 unit cases of seven
+modules with none skipped, 8 of 8 cases and 67 of 67 checks of the driver, hardware
+gate closed. The gate launched nothing, read the job of I-08 and the job of this step, and ran neither suite.
+Nothing below is a result: every count is of the validation windows on which its threshold was frozen, and
+the gate grades none of them.
+
+| Part | When (UTC) | What it showed |
+| --- | --- | --- |
+| `make check-i08` | 22:36:38 | Passed on its first start: 149 unit cases with none skipped, 10 of 10 cases and 67 of 67 checks. It wrote 10.1 min and 0.02 GB for the job. |
+| The commit | | `545cc7d`, 11 files, 546 insertions and 61 deletions: the correction, on `5029577`. |
+| The job | 22:44:33, 3 min 50 s | `results/runs/i08-sweep-b8532c5ac60ddad0`, on its first start, on a committed tree, left to end. No run failed and none was set aside. |
+| `make accept-i08` | 22:48:45 | `BUILD ACCEPTED`. |
+
+**The released chain at each entry.** At 4 and at 8 occasions the SDK's own command refuses its shipped
+configuration at both cells, with the message and the numbers that were read at the pin, 17 of 8 and 19 of
+16 Doppler bins: four blocked cells, each by an answer of the SDK. At 16 occasions it decides at both cells,
+with the corrections `timing_advance: per_slot` and `phase: band_xcorr_common` and a CFAR window along
+Doppler of 6 guard and 6 training bins a side, as read. Each search ran 12 times on 256 target-absent windows
+and on no target-present one. The entry of 32 occasions is the record of I-08, read by its hash; its 256
+decisions formed again are the kept ones, and its rows and its pair table are those of the kept job at both
+cells, by noise level and clutter state as well.
+
+| Cell | Entry | `cfar.pfa`, own target and common | Alerts, of allowed | Stated resolution |
+| --- | --- | --- | --- | --- |
+| `ota_100mhz` | `i16` | 1.13e-02 and 1.34e-02 | 5 of 5 and 9 of 10, among 256 | 16.6 ns, 24.7 Hz |
+| `ota_100mhz` | `i32`, kept | 1.19e-02 | 5 of 5, among 128 | 16.6 ns, 12.0 Hz |
+| `demo_20mhz` | `i16` | 2.32e-02 and 2.97e-02 | 5 of 5 and 10 of 10, among 256 | 94.5 ns, 24.7 Hz |
+| `demo_20mhz` | `i32`, kept | 2.69e-02 | 4 of 5, among 128 | 94.5 ns, 12.0 Hz |
+
+**The rows, at the target of each entry.** Detected target-present windows, with the alerts among the
+target-absent ones in brackets.
+
+| Entry | Window | `ota_100mhz`, released | `ota_100mhz`, this project | `demo_20mhz`, released | `demo_20mhz`, this project |
+| --- | --- | --- | --- | --- | --- |
+| `i4` | 20 ms | blocked | 836 of 1,024 (10) | blocked | 599 of 1,024 (10) |
+| `i8` | 40 ms | blocked | 499 of 512 (5) | blocked | 447 of 512 (5) |
+| `i16` | 80 ms | 252 of 256 (5) | 256 of 256 (5) | 228 of 256 (5) | 253 of 256 (5) |
+| `i32` | 160 ms | 128 of 128 (5) | 128 of 128 (5) | 127 of 128 (4) | 128 of 128 (5) |
+
+At the common target, 5 alerts of 128, which allows 40, 20, 10 and 5: this project's chain detects 865, 506,
+256 and 128 at `ota_100mhz` and 655, 454, 254 and 128 at `demo_20mhz`, and the released chain 252 with 9
+alerts and 230 with 10 at 80 ms. No window was skipped by either chain at any entry.
+
+**The pairs.** Target-present windows that both chains detect, the released chain alone, this project's
+chain alone, and neither. A table of counts and no statistic: nothing is ranked on validation entries.
+
+| Pair | Both | Released alone | This project alone | Neither |
+| --- | --- | --- | --- | --- |
+| `ota_100mhz`, 80 ms, own target | 252 | 0 | 4 | 0 |
+| `ota_100mhz`, 80 ms, common target | 252 | 0 | 4 | 0 |
+| `ota_100mhz`, 160 ms | 128 | 0 | 0 | 0 |
+| `demo_20mhz`, 80 ms, own target | 228 | 0 | 25 | 3 |
+| `demo_20mhz`, 80 ms, common target | 230 | 0 | 24 | 2 |
+| `demo_20mhz`, 160 ms | 127 | 0 | 1 | 0 |
+
+**By noise level, at the target of each entry.** Detected of the target-present windows of a level.
+
+| Cell and chain | Level | `i4` | `i8` | `i16` | `i32` |
+| --- | --- | --- | --- | --- | --- |
+| `ota_100mhz`, released | 10 dB | blocked | blocked | 80 of 84 | 42 of 42 |
+| | 20 dB | | | 86 of 86 | 43 of 43 |
+| | 30 dB | | | 86 of 86 | 43 of 43 |
+| `ota_100mhz`, this project | 10 dB | 158 of 336 | 155 of 168 | 84 of 84 | 42 of 42 |
+| | 20 dB | 334 of 344 | 172 of 172 | 86 of 86 | 43 of 43 |
+| | 30 dB | 344 of 344 | 172 of 172 | 86 of 86 | 43 of 43 |
+| `demo_20mhz`, released | 10 dB | blocked | blocked | 57 of 84 | 41 of 42 |
+| | 20 dB | | | 85 of 86 | 43 of 43 |
+| | 30 dB | | | 86 of 86 | 43 of 43 |
+| `demo_20mhz`, this project | 10 dB | 49 of 336 | 104 of 168 | 81 of 84 | 42 of 42 |
+| | 20 dB | 214 of 344 | 171 of 172 | 86 of 86 | 43 of 43 |
+| | 30 dB | 336 of 344 | 172 of 172 | 86 of 86 | 43 of 43 |
+
+The shortest entry at which a chain detects at least a half and at least nine tenths of the windows of a
+level, at the target of the entry: for the released chain 80 ms at every level at `ota_100mhz`, and at
+`demo_20mhz` 80 ms but for nine tenths at 10 dB, which it reaches at 160 ms; for this project's chain 20 ms
+at 20 and 30 dB at `ota_100mhz` and 40 ms at 10 dB, and at `demo_20mhz` 20 ms at 30 dB, 20 and 40 ms at 20
+dB, and 40 and 80 ms at 10 dB. The released chain has no entry under 80 ms, so its shortest entry is the
+shortest that its configuration admits and no measure of where it would begin to detect.
+
+**The alerts at the target.** Held to the resolution that the SDK states, against the place of the target on
+the stored channel. Every target-present window of every entry has a place.
+
+| Cell and entry | Detected | At the target | Off it | With a target-absent partner that alerts | Nearest observation from the place, median and range |
+| --- | --- | --- | --- | --- | --- |
+| `ota_100mhz`, `i16` | 252 | 246 | 6 | 5 | +0.3 ns, -0.3 Hz; -13.6 to +24.8 ns, -24.8 to +23.7 Hz |
+| `ota_100mhz`, `i32` | 128 | 127 | 1 | 5 | +0.1 ns, 0.0 Hz; -17.4 to +15.7 ns, -12.0 to +11.2 Hz |
+| `demo_20mhz`, `i16` | 228 | 225 | 3 | 4 | +1.9 ns, +0.1 Hz; -17.9 to +79.5 ns, -22.6 to +71.2 Hz |
+| `demo_20mhz`, `i32` | 127 | 125 | 2 | 4 | +1.1 ns, +0.2 Hz; -6.3 to +104.9 ns, -6.9 to +20.0 Hz |
+
+In the median the observations of the SDK lie within 2 ns and 0.3 Hz of the peak of a map without a
+correction, at 80 ms as at 160 ms, and 12 of 735 alerts lie beyond the stated resolution. That is the bound
+that keeps the control without the phase compensation of the SDK out of the conditions of this paper, now
+counted at both entries at which the SDK decides.
+
+**The floors.** The area under the curve of this project's chain is 0.939, 0.997, 1.000 and 1.000 at 4, 8,
+16 and 32 occasions at `ota_100mhz` and 0.841, 0.962, 0.998 and 1.000 at `demo_20mhz`: every entry lies
+above the floor of 0.75 of the control entry, and none is only reported.
+
+**Beside the first job.** Every count that the first job stated and that was provisional is the count of
+this job: nothing differs. What this job adds is the cell that the first one had lost, the released chain at
+80 ms at `demo_20mhz`, with its two pairs.
+
+**What the paper can state of the sweep, each from its rows and each to be confirmed on held-out entries.**
+(1) The released chain, with the detection file it ships, decides on intervals of 80 ms and longer on these
+occasions and refuses 20 and 40 ms by its own check of its CFAR window: F4 holds the pair at 80 and at 160
+ms, and this project's chain alone under that. (2) At 80 ms the pair is no longer at its ceiling at
+`demo_20mhz`: this project's chain detects 253 of 256 and the released chain 228, with 25 windows that this
+project's chain detects alone and none the other way, and the difference lies at 10 dB, 81 and 57 of 84. At
+`ota_100mhz` both are close to their ceiling, 256 and 252. On validation entries that ranks nothing, and it
+says where a held-out comparison is informative: at the narrower cell, at the shorter interval, at the
+lowest noise level. (3) This project's chain has an operating regime under its ceiling at 20 ms, down to 49
+of 336 at 10 dB at `demo_20mhz`, which is the observation-time curve that F13 holds for PUSCH DM-RS. (4) Of
+the alerts of the released chain 97 to 99 percent lie at the target within the resolution it states. It may
+not state: that the released chain cannot detect under 80 ms, since a configuration with another guard was
+not run and would not be the released one; an accuracy of the SDK; or a ranking of the chains before the
+frozen protocol.
+
+**The first job and its gate run were removed by the owner after this acceptance**,
+`results/runs/i08-sweep-222c1a6f0868f643` and `results/runs/i08-spark-ecf8-20261211T215655Z`: one held the
+record of the failed run and the other had accepted it. [The section above](#the-first-run-of-the-half-step)
+is what remains of them. The log of the failed run was not read before, so what the device reported stays
+unknown; rule 33 does not depend on it.
+
 ### What a development host showed of the half step
 
 Built without the Spark, the sets or the kept jobs (rule 25). What ran there:
@@ -883,9 +1013,9 @@ repeats word for word and to which it adds nothing that the host did not show.
 
 <a id="readings-of-the-half-step-to-confirm"></a>
 
-### Readings of the card of the half step to confirm
+### Readings of the card of the half step, as accepted
 
-The study lists eleven readings in full. Five decide what the paper will say. The study is an input of the
+The owner ran the job on the study as declared and accepted the step on it (2026-12-11). The study lists eleven readings in full. Five decide what the paper will say. The study is an input of the
 plan hash, so the first three are decided before the job runs.
 
 1. **The released chain is blocked at 4 and at 8 occasions, and nothing is changed to unblock it.** F4 then
