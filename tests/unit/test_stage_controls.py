@@ -30,12 +30,16 @@ try:
     import numpy as np
 except ImportError:  # the gate of the step runs where NumPy is
     np = None
+try:  # the evaluator of the windows imports the accepted front end, which imports PyTorch
+    import torch  # noqa: F401
+except ImportError:
+    torch = None
 
 from ocudu_cuda_isac.evaluation import domain_matrix as dm  # noqa: E402
 from ocudu_cuda_isac.evaluation import stage_controls as sc  # noqa: E402
 from ocudu_cuda_isac.evaluation import workshop as ws  # noqa: E402
 
-NEEDS = "the windows of the step need NumPy"
+NEEDS = "the windows of the step need NumPy and PyTorch"
 STUDY = ROOT / "experiments/infocom_ws/matrix/controls.json"
 RECORDS = ROOT / "experiments/infocom_ws"
 COMMON = {"alerts": 5, "of": 144}
@@ -362,7 +366,7 @@ class SpreadTests(unittest.TestCase):
         self.assertIsNone(sc.error_facts([None], [0.5]))
 
 
-@unittest.skipIf(np is None, NEEDS)
+@unittest.skipIf(np is None or torch is None, NEEDS)
 class WindowTests(unittest.TestCase):
     """The windows of F13 as the plan of the tool resolves them, at both cells."""
 

@@ -9,11 +9,21 @@ module refuses: a template that was given a window of another group or a target-
 and a statistic that is handed the clutter state of a window it scores. The template and the
 difference are those of the accepted front end, and the pooled template is held against it.
 
+The module is of the sensing package, whose import rule (tests/unit/test_core_imports.py, of the
+demonstration suite) imports every module of the package on a host without NumPy and on one
+without PyTorch, and leaves out by name the modules of Sprints 3.3 to 3.6 that need either. A
+host that has both, as the DGX Spark, cannot fail that test for a module of a later step. The
+class HostTests holds the rule on every host: it starts an interpreter that refuses to import
+the libraries and imports what the frozen test imports there.
+
     python tests/unit/test_template_control.py -v
 """
 
+import importlib.util
 import inspect
+import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -24,8 +34,20 @@ try:
     import numpy as np
 except ImportError:  # the gate of the step runs where NumPy is
     np = None
+try:  # the template and the difference are those of the accepted front end, which imports PyTorch
+    import torch  # noqa: F401
+except ImportError:
+    torch = None
 
-NEEDS = "the statistics need NumPy"
+NEEDS = "the statistics need NumPy and the accepted front end, which needs PyTorch"
+PACKAGE = "ocudu_cuda_isac.sensing"
+SOURCE = ROOT / "src/ocudu_cuda_isac/sensing"
+LIBRARIES = ("numpy", "torch", "onnx", "onnxruntime")
+# The modules that tests/unit/test_core_imports.py leaves out by the end of their name: on a host without
+# NumPy, and on a host with NumPy and without PyTorch. That module is frozen, so the two lists do not grow.
+LEFT_OUT = {"without NumPy": (".features", ".presence", ".cusense", ".cusense_cnn", ".export", ".runtime"),
+            "without PyTorch": (".presence", ".cusense", ".cusense_cnn", ".export")}
+REFUSED = {"without NumPy": LIBRARIES, "without PyTorch": ("torch", "onnx", "onnxruntime")}
 RX, POSITIONS, SYMBOLS = 2, 64, 2
 SPEC = {"spec_id": "unit-control", "support": {"rx": RX, "subcarriers": POSITIONS, "dmrs_symbols": SYMBOLS}}
 CALIBRATION = {"group": "training", "label": 0, "windows": 4, "sha256": "a" * 64}
@@ -52,7 +74,71 @@ def stack(*windows):
     return means, np.ones(means.shape, dtype=np.uint32)
 
 
-@unittest.skipIf(np is None, NEEDS)
+def module_names():
+    """The modules of the sensing package, as the frozen test names them."""
+    found = []
+    for path in sorted(SOURCE.rglob("*.py")):
+        parts = list(path.relative_to(SOURCE.parents[1]).with_suffix("").parts)
+        found.append(".".join(parts[:-1] if parts[-1] == "__init__" else parts))
+    return found
+
+
+def import_on(host):
+    """Import what the frozen test imports on such a host, in an interpreter that refuses the libraries."""
+    names = [name for name in module_names() if not name.endswith(LEFT_OUT[host])]
+    # An entry None of sys.modules makes the import of that name an ImportError, as on a host without it.
+    script = ("import importlib, json, sys\n"
+              f"for name in {list(REFUSED[host])!r}:\n"
+              "    sys.modules[name] = None\n"
+              f"sys.path.insert(0, {str(ROOT / 'src')!r})\n"
+              "failed = {}\n"
+              f"for name in {names!r}:\n"
+              "    try:\n"
+              "        importlib.import_module(name)\n"
+              "    except ImportError as error:\n"
+              "        failed[name] = str(error)\n"
+              "print(json.dumps(failed))\n")
+    result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, timeout=300, check=False)
+    return names, result
+
+
+class HostTests(unittest.TestCase):
+    """The import rule of the sensing package on the hosts of the hosted checks, held on every host."""
+
+    def test_the_package_imports_on_a_host_without_numpy_and_on_one_without_pytorch(self):
+        for host in LEFT_OUT:
+            if host == "without PyTorch" and importlib.util.find_spec("numpy") is None:
+                continue  # this host is the first one, and has no second
+            with self.subTest(host=host):
+                names, result = import_on(host)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(json.loads(result.stdout), {}, f"a module of the sensing package does not import {host}: "
+                                 "import the library in the functions that use it")
+                self.assertIn(f"{PACKAGE}.template_control", names)
+                self.assertIn(f"{PACKAGE}.windows", names)
+                self.assertIn(f"{PACKAGE}.sources.srs", names)
+
+    def test_the_lists_are_those_of_the_frozen_test(self):
+        text = (ROOT / "tests/unit/test_core_imports.py").read_text(encoding="ascii")
+        for host, endings in LEFT_OUT.items():
+            with self.subTest(host=host):
+                self.assertIn("(" + ", ".join(f'"{ending}"' for ending in endings) + ")", " ".join(text.split()))
+        self.assertIn('LIBRARIES = ("numpy", "torch", "onnx", "onnxruntime")', text)
+
+    def test_the_module_imports_the_standard_library_alone(self):
+        script = ("import sys\n"
+                  f"sys.path.insert(0, {str(ROOT / 'src')!r})\n"
+                  "import ocudu_cuda_isac.sensing.template_control as control\n"
+                  f"held = [name for name in {list(LIBRARIES)!r} if name in sys.modules]\n"
+                  "held += [name for name in sys.modules if name.startswith('ocudu_cuda_isac.sensing.')\n"
+                  "         and not name.endswith('.template_control')]\n"
+                  "print(control.RUNTIME, sorted(held))\n")
+        result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, timeout=300, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "reference []")
+
+
+@unittest.skipIf(np is None or torch is None, NEEDS)
 class TemplateControlTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -64,6 +150,10 @@ class TemplateControlTests(unittest.TestCase):
         cls.means, cls.counts = means, counts
         cls.states = ["c0_empty", "c0_empty", "c1_cabinet", "c1_cabinet"]
         cls.templates = control.fit_templates(rows_of(4), means, counts, cls.states)
+
+    def test_the_runtime_is_that_of_the_accepted_front_end(self):
+        # The module writes the name out and does not import the front end for it.
+        self.assertEqual(self.control.RUNTIME, self.cusense.RUNTIME)
 
     def test_the_delay_bound_of_200_ns_is_bin_4_at_20_mhz_and_bin_20_at_100_mhz(self):
         control = self.control

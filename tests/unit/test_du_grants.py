@@ -1049,7 +1049,10 @@ class TreeTests(unittest.TestCase):
         self.assertEqual(tuple(re.search(r"set\(INGRESS_CORE_CASES ([^)]*)\)",
                                          (INGRESS / "CMakeLists.txt").read_text())[1].split()), INGRESS_CASES)
         top = (ADAPTER / "CMakeLists.txt").read_text()
-        self.assertTrue(top.rstrip().endswith("add_subdirectory(ingress)\nadd_subdirectory(du)"))
+        # The ingress is listed directly before the DU, which reads it. A later step may list a directory of
+        # its own below the two, so the rule is held and not the end of the file.
+        self.assertEqual(top.count("\nadd_subdirectory(ingress)\nadd_subdirectory(du)\n"), 1)
+        self.assertEqual((top.count("add_subdirectory(ingress)"), top.count("add_subdirectory(du)")), (1, 1))
         for case in GRANT_CASES:
             self.assertIn(f'"{case}"', (DU / "tests/grant_core_test.cpp").read_text())
 

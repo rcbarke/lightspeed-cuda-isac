@@ -27,6 +27,11 @@ clutter suppression of Sprint 6.2. That ticket extends this module with its othe
 rebuilds nothing of it.
 
 NumPy on the CPU, with the accepted front end. ASCII only.
+
+The module itself imports the standard library alone. NumPy and the front end, which imports
+PyTorch, are imported by the functions that use them: the import rule of the sensing package
+(tests/unit/test_core_imports.py, Sprint 3.3) imports every module of the package on a host
+without NumPy and on one without PyTorch, and names the modules that it leaves out there.
 """
 
 import hashlib
@@ -34,15 +39,13 @@ import json
 import math
 from pathlib import Path
 
-import numpy as np
-
-from . import cusense
-
 SCHEMA = "template-control/v1"
 MANIFEST_FILE = "templates.json"
 STATISTICS = ("template_energy", "template_energy_nearest", "template_delay")
 POOLED = "pooled"
-RUNTIME = cusense.RUNTIME
+# The runtime of the accepted front end, cusense.RUNTIME, written out: the front end is not imported here.
+# tests/unit/test_template_control.py holds the two equal.
+RUNTIME = "reference"
 RULES = {
     "template_energy": "the mean over the valid positions of d^2, with d = |H_t| - |H_B| averaged over the DM-RS symbols "
                        "and H_B the one template of the chain",
@@ -80,6 +83,7 @@ def fit_templates(rows, means, counts, states):
         raise TemplateError("a template is fitted on calibration windows, each with its tensors and its clutter state")
     if any(not isinstance(state, str) or not state or state == POOLED for state in states):
         raise TemplateError(f"a clutter state is a name, and {POOLED!r} names the template over every state")
+    from . import cusense
     try:
         made = {POOLED: cusense.fit_template(list(rows), means, counts)}
         for state in sorted(set(states)):
@@ -92,6 +96,7 @@ def fit_templates(rows, means, counts, states):
 
 def difference(mean, count, template):
     """d = |H_t| - |H_B| averaged over the DM-RS symbols for one window: (d [A, K] float64, valid [A, K])."""
+    from . import cusense
     try:
         return cusense.background_subtract(mean, count, template["values"], template["count"])
     except cusense.CuSenseError as error:
@@ -100,6 +105,7 @@ def difference(mean, count, template):
 
 def energy(d, valid):
     """The mean square of a difference over its valid positions. A window without a valid position has none: 0."""
+    import numpy as np
     held = int(np.count_nonzero(valid))
     return float((np.where(valid, d, 0.0) ** 2).sum() / held) if held else 0.0
 
@@ -128,6 +134,7 @@ def delay_ratio(d, low):
     summed over the antennas first. A difference without power above the bound gives the ratio
     of its power to the smallest positive float.
     """
+    import numpy as np
     power = (np.abs(np.fft.rfft(np.asarray(d, dtype=np.float64), axis=1)) ** 2).sum(axis=0)
     if low + 1 >= power.shape[0]:
         raise TemplateError("the delay bound leaves no bin above it")
@@ -140,6 +147,7 @@ def score_window(mean, count, templates, low):
     The nearest template is the one of the least energy among the templates of the clutter
     states. It is chosen from the window alone.
     """
+    import numpy as np
     states = sorted(name for name in templates if name != POOLED)
     if POOLED not in templates or not states:
         raise TemplateError(f"the control reads the template {POOLED!r} and one template for each clutter state")
@@ -183,6 +191,8 @@ def write_templates(directory, templates, spec, calibration, delay):
     windows and the hash of their sample file. delay is the bound of the delay statistic with
     the bin it gives on this support.
     """
+    import numpy as np
+    from . import cusense
     directory = Path(directory)
     if directory.exists():
         raise TemplateError(f"{directory} already exists. The templates of an arm are never overwritten.")
@@ -211,6 +221,7 @@ def write_templates(directory, templates, spec, calibration, delay):
 
 def open_templates(directory, sha256=None):
     """Verify the templates of one arm and return (manifest, {name: template})."""
+    import numpy as np
     directory = Path(directory)
     try:
         manifest = json.loads((directory / MANIFEST_FILE).read_text(encoding="ascii"))
