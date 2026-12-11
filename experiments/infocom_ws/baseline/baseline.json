@@ -1,0 +1,182 @@
+{
+ "schema": "ws-srs-baseline/v1",
+ "index": "I-08",
+ "selector": "srs_sdk_baseline",
+ "family": "F4",
+ "tickets": [
+  "S6.15",
+  "S6.7"
+ ],
+ "records": "experiments/infocom_ws",
+ "job_of": {
+  "index": "I-07",
+  "study": "experiments/infocom_ws/sources/sources.json",
+  "study_sha256": "dc29a82394f371a72ccf675689d78dbcd371127b7723c6b82dea5566fe41607f",
+  "plan_sha256_16": "a95a203c08afbed5"
+ },
+ "sdk": {
+  "name": "aerial-isac-sdk",
+  "lock": "ext/lock.json",
+  "environment": "isac-sdk",
+  "export_root": "build",
+  "extra": "measured",
+  "constraints": "requirements.txt",
+  "adapter": "baselines/aerial_isac_sdk",
+  "command": "aerial-isac",
+  "detect": "detect-measured",
+  "realtime": "detect-realtime",
+  "detection_file": "examples/simulation/detection.json",
+  "tests": [
+   "-m",
+   "pytest",
+   "tests",
+   "-q"
+  ],
+  "tests_expected_to_fail": [],
+  "timeout_s": 3600,
+  "tests_timeout_s": 3600
+ },
+ "cells": {
+  "demo_20mhz": {
+   "set": "ws_srs_20"
+  },
+  "ota_100mhz": {
+   "set": "ws_srs_100"
+  }
+ },
+ "stated_cell": "ota_100mhz",
+ "group": "validation",
+ "interval": {
+  "occasions": 32
+ },
+ "windows": [
+  {
+   "tag": "i32",
+   "occasions": 32,
+   "role": "F4",
+   "common": null
+  },
+  {
+   "tag": "w8",
+   "occasions": 8,
+   "role": "F3",
+   "common": {
+    "alerts": 5,
+    "of": 144
+   }
+  }
+ ],
+ "trace": {
+  "time_of_arrival": "pin",
+  "gap_intervals": 1,
+  "rms": 1.0,
+  "rms_band": [
+   0.5,
+   2.0
+  ],
+  "imsi": "001010000000001",
+  "rnti": 17921,
+  "first_ns": 1000000000,
+  "round_trip_records": 8
+ },
+ "run": {
+  "device": "cuda"
+ },
+ "arms": {
+  "as_shipped": {
+   "flags": [
+    "--cpi-slots",
+    "128",
+    "--snapshot-interval-s",
+    "0.32",
+    "--no-plot"
+   ],
+   "from": "the walkthrough of a measured capture in examples/ota/README.md of the pin, with the detection file that the SDK ships for replayed channels"
+  },
+  "at_point": {
+   "changes": [
+    "--cpi-slots",
+    "--snapshot-interval-s",
+    "--pfa"
+   ],
+   "search": {
+    "log10_low": -15.0,
+    "log10_high": -1.0,
+    "bisections": 10,
+    "digits": 3
+   }
+  }
+ },
+ "points": {
+  "shipped_file": "the shipped detection file at the interval of at_point: the first run of its search on the validation negatives, and its decisions on the positives after the freeze. It is described beside the arms and is no arm"
+ },
+ "controls": [
+  {
+   "id": "ta_none",
+   "flags": [
+    "--ta-mode",
+    "none"
+   ],
+   "what": "the SDK without its timing correction, as on its own simulated traces, whose records hold a time of arrival of zero: it shows what the time alignment of the pin's estimator adds to slow time. Its value of cfar.pfa is found by the search of at_point on the same negatives. It is no arm of F4"
+  },
+  {
+   "id": "ta_window_median",
+   "flags": [
+    "--ta-mode",
+    "window_median"
+   ],
+   "what": "the SDK with one median time of arrival removed per interval, which registers the delay axis and leaves slow time as the receiver stored it. Its value of cfar.pfa is found by the search of at_point. It is no arm of F4"
+  }
+ ],
+ "search_region": {
+  "delay_bound_ns": 200.0
+ },
+ "chain": {
+  "static": "window_mean",
+  "delay": "ifft",
+  "doppler": "fft",
+  "floor_db": 120.0,
+  "min_valid_fraction": 0.9,
+  "budget_of": {
+   "study": "experiments/infocom_ws/matrix/matrix.json",
+   "chain": "delay_doppler"
+  }
+ },
+ "floor": {
+  "statistic": "area_under_curve",
+  "group": "validation",
+  "value": 0.75
+ },
+ "oracle_stage": "o0_reference",
+ "probe": {
+  "entries": {
+   "training": 12,
+   "validation": 12
+  },
+  "sizes": [
+   6,
+   12
+  ],
+  "min_per_class": 1,
+  "bisections": 3
+ },
+ "cost": {
+  "approval_above": {
+   "hours": 1.0,
+   "bytes": 50000000000
+  }
+ },
+ "readings": [
+  "The arm as_shipped. It is the command of the SDK's own walkthrough of a measured capture, --cpi-slots 128 --snapshot-interval-s 0.32 --no-plot, with the detection file examples/simulation/detection.json by its hash, and with the carrier and the subcarrier spacing named, since the trace of this step has no network file. An entry of the SRS sets holds 32 occasions, 160 ms: an interval of 128 occasions is in no member. The job runs the command and records what the SDK answers. Where it decides on no interval the arm is a blocked cell with the SDK's own message as the reason that a run showed (rule 9), and the pair checker would refuse its interval in any case.",
+  "The point shipped_file. The reading of as_shipped that the data can answer, the shipped detection file at the interval of at_point, is the first run of the search and is evaluated on the positives after the freeze. It is described in the record and is an arm of no pair. If the owner reads as_shipped as this point, the record holds its counts.",
+  "The arm at_point. It changes --cpi-slots to the 32 occasions of an entry, --snapshot-interval-s to the period of a member on the clock of the trace, and cfar.pfa through the flag --pfa. The detection file is the shipped one by hash and no other setting changes: the two command lines and the two effective configurations that the SDK prints are compared, and a difference that is not listed is refused. The value of cfar.pfa is the largest of the declared search at which at most 5 of the 128 validation negatives of a cell alert. No positive is read before the record of the arm is frozen and hashed.",
+  "The time of arrival. A record of the trace holds the time alignment that the pin's SRS estimator reported for its occasion on the executing backend, as the card of Sprint 6.15 asks, and both arms run the SDK's default timing correction, per_slot, which removes it. The replayed channel has no timing drift, so what per_slot removes here is the estimator's own noise from occasion to occasion. The controls ta_none and ta_window_median show its effect with a search of their own. They are arms of no pair. This is the reading that the owner confirms before the job runs: trace.time_of_arrival may be set to zero instead, which is the convention of the SDK's own simulated traces, and the file is not edited after the job (rule 17).",
+  "The search region. Both arms of a pair are held to the delay bins that this project's view keeps, from bin 0 to the last bin at or below 200 ns, the bound of I-06.5, on the scale of the stored grid: the bistatic path time from the transmission, with no timing reference removed. In Doppler the region is the unambiguous span of one occasion per 5 ms, and both chains remove zero Doppler. An observation of the SDK is mapped by two changes of unit, its path length over c and its range rate over the wavelength with the sign changed, and where the SDK removed a time of arrival the median of what it removed is added back. An interval alerts where an observation lies inside the region.",
+  "The trace. One record per occasion in a buffer of the one SRS symbol, the grid at subcarrier 0 of the 3,276 subcarriers of the format, one UE with an IMSI in ue_map.csv, the SRS resource of the cell profile in the UE structure. The validation entries of a cell are one trace for each member of the pair. A member begins every two intervals on the clock of the trace, so that the SDK forms one interval per member and none across two. One scale per cell puts the root mean square of a sample on the comb at 1.",
+  "The chain of this project. It reads the least squares on the comb of the same occasions, which the export forms again from every grid it writes and holds against the kept O2 of I-07 bit for bit: its rows name the stage o1_grid. The window i32 is the interval of the pair, thresholded at 5 of 128. The window w8, eight occasions, is the cell srs of F3 at the target 0.01 that its 512 negatives resolve, with the common target 5 of 144 beside it. The head, its columns and its budget are those of the study of I-06, fitted by the trainer of Sprint 3.4, and the name of an artifact holds the first 16 digits of the hash of the frozen record of at_point.",
+  "The floor and the oracle. A row of this project's chain is an arm of a pair where its area under the curve on the validation entries is at least 0.75 (rule 14). Under the floor the row is blocked with that reason and forms no pair. The oracle row is the same chain fitted on the stored channel on the comb.",
+  "The time of an interval. It is what the SDK's own real-time replay states for the frozen configuration, aerial-isac detect-realtime without pacing: the median, the 99th percentile and the largest time of an interval, with the versions and the device of its runtime. The wall time of a run of detect-measured is recorded beside it. Neither is laid beside a time of this project: its delay-Doppler chain has no native unit.",
+  "The environment. isac-sdk is created from an export of the pinned commit and installed as the SDK's README says, editable with the extra measured, at the versions of its requirements.txt. verify compares every file that the environment imports, and every file of the export, with the pinned worktree by SHA-256, and runs the SDK's own tests. The text of the role of the SDK in ext/lock.json, a reference that is never built or installed in isac, stays true and is not edited by this step."
+ ],
+ "note": "The declared study of implementation index I-08. This file is an input of the plan hash of the job of the step, scripts/run_srs_baseline.py: it is not edited once that job has run (rule 17 of docs/dev/TESTING.md). What is decided after the job is recorded in a document."
+}

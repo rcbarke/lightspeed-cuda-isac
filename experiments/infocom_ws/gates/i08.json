@@ -1,0 +1,28 @@
+{
+  "schema": "ws-gate/v1",
+  "index": "I-08",
+  "selector": "srs_sdk_baseline",
+  "tickets": [
+    "S6.15",
+    "S6.7"
+  ],
+  "title": "The released SRS chain as the baseline at both cells: the pinned Aerial ISAC SDK in an environment of its own, proven file for file against the pin; the validation occasions of the kept job of I-07 handed to the SDK's own trace writer; the arm as_shipped run as it is and the arm at_point frozen and hashed on the validation negatives; then the delay-Doppler chain of this project fitted on the same occasions, interval and search region, with the hash of that record in the name of its artifacts; and the rows of F4 under the pair checker",
+  "unit": [
+    "tests/unit/test_srs_baseline.py",
+    "tests/unit/test_srs_baseline_sdk.py",
+    "tests/unit/test_srs_baseline_driver.py"
+  ],
+  "documents": true,
+  "build": [],
+  "driver": {
+    "script": "tests/integration/srs_sdk_baseline.py",
+    "config": "configs/integration/srs_sdk_baseline.json",
+    "check_config": "configs/integration/srs_sdk_baseline_check.json",
+    "output": "srs_sdk_baseline",
+    "holds_host": true
+  },
+  "built": false,
+  "deployed": false,
+  "accepts": "BUILD ACCEPTED",
+  "closes": "The released SRS chain is the baseline of family F4 at both cells. The environment isac-sdk holds the pinned Aerial ISAC SDK, every file that it imports and every file of its export equals the pin by SHA-256, its versions are those the SDK pins, and the SDK's own tests passed in it. The validation occasions that the job of I-07 kept were read with every hash computed again, their least squares formed again bit for bit, and written to traces by the SDK's own writer, which its own reader returned within the rounding of half precision. The arm as_shipped was run as the SDK's walkthrough states it and is a row or a blocked cell with the reason that the run showed. The arm at_point changed the interval and cfar.pfa and no other setting, and its record was frozen and hashed on the validation negatives before a positive was read and before the delay-Doppler chain of this project was fitted on the same occasions, interval and search region; the artifacts of that chain name the hash. srs_baseline.json holds the commit and the result of verify, both arms with their denominators and skipped intervals, the frozen configuration with every setting that differs from the shipped one, and the time of an interval with its runtime, beside no latency of this project. The entries are validation entries and nothing is graded. Next: I-09, the six further sources."
+}

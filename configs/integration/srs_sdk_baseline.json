@@ -1,0 +1,26 @@
+{
+  "schema": "integration-config/srs_sdk_baseline/v1",
+  "selector": "srs_sdk_baseline",
+  "index": "I-08",
+  "mode": "baseline",
+  "study": "experiments/infocom_ws/baseline/baseline.json",
+  "records": "experiments/infocom_ws",
+  "expect": {
+    "cells": [
+      "demo_20mhz",
+      "ota_100mhz"
+    ],
+    "stated_cell": "ota_100mhz",
+    "sdk_commit": "c8c4f2ceadddccd744165030de7ed379a9ad0db8",
+    "interval_occasions": 32,
+    "interval_ms": 160.0,
+    "delay_bins": {
+      "demo_20mhz": 4,
+      "ota_100mhz": 20
+    },
+    "interval_negatives": 128,
+    "alerts_allowed": 5,
+    "window_negatives": 512,
+    "planned_cells": 6
+  }
+}

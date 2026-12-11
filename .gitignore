@@ -1,5 +1,6 @@
 # Host-local products. Recreate them on each machine; never commit them.
 /isac/
+/isac-sdk/
 /build/
 *.egg-info/
 __pycache__/

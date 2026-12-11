@@ -1,5 +1,5 @@
 PYTHON ?= python3
-.PHONY: help env relink pins hydrate test test-demo test-all smoke check env-full accept-s0 accept-s1 accept-s1.1 accept-s1.2 accept-s2 accept-s2.1 accept-s2.2 accept-s2.3 accept-s2.4 accept-s3.1 accept-s3.2 accept-s3.3 accept-s3.4 accept-s3.5 accept-s3.6 accept-s4.1 accept-s4.2 accept-s4.3 accept-s4.4 accept-s4.5 accept-s4.7 accept-s5.1 accept-s5.2 demo-guard demo demo-test demo-page demo-show demo-kpi gui gui-replay gui-fixture gui-screens mps-start mps-status mps-stop native-deps native-build native-build-o3 adapter-build adapter-build-o3 du-build du-check core-env core-env-tensorrt core-probe core-build core-build-host episode-pair episode-set paper-baseline spark-baseline
+.PHONY: help env relink pins hydrate test test-demo test-all smoke check env-full accept-s0 accept-s1 accept-s1.1 accept-s1.2 accept-s2 accept-s2.1 accept-s2.2 accept-s2.3 accept-s2.4 accept-s3.1 accept-s3.2 accept-s3.3 accept-s3.4 accept-s3.5 accept-s3.6 accept-s4.1 accept-s4.2 accept-s4.3 accept-s4.4 accept-s4.5 accept-s4.7 accept-s5.1 accept-s5.2 demo-guard demo demo-test demo-page demo-show demo-kpi gui gui-replay gui-fixture gui-screens mps-start mps-status mps-stop native-deps native-build native-build-o3 adapter-build adapter-build-o3 du-build du-check baseline-env core-env core-env-tensorrt core-probe core-build core-build-host episode-pair episode-set paper-baseline spark-baseline
 
 help:
 	@echo "make env             Create the local isac virtual environment"
@@ -59,6 +59,7 @@ help:
 	@echo "make accept-i<NN>    Run the lean gate of one step of the workshop paper, I-01 to I-17: the static guard with the sort of what it named, the unit modules of the step alone, its build and its driver; the guard's checks of the builds and of a deployment only where the step touched a native tree; summary.txt of at most 80 lines in results/runs/i<NN>-* is what is sent back. It never runs the demonstration suite (make accept-i01; JOBS=8, DRIVER=\"--station-preflight FILE\")"
 	@echo "make accept-i<NN>-d  The same gate with the demonstration suite: where the static guard says that the suite is owed for a file that a deployment runs or that its tests are, the gate runs it, about 25 minutes without a GPU, and fails where it fails. make accept-i<NN> never runs the suite: it says in a NOTE line that it is owed (make accept-i05-d)"
 	@echo "make check-i<NN>     Check one step of the workshop paper beside its gate, without an acceptance: the static guard, the unit modules of the step, its build and its driver, first with --plan and then on its smallest launch (make check-i01)"
+	@echo "make baseline-env    Make isac-sdk, the environment of the released SRS chain of workshop step I-08: an export of the pinned Aerial ISAC SDK under build/, installed as its README says at its own pins, beside isac and never in it (BASE= another base interpreter, PIP= further arguments of pip install). Prove it with: python scripts/run_srs_baseline.py verify"
 	@echo "make episode-pair    Trace the reference pair alone into a new directory under data/episodes (CONFIG=, OUT=)"
 	@echo "make episode-set     Trace an episode set into a new directory under data/episodes (CONFIG=, OUT=, VARIANT=)"
 	@echo "make paper-baseline  Execute the DeepSig one-layer comparison alone on Spark"
@@ -393,6 +394,14 @@ accept-i%-d:
 
 check-i%:
 	bash scripts/ws_gate.sh --step i$* --check $(if $(JOBS),--jobs $(JOBS)) $(if $(DRIVER),--driver-args "$(DRIVER)") $(WS)
+
+# The environment of the released SRS chain, implementation index I-08 (docs/interfaces/SRS_BASELINE.md).
+# isac-sdk holds the pinned NVIDIA Aerial ISAC SDK and what it pins, with its own CUDA libraries. It changes no
+# package of the host or of isac (rule G7), nothing of the SDK is installed in isac, and the package of this
+# project is never imported there: the two environments exchange files. It is made before make check-i08,
+# whose unit modules launch it, and it is proven by: python scripts/run_srs_baseline.py verify
+baseline-env:
+	$(PYTHON) scripts/run_srs_baseline.py env $(if $(BASE),--python $(BASE)) $(foreach arg,$(PIP),--pip-arg=$(arg))
 
 # Offline channel generation. The output directory must be new. VARIANT selects the Mitsuba variant.
 VARIANT ?= llvm_ad_mono_polarized
