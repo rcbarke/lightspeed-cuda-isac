@@ -1,6 +1,6 @@
 # Sensing sources beyond PUSCH DM-RS: SRS, staged
 
-Implementation index I-07 of the [workshop paper plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-07), a lean pass of [Sprint 6.9](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-9), selector `channel_sources`. **Accepted on 2026-12-11 as a build acceptance: [the accepted run](#accepted-run).** This page holds the design, the records, the job and the gate of the source `srs`. I-09 adds the six further sources under the same records.
+Implementation index I-07 of the [workshop paper plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-07), a lean pass of [Sprint 6.9](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-9), selector `channel_sources`. **Accepted on 2026-12-11 as a build acceptance: [the accepted run](#accepted-run).** This page holds the design, the records, the job and the gate of the source `srs`. I-09 adds the six further sources under the same records, in modules and a page of their own: [the six further sources](FURTHER_SOURCES.md).
 
 **What the step answers.** What a sensing chain can be given of an SRS occasion at each cell, by which processor, and in what number: the row `srs` of `source_matrix.json`. It fits no chain and grades nothing. I-08 fits the chain of this project on these occasions after it has frozen the arm `at_point` of the released SRS chain.
 

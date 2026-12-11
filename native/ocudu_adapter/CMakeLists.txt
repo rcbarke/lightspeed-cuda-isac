@@ -71,3 +71,7 @@ add_subdirectory(du)
 # no OCUDU include, and srs_stage, which links the pinned SRS estimator. Every adapter build has
 # both and runs their cases. No tool above links either.
 add_subdirectory(srs)
+# Workshop step I-09: the six further sensing sources. source_fixture links the generators of the
+# pinned source and writes their transmit grids. Every adapter build has it and runs its cases. No
+# tool above links it.
+add_subdirectory(sources)

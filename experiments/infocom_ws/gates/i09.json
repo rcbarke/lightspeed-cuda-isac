@@ -1,0 +1,61 @@
+{
+  "schema": "ws-gate/v1",
+  "index": "I-09",
+  "selector": "channel_sources",
+  "tickets": [
+    "S6.9"
+  ],
+  "title": "The six further sensing sources, ssb, pdsch_dmrs, pdcch_dmrs, pucch_dmrs, csi_rs and prs, staged at both cells and replayed offline: the transmit grid of every occasion from the generator of the pin, bound by hash and held against the cell profile and a second implementation; for pucch_dmrs the reference from the sequence primitives of the pin, proven by its PUCCH receiver on the unity channel; the received elements and the least squares of every occasion of the open groups of both sets of the further sources; the delay-Doppler chain with the window mean removed over eight occasions, fitted and thresholded for each source; and the rows of the source matrix",
+  "unit": [
+    "tests/unit/test_further_sources.py",
+    "tests/unit/test_further_sources_driver.py"
+  ],
+  "documents": true,
+  "build": [
+    {
+      "label": "the control adapter rebuilt: its receipt binds the new files of native/ocudu_adapter/sources, the self-test of source_fixture ran in it on the generators of the pin, and source_fixture lies in it",
+      "command": [
+        "{python}",
+        "scripts/native_adapter.py",
+        "build",
+        "--run-dir",
+        "{run_dir}/adapter-build"
+      ],
+      "log": "adapter-build"
+    },
+    {
+      "label": "the O3 adapter rebuilt: the tools of the demonstration are compiled as before",
+      "command": [
+        "{python}",
+        "scripts/native_adapter.py",
+        "build",
+        "--o3",
+        "--run-dir",
+        "{run_dir}/o3-adapter-build"
+      ],
+      "log": "o3-adapter-build"
+    },
+    {
+      "label": "the DU rebuilt: its receipt binds every file of the adapter tree, the new directory among them",
+      "command": [
+        "{python}",
+        "scripts/native_du.py",
+        "build",
+        "--run-dir",
+        "{run_dir}/du-build"
+      ],
+      "log": "du-build"
+    }
+  ],
+  "driver": {
+    "script": "tests/integration/further_sources.py",
+    "config": "configs/integration/further_sources.json",
+    "check_config": "configs/integration/further_sources_check.json",
+    "output": "further_sources",
+    "holds_host": true
+  },
+  "built": true,
+  "deployed": true,
+  "accepts": "BUILD ACCEPTED",
+  "closes": "The six further sources are staged at both cells and replayed offline. For each source the transmit grid of every occasion of a frame was written by the generator of the pin and bound by hash: its mask is that of the source module and of the cell profile, and its values are those of the second implementation as the grid of the pin stores them, with none that differs. For pucch_dmrs, which the pin receives and does not generate, the reference was formed from the sequence primitives of the pin, and the DM-RS estimator of its PUCCH receiver returned a channel of one on the unity channel. Every occasion of the training and the validation entries of ws_sources_20 and ws_sources_100 was replayed as the stored channel times the reference plus the noise of the set, stored as complex bf16, with the least squares on the reference; a flat channel is recovered within the rounding of the stored grid, and one part of each group was formed again from the set bit for bit. The delay-Doppler chain with the window mean removed over eight occasions was fitted for each source and thresholded on its 144 target-absent validation windows, with an oracle row on the stored channel beside it. source_matrix.json holds for each source at each cell the digest of its mask, its band, its pilots, its cadence, its nominal resolution and ambiguity in delay and Doppler, the processor that wrote it, the evidence it yields and its eligible counts, and source_chains.json the rows of the chain with the acquisition time of their window, their counts by noise level and clutter state and their area under the curve against the floor of the chain at pusch_dmrs. A downlink row carries the label simulated_reception. A source reports accuracy alone, the entries are validation entries, and nothing is graded but the floor. Next: I-10, the Framework's receiver on the same grids, and I-11, the scheduled gNB of record."
+}

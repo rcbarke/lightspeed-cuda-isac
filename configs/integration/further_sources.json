@@ -1,0 +1,113 @@
+{
+  "schema": "integration-config/further_sources/v1",
+  "selector": "channel_sources",
+  "index": "I-09",
+  "mode": "sources",
+  "study": "experiments/infocom_ws/sources/further.json",
+  "records": "experiments/infocom_ws",
+  "expect": {
+    "cells": [
+      "demo_20mhz",
+      "ota_100mhz"
+    ],
+    "card": {
+      "ssb": {
+        "demo_20mhz": {
+          "blocks": 20,
+          "occupied_mhz": 7.2,
+          "delay_bin_ns": 138.9,
+          "pilots": 398
+        },
+        "ota_100mhz": {
+          "blocks": 20,
+          "occupied_mhz": 7.2,
+          "delay_bin_ns": 138.9,
+          "pilots": 398
+        }
+      },
+      "pdsch_dmrs": {
+        "demo_20mhz": {
+          "blocks": 51,
+          "occupied_mhz": 18.36,
+          "delay_bin_ns": 54.5,
+          "pilots": 612
+        },
+        "ota_100mhz": {
+          "blocks": 273,
+          "occupied_mhz": 98.28,
+          "delay_bin_ns": 10.2,
+          "pilots": 3276
+        }
+      },
+      "pdcch_dmrs": {
+        "demo_20mhz": {
+          "blocks": 24,
+          "occupied_mhz": 8.64,
+          "delay_bin_ns": 115.7,
+          "pilots": 144
+        },
+        "ota_100mhz": {
+          "blocks": 24,
+          "occupied_mhz": 8.64,
+          "delay_bin_ns": 115.7,
+          "pilots": 144
+        }
+      },
+      "pucch_dmrs": {
+        "demo_20mhz": {
+          "blocks": 1,
+          "occupied_mhz": 0.36,
+          "delay_bin_ns": 2777.8,
+          "pilots": 8
+        },
+        "ota_100mhz": {
+          "blocks": 1,
+          "occupied_mhz": 0.36,
+          "delay_bin_ns": 2777.8,
+          "pilots": 8
+        }
+      },
+      "csi_rs": {
+        "demo_20mhz": {
+          "blocks": 48,
+          "occupied_mhz": 17.28,
+          "delay_bin_ns": 57.9,
+          "pilots": 144
+        },
+        "ota_100mhz": {
+          "blocks": 272,
+          "occupied_mhz": 97.92,
+          "delay_bin_ns": 10.2,
+          "pilots": 816
+        }
+      },
+      "prs": {
+        "demo_20mhz": {
+          "blocks": 48,
+          "occupied_mhz": 17.28,
+          "delay_bin_ns": 57.9,
+          "pilots": 576
+        },
+        "ota_100mhz": {
+          "blocks": 272,
+          "occupied_mhz": 97.92,
+          "delay_bin_ns": 10.2,
+          "pilots": 3264
+        }
+      }
+    },
+    "both": {
+      "occasions_per_second": 200.0,
+      "window_span_ms": 40.0,
+      "unambiguous_path_rate_m_s": 8.57
+    },
+    "flat_channel_within": 0.004,
+    "sets_of_protocol": true,
+    "occasions": {
+      "training": 5760,
+      "validation": 2304
+    },
+    "window_negatives": 144,
+    "conditions": 9
+  }
+}

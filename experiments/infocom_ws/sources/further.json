@@ -1,0 +1,169 @@
+{
+  "schema": "ws-further-sources/v1",
+  "index": "I-09",
+  "selector": "channel_sources",
+  "tickets": [
+    "S6.9"
+  ],
+  "status": "declared",
+  "family": "F3",
+  "sources": [
+    "ssb",
+    "pdsch_dmrs",
+    "pdcch_dmrs",
+    "pucch_dmrs",
+    "csi_rs",
+    "prs"
+  ],
+  "cells": {
+    "demo_20mhz": {
+      "set": "ws_sources_20",
+      "config": "configs/episodes/ws_sources_20.json"
+    },
+    "ota_100mhz": {
+      "set": "ws_sources_100",
+      "config": "configs/episodes/ws_sources_100.json"
+    }
+  },
+  "replay": {
+    "data_root": "data/episodes",
+    "records": "experiments/infocom_ws",
+    "adapter_build": "build/ocudu-adapter",
+    "entries_per_part": 18,
+    "downlink_plane": 0,
+    "quantization": "complex_bf16",
+    "timeout_s": 600
+  },
+  "view": {
+    "ssb": {
+      "segment": 1,
+      "why": "the DM-RS of the PBCH on the first and the third symbol of the block: 60 pilots at a step of four over the 240 subcarriers of the block, the one comb of the block that spans its 20 blocks. The PSS and the SSS span 127 subcarriers, and the DM-RS beside the SSS is two edges of 12: they are replayed and kept, and the chain does not read them"
+    },
+    "pdsch_dmrs": {
+      "segment": 0,
+      "why": "both DM-RS symbols on the comb of two, as the window of record reads the PUSCH DM-RS"
+    },
+    "pdcch_dmrs": {
+      "segment": 0,
+      "why": "both symbols of the CORESET on subcarriers 1, 5 and 9 of its 24 blocks"
+    },
+    "pucch_dmrs": {
+      "segment": 0,
+      "why": "both symbols of format 2 on subcarriers 1, 4, 7 and 10 of its one block: four pilots"
+    },
+    "csi_rs": {
+      "segment": 0,
+      "why": "the one symbol of row 1 on subcarriers 0, 4 and 8 of every block"
+    },
+    "prs": {
+      "segment": 0,
+      "why": "the first of the two symbols, on the comb of two from subcarrier 0. The second symbol lies on the other offset of the comb: the two are no one comb, and the feature stream of Sprint 3.3 reads one. It is replayed and kept, and the chain does not read it"
+    }
+  },
+  "window": {
+    "occasions": 8
+  },
+  "chain": {
+    "static": "window_mean",
+    "delay": "ifft",
+    "doppler": "ndft",
+    "doppler_grid": {
+      "bins": 9,
+      "step_hz": 25.0
+    },
+    "delay_bins": 32,
+    "floor_db": 120.0,
+    "min_valid_fraction": 0.9,
+    "budget_of": {
+      "study": "experiments/infocom_ws/matrix/matrix.json",
+      "chain": "delay_doppler"
+    }
+  },
+  "targets": {
+    "rule_2": {
+      "target": 0.01,
+      "expected_alerts": 5
+    },
+    "common": {
+      "alerts": 5,
+      "of": 144
+    }
+  },
+  "floor": {
+    "statistic": "area_under_curve",
+    "group": "validation",
+    "value": 0.75,
+    "of": "pusch_dmrs"
+  },
+  "oracle_stage": "o0_reference",
+  "control": {
+    "pusch_dmrs": {
+      "index": "I-06.5",
+      "job": "results/runs/i06-controls-971867f556664d11",
+      "record": "stage_controls.json",
+      "row": "{short}-dd-p8-o2-on-o2",
+      "what": "the row of the window of record of the delay-Doppler chain on o2_pilot_ls: eight periods with every DM-RS symbol and the window mean removed, at the common target"
+    },
+    "srs": {
+      "index": "I-08",
+      "job": "results/runs/i08-baseline-04dd661ae1d3a2a9",
+      "record": "rows.json",
+      "row": "f3-{short}-srs",
+      "what": "the row of the window of eight occasions of this project's chain on the SRS comb, at the common target"
+    }
+  },
+  "probe": {
+    "entries": {
+      "training": 6,
+      "validation": 6
+    },
+    "min_per_class": 1
+  },
+  "cost": {
+    "approval_above": {
+      "hours": 1.0,
+      "bytes": 50000000000
+    }
+  },
+  "entries": [
+    {
+      "name": "pucch_format_1",
+      "source": "pucch_dmrs",
+      "changes": {
+        "configuration": {
+          "format": 1,
+          "start_symbol_index": 0,
+          "nof_symbols": 14
+        }
+      },
+      "why": "PUCCH format 1: all twelve subcarriers of its block on alternate symbols from the first. Accepted as an entry, with its mask. Its DM-RS is a low-PAPR sequence under an orthogonal cover, which this step does not write: it is not staged, and the scheduled channel with its detector is the twin's (DT-10)."
+    },
+    {
+      "name": "pucch_format_0",
+      "source": "pucch_dmrs",
+      "changes": {
+        "configuration": {
+          "format": 0
+        }
+      },
+      "why": "PUCCH format 0 carries no DM-RS. It is refused as a pilot source."
+    }
+  ],
+  "readings": [
+    "A downlink source is observed through one receive plane: the stored channel of array element 0, by reciprocity, with the noise of that plane. The cells of the study have one antenna at the UE and each downlink entry has one port. The row carries the label simulated_reception: no receiver of a UE ran.",
+    "The uplink source pucch_dmrs is observed on the four receive ports of the gNB, as PUSCH DM-RS and SRS are.",
+    "The reference of the least squares is the transmit grid as the generator of the pin wrote it into its resource grid, complex bf16. The second implementation of the source module is held against it with no value that differs, after the rounding of the grid.",
+    "Five of the six sources read the number of the slot in its frame into the initial state of their sequence. An entry with one occasion per TDD period of ten slots has two occasions in a frame, which share their mask and differ in their values: the fixture holds both, and an occasion is replayed with the grid of its slot.",
+    "The quantization of the received grid is declared as complex bf16, as the resource grid of the pin stores a value, for the downlink sources as well. No grid of a UE is modelled.",
+    "The replay is offline and in Python, in the array forms of the accepted channel application and of the accepted pilot least squares. No processor of the pin executes on a received occasion, so the stage o3_executed and the decode outcome are not yielded: the scheduled sources with their executed processors are the twin's (DT-10).",
+    "O1 of an occasion is the received grid on the reference elements of the source and no other element of its symbols: the card of Sprint 6.9 states the O1 grid on its REs.",
+    "The chain reads one regular comb of each source, which the study names with its reason: the feature stream of Sprint 3.3 reads a comb that is the same on each of its symbols. Of the SSB it reads the DM-RS of the PBCH on two symbols, and of the PRS its first symbol.",
+    "The window is eight occasions without overlap, one per TDD period, with the Doppler transform at the actual sample times on the grid of the window of record of I-06.5, nine bins of 25 Hz, and 32 delay bins or as many as the comb holds.",
+    "Each source has 144 target-absent validation windows, which resolve 5 alerts of 144 by rule 2. That is the common target of the family, so a row of this step has one threshold that is stated twice.",
+    "The floor of rule 14 is that of the chain at pusch_dmrs, an area under the curve of 0.75. A source under it is reported as that, with its band and its cadence, and is no blocked row.",
+    "A source is blocked only where the generator of the pin or the default entry of a cell cannot supply it: the tool refuses the entry, or the bound fixture differs from the cell profile or from the source module. The reason is the one that the run showed.",
+    "The entries of F3 lie on three sets, so no two of them share an episode. The table of the family lays them side by side at the common target and is no pair of rule 4: it ranks nothing. The gate forms it, from the rows of this job and from the kept jobs of I-06.5 and of I-08.",
+    "PUCCH format 1 is accepted as an entry with its mask and is not staged. The estimator of the pin's PUCCH receiver that proves the staged reference is its DM-RS estimator of format 2."
+  ],
+  "note": "The declared study of implementation index I-09. This file is an input of the plan hash of the job of the step, scripts/further_stage.py: it is not edited once that job has run (rule 17 of docs/dev/TESTING.md). What is decided after the job is recorded in a document."
+}
