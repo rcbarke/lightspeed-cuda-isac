@@ -1,6 +1,6 @@
 # The stage matrix: four receiver stages on one pilot support, two chains, and their rows
 
-Implementation index I-06 of the [workshop paper](../dev/DEVELOPMENT_INFOCOM_WS.md#i-06), a lean pass of Sprint 6.7 (`domain_matrix`) for the hypotheses H1 and H2, with the cuSense-like CNN of Sprint 6.5 as its reference entry at both [cells](CELL_PROFILE.md). The step was **accepted on 2026-12-11 (UTC) as a build acceptance**: [the accepted run](#accepted-run) holds its figures and [what the run found](#found-by-the-run-and-open) what stays open. This page holds its design, its records, the order of its run on the Spark and the readings of its card, which the owner confirmed. It adds modules and edits no accepted file.
+Implementation index I-06 of the [workshop paper](../dev/DEVELOPMENT_INFOCOM_WS.md#i-06), a lean pass of Sprint 6.7 (`domain_matrix`) for the hypotheses H1 and H2, with the cuSense-like CNN of Sprint 6.5 as its reference entry at both [cells](CELL_PROFILE.md). The step was **accepted on 2026-12-11 (UTC) as a build acceptance**: [the accepted run](#accepted-run) holds its figures. A [diagnostic of the kept job](#diagnostic-of-the-kept-job) on the same day showed why its delay-Doppler rows are at chance and what its CNN rows rest on, and [what is established and what is open](#found-by-the-run-and-open) says which rows may be read: **the rows of the cuSense-like chain stand, and the rows of the delay-Doppler branch are replaced by a correction of this step before one of them is reported.** This page holds its design, its records, the order of its run on the Spark and the readings of its card, which the owner confirmed. It adds modules and edits no accepted file.
 
 ```
 make check-i06                              # unit modules, the plan, then the quick job at both cells and its cost
@@ -49,7 +49,7 @@ The job compares `o1_grid` with `o2_pilot_ls` on every opportunity it replays, a
 | `cusense_like`, the CNN of [Sprint 3.5](CUSENSE_FRONTEND.md) | `scripts/train_cusense.py`, as accepted | Five | Three, the same for every arm |
 | `delay_doppler`, the linear head of [Sprint 3.4](PRESENCE_HEAD.md) | `scripts/train_presence.py`, as accepted | Four | None: its fit is deterministic |
 
-One budget per chain, declared once in `experiments/infocom_ws/matrix/matrix.json` and named by its hash in every artifact and every row. A window of both chains is the uplink slots of one TDD period, as the research sets declare it. Each set gives 5,760 training and 2,304 validation windows, of which 1,152 are validation negatives: they resolve the false-alarm target 0.01 of [rule 2](../dev/DEVELOPMENT_INFOCOM_WS.md#rules-of-the-study).
+One budget per chain, declared once in `experiments/infocom_ws/matrix/matrix.json` and named by its hash in every artifact and every row. A window of both chains is the uplink slots of one TDD period, as the research sets declare it. For the delay-Doppler branch that window was wrong: [it holds no motion](#how-much-of-the-channel-moves). Each set gives 5,760 training and 2,304 validation windows, of which 1,152 are validation negatives: they resolve the false-alarm target 0.01 of [rule 2](../dev/DEVELOPMENT_INFOCOM_WS.md#rules-of-the-study).
 
 A threshold is frozen on the validation negatives of its own arm, after the whole chain. A model fitted on one stage and tested on another has the threshold of the stage it reads, computed on that stage's validation negatives. On the diagonal the threshold computed by the job equals the one the fit froze, within `tolerance.diagonal_logit`.
 
@@ -194,9 +194,9 @@ The whole matrix, as the median seed, trained stage in rows and tested stage in 
 
 What the build shows, to be tested on held-out entries and not claimed from these:
 
-- **Presence separates on every diagonal at both cells.** The position does not: the mean error of a target-present window is 2.4 to 2.5 m at `demo_20mhz` and 2.0 to 2.4 m at `ota_100mhz` in the median seed, and the median error of a seed lies between 1.4 and 2.2 m, on trajectories the model did not see. Sprint 3.5 found the same on the demonstration set.
-- **A model fitted on a smooth input does not read the raw estimate.** Fitted on `o0_reference`, which holds no noise, or on `o3_executed`, which the receiver interpolates and smooths, a model detects 541 and 346 of the 1,152 windows of the pilot least squares at `demo_20mhz` and 695 and 965 at `ota_100mhz`, in the median seed. Fitted on the pilot least squares it reads all four stages.
-- **The columns `o1` and `o2` are one column.** A model scores the two stages to the same logits, because the two are the same bytes.
+- **Presence separates on every diagonal at both cells.** The position does not: the mean error of a target-present window is 2.4 to 2.5 m at `demo_20mhz` and 2.0 to 2.4 m at `ota_100mhz` in the median seed, and the median error of a seed lies between 1.4 and 2.2 m, on trajectories the model did not see. Sprint 3.5 found the same on the demonstration set. [Beside the published figures](#beside-the-published-cusense).
+- **A model fitted on a smooth input does not read the raw estimate.** Fitted on `o0_reference`, which holds no noise, or on `o3_executed`, which the receiver interpolates and smooths, a model detects 541 and 346 of the 1,152 windows of the pilot least squares at `demo_20mhz` and 695 and 965 at `ota_100mhz`, in the median seed. Fitted on the pilot least squares it reads all four stages. [The diagnostic measured the noise of each stage](#the-stages-in-one-unit) and [where these rows lose](#the-cusense-like-rows-by-condition).
+- **The columns `o1` and `o2` are one column.** A model scores the two stages to the same logits, because the two are the same bytes. The rows `o1` and `o2` are two fits of one seed on those bytes, and [they are two models](#the-windows-the-labels-and-the-two-stages-that-are-one).
 - **One seed is weak on `o0_reference` at `demo_20mhz`.** The seed of record, 20261213, detects 922 of 1,152 there and 791 on `o3_executed`, where the two other seeds detect all and 1,025 to 1,053.
 
 ### The matrix of the delay-Doppler branch
@@ -208,7 +208,7 @@ What the build shows, to be tested on held-out entries and not claimed from thes
 | `o2` on `o2` | 59, 0.481 | 198, 0.552 |
 | `o3` on `o3` | 51, 0.481 | 198, 0.552 |
 
-The branch is near chance on every stage at both cells, and the twelve rows off the diagonal are no different: an area under the curve of 0.45 to 0.55. [It is the first thing that stays open](#found-by-the-run-and-open). The heads of `o1` and `o2` have one threshold and the same counts, because the fit of a linear head is deterministic and the two stages are the same bytes.
+The branch is near chance on every stage at both cells, and the twelve rows off the diagonal are no different: an area under the curve of 0.45 to 0.55. [The diagnostic showed why](#why-the-delay-doppler-rows-are-at-chance), and none of these rows is reported. The heads of `o1` and `o2` have one threshold and the same counts, because the fit of a linear head is deterministic and the two stages are the same bytes.
 
 ### The native core against the reference
 
@@ -253,14 +253,126 @@ Three runs, and each passed on its first start: the quick check, the job and the
 
 Two things of the delivered patch were wrong or thin, and no check failed on either: the hours of `cost.json`, and a gate line on parity that passes without the count of its flips. Both are below.
 
+## Diagnostic of the kept job
+
+The gate of this step grades no detection count, so it passed a chain that is at chance. On 2026-12-11 a read-only tool was therefore run on the job that the gate had read: run `results/runs/i06-diag-20261211T020412Z` on `spark-ecf8`, a few minutes on the CPU, of which the archives of the two cells took 48 s and 156 s to read. It read the records of the job, the kept archives of the replay and the entries of the two sets, training and validation alone. It formed the stages with the code of this step and ran the accepted feature stream and the accepted fit of the linear head in its own process. It launched no receiver, fitted no CNN, held no lock and changed nothing. **The tool is no part of the tree and its figures are provisional: the correction of this step produces them again under its gate, and none of them is a result.** Where it formed the windows of the job again, as built, every vector and every label is the one that the job wrote: 8,064 of 8,064 windows on each of `o0_reference`, `o2_pilot_ls` and `o3_executed`, at both cells.
+
+### The windows, the labels and the two stages that are one
+
+| Checked | `demo_20mhz` | `ota_100mhz` |
+|---|---|---|
+| Windows that both chains hold with one label, one pair and the entry of the index, on each of the four stages | 5,760 of 5,760 training and 2,304 of 2,304 validation, no disagreement | The same |
+| Window tensors of the CNN on `o1_grid` and on `o2_pilot_ls` that are equal by hash | 8,064 of 8,064 | 8,064 of 8,064 |
+| Two fits of one seed on those equal tensors: decisions of 2,304 that differ, over the three seeds and the tested stages `o2` and `o3` | 29 to 78 | 14 to 22 |
+| The same two fits: the difference of a logit in the median, and at most | 1.1 to 1.8, and 13.7 | 1.2 to 1.8, and 14.7 |
+
+The chance of the delay-Doppler branch is therefore no fault of a label or of a join. And a fit of the CNN on the GPU is not fixed by its seed: two fits of one seed on the same bytes are two models. [What follows from that](#found-by-the-run-and-open).
+
+### The stages in one unit
+
+Every cell off the diagonal, and with them the family F2, reads a model on a stage it was not fitted on. That is a comparison only if the stages are in one unit, and no check of the gate measured it. On all 24,192 opportunities of a cell, against `o0_reference` on the pilot support and as a share of its power:
+
+| Noise level of the set | `o2_pilot_ls`: error | `o3_executed`: error | `o3_executed` minus `o2_pilot_ls` |
+|---|---|---|---|
+| 10 dB | -12.9 dB | -20.4 dB at `demo_20mhz`, -20.5 dB at `ota_100mhz` | -13.9 dB |
+| 20 dB | -22.8 dB | -30.4 dB | -23.9 dB |
+| 30 dB | -32.8 dB | -40.2 dB and -40.3 dB | -33.8 dB and -33.9 dB |
+
+The best complex factor of a stage onto the reference is +0.010 dB for `o2_pilot_ls` and +0.011 to +0.012 dB for `o3_executed`, with a phase of 0.00 degrees, at both cells, at every noise level and in every clutter state. **The stages are in one unit.** The figures are those that the grant gives. Its DM-RS is boosted by 3 dB, so the pilot least squares lies 3 dB under the noise of the set. The factor is the one that follows if a pilot, 0.99881 on each part at an amplitude of 10^(3/20), is stored as 1 at the precision of the grid format: 1.00119, or +0.0103 dB. That reading was not checked in the store of a grant. The receiver's estimate, which reports the steps `frequency_interpolation` and `smoothing`, lies about 7.5 dB under the pilot least squares at every noise level, with no floor down to -40 dB. On the pilot support the two stages differ by that much noise, and by nothing else that was found.
+
+### How much of the channel moves
+
+Of the power of `o0_reference` on the pilot support, the share that is not its mean over time, for the 504 target-present members of a set:
+
+| | `demo_20mhz` | `ota_100mhz` |
+|---|---|---|
+| Inside one TDD period, six DM-RS symbols in about 1.4 ms: median, then least and most | -59.7 dB, -71.2 to -23.3 dB | -59.0 dB, -69.1 to -22.5 dB |
+| Across the eight periods of an entry, about 36 ms | -33.1 dB, -44.9 to -10.4 dB | -32.3 dB, -42.9 to -10.3 dB |
+| The 504 target-absent members, either way | Nothing: the channel holds one value at every sample | The same |
+
+Inside one period a walker moves a millionth of the channel power. Across eight periods the share is about 27 dB higher.
+
+### Why the delay-Doppler rows are at chance
+
+The branch was built by [reading 4](#readings-of-the-card-confirmed): a window of one period and no static removal, because the window mean of such a window leaves nothing of a target-absent reference window. Its head then reads the peak and the strongest cell of each Doppler column of a delay profile that is the whole channel.
+
+| On validation windows | `demo_20mhz` | `ota_100mhz` |
+|---|---|---|
+| `o0_reference`: distinct vectors among the 1,152 target-absent windows | 3, one for each clutter state | 3 |
+| `o0_reference`: target-present vectors that equal a target-absent one | 0 of 1,152 | 0 of 1,152 |
+| `o0_reference`: peak over median, target-present and target-absent | 44.93 +- 0.89 dB and 44.66 +- 0.16 dB | 38.25 +- 1.13 dB and 38.15 +- 0.64 dB |
+| `o0_reference`: area under the curve of the best column read one-sided, and of the distance of a vector from the target-absent training windows of its noise level and clutter state | 0.547 and 1.000 | 0.552 and 1.000 |
+| `o2_pilot_ls`: the same two | 0.518 and 0.701 | 0.552 and 0.834 |
+| The fit of the head on `o2_pilot_ls`: loss at its start and at its end, norm of the gradient | 0.693147, 0.692854, 3.3e-08 | 0.693147, 0.684013, 6.5e-09 |
+
+Without noise every target changes the vector, by a fraction of a decibel and in either direction: the return, 11 to 34 dB under the background, adds to the static paths of a delay bin or cancels against them. A statistic that knows the background of a window separates the classes completely. A linear head knows none and reads a sign, so it is at chance, with noise and without. The fit converged, so the optimizer is not the cause. The code is not the cause either: the same stream and the same fit detect [as soon as the window mean is removed](#the-branch-by-window). **The cause is the configuration of reading 4.** That reading said that the Doppler of a walker is not resolved in such a window. It did not say that the head would then have nothing to read, and it should have.
+
+### The branch by window
+
+The same records through the accepted stream with the window mean removed, and the accepted fit of the linear head on the columns of the budget, for windows of 1, 2, 4 and 8 periods without overlap. A window reads every DM-RS symbol of the three uplink slots of its periods, six a period, with the Doppler step `ndft` at their actual times. The last row is the window of the demonstration as Sprint 3.4 accepted it: one symbol a period, in slot 7, with the step `fft`. Each row is thresholded on its own validation negatives at the target they resolve by rule 2: eleven of them lie above a threshold of the two rows of one period and five above every other. Detected target-present validation windows, with those of the noise levels 10, 20 and 30 dB in brackets:
+
+| Window | Validation negatives, target | `demo_20mhz`, `o2_pilot_ls`: AUC, detected | `demo_20mhz`, `o3_executed` | `ota_100mhz`, `o2_pilot_ls` | `ota_100mhz`, `o3_executed` |
+|---|---|---|---|---|---|
+| As built: 1 period, nothing removed | 1,152, 0.01 | 0.481, 59 of 1,152 (59, 0, 0) | 0.481, 51 (51, 0, 0) | 0.551, 198 (81, 53, 64) | 0.552, 198 (79, 54, 65) |
+| 1 period | 1,152, 0.01 | 0.620, 213 of 1,152 (3, 50, 160) | 0.628, 223 (5, 50, 168) | 0.726, 420 (11, 91, 318) | 0.724, 420 (11, 91, 318) |
+| 2 periods | 576, 0.01 | 0.882, 426 of 576 (63, 171, 192) | 0.893, 434 (69, 173, 192) | 0.959, 505 (122, 191, 192) | 0.958, 504 (121, 191, 192) |
+| 4 periods | 288, 0.0174 | 0.972, 259 of 288 (68, 95, 96) | 0.970, 261 (70, 95, 96) | 1.000, 288 (96, 96, 96) | 1.000, 288 (96, 96, 96) |
+| 8 periods | 144, 0.0347 | 1.000, 144 of 144 (48, 48, 48) | 1.000, 144 (48, 48, 48) | 1.000, 144 (48, 48, 48) | 1.000, 144 (48, 48, 48) |
+| 8 periods, the window of Sprint 3.4 | 144, 0.0347 | 0.974, 133 of 144 (37, 48, 48) | 0.977, 136 (40, 48, 48) | 1.000, 143 (47, 48, 48) | 1.000, 143 (47, 48, 48) |
+
+What the table shows, on validation windows and by a tool outside the tree:
+
+- **With the window mean removed the branch detects, and what it detects is set by the time it observes.** At eight periods it detects every target at both cells and at every noise level. At four it misses 28 of 96 at 10 dB and one at 20 dB at `demo_20mhz`, and none at `ota_100mhz`. At one it detects 18 and 36 percent, three in four of them at 30 dB.
+- **The two receiver stages give this branch the same counts.** `o3_executed` and `o2_pilot_ls` differ by at most 10 detections at `demo_20mhz` and by at most 1 at `ota_100mhz`, in any window. The receiver's estimator takes about 7.5 dB of noise out, and a detector that integrates over its window takes it out as well. Whether a difference is there is read on held-out entries, with its interval.
+- **The reference stage is an oracle for this branch.** With the window mean removed, a target-absent window of `o0_reference` holds no power and gives no vector, at every window length, and every target-present window gives one. No head can be fitted there. A head fitted on `o2_pilot_ls` puts every target-present window of the reference above its threshold.
+- **The window of the demonstration loses at 10 dB what the five other symbols of a period give**: 133 and 136 of 144 at `demo_20mhz`, against 144.
+
+### The cuSense-like rows by condition
+
+The rows of the accepted run, counted again by the noise level and by the clutter state of the entry: 384 target-present and 384 target-absent validation windows at each noise level, and as many in each clutter state.
+
+- **Detection is level over the noise levels, and the alerts are not.** On the diagonal of `o2_pilot_ls` at `demo_20mhz` the seed of record detects 377, 376 and 384 at 10, 20 and 30 dB, and its 11 alerts all lie at 10 dB. Nearly every row at both cells is so. The threshold of an arm is one threshold over the set, and the target-absent windows at 10 dB set it: the operating point is 0.01 over the set, about 0.029 at 10 dB and 0 at the two other levels.
+- **The alerts lie in the clutter states with a cabinet.** Of the 24 diagonal rows that let alerts through, 22 have none in the empty room, and `c1_cabinet` holds 9 to 11 of the 11 in every row of `o3_executed` and of the deployed entry. The template of the chain is one over the three states of the set.
+- **A model fitted on a cleaner stage loses at every noise level alike.** Fitted on `o3_executed` and tested on `o2_pilot_ls` at `demo_20mhz`, the seed of record detects 252, 208 and 238 of 384, with all 11 alerts at 10 dB. A model that was fitted on an input with 7.5 dB less noise, or with none, scores a noisy target-absent window high, the one threshold moves up, and detection is lost at 20 and 30 dB as well. Fitted on the noisier stage, a model reads the cleaner ones. That is the reading that [the measured noise of each stage](#the-stages-in-one-unit) gives to the rows off the diagonal and to F2, and it is tested on held-out entries.
+- **`ota_100mhz` is at its ceiling on the diagonal.** Every diagonal row there detects 378 to 384 of 384 at each noise level. At this operating point the cell can show no difference between two stages on its diagonal, and a row that shows none there shows that, and no equality of the stages.
+- **The weak seed is weak at every noise level.** The seed of record on `o0_reference` at `demo_20mhz` detects 311, 288 and 323 of 384. The target-absent windows of that stage are three vectors, one for each clutter state, so a fit on it sees three negatives 960 times each.
+
+### What the two chains read
+
+The cuSense-like chain reads a window of one period and a **template**. Its step `background_magnitude` subtracts the magnitude of the mean of the target-absent training windows of the set, as the published system subtracts a template of a run without a target. [Inside one period a target moves a millionth of the channel power](#how-much-of-the-channel-moves), so what that chain detects in a period is the departure of a window from the template, and not motion. The delay-Doppler branch with the window mean removed reads motion and no template: it needs no calibration of the room, and it needs time.
+
+The two chains therefore do not read the same information, and the rows above place them on two windows and, by rule 2, at two targets. **They are not ranked beside each other, and nothing here supports a statement that a learned chain needs a shorter window than a classical one.** What a classical statistic detects on the window and the template of the CNN was not measured by this diagnostic. Such a statistic is no chain of the study, whose scope keeps the two chains of the demonstration and adds none. It is a control, and [whether it becomes a row is the owner's decision](#found-by-the-run-and-open).
+
+### Beside the published cuSense
+
+[Villa et al.](https://arxiv.org/abs/2512.06493v3) is read as [the plan reads a published figure](../dev/DEVELOPMENT_INFOCOM_WS.md#measured-and-published): it is no target.
+
+| | Published | This step |
+|---|---|---|
+| Window | The three uplink slots of a TDD period, 2 ms, averaged coherently | The same slots of a period |
+| Background | A template of one run without a target, 54,400 samples, subtracted in the magnitude domain | A template of the target-absent training windows of the set, over its three clutter states, subtracted the same way |
+| Input stage | The channel estimate of the receiver after its interpolation in frequency | Five arms: four stages on the pilot support, and the receiver's estimate on every subcarrier |
+| Detection | None: a target is assumed, and missed detections and false alarms are not evaluated | A presence logit, thresholded on validation negatives at 0.01 |
+| Position, per window and without smoothing | 65.3 percent within 1 m, 87.9 percent within 2 m, 3.00 m at 95 percent | A mean of 2.0 to 2.7 m, a median of 1.4 to 2.1 m and 4.1 to 5.7 m at 90 percent, over the diagonal rows and their seeds |
+| Position, after the mean of ten maps and a Kalman filter | 73.3 cm in the mean, 54.9 cm in the median, 2.10 m at 95 percent, on 46,417 predictions of two unseen runs | Not computed by this step |
+| Data | Over the air at 100 MHz with three DM-RS symbols, 362,318 slot samples of five runs, with validation blocks inside the training runs | Traced, 2,880 target-present training windows of 10 trajectories at each cell, with validation on 4 trajectories of their own |
+
+The detection counts of this step have no published counterpart. Its position is not at the published accuracy: per window it is worse by a factor of two or more, on a small fraction of the training data and on trajectories that no training entry holds. **No claim of position is made from these rows.** A predictor that always answers the centre of the area had 3.04 m in the mean on the demonstration set (Sprint 3.5). The same figure on these sets was not measured.
+
 ## Found by the run, and open
 
-1. **The delay-Doppler branch reads nothing in a window of one TDD period.** Reading 4 said that the six samples of such a window span about 1.4 ms and resolve no Doppler of a walker. The run measured it: an area under the curve of 0.48 to 0.55 on every stage at both cells. The rows of the branch in F1 and the cell `pusch_dmrs` of F3 can therefore show no effect of the stage or of the source as they stand, and a comparison of that cell with a source on a longer interval would compare windows and not sources. The decision is the owner's and is due before I-08 and before the freeze: a window of eight periods for this branch on PUSCH, as Sprint 3.4 accepted it, which restores the Doppler axis, leaves 144 validation negatives per set and resolves 0.035; or the rows as they are, reported as showing none. The first needs a change of the window of the branch in `src/ocudu_cuda_isac/episodes/domain_matrix.py`, a new plan and a second fit of four heads per cell from the archives that the job kept, and no second replay if the tool is given a way to read them.
-2. **`o1_grid` and `o2_pilot_ls` are the same data, so their two rows measure the fit and not the stage.** The control is exact, and a model scores the two to the same logits. The two diagonal rows still differ, 1,128 against 1,137 detected at `demo_20mhz` in the seed of record and 1,128 against 1,145 in the second seed: the same seed on the same bytes, fitted twice on the GPU, which does not promise the last bit. A difference between two stages that is no larger than this is the noise of a fit. The linear head, whose fit is deterministic, gives the two stages one threshold and the same counts. For H1 the pair of `o1_grid` with the control and the pair of `o2_pilot_ls` with the control are one comparison made twice, and the claim that an ingress tap gains nothing on the pilots rests on the control, at seven times the bytes.
-3. **Parity on the entries a threshold was frozen on holds one tie by construction.** The threshold of an artifact is the logit of one of its validation negatives, so one validation window lies on it with a margin of zero, and a difference in the last bits decides it. It flipped at `ota_100mhz` and not at `demo_20mhz`. A held-out archive holds no such window. The parity of the campaign is read there, and the line of the driver states the count of flips with the next patch that touches it.
-4. **The hours of `cost.json` are 30 times too high.** The quick check wrote 61.6 h for the job, and the job took about 2 h. A fit of the quick job is three seconds of a process that starts, and the rule multiplied all of it by the windows, the epochs and the seeds of the job, 5,040 times. The replay was overstated more than four times at `demo_20mhz` and more than two times at `ota_100mhz`, and the scoring 2.7 and 1.6 times, for the same reason: what a run or a process costs once was scaled with its content. The line carried the words *upper estimate* and *not graded*, and it was of no use for the review it was written for. An estimate from the times of the accepted run of Sprint 3.5, made while the job ran, was 2.5 h. The tool of the job also asks for no recorded approval of its cost, which [rule 8 of the testing page](../dev/TESTING.md) requires of a long job: the cost was put to the owner in the conversation, on that number. Both are corrected with the next step that runs this tool: the rule scales the loop of a fit and adds the start of a process once, and the job starts under a recorded approval of what the rule then says.
-5. **The study file is not edited by the acceptance.** `experiments/infocom_ws/matrix/matrix.json` is an input of the plan hash, and the plan names the job directory. An edit of it, even of the words of a reading, is another plan, and `make accept-i06` would then look for a job that does not exist. The confirmation of the readings is therefore recorded on this page and in the card.
-6. **The suites.** The gate named the demonstration suite as owed, for `scripts/run_tests.py` of an earlier patch, and did not run it. It stays owed until the stage ends, and so does the twin suite: [which tests run where](../dev/TESTING.md#what-is-owed-when-a-stage-ends).
+What the run and [the diagnostic](#diagnostic-of-the-kept-job) established, and what is open. The items 1, 2, 3, 7 and 8 bear on what the paper may say.
+
+1. **The rows of the delay-Doppler branch are not reported as built, and a correction of this step replaces them.** [The cause is established](#why-the-delay-doppler-rows-are-at-chance): a window of one period without static removal gives a linear head nothing to read. A chain at chance beside a learned chain would be read as a baseline that was not built to work, and rightly. The rows of the branch in F1 and the cell `pusch_dmrs` of F3 have no rows until the correction is accepted. The correction launches no receiver: the branch with the window mean removed, on the archives that the job kept, through a study record of its own, with no second replay, no second fit of a CNN and no edit of `matrix.json`. It is due before I-08 and I-09, which fit this branch on other sources, and before the freeze. Three decisions in it are the owner's. (a) **The window of record of the branch on PUSCH.** Proposed: eight periods with every DM-RS symbol, 144 validation negatives and the target 0.0347. Eight periods is the length of the window of the demonstration and of the eight occasions that I-03 gave the further sources, and the window of Sprint 3.4 stands beside it, unchanged. This changes decision 1 of I-03, which counted 1,152 validation negatives for both chains on PUSCH. (b) **The row on `o0_reference`.** Proposed: an oracle row without a fit, since a target-absent reference window gives this branch no vector. This changes the bullet of the card that fits both chains on every stage. (c) **Whether the windows of 1, 2 and 4 periods are rows.** Proposed: yes, as one declared factor of this branch, because they state what observation time a detector without a template needs, and because the row of two periods keeps the target 0.01. They are a characterization and no finding: that Doppler needs observation time is not new.
+2. **The two chains are not ranked, and no statement about a shorter window is made.** [They read different information](#what-the-two-chains-read). A like-for-like control would be a classical statistic on the window and the template of the CNN. It is cheap, it is no new chain, and the scope does not name it: the owner decides whether it is measured and whether it becomes a row. Until then the paper says of the CNN on one period that it is given a template of the room, and it sets no learned chain against signal processing.
+3. **`o1_grid` and `o2_pilot_ls` are the same data, so their two rows measure the fit and not the stage.** The control is exact, and [the window tensors are equal by hash](#the-windows-the-labels-and-the-two-stages-that-are-one). Two fits of one seed on them differ in 29 to 78 of 2,304 decisions at `demo_20mhz` and in 14 to 22 at `ota_100mhz`. That is the floor under a difference between any two rows of the CNN: a seed does not reproduce a fit on the GPU, and three seeds are three draws. For H1 the pair of `o1_grid` with the control and the pair of `o2_pilot_ls` with the control are one comparison made twice. The statement that an ingress tap gains nothing on the pilots rests on the control, at seven times the bytes: it is an identity of the arithmetic and no measured effect, and the paper says so. Whether `scripts/train_cusense.py` is made deterministic is a change of an accepted tool and no part of this step. The linear head, whose fit is deterministic, gives the two stages one threshold and the same counts.
+4. **Parity on the entries a threshold was frozen on holds one tie by construction.** The threshold of an artifact is the logit of one of its validation negatives, so one validation window lies on it with a margin of zero, and a difference in the last bits decides it. It flipped at `ota_100mhz` and not at `demo_20mhz`. A held-out archive holds no such window. The parity of the campaign is read there, and the line of the driver states the count of flips with the next patch that touches it.
+5. **The hours of `cost.json` are 30 times too high.** The quick check wrote 61.6 h for the job, and the job took about 2 h. A fit of the quick job is three seconds of a process that starts, and the rule multiplied all of it by the windows, the epochs and the seeds of the job, 5,040 times. The replay was overstated more than four times at `demo_20mhz` and more than two times at `ota_100mhz`, and the scoring 2.7 and 1.6 times, for the same reason: what a run or a process costs once was scaled with its content. The line carried the words *upper estimate* and *not graded*, and it was of no use for the review it was written for. An estimate from the times of the accepted run of Sprint 3.5, made while the job ran, was 2.5 h. The tool of the job also asks for no recorded approval of its cost, which [rule 8 of the testing page](../dev/TESTING.md) requires of a long job: the cost was put to the owner in the conversation, on that number. Both are corrected with the correction of this step: the rule scales the loop of a fit and adds the start of a process once, and the job starts under a recorded approval of what the rule then says.
+6. **The study file is not edited by the acceptance.** `experiments/infocom_ws/matrix/matrix.json` is an input of the plan hash, and the plan names the job directory. An edit of it, even of the words of a reading, is another plan, and `make accept-i06` would then look for a job that does not exist. The confirmation of the readings is therefore recorded on this page and in the card.
+7. **One threshold over a set is not one operating point in each condition.** [The alerts of an arm lie at 10 dB and in the clutter states with a cabinet](#the-cusense-like-rows-by-condition). Rule 2 freezes one threshold for an arm, and the paper states its operating point as that of the set. The reduction of I-17 reports every row by noise level and by clutter state beside it.
+8. **`ota_100mhz` cannot rank the stages on its diagonal at this operating point.** Every diagonal row is at its ceiling there. The rows off the diagonal are not, and neither is `demo_20mhz`.
+9. **The gate had no floor.** It graded no count, so it accepted a chain at chance, and the cause was found by a question and not by a check. [Rule 19 of the testing page](../dev/TESTING.md) follows from it: the correction declares a floor for each chain on validation entries.
+10. **The suites.** The gate named the demonstration suite as owed, for `scripts/run_tests.py` of an earlier patch, and did not run it. It stays owed until the stage ends, and so does the twin suite: [which tests run where](../dev/TESTING.md#what-is-owed-when-a-stage-ends).
 
 ## What a development host showed
 
@@ -279,7 +391,7 @@ The owner confirmed all eight on 2026-12-10, before the job was started. `experi
 1. **Support.** Pairs on the pilot support, and the receiver's estimate on every subcarrier as a fifth arm that is exported and is in no pair. The alternative, the diagonal row of `o3_executed` on every subcarrier, would change the support with the stage.
 2. **`o0_reference` is `g H`** on the pilot elements, in the units of the other stages.
 3. **`o1_grid` is formed offline** from H, X and W, and no replay keeps a grid. The control is taken on every opportunity.
-4. **The window of the delay-Doppler branch is one TDD period**, as the approved budget of I-03 counts it. Its six samples span about 1.4 ms, so the Doppler of a walker is not resolved inside a window and nothing moves in it: static removal by the window mean would leave noise alone, and nothing at all of a target-absent window of `o0_reference`. The static step is therefore `none`, and the head reads the delay profile of the window. A window of eight periods, as Sprint 3.4 accepted it, restores the Doppler axis, gives 144 validation negatives and resolves 0.035. This reading decides what the delay-Doppler rows can show, and [the run measured that they show nothing](#found-by-the-run-and-open).
+4. **The window of the delay-Doppler branch is one TDD period**, as the approved budget of I-03 counts it. Its six samples span about 1.4 ms, so the Doppler of a walker is not resolved inside a window and nothing moves in it: static removal by the window mean would leave noise alone, and nothing at all of a target-absent window of `o0_reference`. The static step is therefore `none`, and the head reads the delay profile of the window. A window of eight periods, as Sprint 3.4 accepted it, restores the Doppler axis, gives 144 validation negatives and resolves 0.035. This reading decides what the delay-Doppler rows can show, and [the run measured that they show nothing](#found-by-the-run-and-open). **Withdrawn on 2026-12-11**: [the diagnostic showed what it leaves the head to read](#why-the-delay-doppler-rows-are-at-chance), and the correction of this step removes the window mean on a window of several periods.
 5. **A cell off the diagonal is thresholded on the stage it reads.**
 6. **Budget.** The architecture, the loss and the optimizer of Sprint 3.5 with 100 epochs for every arm and seed. The quick check writes what that costs before the job is started.
 7. **Export.** The deployed entry of the seed of record alone is exported and built. Parity and the latency are read on validation archives.
@@ -287,7 +399,7 @@ The owner confirmed all eight on 2026-12-10, before the job was started. `experi
 
 ## Left to the twin, and to later steps
 
-The Transformer, the FP16 export, the encoders fitted on SRS and the graded rows of the further chain families stay in the twin. The paired analysis of the rows on `held_out`, with its intervals, is read under the frozen protocol and is no part of this step: the logits of every window are kept so that it reads windows. I-07 and I-09 fit the other sources on the tool of this step.
+The Transformer, the FP16 export, the encoders fitted on SRS and the graded rows of the further chain families stay in the twin. The paired analysis of the rows on `held_out`, with its intervals, is read under the frozen protocol and is no part of this step: the logits of every window are kept so that it reads windows. I-07 and I-09 fit the other sources on the tool of this step, and I-08 and I-09 fit the delay-Doppler branch as the correction of this step leaves it.
 
 ## Where to start when the gate fails
 
