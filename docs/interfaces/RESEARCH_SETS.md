@@ -100,7 +100,7 @@ A budget over its bound is cut by whole trajectories, at `ota_100mhz` first, fro
 | `join`, `stage-join/v1` | The stages of one opportunity by episode, grant and time, on the pilot support they share, with the coverage of each stage over one denominator and an exclusion for every row a stage did not produce. A runtime join refuses O0, and rows from different H, X or W are refused |
 | `o0_reference` | O0: the stored channel of one member on the pilot elements, read in place. Evaluator only |
 
-At the gate of I-03 the window index holds the groups `training` and `validation`: the protocol is a draft, and a reader refuses the other two. O0 covers every opportunity of those groups. O1, O2 and O3 are produced by the replay of a set, in I-06 for PUSCH, I-07 for SRS and I-09 for the further sources, and are 0 of the same denominator until then.
+At the gate of I-03 the window index holds the groups `training` and `validation`: the protocol is a draft, and a reader refuses the other two. O0 covers every opportunity of those groups. O1, O2 and O3 are produced by the replay of a set, in I-06 for PUSCH, I-07 for SRS and I-09 for the further sources, and are 0 of the same denominator until then. I-06 replayed the two PUSCH sets on 2026-12-10 and formed all four stages on each of the 24,192 opportunities of the open groups at each cell, with every window of the index complete in every arm, 5,760 training and 2,304 validation. Its records hold that coverage, and the index that the gate of I-03 wrote is as it was ([the accepted run](DOMAIN_MATRIX.md#accepted-run)).
 
 ## Decided with the step, and confirmed with the approval of the budget
 
