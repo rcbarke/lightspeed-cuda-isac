@@ -1,6 +1,6 @@
 # Sensing sources beyond PUSCH DM-RS: SRS, staged
 
-Implementation index I-07 of the [workshop paper plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-07), a lean pass of [Sprint 6.9](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-9), selector `channel_sources`. **Built on 2026-12-11 and not yet accepted: the quick check, the job and the gate are run on the Spark.** This page holds the design, the records, the job and the gate of the source `srs`. I-09 adds the six further sources under the same records.
+Implementation index I-07 of the [workshop paper plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-07), a lean pass of [Sprint 6.9](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-9), selector `channel_sources`. **Accepted on 2026-12-11 as a build acceptance: [the accepted run](#accepted-run).** This page holds the design, the records, the job and the gate of the source `srs`. I-09 adds the six further sources under the same records.
 
 **What the step answers.** What a sensing chain can be given of an SRS occasion at each cell, by which processor, and in what number: the row `srs` of `source_matrix.json`. It fits no chain and grades nothing. I-08 fits the chain of this project on these occasions after it has frozen the arm `at_point` of the released SRS chain.
 
@@ -104,6 +104,69 @@ It reads training and validation entries only, holds the host by rule G5 while i
 **Stated and no condition.** How far the device path lies from the host path, by the quantities of the pin's own comparison of the two, with the tolerances that the pin declares for it at 45 dB on a flat channel; the same wideband relation on the device path; the least squares against the stored channel by noise level; and the time of a staged call of the estimator. No accepted run of this study holds a figure for any of them, so none is an expectation of the gate ([rule 22](../dev/TESTING.md)). The time of a call is that of one process without a schedule and without a second client: it is no latency of a deployment (rule 7 of the study).
 
 **Eligible counts.** The window of this project's chain on SRS is eight occasions without overlap, 40 ms with an acquisition time of 35 ms: 512 validation negatives, which resolve 0.01. The interval of the released chain is the 32 occasions of an episode, 160 ms: 128 validation negatives, which resolve 0.039 and are reported at that target and not ranked beside an arm at 0.01 (rule 2).
+
+<a id="accepted-run"></a>
+
+## Accepted run
+
+`make accept-i07` passed on `spark-ecf8` on 2026-12-11 at commit `23f1bfa`, run `i07-spark-ecf8-20261211T063201Z`, as a build acceptance: 69 PASS, 13 NOTE and no FAIL, 84 unit cases with none skipped, 4 of 4 cases and 28 of 28 checks, hardware gate closed. The job is `results/runs/i07-sources-a95a203c08afbed5`, plan `a95a203c08afbed5`, study `dc29a82394f371a7`, created at commit `5a445b8`. Nothing is graded and no chain was fitted: every figure here describes the source and is no result.
+
+| Run | What it did | Time |
+|---|---|---|
+| `i07-check-spark-ecf8-20261211T061600Z` | Quick check: three rebuilds, the quick job on 6 training and 6 validation entries of each set in runs of 2 and 4, 27 of 27 checks, `cost.json` | Under 2 min |
+| `results/runs/i07-sources-a95a203c08afbed5` | The job: fixture, replay and row at each cell, 15 runs of `srs_stage` per cell | 5 min 22 s, of which 58 s at `demo_20mhz` and 263 s at `ota_100mhz` |
+| `i07-spark-ecf8-20261211T062326Z` | Gate at commit `5a445b8`: not accepted, on the line of the unit modules alone | About 3 min |
+| `i07-spark-ecf8-20261211T063201Z` | Gate at commit `23f1bfa`: build accepted | About 3 min |
+
+**The row `srs`.**
+
+| | `demo_20mhz`, set `ws_srs_20` | `ota_100mhz`, set `ws_srs_100` |
+|---|---|---|
+| Mask, elements and digest | 288, `ff4abcfb562daea0`, symbol 13, comb 2 | 1,632, `85224ec68ddbc29e`, symbol 13, comb 2 |
+| Band | 48 of 51 blocks, 17.28 MHz, delay bin 57.9 ns | 272 of 273 blocks, 97.92 MHz, delay bin 10.2 ns |
+| Cadence | One occasion per 5 ms; window of 8 spans 40 ms; interval of 32 spans 160 ms, Doppler bin 6.25 Hz | The same |
+| Executing processor | `srs_estimator`, backend `cuda`, mode `enabled`: 19,712 of 19,712 estimated, 0 dropped | The same: 19,712 of 19,712, 0 dropped |
+| Host beside it | 19,712 estimated, 0 dropped | 19,712 estimated, 0 dropped |
+| O1, grid of the SRS symbol | 4 x 612 values, 9,792 bytes an occasion | 4 x 3,276 values, 52,416 bytes |
+| O2, least squares on the comb | 4 x 288 values, 9,216 bytes | 4 x 1,632 values, 52,224 bytes |
+| Executed evidence | 4 wideband coefficients, EPRE, RSRP, noise variance, time alignment | The same |
+| Occasions, training and validation | 11,520 and 8,192, of 180 and 128 entries, nine conditions each | The same |
+| Windows of 8, validation negatives | 512: resolve 0.01 | 512: resolve 0.01 |
+| Intervals of 32, validation negatives | 128: resolve 0.039, reported at that target | 128: resolve 0.039, reported at that target |
+| Kept by the job | 610.7 MB in 60 files | 3,244.9 MB in 60 files |
+
+**The conditions of the gate, as counted.**
+
+| Condition | `demo_20mhz` | `ota_100mhz` |
+|---|---|---|
+| Sequence of the pin's generator against the source module (tolerance 1e-6) | 5.7e-7 | 6.8e-7 |
+| Unity channel, time alignment on cuda and on host | -7.1e-5 ns and -1.0e-6 ns of 32.6 ns | -1.1e-4 ns and -3.6e-7 ns of 8.14 ns |
+| Unity channel, largest difference of the four coefficients | 0 on both paths | 0 on both paths |
+| O1 formed again offline, elements that differ | 0 of 48,254,976 | 0 of 258,306,048 |
+| O2 formed again offline, elements that differ | 0 of 22,708,224, 0 validity bits apart | 0 of 128,679,936, 0 validity bits apart |
+| Host wideband coefficient against the mean of O2 (tolerance 0.02) | 0 of 19,712 beyond, at most 5.8e-4 | 0 of 19,712 beyond, at most 3.8e-4 |
+
+**Recorded, and no condition.**
+
+| Quantity | `demo_20mhz` | `ota_100mhz` |
+|---|---|---|
+| The same wideband relation on the device path | At most 5.8e-4 | At most 3.7e-4 |
+| Device beside host, occasions within all five tolerances of the pin's comparison | 19,712 of 19,712 | 19,712 of 19,712 |
+| Coefficients, relative, median and largest | 3.1e-7 and 3.8e-4 | 6.0e-7 and 7.2e-4 |
+| Time alignment, median and largest | 7.0e-6 ns and 1.4e-5 ns | 1.3e-6 ns and 7.7e-6 ns |
+| RSRP and noise variance, largest | 9.1e-5 dB and 2.6e-4 relative | 6.3e-5 dB and 2.9e-5 relative |
+| Time alignment of the device path, median, and its resolution | 37.66 ns, 32.55 ns | 42.77 ns, 8.14 ns |
+| O2 against the stored channel at 10, 20, 30 dB | -9.80, -19.83, -29.89 dB | -9.84, -19.86, -29.91 dB |
+| Staged call on cuda, median of a run and largest | 46.9 us and 819.9 us | 74.5 us and 1,249.7 us |
+| Staged call on host, median of a run and largest | 11.7 us and 31.9 us | 62.8 us and 150.1 us |
+
+**How to read them.** The least squares of one occasion carries the noise of that occasion, so its error is the noise level itself. It lies about 3 dB above the least squares of a PUSCH opportunity in [the stage matrix](DOMAIN_MATRIX.md#accepted-run-of-the-half-step), -12.87 dB at 10 dB at `demo_20mhz`: the two are recorded side by side, and the cause of the difference was not measured here. The time alignment is quantized by the estimator's resolution: a median of 37.66 ns at a resolution of 32.55 ns is one step. The staged call is one process on a grid in host memory, with the copy to the device inside it and no second client: it is no latency of a deployment, and it says only that at 288 pilots a call on the host is shorter than a call on the device, which is what the threshold of the mode `auto` assumes.
+
+**What a development host could not show, answered.** The forced device path estimates at 1,152 observed pilots and drops nothing. The adapter links the SRS estimator of the pin: the first rebuild passed. The traced sets read as the stand-in did. The cost of the job was written as 5.2 min and 3.86 GB and measured as 5 min 22 s and 3.86 GB.
+
+**The gate that failed.** At commit `5a445b8` every line of the step passed but one unit case, which asserted that the job directory of the tree does not exist. It holds before the job and fails after it. The case now compares the directory before and after `--plan`. No input of the plan hash changed and the job was not run again. [Rule 24 of the testing page](../dev/TESTING.md#the-rules)
+
+**Carried to I-08 and I-09.** I-08 reads the occasions of this job by their hashes and replays nothing; it thresholds an interval arm at 5 alerts of 128 and ranks it beside no row at 0.01; and the OCUDU side of its first unit vector is `sequence.c64` of each fixture. I-09 writes its six sources as further `source-row/v1` rows under a job of its own: the file `sources.json` of this step is an input of this plan hash and is not edited, so the readings below stay as they were written and are confirmed here, in this section, by the acceptance of the step.
 
 ## Readings of the card, to confirm
 
