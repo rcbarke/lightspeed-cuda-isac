@@ -29,10 +29,18 @@ if np is not None:
     from ocudu_cuda_isac.episodes.stage_views import StageViewError  # noqa: E402
     from ocudu_cuda_isac.sensing import obs  # noqa: E402
     from ocudu_cuda_isac.sensing import pilot_ls as o2_reference  # noqa: E402
-    import domain_matrix_double as double  # noqa: E402
-    front = double.front
+    try:  # the stand-in of the receiver replay fits and scores with PyTorch; the kernels need NumPy alone
+        import torch  # noqa: F401
+    except ImportError:
+        double = front = None
+    else:
+        import domain_matrix_double as double  # noqa: E402
+        front = double.front
+else:
+    double = front = None
 
 NEEDS = "the stages are formed with NumPy"
+NEEDS_DOUBLE = "the stand-in of the receiver replay needs NumPy and PyTorch"
 
 
 def bits(values):
@@ -96,7 +104,7 @@ class ArithmeticTests(unittest.TestCase):
                 views.scaled_channel(one, gain)
 
 
-@unittest.skipIf(np is None, NEEDS)
+@unittest.skipIf(double is None, NEEDS_DOUBLE)
 class StageTests(unittest.TestCase):
     """One opportunity of the unit grant of the double: the four stages from H, X and W and from two records."""
 
