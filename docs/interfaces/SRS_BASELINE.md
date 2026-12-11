@@ -2,8 +2,10 @@
 
 Implementation index I-08 of [the workshop paper](../dev/DEVELOPMENT_INFOCOM_WS.md#i-08), selector
 `srs_sdk_baseline`: a lean pass of [S6.15](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-15) with the rows of that
-family in [S6.7](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-7). **Built on 2026-12-11 and not accepted.** Nothing on
-this page is a result: the step runs on validation entries, and it grades nothing.
+family in [S6.7](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-7). **Accepted on 2026-12-11 as a build acceptance:
+[the accepted run](#accepted-run).** Nothing on this page is a result: the step runs on validation entries, and
+it grades nothing. [What the paper can state of it](#what-the-paper-can-state), and what it cannot, is listed
+with the run.
 
 The released chain is the detection of the NVIDIA Aerial ISAC SDK, pinned at v1.1.0,
 `c8c4f2ceadddccd744165030de7ed379a9ad0db8`. It is the arm that the chain of this project is compared with in
@@ -23,6 +25,7 @@ Read in the source of the pinned commit, and exercised on a development host wit
 | The trace | E3 replay trace 1.2.0. One SRS record holds a slot header, the SRS resource and the receiver's measurements of each UE, and the grid of the cell's SRS symbols on 3,276 subcarriers as interleaved I and Q in half precision. The reader refuses B_SRS other than 0, hopping and a frequency shift, and despreads with the pilot it builds itself from C_SRS, the sequence identity, the comb and the cyclic shift. |
 | The interval | `--cpi-slots` records, default 128. Intervals are placed by the times of the records, every `--snapshot-interval-s`. One whose records are not on one grid of times is skipped and counted, and a run that finds none ends with `no uniformly sampled CPI of N slots in the selection`. Each interval is processed alone: no state passes from one to the next. |
 | What a record must hold beside the grid | The time of arrival of the UE, `toa_us`. The default timing correction, `per_slot`, removes the value of each record from the delay axis of that record; `window_median` removes one median per interval; `none` removes nothing. The SDK's own generator of simulated traces writes zero. No other measurement is read by the detection. |
+| What the measured path does to slow time beside that | It compensates the phase from slot to slot, by default: `--phase-mode band_xcorr_common`, one scalar for each slot from the correlation of consecutive slots over the band and the antennas, with the static path anchored at zero Doppler. It is made for the oscillator drift of a measured capture, and `none` turns it off. A results document names both corrections under `links[].source.corrections`. **Read at the acceptance on 2026-12-11, and not when the step was built:** [what follows from it](#the-phase-compensation). |
 | The detector | A range-Doppler map with a Blackman taper in slow time and a Hann taper in range, zero Doppler removed, a cell-averaging CFAR at `cfar.pfa`, detections grouped into observations. The shipped file for replayed channels, `examples/simulation/detection.json`, sets `cfar.pfa` to 1e-12. Every setting has one flag, `--print-config` prints the configuration that a run would use, and `--pfa` sets `cfar.pfa`. |
 | What comes out | `observations.json`, schema `aerial-isac-detection-results/4`: for each interval its records, the path length of the direct path, and observations with `range_m`, a bistatic path length on the scale that the timing correction left, `velocity_mps`, the rate of that length, positive where it grows, and `snr`. |
 | The time of an interval | `aerial-isac detect-realtime` replays the same capture slot by slot and prints the median, the 99th percentile and the largest time of an interval, after a warm-up of its own. |
@@ -228,6 +231,342 @@ What only the Spark can answer, each by the first quick check:
 - The SDK's own tests on Python 3.12 with the device, and every run of the SDK on `cuda`.
 - The kept job of I-07: the sequence of the pin's generator against the SDK's pilot, and every figure of the
   sets.
+
+<a id="accepted-run"></a>
+
+## Accepted run
+
+`make accept-i08` passed on `spark-ecf8` on 2026-12-11 at commit `c760b54`, run
+`i08-spark-ecf8-20261211T163755Z`, as a build acceptance, in 16 s: 48 PASS, 26 NOTE and no FAIL, 66 unit cases
+of four modules with none skipped, 5 of 5 cases and 36 of 36 checks of the driver, hardware gate closed. The
+gate launched one process of `isac-sdk`, which named the files that the environment imports, read the records
+of the job, formed the decisions of `at_point` again and ran neither suite. The job is
+`results/runs/i08-baseline-04dd661ae1d3a2a9`, plan `04dd661ae1d3a2a9`, study `1fbf7bb95377c77e`. Nothing is
+graded: every count below is a count of validation entries and no result.
+
+| Run | What it did | Time |
+| --- | --- | --- |
+| `make baseline-env` | The pin verified as a Git worktree, 330 files exported to `build/aerial-isac-sdk-c8c4f2ceaddd`, the environment `isac-sdk` made with torch 2.13.0+cu130 from the index of the host | Once |
+| `i08-check-spark-ecf8-20261211T162210Z` | Quick check: the proof of the environment, the quick job on 12 training and 12 validation entries of each cell, 6 of 6 cases and 35 of 35 checks, `cost.json` at 11.8 min and 1.88 GB, an upper estimate from at most 43 runs of the SDK for a cell | 3 min 47 s |
+| `results/runs/i08-baseline-04dd661ae1d3a2a9` | The job: the proof, then eight stages for each cell | 8 min 31 s, of which 80 s are the proof with the SDK's own tests, 3 min 28 s `demo_20mhz` and 3 min 43 s `ota_100mhz` |
+| `i08-spark-ecf8-20261211T163755Z` | Gate at commit `c760b54`: build accepted | 16 s |
+
+Each of the four passed on its first start.
+
+**The commit of the job.** The job ran on the tree to which the patch of the step had been applied and that
+was not yet committed: `job.json` names `891b5e8`, the parent, where [the order of this
+page](#the-job-the-quick-check-and-the-gate) places the commit before the job. The gate ran at `c760b54`,
+printed the commit of the job in a line that passed, and compared the two with nothing. What holds them
+together: the plan hash binds the study, the profiles and the kept job of I-07, and no code; and at `c760b54`
+the gate formed the 256 decisions of `at_point` of each cell again from the results documents of the SDK, by
+their hashes, with none that differs, counted every row again, and found the environment at the digest that
+the job had verified. What no gate asks is whether `c760b54` is `891b5e8` with the delivered patch and nothing
+else. **It is.** [The diagnostic](#the-diagnostic) made the comparison on the Spark on the same day: from the
+commit of the job to the accepted one 25 files changed, with 5,703 insertions and 2 deletions, and `git
+patch-id --stable` of that difference is `4ee488de197969aa68732e5dff88cf435140d98d`, the identity of the
+delivered patch. [Rule 27 of the testing page](../dev/TESTING.md#the-rules) says what the tool and the driver
+still owe.
+
+**The proof of the environment.** `scripts/check_pins.py --worktrees --only aerial-isac-sdk` names
+`ext/aerial-isac-sdk` at `c8c4f2ceadddccd744165030de7ed379a9ad0db8`. 76 files that the environment imports as
+`aerial_isac.pipeline` and `aerial_isac.sensing` and 330 files of the export were compared with the pin by
+SHA-256: 0 differ, 0 are missing and 0 are extra, and one digest over the 76 is `4965d9616152e286`. The eight
+packages that the SDK pins and that the extra `measured` installs are at its versions. The environment is
+Python 3.12.3 with torch 2.13.0+cu130 and CUDA 13.0 on the NVIDIA GB10, and it does not import this project.
+The SDK's own tests: 1,867 passed, 0 failed and 45 skipped, with none declared to fail, in 79 s. The shipped
+detection file is `eac26a377877bf98`.
+
+**The occasions.** 128 validation entries of a cell are 256 members and 8,192 occasions. The least squares
+formed again from every stored grid differs from the kept one of I-07 on 0 of 9,437,184 elements at
+`demo_20mhz` and on 0 of 53,477,376 at `ota_100mhz`, after six parts of that job were read with every hash
+computed again. Each of the four traces holds 4,096 records in 215,212,048 bytes, and the SDK's reader
+returned 8 records of each within 0.678 and 0.767 of the rounding of half precision. Within one interval the
+time of arrival of a record moves by 0.163 ns in the median and 0.679 ns at most on the target-absent members
+of `demo_20mhz` and by 0.42 ns and 18.7 ns on the target-present ones, against a delay cell of 57.87 ns; at
+`ota_100mhz` by 0.0285 ns and 0.134 ns, and by 0.179 ns and 5.77 ns, against 10.21 ns.
+
+**The rows.** An entry holds one target-absent and one target-present member, so each count has 128 below it,
+and the windows of eight occasions 512. `at_point` and the chain of this project are thresholded at 5 alerts
+of 128, the target that an interval resolves (rule 2).
+
+| Row | `demo_20mhz` | `ota_100mhz` |
+| --- | --- | --- |
+| `as_shipped`, the walkthrough's command | Blocked: `no uniformly sampled CPI of 128 slots in the selection`, status 1 | Blocked, with the same message |
+| `at_point`: the value of `cfar.pfa`, shipped at 1e-12 | 2.69e-02 | 1.19e-02 |
+| `at_point`: frozen, and its record | 16:28:46Z, `578bb3cf0858f2a0` | 16:32:17Z, `ac29ba8571e802da` |
+| `at_point`: alerts of 128 target-absent | 4 | 5 |
+| `at_point`: detected of 128 target-present | 127 | 128 |
+| `at_point` at 10, 20 and 30 dB | 41 of 42, 43 of 43, 43 of 43 | 42 of 42, 43 of 43, 43 of 43 |
+| Point `shipped_file`, 1e-12 at this interval | 0 alerts, 108 detected: 22 of 42 at 10 dB and all at 20 and 30 dB | 0 alerts, 124 detected: 38 of 42 at 10 dB and all at 20 and 30 dB |
+| Control `ta_none` | 2.69e-02: 5 alerts, 127 detected | 1.38e-02: 5 alerts, 128 detected |
+| Control `ta_window_median` | 2.69e-02: 4 alerts, 127 detected | 1.31e-02: 5 alerts, 128 detected |
+| This project's chain, `i32`: area under the curve | 1.000 | 1.000 |
+| This project's chain, `i32`: alerts and detected | 5 and 128 | 5 and 128 |
+| Oracle on the stored channel, `i32` | 128 of 128 with moving power, 0 of 128 without a target | The same |
+| The pair on target-present members: both, the SDK alone, this project alone, neither | 127, 0, 1, 0 | 128, 0, 0, 0 |
+| The pair on target-absent members, in the same order | 0, 4, 5, 119 | 0, 5, 5, 118 |
+| Cell `srs` of F3, `w8`, this project's chain at 0.01: area under the curve | 0.962 | 0.997 |
+| `w8`: alerts of 512 and detected of 512 | 5 and 447: 104 of 168 at 10 dB, 171 of 172 and 172 of 172 | 5 and 499: 155 of 168 at 10 dB, 172 of 172 twice |
+| Oracle, `w8` | 512 of 512, and 0 of 512 | The same |
+| Artifacts of this project's chain, frozen after `at_point` | `ws-20-dd-srs-i32-578bb3cf0858f2a0` and `-w8-`, 16:31:09Z | `ws-100-dd-srs-i32-ac29ba8571e802da` and `-w8-`, 16:34:52Z |
+| The time of an interval in the SDK's own replay, 128 intervals: median, 99th percentile, largest | 1.84, 2.16 and 2.30 ms | 1.93, 2.39 and 2.73 ms |
+
+The time is that of `aerial-isac detect-realtime` for aerial-isac-sdk 1.1.0 with torch 2.13.0+cu130 on the
+GB10: the detection of one interval of one link after the SDK's own warm-up, without the reading of the trace.
+It stands beside no latency of this project.
+
+**The search.** Twelve runs of the SDK's command on the target-absent trace of a cell, and no target-present
+record before the freeze.
+
+| `cfar.pfa` at `demo_20mhz` | 1e-12 | 3.16e-07 | 1.78e-04 | 4.22e-03 | 2.05e-02 | 2.50e-02 | 2.63e-02 | **2.69e-02** | 2.76e-02 | 3.05e-02 | 4.53e-02 | 1e-01 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Alerts of 128 | 0 | 0 | 0 | 0 | 4 | 4 | 4 | **4** | 6 | 7 | 38 | 111 |
+
+| `cfar.pfa` at `ota_100mhz` | 1e-12 | 3.16e-07 | 1.78e-04 | 4.22e-03 | 9.30e-03 | 1.13e-02 | **1.19e-02** | 1.22e-02 | 1.25e-02 | 1.38e-02 | 2.05e-02 | 1e-01 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Alerts of 128 | 0 | 0 | 0 | 0 | 1 | 3 | **5** | 6 | 6 | 9 | 22 | 128 |
+
+No target-absent interval alerts at the four values that the search ran from the shipped one up to 4.22e-03,
+at either cell: more than nine decades. From there to 1e-01, a decade and a half, the count rises from none to
+most of the intervals. The frozen point lies on that edge, and the alerts that the rule allows there are
+alerts on noise.
+
+**What the run says of the readings.** (1) `as_shipped` is a blocked cell at both cells, with the SDK's own
+message: its walkthrough asks for an interval of 128 records, and a member holds 32. (2) The time of arrival:
+the arm and both controls decide alike at both cells, and they report nearly the same observations, so what
+the pin's time alignment puts into slow time changes no count here, and the reading stands as declared. (3)
+The search region decides nothing at the shipped value of `cfar.pfa` and most of the noise at the frozen one:
+it is a part of the operating point, as [the diagnostic](#the-operating-point-and-the-region) counts. (4) The
+row of this project's chain in F4 names `o1_grid` and says what it reads. The owner accepted the step with the
+ten readings as the study declares them. They are not marked in `baseline.json`, which is an input of the plan
+hash (rule 17).
+
+<a id="the-phase-compensation"></a>
+
+**Found at the acceptance: the SDK compensates the phase from slot to slot.** The step read the timing
+correction at the pin and gave it two controls. It did not read that the measured path applies a second
+correction to slow time by default, [the phase compensation](#what-was-read-at-the-pin) `band_xcorr_common`
+with its zero-Doppler anchor. Every run of the job applied it: the results documents name it beside the timing
+correction, and no arm passes `--phase-mode`. It is therefore no changed setting of `at_point`, and both arms
+are the SDK with its defaults, which is what the card asks. What it does on a replayed channel: there is no
+drift to remove, so the estimate follows whatever dominates the band. Where the static channel dominates, the
+estimate is zero and nothing moves. On the stand-in of the development host, whose moving path is as strong as
+its static one, it took half of the Doppler of the moving path and gave it to the static path with the other
+sign: a path that turns at +50 Hz at 999 ns was reported at +25.0 Hz, and the static path at 40 ns at -25.0 Hz.
+On the 128 validation entries of a cell, a map that applies neither correction places the mover where the SDK
+places it, without a bias and within about the resolution that the SDK states for itself: [the
+diagnostic](#where-the-observations-lie) has the distances. **No control with `--phase-mode none` was run.**
+The study gains none after its job (rule 17); it is a control of the next study that runs the SDK, and [rule
+28 of the testing page](../dev/TESTING.md#the-rules) says what a step reads before it declares one.
+
+<a id="the-diagnostic"></a>
+
+**A diagnostic of the kept job (rule 20).** `i08_summary.py` is a tool outside the tree that reads the job of
+this step and changes nothing. It compares the two commits; forms the decisions of every arm, point and
+control again with the functions of the tree and holds them against the kept ones; counts the observations of
+the SDK inside and outside the search region; and sets them beside a control that shares no code with the SDK
+or with the chain of this project: a delay-Doppler map of each interval, formed from the exported grid with
+the window mean removed, without a taper and without a correction. It also states the margins of this
+project's scores. The owner ran it on the Spark on 2026-12-11, on the kept job of 367 files and 1.91 GB, and
+every reproduction held. **Its figures are provisional** until a step under a gate has produced them again.
+Before that run the agent had run it in its sandbox on the files of the quick check, 12 entries of a cell with
+`at_point` at 4.22e-03. Two readings of that sample did not hold on the job, and neither is kept here: [rule
+29 of the testing page](../dev/TESTING.md#the-rules).
+
+| On the 128 validation entries of a cell, `at_point` at its frozen value unless a row says otherwise | `demo_20mhz` | `ota_100mhz` |
+| --- | --- | --- |
+| Decisions formed again that are the kept ones, for the arm, the point and each control | 256 of 256 | 256 of 256 |
+| The peak of the map over its median, target present: smallest, median, largest | 11.1, 28.6, 41.1 dB | 18.6, 37.4, 54.5 dB |
+| The peak of the map over its median, target absent: smallest, median, largest | 4.4, 5.8, 7.3 dB | 5.5, 6.3, 7.3 dB |
+| Observations of the SDK on the 128 target-absent members: inside the region, outside | 4, 49 | 5, 18 |
+| Target-absent members with an observation outside the region | 41 of 128 | 16 of 128 |
+| Observations on the 128 target-present members: inside the region, outside | 245, 37 | 336, 21 |
+| At the shipped value, observations outside the region, on either member | 0 of 142 | 0 of 199 |
+| The strength that the SDK states for the observation of a target-absent alert | 6.0 to 6.3 dB | 6.5 to 6.9 dB |
+| The strength of its strongest observation, target present: smallest, median, largest | 6.6, 21.6, 37.3 dB | 10.8, 27.5, 43.0 dB |
+| Target-present alerts with an observation within one cell of the peak of the map | 123 of 127 | 116 of 128 |
+| Target-present alerts whose strongest observation lies within one cell of the peak | 109 of 127 | 104 of 128 |
+| The nearest observation minus the peak, in delay: smallest, median, largest | -6.3, +1.0, +17.5 ns in 126, and +104.9 ns in one | -17.4, +0.1, +15.7 ns |
+| The nearest observation minus the peak, in Doppler: smallest, median, largest | -7.0, +0.1, +12.6 Hz in 126, and +19.2 Hz in the same one | -12.0, 0.0, +11.2 Hz |
+| The resolution that the SDK states for itself, with its tapers | 94.5 ns by 12.0 Hz | 16.6 ns by 12.0 Hz |
+| This project's chain, `i32`: the largest target-absent and the smallest target-present logit, and the threshold | -2.094 and -0.966; -2.700 | -3.144 and 0.224; -3.310 |
+| This project's chain, `i32`: target-present scores above every target-absent one | 128 of 128 | 128 of 128 |
+| This project's chain, `w8`: target-present scores above every target-absent one | 420 of 512 | 494 of 512 |
+| Members on which the two chains of the pair decide differently | 10 of 256: 9 without a target, 1 with | 10 of 256, all without a target |
+
+A cell of the map is 57.87 ns by 6.25 Hz at `demo_20mhz` and 10.21 ns by 6.25 Hz at `ota_100mhz`, the
+resolution without a taper. The resolution that the SDK states is that of its results documents, as read in
+those of the quick check: the interval and the band are those of the job.
+
+<a id="the-operating-point-and-the-region"></a>
+
+**The operating point of the baseline is `cfar.pfa` and the search region together.** At the shipped value no
+observation of the SDK lies outside the region. At the frozen value the SDK reports noise over the whole of
+its own window, and the region keeps a small part of it: 4 of 53 observations on the target-absent members of
+`demo_20mhz` and 5 of 23 at `ota_100mhz`. Without the region at least 41 and 16 of the 128 target-absent
+members of a cell would hold an observation, where 4 and 5 alert. So 2.69e-02 and 1.19e-02 are the values of
+the SDK's setting at which its alerts inside the region meet the rule. They are no setting at which the SDK
+would be run over its own window, and the smaller region of `demo_20mhz`, 4 delay bins where `ota_100mhz` has
+20, takes the larger value. The chain of this project reads the delay bins of the region and no others, so
+both arms of a pair search the same cells, which is what the pair checker holds them to. A sentence that gives
+an alert rate of the baseline names the region.
+
+<a id="where-the-observations-lie"></a>
+
+**The observations of the SDK lie on the mover, without a bias.** The nearest observation of the SDK inside
+the region lies +1.0 ns and +0.1 Hz from the peak of the map in the median at `demo_20mhz`, and +0.1 ns and
+0.0 Hz at `ota_100mhz`. It lies within 17.5 ns and 12.7 Hz of the peak in 126 of the 127 target-present alerts
+of `demo_20mhz`, and within 17.4 ns and 12.1 Hz in all 128 of `ota_100mhz`, against a resolution that the SDK
+states as 94.5 ns and 16.6 ns by 12.0 Hz. So the two changes of unit of this page, and the reference that is
+added back, hold on the entries of the sets and not on the closed-form source alone; and the two corrections
+of the SDK, of timing and of phase, move no observation by more than about its own resolution. By the narrower
+cell of the map without a taper the counts are 123 of 127 and 116 of 128. The sign of the Doppler is not among
+what agrees everywhere: in three of the ten intervals that the tool listed as apart, the strongest observation
+of the SDK has the other sign than the peak of the map. In each of the three that peak lies at 4.7 or 5.5 Hz,
+the first lobe beside the notch that removing the window mean leaves, which is where a mover slower than about
+half a Doppler cell appears. The tool resolves no sign there, and this is no finding about the SDK.
+
+<a id="the-shared-noise"></a>
+
+**One alert of the SDK on a target-present interval is an alert on noise.** The two members of an entry hold
+one noise realization, by [the design of the sets](RESEARCH_SETS.md): on the entries of the quick check their
+residuals at delays that no path reaches correlate at 0.999 in the median. An observation on noise in the
+target-absent member therefore returns in the target-present one. At `demo_20mhz` the entry `ep-349602c7d898`,
+with the cabinet at 10 dB, alerts without a target at 174.8 ns and +25.3 Hz, at 6.3 dB. With the target, no
+observation inside the region lies nearer to the mover than one at 155.5 ns and +25.5 Hz, 104.9 ns away; the
+peak of that mover in the map is the weakest of the cell, 11.1 dB over the median; and at the shipped value
+the SDK makes no observation in that interval. By the rule of the card an alert in a target-present interval
+is a detection, and the count of 127 stands. Beside it stands what the count holds: 126 intervals with an
+observation at the mover and one with the noise of its partner. The other mover that the SDK does not observe
+is its one miss, `ep-41b2acc6216c`, in the empty room at 10 dB, 13.0 dB over the median, which this project's
+chain detects at a logit of 0.188 against a threshold of -2.700. At `ota_100mhz` every one of the 128 holds an
+observation at the mover. An arm that is allowed five alerts can owe up to five detections to them where the
+noise is shared. Of this project's chain none is owed: every target-present score lies above every
+target-absent one.
+
+<a id="the-ceiling"></a>
+
+**Why the pair is at its ceiling.** On an interval of 160 ms the peak of the map is at least 11.1 dB over its
+median with a target and at most 7.3 dB without one at `demo_20mhz`, and 18.6 dB against 7.3 dB at
+`ota_100mhz`: a statistic that fits no model separates the two labels on every validation entry. The peak over
+the median is also the leading column that the head of this project's chain reads, and that chain separates
+the labels by 1.13 and 3.37 in the logit. The condition is saturated at 10 to 30 dB, and a pair on it ranks
+nothing, whatever the chains. What it does show lies at 10 dB. At its shipped value the SDK misses 20 and 4
+intervals, all at 10 dB: the four of `ota_100mhz` have a peak of 18.6 to 22.9 dB over the median, and the
+eight of `demo_20mhz` that the tool listed 11.1 to 19.8 dB. The released chain tapers both axes, Hann in range
+and Blackman in slow time, and thresholds a cell against its neighbours. The map and this project's chain use
+a rectangular taper and a statistic of the whole map. What part of the difference at 10 dB each of these
+accounts for was not measured.
+
+**Where the two chains of the pair differ.** On 10 of 256 members at each cell, and on one of them with a
+target, the miss above. The alerts on target-absent members never fall on the same entry: 4 of the SDK and 5
+of this project's chain at `demo_20mhz`, 5 and 5 at `ota_100mhz`. The observations behind the alerts of the
+SDK lie between 26 and 189 ns and between 25 and 96 Hz of either sign, at 6.0 to 6.9 dB, in intervals whose
+map peak is 5.3 to 7.1 dB over the median: noise, as the search had suggested.
+
+<a id="what-the-paper-can-state"></a>
+
+### What the paper can state
+
+**Stated as method, from the records of the accepted run.**
+
+1. The baseline is the detection of NVIDIA's released Aerial ISAC SDK, v1.1.0 at
+   `c8c4f2ceadddccd744165030de7ed379a9ad0db8`, run unmodified: every file that its environment imports and
+   every file of its export equals the pinned commit by SHA-256, it runs in an environment of its own at the
+   versions that it pins, and its own tests passed there, 1,867 with none failed and 45 skipped.
+2. It was handed the SRS occasions of this study through its own trace writer and read them with its own
+   reader. The adapter does no sensing. The SRS sequence of DeepSig-OCUDU's generator equals the pilot that
+   the SDK builds for the same resource within 1e-6 at both cells, and a record carries the time alignment
+   that the CUDA SRS estimator of DeepSig-OCUDU reported for its occasion.
+3. Both chains start from the same received samples, named by one digest: the SDK despreads the stored grid
+   of the SRS symbol itself, and this project's chain reads the least squares of that grid, bit for bit the
+   one that the job of I-07 kept. Both remove the slow-time mean, and neither reads a background.
+4. One factor differs in a pair, the chain. The occasions, the interval of 32 occasions and 160 ms, the four
+   antennas, the search region and the rule of the operating point are the same, and a pair checker refuses a
+   pair in which one of them differs.
+5. The operating point of the baseline was set through its own interface, on target-absent validation
+   intervals alone, and frozen by hash before a target-present interval was read and before this project's
+   chain was fitted. Two settings differ from the shipped command, the length of the interval and `cfar.pfa`.
+   The point is that value together with the search region that both arms share: an alert is an observation
+   inside the region, and the SDK reports further observations outside it that the rule does not count.
+6. The command of the SDK's own walkthrough decides on no interval of this study, by the SDK's own message:
+   it asks for 128 records, and the TDD pattern and the entries of the study give 32.
+7. On a DGX Spark the SDK states 1.84 ms and 1.93 ms in the median for the detection of one interval of one
+   link, at 20 and at 100 MHz, in its own replay. That is a figure of the SDK on this host, and it is set
+   beside no time of this project.
+
+**Seen on validation entries, and stated only once the held-out entries of the frozen protocol confirm it.**
+
+1. At one operating point, 5 alerts of 128 inside the search region, the released chain and this project's
+   chain decide alike on the target-present intervals: 128 and 128 of 128 at `ota_100mhz`, the stated cell,
+   and 127 and 128 at `demo_20mhz`, and no interval that the released chain detects is missed by this
+   project's chain. Both rows are at their ceiling. By rule 15 such a row shows no difference and no equality.
+   The sentence that the pair supports is that the delay-Doppler chain of this project, which the other
+   families read, was checked against a released reference and detects what that reference detects at this
+   interval. It is no ranking.
+2. At its shipped threshold and the interval of the data, the released chain raises no alert and detects 124
+   of 128 at `ota_100mhz` and 108 of 128 at `demo_20mhz`, with every miss at 10 dB. With the chain held fixed,
+   the wider band detects more at the lowest signal-to-noise ratio. The two cells stand side by side and are
+   not pooled.
+3. The timing correction of the SDK changes no count, with the pin's time alignment in the record or without.
+4. In a window of eight occasions, 40 ms, this project's chain detects 499 of 512 at `ota_100mhz` and 447 of
+   512 at `demo_20mhz` at 0.01. The SDK was not run at that window, so this is a row of F3 and no row of F4.
+
+**Seen by the diagnostic, provisional, and stated only once a step under a gate has produced it again.**
+
+1. The observations of the released chain lie where a map without a taper and without a correction places
+   the mover, with no bias in the median and within about the resolution that the SDK states, in every
+   target-present alert but one. The units of the comparison are therefore checked on the entries of the
+   study.
+2. Of the 127 target-present alerts of the released chain at `demo_20mhz`, 126 hold an observation at the
+   mover, and one is the noise of its target-absent partner. At `ota_100mhz` all 128 are at the mover.
+3. This project's chain places every target-present score above every target-absent one at both cells, so
+   none of its detections is owed to an allowed alert.
+4. An interval of 160 ms is a saturated condition in this scene at 10 to 30 dB: a statistic without a model
+   separates the labels. The pair of F4 is a check of the reference at that interval and cannot rank.
+
+**Not stated.**
+
+- That either chain is the better detector. 128 intervals at a ceiling rank nothing, and nothing here is
+  graded.
+- An accuracy of the SDK. The scene is one traced room, the link is one, the cadence is one occasion per 5 ms
+  and the interval 160 ms, where the SDK's own examples sound every 2.5 ms over 256 slots, and the SDK is
+  built to localize and to track over several links, which this step does not run.
+- A figure of the SDK as shipped: that arm is a blocked cell. The point `shipped_file` is the shipped
+  detection file at another interval than the shipped command names, and it is described as that.
+- An alert rate of the SDK without the search region, or the frozen values of `cfar.pfa` as settings of the
+  SDK. Over its own window the SDK reports observations in at least 41 and 16 of 128 target-absent intervals
+  at those values.
+- A latency of this project beside the SDK's time of an interval. The delay-Doppler chain has no native unit
+  (rule 7).
+- That the SDK ran beside the receiver, or on an executed estimate of it. It read files, offline. The executed
+  SRS stage of the pin is a wideband result without a delay axis, and the paced client, the E3 agent and the
+  dApps are the twin's.
+- A range or a velocity accuracy. The diagnostic compares positions as a control of the units, against a map
+  of its own and no truth of the scene.
+- Why the released chain misses at 10 dB what the map shows: its tapers and its threshold against
+  neighbouring cells are named, and neither was varied.
+- Anything over the air, anything of NeuralMTI, which is not run, and anything at a target of 0.01 for an
+  interval, which 128 target-absent intervals do not resolve.
+- The effect of the SDK's phase compensation on these sets beyond what the diagnostic bounds: no control ran
+  without it.
+
+**Open, for the owner.** (1) Whether the reduction of I-17 states, beside the detected count of the baseline,
+how many of its target-present alerts hold an observation at the mover. With shared noise the two differ by
+up to the alerts that the rule allows, and the count needs the map of the diagnostic in a step under a gate.
+(2) Whether F4 gains an entry that is not at its ceiling: a shorter interval for both chains, such as the
+window of eight occasions, whose 512 target-absent windows resolve 0.01, or a lower signal-to-noise ratio. It
+is a study record of its own, under a plan of its own, and the SDK has not been run at eight occasions.
+(3) A control with `--phase-mode none`, in that same record.
+
+**What the run hands on.** I-09 forms the pair of the cell `srs` of F3 with `pusch_dmrs`, from the rows `w8`
+above. `registry.json` of the job holds the four artifacts and the two frozen records of the baseline by hash
+for the freeze of I-15; this step does not edit the draft of protocol W. By rule 2 the held-out rows of F4 are
+formed with the thresholds that were frozen here, each with its search region, and with no new search. I-10,
+the Framework's receiver, takes no file of this step. It takes four things of its run: a released product is
+proven by its own tests in its own environment before its first run counts (rule 26), a job that will be
+cited runs on a committed tree (rule 27), what a product applies by default is read in what it writes before
+a study is declared (rule 28), and a figure of a quick job is no figure of the job (rule 29).
 
 ## Left to the twin
 

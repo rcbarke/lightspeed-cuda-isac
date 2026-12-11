@@ -1,6 +1,6 @@
-# The first advisor demonstration
+# cuSense-like demonstration
 
-**What the audience should see.** On one DGX Spark, a known uplink payload is decoded by the CUDA-OCUDU receiver, and the receiver's own channel estimate appears on the screen. An independent native sensing process, CUDA kernels and a TensorRT engine with no Python in it, runs a cuSense-like pipeline on that estimate, and its latency is on the screen. As a moving return enters the scene its presence score rises and a location map follows the target. A browser page shows the radio, sensing and system KPIs live. Switch to a matched target-absent replay, then slow the sensing process to show bounded drops and a continuing PHY.
+**Demo scope.** On one DGX Spark, a known uplink payload is decoded by the CUDA-OCUDU receiver, and the receiver's own channel estimate appears on the screen. An independent native sensing process, CUDA kernels and a TensorRT engine with no Python in it, runs a cuSense-like pipeline on that estimate, and its latency is on the screen. As a moving return enters the scene its presence score rises and a location map follows the target. A browser page shows the radio, sensing and system KPIs live. Switch to a matched target-absent replay, then slow the sensing process to show bounded drops and a continuing PHY.
 
 **Profile.** One UE, one layer, four RX, 20 MHz/51 PRBs at 30 kHz SCS, one cell, MPS on the GB10. No UE, 5GC or PRACH procedure is involved: a Sionna RT radar CFR applied to a legal grant at the receiver stands in for a connected UE. [Frozen profile](../../experiments/demo/profile.json)
 
