@@ -1,6 +1,6 @@
 # Sensing sources beyond PUSCH DM-RS and SRS: the six further sources, staged and offline
 
-Implementation index I-09 of the [workshop paper plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-09), a lean pass of [Sprint 6.9](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-9), selector `channel_sources`, behind [the source `srs` of I-07](CHANNEL_SOURCES.md). **Built on 2026-12-11 and not accepted: the quick check, the job and the gate have not run on the Spark.** This page holds the design, the records, the job and the gate of the sources `ssb`, `pdsch_dmrs`, `pdcch_dmrs`, `pucch_dmrs`, `csi_rs` and `prs`.
+Implementation index I-09 of the [workshop paper plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-09), a lean pass of [Sprint 6.9](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-9), selector `channel_sources`, behind [the source `srs` of I-07](CHANNEL_SOURCES.md). **Accepted on 2026-12-11 as a build acceptance: [the accepted run](#accepted-run), and [what the paper can state of it](#what-the-paper-can-state).** This page holds the design, the records, the job and the gate of the sources `ssb`, `pdsch_dmrs`, `pdcch_dmrs`, `pucch_dmrs`, `csi_rs` and `prs`.
 
 **What the step answers.** What a sensing chain can be given of each 3GPP pilot beyond the two that sensing work commonly reads, UL DM-RS and SRS, at each cell: for each source the row of `source_matrix.json`, and beside it the delay-Doppler chain of this project fitted on that source, as one entry of the factor of family F3. A source reports accuracy alone (rule 7 of the study): no row holds a latency. Nothing is graded but the floor of rule 14.
 
@@ -88,6 +88,7 @@ No accepted module is edited: neither of the demonstration, nor of I-07, nor of 
 
 ```bash
 make check-i09                                  # static, unit modules, the three builds, the quick job; writes cost.json
+git add -A && git commit                        # before the job: the job names the commit that the gate accepts (rule 27)
 python scripts/further_stage.py plan            # what the job would run; launches nothing
 python scripts/further_stage.py run --cost results/runs/<i09-check run>/further_sources/cost.json
 python scripts/further_stage.py status
@@ -130,7 +131,111 @@ The job writes `results/runs/i09-sources-<plan hash>/`. It launches `source_fixt
 
 **The table of the family.** The entries of F3 lie on three sets, `ws_pusch`, `ws_srs` and `ws_sources`, so no two of them share an episode. The gate lays the eight entries of a cell side by side at the common target of 5 alerts of 144: the six of this step from its job, `pusch_dmrs` from the kept job of I-06.5, the row of the window of record on `o2_pilot_ls`, and `srs` from the kept job of I-08, its row of the window of eight occasions. It is no pair of rule 4 and ranks nothing. It is formed by the gate and not by the job, so that a reading of another step's record can be corrected without a second job.
 
+<a id="accepted-run"></a>
+
+## Accepted run
+
+`make accept-i09` passed on `spark-ecf8` on 2026-12-11 at commit `decd5bc`, run `i09-spark-ecf8-20261211T192731Z`, as a build acceptance: 65 PASS, 20 NOTE and no FAIL, 48 unit cases with none skipped, 5 of 5 cases and 24 of 24 checks, hardware gate closed. The job is `results/runs/i09-sources-5a0b0d8f883e1c94`, plan `5a0b0d8f883e1c94`, study `127c068ba1a1ee01`, created at commit `f15ac05` with the two patches of the step applied and not committed. The sets are those of the protocol, `ws_sources_20` at `3d82eafcc9565601` and `ws_sources_100` at `38c927482fba0ca0`. Nothing is graded but the floor of rule 14, and no figure here is a result: every count is of the validation windows on which its threshold was frozen.
+
+| Run | What it did | Time |
+|---|---|---|
+| `i09-check-spark-ecf8-20261211T191153Z` | Quick check: three rebuilds and the self-test of the tool passed; the driver failed on `study sets`, 5 of 11 checks, a fault of the driver | 34 s |
+| `i09-check-spark-ecf8-20261211T192058Z` | Quick check on the corrected driver: the quick job on 6 training and 6 validation entries of each set, 6 of 6 cases, 24 of 24 checks, `cost.json` at 3.7 min and 1.36 GB | Under 1 min 30 s |
+| `results/runs/i09-sources-5a0b0d8f883e1c94` | The job: the fixtures of both cells, then replay, chain and row of each source at each cell, in the order of the card | At most 4 min 22 s: started at 19:22:24 UTC, and the first gate was started at 19:26:46. A replay took 16 to 17 s at `demo_20mhz` and 32 to 38 s at `ota_100mhz` for the first two sources |
+| `i09-spark-ecf8-20261211T192646Z` | Gate on the uncommitted tree: failed `committed tree` and was stopped by the owner; its directory was removed | Seconds |
+| `i09-spark-ecf8-20261211T192731Z` | Gate at commit `decd5bc`: build accepted | 3 min 16 s |
+
+**The sources, as staged.** One occasion per TDD period of 5 ms at every source; a window is eight occasions, 40 ms, with a Doppler bin of 25 Hz. A downlink source is observed through one plane, `pucch_dmrs` on four.
+
+| Source | Slot, symbols | `demo_20mhz`: pilots, band, delay bin, mask | `ota_100mhz`: pilots, band, delay bin, mask | The chain reads |
+|---|---|---|---|---|
+| `ssb` | 0; 2 to 5 | 398, 20 of 51 blocks, 7.20 MHz, 138.9 ns, `e3c59f24` | 398, 20 of 273 blocks, 7.20 MHz, 138.9 ns, `a24a136b` | The DM-RS of the PBCH on symbols 3 and 5: 60 pilots at step 4 |
+| `pdsch_dmrs` | 2; 2 and 11 | 612, 51 blocks, 18.36 MHz, 54.5 ns, `17a5aab9` | 3,276, 273 blocks, 98.28 MHz, 10.2 ns, `50eec22f` | Both symbols: 306 and 1,638 pilots at step 2 |
+| `pdcch_dmrs` | 1; 0 and 1 | 144, 24 blocks, 8.64 MHz, 115.7 ns, `896d6eba` | The same entry and the same mask | Both symbols: 72 pilots at step 4 |
+| `pucch_dmrs` | 8; 12 and 13 | 8, 1 block, 0.36 MHz, 2,777.8 ns, `03d607f7` | The same entry and the same mask | Both symbols: 4 pilots at step 3 |
+| `csi_rs` | 3; 4 | 144, 48 blocks, 17.28 MHz, 57.9 ns, `edb65264` | 816, 272 blocks, 97.92 MHz, 10.2 ns, `c351f237` | Its symbol: 144 and 816 pilots at step 4 |
+| `prs` | 4; 2 and 3 | 576, 48 blocks, 17.28 MHz, 57.9 ns, `bbb47f89` | 3,264, 272 blocks, 97.92 MHz, 10.2 ns, `458b945b` | Its first symbol: 288 and 1,632 pilots at step 2 |
+
+**The controls, at each cell.**
+
+| Control | `demo_20mhz` | `ota_100mhz` |
+|---|---|---|
+| Sources staged, blocked | 6, 0 | 6, 0 |
+| Mask of the generator, of the source module and of the cell profile | One digest for each source | One digest for each source |
+| Values of a transmit grid that differ from the second implementation | 0 | 0 |
+| DM-RS estimator of the pin's PUCCH receiver on the unity channel | One within 1.1e-08 on 4 ports, alignment 0 s | The same |
+| Occasions replayed, of each source | 5,760 of 5,760 training, 2,304 of 2,304 validation | The same |
+| Parts with the hashes that the job bound | 42 | 42 |
+| Flat channel recovered (tolerance 0.004) | Within 0.0020 for `pucch_dmrs`, the largest; 0.0017 for four sources and 0 for `pdsch_dmrs` | The same figures |
+| Formed again by the gate: 12 parts, 13,824 occasions | 0 of 8,782,848 elements differ, O1 and O2 | 0 of 36,541,440 |
+| Windows of a source | 720 training, 288 validation, of which 144 target-absent | The same |
+| Oracle on the stored channel, every source | 144 of 144 target-present, 0 of 144 target-absent | The same |
+| Seeded faults refused | 11 of a row, a record or an entry; a reference of zero power; a changed grid by hash and by value; a changed part | Run once, at the gate |
+
+**The rows of the chain.** Validation entries, the threshold of each row on its own 144 target-absent windows at 5 alerts of 144, which every row raises exactly. Detected of 144, then of 48 at 10, 20 and 30 dB, then the area under the curve.
+
+| Source | `demo_20mhz` | `ota_100mhz` |
+|---|---|---|
+| `ssb` | 86: 11, 29, 46; 0.8517 | 91: 10, 33, 48; 0.8304 |
+| `pdsch_dmrs` | 126: 32, 46, 48; 0.9595 | 142: 46, 48, 48; 0.9980 |
+| `pdcch_dmrs` | 90: 11, 31, 48; 0.8192 | 93: 11, 34, 48; 0.8603 |
+| `pucch_dmrs` | 71: 6, 20, 45; 0.7528 | 67: 4, 17, 46; 0.7819 |
+| `csi_rs` | 99: 14, 37, 48; 0.8633 | 128: 32, 48, 48; 0.9642 |
+| `prs` | 108: 19, 41, 48; 0.8834 | 135: 39, 48, 48; 0.9839 |
+
+**The table of the family, as the gate formed it.** `source_family.json`: the eight entries of F3 at a cell, each thresholded on its own validation negatives. The entries lie on three sets and share no episode: the table is no pair of rule 4, ranks nothing and pools no two cells.
+
+| Entry | Built in, set | `demo_20mhz`: detected, alerts, area | `ota_100mhz`: detected, alerts, area |
+|---|---|---|---|
+| `pusch_dmrs` | I-06.5, `ws_pusch` | 144 of 144, 5 of 144, 1.000 | 144 of 144, 5 of 144, 1.000 |
+| `srs` | I-08, `ws_srs` | 454 of 512, 17 of 512, 0.962 | 506 of 512, 17 of 512, 0.997 |
+| `ssb` | I-09, `ws_sources` | 86 of 144, 5 of 144, 0.852 | 91 of 144, 5 of 144, 0.830 |
+| `pdsch_dmrs` | I-09 | 126, 5, 0.959 | 142, 5, 0.998 |
+| `pdcch_dmrs` | I-09 | 90, 5, 0.819 | 93, 5, 0.860 |
+| `pucch_dmrs` | I-09 | 71, 5, 0.753 | 67, 5, 0.782 |
+| `csi_rs` | I-09 | 99, 5, 0.863 | 128, 5, 0.964 |
+| `prs` | I-09 | 108, 5, 0.883 | 135, 5, 0.984 |
+
+**The fidelity of the least squares, recorded and no condition.** The error of O2 against the stored channel, in dB, at 10, 20 and 30 dB of the noise convention of a set.
+
+| Source | `demo_20mhz` | `ota_100mhz` |
+|---|---|---|
+| `ssb` | -11.13, -21.00, -31.03 | -11.80, -21.66, -31.68 |
+| `pdsch_dmrs` | -14.13, -24.00, -34.01 | -14.31, -24.16, -34.19 |
+| `pdcch_dmrs` | -10.70, -20.55, -30.62 | -7.57, -17.40, -27.53 |
+| `pucch_dmrs` | -9.66, -19.50, -29.60 | -7.08, -16.93, -26.99 |
+| `csi_rs` | -11.07, -20.95, -30.96 | -11.28, -21.15, -31.19 |
+| `prs` | -11.07, -20.94, -30.98 | -11.29, -21.14, -31.19 |
+
+**What the rows show, on validation entries.**
+
+1. **Every further source is usable by the chain, and none is blocked.** The pin generates five of the six and receives the sixth, and the default entry of each cell supplies all of them.
+2. **The detected count follows the occupied band of the source.** In the order of the band at `demo_20mhz`: 0.36 MHz 71, 7.2 MHz 86, 8.64 MHz 90, 17.28 MHz 99 and 108, 18.36 MHz 126. The order is the same at `ota_100mhz`: 67, 91, 93, 128, 135 and 142.
+3. **The bandwidth of the cell is no factor for a source whose band does not grow with it.** `ssb`, `pdcch_dmrs` and `pucch_dmrs` hold the same entry at both cells and detect 86 and 91, 90 and 93, 71 and 67. The three sources that fill the carrier detect 99, 108 and 126 at 51 blocks and 128, 135 and 142 at 273. The two cells lie on two sets, so this is stated side by side and is no pair.
+4. **At equal band the count grows with the pilots that the chain reads.** `csi_rs` and `prs` occupy the same 48 and 272 blocks on one symbol; the chain reads 144 and 816 pilots of the first and 288 and 1,632 of the second, and detects 99 and 108, 128 and 135.
+5. **The misses are of the noise.** The oracle finds the mover in every target-present window of every source. At 30 dB every source detects 45 to 48 of 48; at 10 dB the six detect 6 to 32 of 48 at `demo_20mhz` and 4 to 46 at `ota_100mhz`.
+6. **The floor holds for every source, and for one narrowly.** `pucch_dmrs` at `demo_20mhz` has an area under the curve of 0.7528, where the floor is 0.75. On the 24 windows of the quick job it lay under the floor at both cells, at 0.7413 and 0.6372. A row of the campaign may lie under it, and is then reported as that.
+
+<a id="open-after-the-acceptance"></a>
+
+**Open after the acceptance, each recorded and none a failed check.**
+
+1. **The job ran before the commit.** Its record names `f15ac05`, and the gate ran at `decd5bc` and says so in a `NOTE`. The commit holds 25 files with 5,667 insertions and 8 deletions, which are the counts of the two delivered patches in order. The patch identity was not compared: `git diff f15ac05 decd5bc | git patch-id --stable` against the identity of the two patches on a clean copy of `f15ac05` settles it (rules 27 and 32 of [the testing page](../dev/TESTING.md#the-rules)).
+2. **The fidelity of the two narrow sources differs between the cells.** For `pdcch_dmrs` and `pucch_dmrs` the error of O2 against the stored channel is 3.1 and 2.6 dB larger at `ota_100mhz` than at `demo_20mhz`, at every noise level, where the other four sources agree within 0.7 dB. Both sources hold the same entry at both cells. No check reads the figure, the detected counts of the two sources do not follow it, and it is not explained here: what it is measured against, the noise convention of the two sets on a band of 24 blocks and of one, is read in the records before a sentence is written about it.
+3. **The window of `srs` in the table of the family has 512 negatives and the others 144.** The common target is 5 of 144 in exact arithmetic, 17 of 512: the table states both denominators and compares no two rows.
+4. **The six sources share the episodes of one set at a cell.** Their rows may be paired with each other by episode, where no row of this step may be paired with `pusch_dmrs` or `srs`. No such pair is formed here: whether the reduction of I-17 forms one is the owner's to decide before the freeze of I-15.
+
+<a id="what-the-paper-can-state"></a>
+
+## What the paper can state
+
+- **As method, now.** The pilot ablation covers eight 3GPP reference signals at two cells, six of them beyond UL DM-RS and SRS. Each transmit grid of the six is written by the generator of the pinned DeepSig-OCUDU receiver and held against a second implementation with no value that differs; the PUCCH reference is proven by the pin's own estimator. An occasion is the stored channel of a traced set times that grid plus the noise of the set, stored as the grid of the receiver stores a value, with least squares on the reference. One chain, the delay-Doppler chain of this project with the window mean removed over eight occasions, is fitted for each source on training windows and thresholded on its own target-absent validation windows at one target. A downlink source is a simulated reception at the position of the UE through one plane.
+- **On held-out entries, once they confirm it.** That the detection of one chain at a fixed window follows the occupied band of the pilot and not the bandwidth of the carrier; that a pilot of the control channel or of the synchronization block, 7 to 9 MHz, detects at 30 dB and loses most targets at 10 dB; that the pilots which fill the carrier detect more at 100 MHz; and the count of each source by noise level.
+- **Not stated.** A ranking of the sources against `pusch_dmrs` or `srs`, which lie on other sets. A latency, a deadline or a cost of any source. That a UE received anything, or that a processor of the receiver executed on an occasion of the six. An accuracy in range or velocity. Anything of a scheduled source, of its decode, of PUCCH format 1, or of two sources fused. Anything over the air. A cause for a miss beyond the noise level and the band.
+
 ## Readings of the card, to confirm
+
+**Not confirmed with the acceptance of 2026-12-11.** The step was accepted on its gate, and the owner said nothing of these readings: they stay open until the freeze of I-15.
 
 The study lists fourteen in `readings`. The ones that decide what a row can show:
 
