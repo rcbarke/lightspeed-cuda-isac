@@ -1,0 +1,46 @@
+{
+  "schema": "integration-config/channel_sources/v1",
+  "selector": "channel_sources",
+  "index": "I-07",
+  "mode": "sources",
+  "study": "experiments/infocom_ws/sources/sources.json",
+  "records": "experiments/infocom_ws",
+  "expect": {
+    "cells": [
+      "demo_20mhz",
+      "ota_100mhz"
+    ],
+    "card": {
+      "demo_20mhz": {
+        "sounding_blocks": 48,
+        "grid_blocks": 51,
+        "pilots": 288,
+        "zadoff_chu_length": 283,
+        "occupied_mhz": 17.28,
+        "delay_bin_ns": 57.9
+      },
+      "ota_100mhz": {
+        "sounding_blocks": 272,
+        "grid_blocks": 273,
+        "pilots": 1632,
+        "zadoff_chu_length": 1627,
+        "occupied_mhz": 97.92,
+        "delay_bin_ns": 10.2
+      },
+      "both": {
+        "unambiguous_delay_us": 16.67,
+        "occasions_per_second": 200.0,
+        "unambiguous_path_rate_m_s": 8.57,
+        "interval_occasions": 32,
+        "interval_span_ms": 160.0,
+        "interval_doppler_bin_hz": 6.25,
+        "doppler_of_1_m_s_hz": 11.67
+      }
+    },
+    "executing_backend": "cuda",
+    "sets_of_protocol": true,
+    "window_negatives": 512,
+    "interval_negatives": 128,
+    "conditions": 9
+  }
+}

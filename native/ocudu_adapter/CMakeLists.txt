@@ -67,3 +67,7 @@ add_subdirectory(estimate)
 # scripts/native_du.py configures with the gNB import. No tool above links any of it.
 add_subdirectory(ingress)
 add_subdirectory(du)
+# Workshop step I-07: SRS as a sensing source, staged. The host-free SRS core, C++17 on the CPU with
+# no OCUDU include, and srs_stage, which links the pinned SRS estimator. Every adapter build has
+# both and runs their cases. No tool above links either.
+add_subdirectory(srs)

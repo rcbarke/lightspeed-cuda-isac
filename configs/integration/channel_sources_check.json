@@ -1,0 +1,4 @@
+{
+  "base": "channel_sources.json",
+  "mode": "probe"
+}

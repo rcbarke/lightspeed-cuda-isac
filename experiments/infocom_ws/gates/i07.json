@@ -1,0 +1,62 @@
+{
+  "schema": "ws-gate/v1",
+  "index": "I-07",
+  "selector": "channel_sources",
+  "tickets": [
+    "S6.9"
+  ],
+  "title": "SRS as a sensing source, staged on the pin's CUDA estimator at both cells: the transmit grid of an occasion from the pin's own sequence generator, bound by hash; the received grid of every occasion of the open groups of both SRS sets by the channel application of Sprint 2.3; the stored grid of the SRS symbol, the least squares on the comb and the wideband result of the estimator on the device and on the host; and the row srs of the source matrix",
+  "unit": [
+    "tests/unit/test_srs_source.py",
+    "tests/unit/test_channel_sources.py",
+    "tests/unit/test_channel_sources_driver.py"
+  ],
+  "documents": true,
+  "build": [
+    {
+      "label": "the control adapter rebuilt: its receipt binds the new files of native/ocudu_adapter/srs, the cases of the SRS core and the unit vectors of srs_stage on the host path ran in it, and srs_stage lies in it",
+      "command": [
+        "{python}",
+        "scripts/native_adapter.py",
+        "build",
+        "--run-dir",
+        "{run_dir}/adapter-build"
+      ],
+      "log": "adapter-build"
+    },
+    {
+      "label": "the O3 adapter rebuilt: the tools of the demonstration are compiled as before",
+      "command": [
+        "{python}",
+        "scripts/native_adapter.py",
+        "build",
+        "--o3",
+        "--run-dir",
+        "{run_dir}/o3-adapter-build"
+      ],
+      "log": "o3-adapter-build"
+    },
+    {
+      "label": "the DU rebuilt: its receipt binds every file of the adapter tree, the new directory among them",
+      "command": [
+        "{python}",
+        "scripts/native_du.py",
+        "build",
+        "--run-dir",
+        "{run_dir}/du-build"
+      ],
+      "log": "du-build"
+    }
+  ],
+  "driver": {
+    "script": "tests/integration/channel_sources.py",
+    "config": "configs/integration/channel_sources.json",
+    "check_config": "configs/integration/channel_sources_check.json",
+    "output": "channel_sources",
+    "holds_host": true
+  },
+  "built": true,
+  "deployed": true,
+  "accepts": "BUILD ACCEPTED",
+  "closes": "The source srs is staged at both cells: the transmit grid of an occasion was written with the sequence generator of the pin and bound by hash, its mask is that of the source module and of the cell profile, and on the unity channel the estimator of the pin reports a time alignment of zero within its resolution and equal coefficients on the four ports, on the host and on the device. Every occasion of the training and the validation entries of ws_srs_20 and ws_srs_100 was replayed by the channel application of Sprint 2.3 and estimated by the CUDA estimator of the pin with none dropped; the stored grid of the SRS symbol and the least squares on the comb were formed again offline bit for bit; and the wideband coefficient of the host estimator is the mean of that least squares. source_matrix.json holds the row srs of both cells with the digest of its mask, its band, its cadence, its executing processor, the evidence each stage yields and its eligible counts. Nothing is graded. Next: I-08, which freezes the arm at_point of the released SRS chain and then fits the chain of this project on these occasions, and I-09, the six further sources."
+}

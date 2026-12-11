@@ -1,0 +1,113 @@
+{
+  "schema": "ws-sources/v1",
+  "index": "I-07",
+  "selector": "channel_sources",
+  "tickets": [
+    "S6.9"
+  ],
+  "status": "declared",
+  "source": "srs",
+  "cells": {
+    "demo_20mhz": {
+      "set": "ws_srs_20",
+      "config": "configs/episodes/ws_srs_20.json"
+    },
+    "ota_100mhz": {
+      "set": "ws_srs_100",
+      "config": "configs/episodes/ws_srs_100.json"
+    }
+  },
+  "replay": {
+    "data_root": "data/episodes",
+    "records": "experiments/infocom_ws",
+    "adapter_build": "build/ocudu-adapter",
+    "entries_per_run": 24,
+    "backends": [
+      "cuda",
+      "host"
+    ],
+    "executing_backend": "cuda",
+    "timeout_s": 7200
+  },
+  "tolerance": {
+    "sequence": 1e-06,
+    "wideband": 0.02
+  },
+  "window": {
+    "occasions": 8
+  },
+  "interval": {
+    "occasions": 32
+  },
+  "probe": {
+    "entries": {
+      "training": 6,
+      "validation": 6
+    },
+    "entries_per_run": [
+      2,
+      4
+    ]
+  },
+  "entries": [
+    {
+      "name": "offset_band",
+      "changes": {
+        "configuration": {
+          "freq_shift": 1
+        },
+        "band": {
+          "start_rb": 1
+        },
+        "segments": [
+          {
+            "first_subcarrier": 12
+          }
+        ]
+      },
+      "why": "The sounding band starts at the second block of the grid. The estimator of the pin executes it. The baseline reads a band from the first block."
+    },
+    {
+      "name": "two_occasions",
+      "changes": {
+        "segments": "repeat_on_previous_symbol"
+      },
+      "why": "A second occasion of the comb in a TDD period, on the symbol before the first. The baseline reads one occasion per period, so that slow time is sampled uniformly."
+    },
+    {
+      "name": "group_hopping",
+      "changes": {
+        "configuration": {
+          "hopping": "group_hopping"
+        }
+      },
+      "why": "The sequence group hops from occasion to occasion. The estimator of the pin asserts that it does not, and the baseline reads one sequence."
+    },
+    {
+      "name": "frequency_hopping",
+      "changes": {
+        "configuration": {
+          "bandwidth_index": 1,
+          "freq_hopping": 0
+        }
+      },
+      "why": "B_SRS 1 with b_hop 0: an occasion sounds a part of the band and the part hops. The estimator of the pin asserts that the band does not hop, and the baseline reads the full band of B_SRS 0."
+    }
+  ],
+  "readings": [
+    "Transmit grid. The pin receives SRS and holds no SRS transmitter. The fixture writes the sequence of the pin's low-PAPR generator onto the comb that get_srs_information of the pin derives, at unit amplitude and in single precision, on the SRS symbol of an otherwise empty slot: one transmit port, as the cells of the study have one.",
+    "Slot. An entry of an SRS set carries a PUSCH grant on its slot, which gives the grid and the symbol times and is transmitted by no one (I-03). The SRS occasion is therefore the only signal of the replayed slot. On a scheduled gNB the scheduler shortens the PUSCH of a slot that holds SRS: that is the twin's (DT-10).",
+    "o1_grid. The stage O1 of an occasion is the grid of the SRS symbol as the receiver stores it, complex bf16, on every receive port over the whole carrier, read back through the reader of the grid before an estimator touches it.",
+    "o2_pilot_ls. The stage O2 is H = Y conj(X) / |X|^2 on the comb of that stored grid, with the reference of the source record, in the order of arithmetic of the observer of Sprint 3.1. It is computed by the host-free core of native/ocudu_adapter/srs and formed again offline on every occasion, bit for bit.",
+    "o3_executed. The executed evidence is what srs_estimator::estimate of the pin returns for the occasion: one wideband coefficient for each receive port, over the noise deviation, an EPRE, an RSRP, a noise variance and a time alignment. It holds no estimate per subcarrier, so no delay profile is read from it: a delay-Doppler chain reads o1_grid or o2_pilot_ls.",
+    "Executing processor. The row names the backend cuda: the estimator that the factory of the pin creates with the acceleration mode enabled, the forced device path, on which an estimate that the device does not produce is dropped and never estimated on the host. The host estimator runs on the same grid as a second backend, beside it. The variables OCUDU_SRS_ACCELERATION* are refused, because they change which path executes.",
+    "Between the backends. How far the device path lies from the host path is recorded by the quantities of the pin's own comparison, with the tolerances that the pin declares for it at 45 dB on a flat channel. They are no expectation of this step: a figure that no accepted run of this study holds is not a condition of its gate.",
+    "Wideband coefficient. A coefficient of the host estimator, multiplied by the noise deviation that its RSRP and its noise variance give back, equals the mean of the least squares on the comb after the phase of its own time alignment is removed. That is a condition, within the declared tolerance, and it says what the executed stage is: four numbers of the comb.",
+    "Occasions. Both members of every pair of the training and the validation group, 32 occasions each, one per TDD period of 5 ms. An occasion counts as replayed where every backend produced its estimate for both members.",
+    "Eligible counts. The window of this project's chain on SRS is eight occasions without overlap, as I-03 cut it, 40 ms: 512 target-absent validation windows, which resolve the target 0.01. The interval of the released chain is the 32 occasions of an episode, 160 ms: 128 target-absent validation intervals, which resolve 0.039 and are reported at that target (rule 2).",
+    "No chain. This step fits no chain on SRS. I-08 freezes the arm at_point of the baseline first and fits the delay-Doppler chain of this project on the same occasions afterwards.",
+    "Call times. The time of each call of the estimator is recorded as its distribution, for each backend, under the label staged: one process, no schedule and no second client. It is no latency of a deployment and grades nothing (rule 7).",
+    "Entries beside the default. Four entries are registered beside the default entry of each cell. Each is accepted as an entry, and each states whether the estimator of the pin executes it and why the unmodified baseline cannot read it. None of them is replayed: the further SRS entries are the twin's (DT-10)."
+  ],
+  "note": "The declared study of implementation index I-07. This file is an input of the plan hash of the job of the step, scripts/source_stage.py: it is not edited once that job has run (rule 17 of docs/dev/TESTING.md). What is decided after the job is recorded in a document."
+}
