@@ -77,13 +77,24 @@ class TreeTests(unittest.TestCase):
         self.assertEqual((config["expect"]["executing_backend"], config["expect"]["sets_of_protocol"]), ("cuda", True))
 
     def test_the_plan_mode_resolves_both_configurations_of_the_tree_and_launches_nothing(self):
+        # The job directory of the tree is the owner's once the job has run: the case holds that --plan leaves
+        # it as it found it, present or absent, and not that it is absent.
+        job = ROOT / "results" / "runs" / f"i07-sources-{tool.resolve()[0]['sha256'][:16]}"
+
+        def state():
+            if not job.exists():
+                return None
+            return sorted((str(item.relative_to(job)), item.stat().st_mtime_ns, item.stat().st_size)
+                          for item in [job, *job.rglob("*")] if item.is_dir() or item.is_file())
+
+        before = state()
         for path, mode in ((CHECK_CONFIG, "probe"), (CONFIG, "sources")):
             status, said = run_driver(["--config", path, "--plan"])
             self.assertEqual(status, 0, said)
             self.assertIn(f"the plan resolves in the mode {mode}", said)
             self.assertIn("nothing was launched or written", said)
             self.assertIn("2 planned cells name I-07 with the source srs: f3-100-srs, f3-20-srs", said)
-        self.assertFalse((ROOT / "results" / "runs" / f"i07-sources-{tool.resolve()[0]['sha256'][:16]}").exists())
+        self.assertEqual(state(), before)
 
     def test_a_configuration_of_another_step_is_refused(self):
         with tempfile.TemporaryDirectory() as temp:
