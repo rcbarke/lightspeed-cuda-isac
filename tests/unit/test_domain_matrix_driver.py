@@ -57,12 +57,19 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual((full["mode"], check["mode"]), ("matrix", "probe"))
         self.assertEqual({key: value for key, value in full.items() if key != "mode"},
                          {key: value for key, value in check.items() if key != "mode"})
-        self.assertEqual(full["expect"], {"cells": list(dm.CELL_SHORT), "rows": 33, "pairs": {"F1": 6, "F2": 2}})
+        expect = dict(full["expect"])
+        half = expect.pop("controls")
+        self.assertEqual(expect, {"cells": list(dm.CELL_SHORT), "rows": 33, "pairs": {"F1": 6, "F2": 2}})
+        # The same gate closes the half step I-06.5: its study, and the rows and the pairs of one of its cells.
+        self.assertEqual(full["controls"], {"study": "experiments/infocom_ws/matrix/controls.json"})
+        self.assertEqual((half["rows"], sum(half["by_role"].values()), half["pairs"]),
+                         (38, 38, {"F1": 2, "F13": 12, "F14": 9}))
 
     def test_a_configuration_of_another_step_is_refused(self):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "config.json"
-            for change in ({"index": "I-05"}, {"mode": "held_out"}, {"expect": {"cells": ["demo_20mhz"]}}):
+            for change in ({"index": "I-05"}, {"mode": "held_out"}, {"expect": {"cells": ["demo_20mhz"]}},
+                           {"controls": {"study": "a", "job": "b"}}):
                 path.write_text(json.dumps(dict(json.loads(CONFIG.read_text()), **change)))
                 with self.assertRaises(self.driver.ConfigError):
                     self.driver.load_config(path)
@@ -75,7 +82,9 @@ class ConfigTests(unittest.TestCase):
             text = said.getvalue()
             self.assertEqual(status, 0, text)
             self.assertIn(word, text)
-            self.assertIn("30 planned cells name I-06, 30 are realized by the matrix", text)
+            # The rows of the delay-Doppler chain realize no cell of I-06 any more: the half step replaces them.
+            self.assertIn("20 planned cells name I-06, 20 are realized by the matrix", text)
+            self.assertIn("54 planned cells name I-06.5, 54 are realized by its rows", text)
             self.assertIn("nothing was launched or written", text)
 
     def test_the_plan_of_the_quick_job_is_another_plan_than_that_of_the_job(self):
@@ -97,7 +106,8 @@ class ConfigTests(unittest.TestCase):
 
     def test_the_gate_file_names_this_step(self):
         gate = json.loads(GATE.read_text(encoding="ascii"))
-        self.assertEqual((gate["index"], gate["selector"], gate["tickets"]), ("I-06", "domain_matrix", ["S6.7", "S6.5"]))
+        self.assertEqual((gate["index"], gate["selector"], gate["tickets"]),
+                         ("I-06", "domain_matrix", ["S6.7", "S6.5", "S6.2"]))
         for name in gate["unit"] + [gate["driver"]["script"], gate["driver"]["config"], gate["driver"]["check_config"]]:
             self.assertTrue((ROOT / name).is_file(), name)
         self.assertEqual((gate["build"], gate["built"], gate["deployed"], gate["driver"]["holds_host"]),
@@ -115,6 +125,85 @@ class ConfigTests(unittest.TestCase):
                 (Path(temporary) / "fits").mkdir()
                 self.assertEqual(tool.set_aside(Path(temporary) / "fits").name, f"fits.interrupted-{number}")
             self.assertIsNone(tool.set_aside(Path(temporary) / "fits"))
+
+
+@unittest.skipIf(np is None, NEEDS)
+class ToolDebtTests(unittest.TestCase):
+    """What I-06 owed its own tool, paid with I-06.5: the recorded approval, the cost rule and the parity line."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.driver = load_driver()
+        cls.tool = cls.driver.tool
+        cls.plan, cls.study, cls.protocol = cls.tool.resolve()
+
+    def cost_of(self, plan):
+        return {"schema": self.tool.COST_SCHEMA, "host": "unit", "hours": 2.1, "bytes": 16 * 10**9, "rule": "a rule",
+                "job": {"mode": "matrix", "plan_sha256": plan["sha256"], "binding_sha256": self.tool.binding_of(plan)},
+                "cells": {name: {"hours": 1.05, "bytes": 8 * 10**9} for name in plan["cells"]}}
+
+    def test_an_approval_binds_the_study_and_nothing_that_a_host_measured(self):
+        tool, plan = self.tool, self.plan
+        approval = tool.approval_of(plan, self.cost_of(plan), "Ryan Barker", "reviewed")
+        self.assertEqual((approval["schema"], approval["binding_sha256"], approval["cost"]["hours"]),
+                         (tool.APPROVAL_SCHEMA, tool.binding_of(plan), 2.1))
+        with tempfile.TemporaryDirectory() as temporary:
+            with self.assertRaisesRegex(tool.JobError, "is not approved"):
+                tool.check_approval(plan, temporary)
+            path = Path(temporary) / tool.APPROVAL
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps(approval))
+            self.assertEqual(tool.check_approval(plan, temporary)["approved_by"], "Ryan Barker")
+            # A set that is traced or not, and where it lies, is a fact of a host: the approval holds on both.
+            moved = json.loads(json.dumps(plan))
+            for item in moved["cells"].values():
+                item.update(set_dir="/elsewhere", set_manifest_sha256="5" * 64)
+            tool.check_approval(moved, temporary)
+            # A changed budget is another job, and it is approved again.
+            changed = json.loads(json.dumps(plan))
+            changed["budget_sha256"]["cusense_like"] = "0" * 64
+            with self.assertRaisesRegex(tool.JobError, "approved again"):
+                tool.check_approval(changed, temporary)
+        probe = tool.resolve(probe=True)[0]
+        with self.assertRaisesRegex(tool.JobError, "a quick job measures the cost"):
+            tool.approval_of(probe, self.cost_of(probe), "Ryan Barker")
+        with self.assertRaisesRegex(tool.JobError, "write the cost of this tree first"):
+            tool.approval_of(plan, self.cost_of(probe), "Ryan Barker")
+        with self.assertRaisesRegex(tool.JobError, "domain-matrix-cost/v2"):
+            tool.approval_of(plan, dict(self.cost_of(plan), schema="domain-matrix-cost/v1"), "Ryan Barker")
+        with self.assertRaisesRegex(tool.JobError, "names who approved"):
+            tool.approval_of(plan, self.cost_of(plan), " ")
+
+    def test_a_start_that_no_approval_covers_launches_nothing_and_leaves_no_directory(self):
+        # A study that no record approves: the plan of the tree with another budget.
+        plan = json.loads(json.dumps(self.plan))
+        plan["budget_sha256"]["cusense_like"] = "0" * 64
+        with tempfile.TemporaryDirectory() as temporary:
+            job = Path(temporary) / "job"
+            with self.assertRaisesRegex(self.tool.JobError, "approv"):
+                self.tool.run(plan, self.study, self.protocol, job, host_held=True, say=lambda text: None)
+            self.assertFalse(job.exists())
+
+    def test_a_cost_is_scaled_from_what_grows(self):
+        driver = self.driver
+        # Two runs of different size separate the start of a run from its content.
+        start, rate = driver.line_of([(144, 14.0), (96, 10.0)])
+        self.assertAlmostEqual(start, 2.0)
+        self.assertAlmostEqual(rate, 4.0 / 48.0)
+        seconds, how = driver.runs_cost([(144, 14.0), (96, 10.0)], [1200] * 20)
+        self.assertEqual(how, "two_sizes")
+        self.assertAlmostEqual(seconds, 20 * 2.0 + 24000 * 4.0 / 48.0)
+        # Runs of one size do not: the whole is scaled, and the figure says that it is an upper estimate.
+        seconds, how = driver.runs_cost([(120, 12.0), (120, 12.0)], [1200] * 20)
+        self.assertEqual((how, seconds), ("proportional_upper", 2400.0))
+        self.assertIsNone(driver.line_of([(144, 10.0), (96, 14.0)]))
+        self.assertIsNone(driver.line_of([(144, 10.0)]))
+        # A fit of three seconds whose loop took half a second, for 20 times the windows and 33 times the epochs:
+        # the loop is scaled and the start of the process is paid once, where the first rule scaled all of it.
+        seconds, how = driver.fit_cost(3.0, 0.5, 20.0, 33.0)
+        self.assertEqual((how, seconds), ("loop", 2.5 + 0.5 * 660.0))
+        self.assertEqual(driver.fit_cost(3.0, None, 20.0, 33.0), (1980.0, "proportional_upper"))
+        self.assertEqual(driver.fit_cost(3.0, 4.0, 20.0, 33.0)[1], "proportional_upper")
 
 
 @unittest.skipIf(np is None, NEEDS)
@@ -252,6 +341,20 @@ class JobTests(unittest.TestCase):
         failed = {item["check"]: item["detail"] for item in grader.failed()}
         self.assertEqual(list(failed), [f"{self.double.CELL} fits"])
         self.assertIn("2 problems", failed[f"{self.double.CELL} fits"])
+
+    def test_the_parity_line_states_the_decisions_it_compared_and_those_that_differ(self):
+        job = self.copy_of_job()
+        path = job / self.double.CELL / "runtime_parity.json"
+        parity = json.loads(path.read_text())
+        parity["captures"]["validation-00"] = {
+            "problems": [], "decisions": {"compared": 2304, "agree": 2303, "flips": 1},
+            "flips": [{"window": "1/00/7", "margin": 0.0, "within_tolerance": True}]}
+        path.write_text(json.dumps(parity))
+        grader, _ = self.graded(job)
+        self.assertEqual(grader.failed(), [])
+        line = next(line for line in grader.lines if f"{self.double.CELL} parity" in line)
+        self.assertIn("2304 decisions compared, 1 of them differ between the two runtimes, 1 of those at the threshold",
+                      line)
 
     def test_a_control_beyond_its_tolerance_and_a_missing_latency_fail_their_checks(self):
         job = self.copy_of_job()

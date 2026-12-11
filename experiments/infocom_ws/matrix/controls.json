@@ -1,0 +1,170 @@
+{
+  "schema": "ws-stage-controls/v1",
+  "index": "I-06.5",
+  "selector": "domain_matrix",
+  "families": [
+    "F1",
+    "F13",
+    "F14"
+  ],
+  "job_of": {
+    "index": "I-06",
+    "study": "experiments/infocom_ws/matrix/matrix.json",
+    "study_sha256": "5c624e35fa6e6a653dd71f6d0656654afd76dcb86281d8103fe4273e4737fba0",
+    "plan_sha256_16": "dc4bc8fc82e64f67",
+    "run": "i06-spark-ecf8-20261211T010628Z",
+    "host": "spark-ecf8"
+  },
+  "windows": {
+    "p1": {
+      "entry": "1",
+      "periods": 1,
+      "slots": "every",
+      "reference_symbols": "every",
+      "doppler": "ndft",
+      "doppler_grid": {
+        "bins": 5,
+        "step_hz": 360.0
+      }
+    },
+    "p2": {
+      "entry": "2",
+      "periods": 2,
+      "slots": "every",
+      "reference_symbols": "every",
+      "doppler": "ndft",
+      "doppler_grid": {
+        "bins": 5,
+        "step_hz": 50.0
+      }
+    },
+    "p4": {
+      "entry": "4",
+      "periods": 4,
+      "slots": "every",
+      "reference_symbols": "every",
+      "doppler": "ndft",
+      "doppler_grid": {
+        "bins": 5,
+        "step_hz": 50.0
+      }
+    },
+    "p8": {
+      "entry": "8",
+      "periods": 8,
+      "slots": "every",
+      "reference_symbols": "every",
+      "doppler": "ndft",
+      "doppler_grid": {
+        "bins": 9,
+        "step_hz": 25.0
+      }
+    },
+    "p8s1": {
+      "entry": "8_one_symbol",
+      "periods": 8,
+      "slots": "first",
+      "reference_symbols": "first",
+      "doppler": "fft",
+      "doppler_grid": null
+    }
+  },
+  "window_of_record": "p8",
+  "static": "window_mean",
+  "fitted_stages": [
+    "o1_grid",
+    "o2_pilot_ls",
+    "o3_executed"
+  ],
+  "oracle_stage": "o0_reference",
+  "targets": {
+    "rule_2": {
+      "target": 0.01,
+      "expected_alerts": 5
+    },
+    "common": {
+      "alerts": 5,
+      "of": 144
+    }
+  },
+  "control": {
+    "statistics": [
+      "template_energy",
+      "template_energy_nearest",
+      "template_delay"
+    ],
+    "delay_bound_ns": 200.0,
+    "arms": [
+      "o2",
+      "o3",
+      "o3-deployed"
+    ],
+    "same_bytes": {
+      "o1": "o2"
+    },
+    "template": "fitted on the target-absent windows of the training group alone, with the functions of the accepted front end; the clutter state of a training entry is a label of its calibration, and the state of a validation or a held-out window is never an input"
+  },
+  "position": {
+    "within_m": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "smoothing": "the smoothing of the budget of the accepted study, as each artifact holds it: the mean of the maps and a constant-velocity Kalman filter, over the windows that a member holds",
+    "predictors": [
+      "centre_of_the_area",
+      "mean_training_position"
+    ]
+  },
+  "floors": {
+    "statistic": "area_under_curve",
+    "group": "validation",
+    "value": 0.75,
+    "arms": {
+      "cusense_like": "every diagonal row",
+      "delay_doppler": {
+        "windows": [
+          "p8",
+          "p8s1"
+        ],
+        "stages": [
+          "o2_pilot_ls",
+          "o3_executed"
+        ]
+      },
+      "statistics": [
+        "template_delay"
+      ]
+    },
+    "reported": "the entries p1, p2 and p4 of F13, the rows of the window of record on o1_grid, which holds the bytes of o2_pilot_ls, and the statistics template_energy and template_energy_nearest are arms of no pair that ranks a chain: a row of them under the floor is reported with its figure"
+  },
+  "spread": {
+    "fits": [
+      "o1",
+      "o2"
+    ],
+    "tested": [
+      "o2",
+      "o3"
+    ]
+  },
+  "tolerance": {
+    "diagonal_logit": 0.0001,
+    "map_logit": 0.0001
+  },
+  "probe": {
+    "min_per_class": 1
+  },
+  "readings": [
+    "Windows. An entry of F13 reads every DM-RS symbol of the uplink slots of its periods, without overlap, with the step window_mean and the Doppler step ndft on the grid that this file declares. The fifth entry is the window of Sprint 3.4: one DM-RS symbol of the first uplink slot of each of eight periods, with the step fft. The head, its columns and its budget are those of the study of I-06.",
+    "Reproduction first. A kept capture is verified against the record of its replay, and the windows of I-06 are formed again from it as that step built them, on all four stages, in the pass that forms the windows of this step. A capture on which one vector or one label is not the one that the job wrote stops the job with the window named, and no sample of this step is written for the cell.",
+    "Fit. The linear head is fitted by the function train of scripts/train_presence.py, the tool that Sprint 3.4 accepted, called in the process of the job and not started as a process of its own: one artifact with its freeze record for each window and fitted stage.",
+    "Oracle. On o0_reference nothing is fitted. A window of the stored channel with power behind its window mean is counted, and one with none is counted as quiet. Every entry has such a row, and that of the window of record realizes the planned cell of F1.",
+    "Targets. A row is thresholded on its own validation negatives twice: at the target they resolve by rule 2, and at the common target of 5 alerts of 144, whose allowed alerts are counted as floor(5 n / 144) in integers. The entries of F13 are compared at the common target.",
+    "Control. The three statistics are formed on the window tensors of the CNN that the job of I-06 kept, verified by hash. The pooled template is the one that the artifact of the arm holds, and the job checks that. The arms are o2, o3 and the deployed entry. A pair of F14 is a statistic with the CNN of the same arm, so a pair on the deployed entry is on one support.",
+    "Floors. 0.75 for the area under the curve on validation windows, as Sprint 3.5 declared it, as a condition of the rows that this file names under floors.arms. A row under it is a blocked row and is in no pair. The quick check writes the floors of its few entries and does not check them.",
+    "Spread of a fit. The two fits of the CNN on o1_grid and on o2_pilot_ls, one seed each on equal tensors, are compared on o2_pilot_ls and on o3_executed: detections, decisions that differ, and the difference of their detected share resampled over episodes with the seed and the count of the protocol.",
+    "Position. The maps are formed again on the CPU by the reference runtime, and a logit formed with its map is held against the one that the job wrote, within tolerance.map_logit. The smoothed position is read at the last window of each member, over the eight windows that it holds, where the published filter has ten maps.",
+    "Groups. Training and validation entries alone. Every count is that of the windows its threshold was frozen on: the rows describe the build and are no result."
+  ]
+}

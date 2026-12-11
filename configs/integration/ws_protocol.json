@@ -7,7 +7,7 @@
   "runs": "results/runs",
   "registry": "docs/architecture/ABLATIONS.md",
   "expect": {
-    "families": 11,
+    "families": 13,
     "claims": 4,
     "tables": 6
   }

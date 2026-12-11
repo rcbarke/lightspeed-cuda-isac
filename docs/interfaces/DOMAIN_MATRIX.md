@@ -10,6 +10,15 @@ python scripts/stage_matrix.py status
 make accept-i06                             # reads what the job left: every hash, every count, the rows and the pairs
 ```
 
+Since 2026-12-11 the same gate closes [the half step I-06.5](#the-half-step), which reads what the job kept, corrects the rows of the delay-Doppler chain and adds the families F13 and F14. It is **built and not accepted**: its job has not run on the Spark.
+
+```
+python scripts/stage_controls.py plan       # what the job of the half step would read and form; reads no archive
+python scripts/stage_controls.py run        # that job: minutes on the CPU, no receiver, no fit of the CNN, no lock
+python scripts/stage_controls.py status
+python scripts/stage_matrix.py approve --cost FILE --by NAME   # record the approval of a reviewed cost of the job of I-06
+```
+
 ## What the step answers, and what it does not
 
 A sensing chain can read the uplink channel at four stages of the receiver. The step fits each chain on each stage and tests it on each stage, at each cell, so that the stage is the one factor of a comparison (family F1) and so is the stage a model was fitted on (family F2).
@@ -108,7 +117,7 @@ The gate copies the first three into its run directory, under the name of the ce
 
 ## Gate
 
-`experiments/infocom_ws/gates/i06.json`: three unit modules, no build, the driver `tests/integration/domain_matrix.py`. The gate holds the host, because the quick job launches the receiver. It builds nothing, deploys nothing and does not run the demonstration suite.
+`experiments/infocom_ws/gates/i06.json`: three unit modules of this step and, since 2026-12-11, three of [the half step](#the-gate-of-the-half-step), no build, the driver `tests/integration/domain_matrix.py`. The gate holds the host, because the quick job launches the receiver. It builds nothing, deploys nothing and does not run the demonstration suite.
 
 | | `make check-i06` | `make accept-i06` |
 |---|---|---|
@@ -406,6 +415,122 @@ What the run and [the diagnostic](#diagnostic-of-the-kept-job) established, and 
 9. **The gate had no floor.** It graded no count, so it accepted a chain at chance, and the cause was found by a question and not by a check. [Rule 14 of the study](../dev/DEVELOPMENT_INFOCOM_WS.md#rules-of-the-study) and [rule 19 of the testing page](../dev/TESTING.md) follow from it, and I-06.5 declares a floor for each chain on validation entries and amends the gate of this step to check it.
 10. **The suites.** The gate named the demonstration suite as owed, for `scripts/run_tests.py` of an earlier patch, and did not run it. It stays owed until the stage ends, and so does the twin suite: [which tests run where](../dev/TESTING.md#what-is-owed-when-a-stage-ends).
 
+<a id="the-half-step"></a>
+
+## The half step I-06.5: the rows that correct and complete the matrix
+
+[Implementation index I-06.5](../dev/DEVELOPMENT_INFOCOM_WS.md#i-06-5) reads the archives, the sample sets, the artifacts and the scores that the job above kept. It launches no receiver, fits no CNN, traces no set, needs no GPU and holds no lock. **Built on 2026-12-11, not accepted:** no figure of this section is of the Spark, and the figures of [the diagnostic](#diagnostic-of-the-kept-job) stay provisional until `make accept-i06` has passed on the job of this step. Where a record of the job then differs from the diagnostic, the acceptance says by how much.
+
+### What it adds
+
+| Family | Factor | Rows of a cell | Control |
+|---|---|---|---|
+| F1, for the delay-Doppler chain | `stage` | The chain with the window mean removed on its window of record, eight TDD periods with every DM-RS symbol: fitted on `o1_grid`, `o2_pilot_ls` and `o3_executed` and tested on each, nine rows of which the three on the diagonal are F1. On `o0_reference` nothing is fitted: an oracle row | The diagonal row on `o3_executed` |
+| F13, the observation time | `window_periods` | The diagonal rows of the same chain on windows of 1, 2 and 4 periods and on the window of the demonstration: twelve rows, each with the acquisition time of its window | The row of the window of record on the same stage. The two are joined by member and compared at 5 alerts of 144 |
+| F14, the detector on one window and one background | `detector` | On `o2_pilot_ls`, on `o3_executed` and on the deployed entry: the CNN as I-06 fitted it, and three statistics on its window tensors that fit no model. Twelve rows | The CNN of the same arm: one window, one set of calibration windows, one operating point |
+
+A cell has 38 rows, 3 of F1, 12 of F13, 12 of F14, 6 off the diagonal of the window of record and 5 oracle rows, and 23 pairs: 2 of F1, 12 of F13 and 9 of F14. No pair joins the delay-Doppler chain with the CNN or with a statistic: the two read different information, and [rule 13 of the study](../dev/DEVELOPMENT_INFOCOM_WS.md#rules-of-the-study) ranks two chains only where they read the same. A row is a `domain-row/v1` row with three fields more: `acquisition`, the entry and the time of its window; `background`, none or a template with the calibration windows it was fitted on; and `by_condition`, its decisions at each target by noise level and by clutter state.
+
+### The windows of F13
+
+Windows do not overlap. The entries of 1 to 8 periods read every DM-RS symbol of the three uplink slots of their periods, with the step `window_mean` and the Doppler step `ndft` at the sample times of their records. The fifth entry is the window that Sprint 3.4 accepted.
+
+| Entry of `window_periods` | Tag | Doppler step | Samples | Acquisition | Validation negatives of a set | Target of rule 2, alerts it allows | Alerts at 5 of 144 |
+|---|---|---|---|---|---|---|---|
+| `1` | `p1` | `ndft`, 5 bins of 360 Hz | 6 | 1.35 ms | 1,152 | 0.01, 11 | 40 |
+| `2` | `p2` | `ndft`, 5 bins of 50 Hz | 12 | 6.35 ms | 576 | 0.01, 5 | 20 |
+| `4` | `p4` | `ndft`, 5 bins of 50 Hz | 24 | 16.35 ms | 288 | 5 of 288, 5 | 10 |
+| `8`, the window of record | `p8` | `ndft`, 9 bins of 25 Hz | 48 | 36.35 ms | 144 | 5 of 144, 5 | 5 |
+| `8_one_symbol`, the window of the demonstration | `p8s1` | `fft`, one symbol of slot 7 | 8 | 35.03 ms | 144 | 5 of 144, 5 | 5 |
+
+The acquisition time runs from the first sample of a window to the end of its last. A row states the time that the records of its windows carry, and the gate holds it against the figure of the numerology within a microsecond. The six samples of a period lie at 0, 0.321, 0.5, 0.821, 1.0 and 1.321 ms. Behind the window mean a return at 35.0 Hz, a path that changes by 3 m/s at 3.5 GHz, keeps 0.93 percent of its power on one period, 28.0 on two, 85.2 on four and 94.9 on eight; at 1 m/s it keeps 0.10, 3.4, 15.8 and 53.5 percent. The entries differ in their count of windows, so every row is thresholded twice on its own validation negatives: at the target they resolve by rule 2, and at 5 alerts of 144, where the alerts that the target allows are counted as `floor(5 n / 144)` in integers. The entries are compared at the second.
+
+**The oracle row.** A target-absent window of the stored channel holds no power behind its window mean, and the accepted stream gives no vector for it. Nothing can be fitted there. The row of `o0_reference` counts the windows with moving power and those with none: a window without any is counted as quiet and never as missing. It has no threshold and no operating point and is an arm of no pair. Every entry has one, and that of the window of record realizes the cell of F1 on `o0_reference`.
+
+### The control of the cuSense-like chain
+
+`src/ocudu_cuda_isac/sensing/template_control.py` forms, with the functions of the accepted front end, the difference that the chain feeds its model, `d = |H_t| - |H_B|` averaged over the DM-RS symbols, and reduces it to one number per window.
+
+| Entry of `detector` | Reads | Templates |
+|---|---|---|
+| `template_energy` | The mean of `d` squared over the valid positions | The one template that the artifact of the chain holds, over every clutter state. The job requires that it is that template, by its hash |
+| `template_energy_nearest` | The least of that energy over the templates | One for each clutter state of the training group |
+| `template_delay` | Of `d` against the template of that least energy: the mean power of its transform along frequency in the delay bins from zero to 200 ns over the median power of the other bins, with the power summed over the antennas first | The same |
+
+The bound of 200 ns is rounded up to a whole bin: bin 4 of 54.47 ns on the 306 pilots of `demo_20mhz` and on its 612 subcarriers, and bin 20 of 10.18 ns on the 1,638 pilots of `ota_100mhz` and on its 3,276 subcarriers. A template is fitted on target-absent windows of the training group alone. The clutter state of a training entry is a label of its calibration, which a system that stores a template holds. The state of a window that is scored is never an input: the function that scores has no argument for it, and the template a window is set against is chosen from the window alone. `control.json` records, beside the statistics and read by the evaluator alone, on how many validation windows the nearest template was that of the window's own state. `o1_grid` is not an arm: its window tensors are those of `o2_pilot_ls`, which the job records by hash.
+
+**What the control does not separate.** The statistics that detect read one template for each clutter state, and the CNN reads one template over all of them. A pair of F14 therefore changes the detector, and with `template_energy_nearest` and `template_delay` also how the background is formed. `template_energy` is the entry that shares the template of the CNN. The CNN with a template for each state is [left to the twin](#left-to-the-twin-and-to-later-steps).
+
+### The job: six stages per cell
+
+`scripts/stage_controls.py`, with the study `experiments/infocom_ws/matrix/controls.json` (`ws-stage-controls/v1`). The study names the accepted job of I-06 by the first 16 digits of the hash of its plan and `matrix.json` by its SHA-256: that file is not edited. The job directory is `results/runs/i06-controls-<the first 16 digits of the hash of its own plan>`. A stage whose record exists is not run again, and what an interrupted stage left is renamed and stays.
+
+| Stage | Does | Record |
+|---|---|---|
+| `scan` | Verifies each kept capture against the record of its replay, then reads it once: the four stages on the pilot support; **the windows of I-06 formed again as that step built them, which must be those that the job wrote, by vector and by label, before a window of this step is kept**; the windows of every entry; the stages against the stored channel | `scan.json`, `stage_fidelity.json`, `windows.json` |
+| `fit` | The linear head of Sprint 3.4 on each window and each fitted stage, by the function `train` of `scripts/train_presence.py`, called in the process of the job | `heads.json` |
+| `score` | Every head on the validation windows of the stages it is tested on | `scores.json` |
+| `control` | The templates of each arm and the three statistics of its validation windows | `control.json` |
+| `position` | Every diagonal model of the CNN per window and, at the last window of each member, after the smoothing of its artifact, on the CPU | `position.json` |
+| `rows` | The rows, their pairs with their coverage, the floors, the rows of I-06 by condition, the spread of two fits and the registry | `stage_controls.json`, `fit_spread.json`, `controls_registry.json` |
+
+### Records of the half step
+
+| File, per cell | Schema | Holds |
+|---|---|---|
+| `stage_controls.json` | `stage-controls/v1` | The rows, the pairs with their coverage, the floor of every row, the blocked rows, the operating point of every window, and every row of the matrix of I-06 by noise level and clutter state |
+| `stage_fidelity.json` | `stage-fidelity/v1` | The error and the best complex factor of `o2_pilot_ls` and of `o3_executed` against `o0_reference`, over the set and for each noise level and clutter state, and the share of the stored channel that moves inside a period and across the periods of an entry, for both members of a pair |
+| `fit_spread.json` | `fit-spread/v1` | For each seed, what the two fits of the CNN on the equal tensors of `o1_grid` and `o2_pilot_ls` differ by: detections, decisions that differ, and the paired statistic of rule 5. For the linear head, which is deterministic, that the two heads are one |
+| `position.json` | `position-controls/v1` | For every diagonal model of the CNN the error of each target-present validation window, with its mean, its percentiles and the shares within 0.5, 1 and 2 m; the same at the last window of each member after the mean of the maps and the Kalman filter of the artifact; and two predictors that read no channel, the centre of the area and the mean training position |
+| `controls_registry.json` | `controls-registry/v1` | The 15 heads, each with its window, its stage, its threshold and its hashes, and the templates of the three arms with their calibration windows and their delay bin |
+
+The gate copies these five into its run directory, beside the three of I-06. The protocol draft holds a slot for each head and each template set, empty until the job has run.
+
+### The floors
+
+[Rule 14 of the study](../dev/DEVELOPMENT_INFOCOM_WS.md#rules-of-the-study): an area under the curve of 0.75 on validation windows, declared in the study before the job runs. It is a condition of every row that is an arm of a pair which ranks a chain: every diagonal row of the CNN, including the two that the matrix of I-06 holds on `o0_reference` and `o1_grid`; the delay-Doppler chain on the window of record and on the window of the demonstration at `o2_pilot_ls` and `o3_executed`; and `template_delay`. A row of them under the floor is a blocked row with that reason: it is in no pair, and `make accept-i06` does not accept the step with it. For the entries of 1, 2 and 4 periods, the row of the window of record on `o1_grid` and the two energy statistics the figure is reported beside the row: they are entries of a factor and rank no chain. The floor says that a chain functions. It grades nothing and is never a margin over another arm.
+
+### What I-06 owed its own tool
+
+1. **The approval of a cost is a record.** `python scripts/stage_matrix.py run` launches no stage of the job without `experiments/infocom_ws/matrix/approval.json` (`ws-stage-job-approval/v1`), written by `approve --cost FILE --by NAME` from `cost.json` of `make check-i06`. The approval binds the study, its budget and its sets by their configurations, and nothing that a host measured. It is read before anything is written. A quick job asks for none, and a job whose every stage has its record launches nothing and asks for none: the accepted job ran before the rule and is not run again.
+2. **The cost is scaled from what grows.** `cost.json` is now `domain-matrix-cost/v2`. A run of the receiver costs a start and a time per opportunity, taken by least squares from the runs of the quick job where they differ in size (`two_sizes`). A fit costs the time that its loop reports, scaled by the windows and the epochs of the job, and the rest of its process once (`loop`). Where neither separation was measured the whole is scaled and the figure is named an upper estimate (`proportional_upper`). Beside the estimate stands what the kept job of the same plan took, where the host holds it.
+3. **The parity line states what it counted:** the decisions compared, those that differ between the two runtimes, and how many of those lie at the threshold itself.
+
+### The gate of the half step
+
+`make check-i06` and `make accept-i06` run six unit modules and seven cases of the driver, of which three are of the half step and carry its index in their lines. The quick check runs `cost` as an eighth.
+
+| Case | `make check-i06` | `make accept-i06` |
+|---|---|---|
+| `controls_job` | Runs the quick job of the half step in the run directory, on the archives of the quick job of I-06 | Finds the job of the half step complete, `results/runs/i06-controls-<hash>` or `--controls-job` |
+| `controls_records` | Each cell: the windows of I-06 reproduced; the windows of every entry closed, with one acquisition time; the heads, their samples and their scores by hash; the templates by hash, with the delay bin of the bound; the rows against their checker and the cell list; every count again from the scores, at both targets and by condition; the pairs; the floors; the registry; and what is recorded and not graded | The same |
+| `controls_refusals` | The unit vectors of the card on the rows and the templates of the run: a pair of F13 on two stages, a pair of F14 on two windows, on two sets of calibration windows or at two operating points, the delay-Doppler chain beside the CNN, a blocked row or an oracle row as an arm, a template of a validation or a target-present window, a statistic handed a clutter state, a threshold on held-out entries, the common target in integers, and a window that is a template | The same |
+
+The floors are a condition in the mode `matrix`. A quick check reads a few entries, so it writes their floors, holds no row to them and says how many would be blocked.
+
+**Order on the Spark.** (1) `git apply --check`, then `git apply`. (2) `make check-i06`: the quick job of I-06 as before, about three minutes, then the quick job of this step on its archives, and `cost.json`. (3) Review the readings below, and commit. (4) `python scripts/stage_controls.py run`: it reads `results/runs/i06-matrix-dc4bc8fc82e64f67`, and nothing in that directory is removed before the gate has passed, since the gate hashes its files again. (5) `make accept-i06`. Neither target runs the demonstration suite.
+
+### What a development host showed of the half step
+
+A development host has no receiver, no archive and no set, so it showed mechanisms and no figure of the sets. **Shown:** 55 unit cases of the three new modules with none skipped, and the unit modules of I-06, of the protocol and of the plan documents as amended. The vectors of the card hold: the sample times, the acquisition times, the power behind the window mean, the alerts of 5 of 144 in integers, the delay bins at both cells, the energies of a window that is a template, the signs of a return in phase and against the background, and every refusal. On a stand-in of the kept job, for one cell on a small grid with three clutter states, two noise levels and a walker, built by the stages of `scripts/stage_matrix.py` behind a model of the receiver, the six stages of the job ran as they are: the windows of I-06 were reproduced, 288 of 288 on each stage; a changed sample time of one record failed that comparison and named the window; 38 rows and 23 pairs passed their checker; the three cases of the driver passed, 29 checks in all; and each seeded fault failed its own check and no other. A second stand-in with three validation entries, fewer than a target needs, ran the branch that a quick check on the Spark takes for the window of eight periods. `static` passes and the driver resolves with `--plan` in both modes. **Not shown:** the reading of a kept capture from a disk, since the stand-in answers that seam with records of its own; every size and every time at `ota_100mhz`; whether the logits formed again on the CPU are those that the job wrote; and every figure of the sets, the floors among them. The quick check was not started, and neither suite was run.
+
+### Readings of the card of the half step, to confirm
+
+The study lists them, and they are confirmed on this page and in the card: the study file is an input of the plan hash and is not edited once its job has run.
+
+1. **Windows.** Every entry reads every DM-RS symbol of the uplink slots of its periods, without overlap, with `window_mean` and `ndft` on the declared grid; the fifth is the window of Sprint 3.4, and its static step is `window_mean`, as that sprint accepted it.
+2. **Reproduction in the same pass.** A kept capture is read once: the windows of I-06 are formed again from it and compared before the windows of this step from that capture are kept, and nothing is written before every capture has passed.
+3. **The fit runs in the process of the job**, through the function `train` of the accepted tool, and not as a process of its own.
+4. **An oracle row for every entry**, of which that of the window of record realizes the cell of F1.
+5. **Two targets for every row**, and the pairs of F13 at 5 of 144. A pair of F1 and a pair of F14 are stated at the target of rule 2.
+6. **The arms of the control** are `o2`, `o3` and the deployed entry, and `o1` is recorded as the bytes of `o2`. The energy statistic reads the pooled template of the artifact, and the two others one template for each clutter state.
+7. **The floor** is a condition of the rows named above and a reported figure for the others.
+8. **The spread of a fit** is read between the fits on `o1` and on `o2`, tested on `o2` and on `o3`.
+9. **The position** is formed again on the CPU, and its logits are held against those of the job within a declared tolerance, as a line that is not graded.
+10. **Training and validation entries alone.** Every count is that of the windows its threshold was frozen on.
+
+Five more choices were made in the build and are no reading of the study. (a) The axis `window_periods` is named by the cells of F13 alone, and every other cell says under `not_named` which window its chain reads, so that no pair of another family changes. (b) A statistic is an entry of the axis `detector`, a cell that names one names no model and no head, and the pair checker does not compare those two axes between a statistic and a detector that has both. (c) The Framework's cells of both families are planned cells of I-10, 72 of them, each paired as F9 pairs a row: on the Spark with the row of DeepSig-OCUDU, and on the station with the row of the Spark. (d) The cells of the delay-Doppler chain in F1 and the cell `pusch_dmrs` of F3 name I-06.5 as the step that builds them, so the matrix of I-06 realizes 20 cells and the rows of this step 54. (e) The job of this step asks for no recorded approval: it is minutes on the CPU.
+
 ## What a development host showed
 
 A host without the receiver, without a GPU and without the sets, with NumPy and PyTorch on the CPU:
@@ -442,5 +567,10 @@ The Transformer, the FP16 export, the encoders fitted on SRS and the graded rows
 | `control` | `replay.json`, `control.found`: the count beyond the tolerance and the largest difference. A difference means the grid formed offline is not the grid the receiver stored |
 | `windows` | `replay.json`, `accounts`: the realization without a window and the last answer of its stream |
 | `recount` | A score file or a row changed after the job wrote it |
+| `controls_job probe` or a stopped job of the half step | `controls.log` and `controls-error.txt`, or the message of `scripts/stage_controls.py run`. The job is resumed by the same command |
+| The windows of I-06 formed again are not those that the job wrote | The message names the capture, the stage and the first window. A file of the kept job changed, or the tree forms a window otherwise than the tree that ran the job |
+| `controls_records` ... `heads`, `templates` or `rows` | A file of the job of the half step changed after it was written: the detail names it |
+| `controls_records` ... `floors` | `stage_controls.json`, `floors` and `blocked`: the row, its area under the curve and the reason. A chain under its floor is repaired or its row is given up, and the study that declares the floor is not edited to pass |
+| `stage_matrix.py run` refuses to start | `experiments/infocom_ws/matrix/approval.json` is absent or binds another study: review `cost.json` and record the approval |
 | `parity` | `runtime_parity.json`, `captures.<run>.problems` |
 | `recorded` | `runtime_parity.json`, `latency.problem`, and `export/live/native.log` |

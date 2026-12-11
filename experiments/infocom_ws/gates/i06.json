@@ -4,13 +4,17 @@
   "selector": "domain_matrix",
   "tickets": [
     "S6.7",
-    "S6.5"
+    "S6.5",
+    "S6.2"
   ],
-  "title": "the stage matrix and its chains: the open groups of both PUSCH sets through the staged harness, the four stages on one pilot support, both chains fitted per stage on one budget and three seeds, each threshold frozen on the validation negatives of its own arm, the deployed entry exported and built at both cells",
+  "title": "the stage matrix and its chains: the open groups of both PUSCH sets through the staged harness, the four stages on one pilot support, both chains fitted per stage on one budget and three seeds, each threshold frozen on the validation negatives of its own arm, the deployed entry exported and built at both cells; and, with the half step I-06.5 on what that job kept, the delay-Doppler chain on windows that hold motion, the observation time and the detector on one window as two families, the template control of the CNN, and a floor for every chain that is an arm of a pair",
   "unit": [
     "tests/unit/test_domain_matrix.py",
     "tests/unit/test_stage_views.py",
-    "tests/unit/test_domain_matrix_driver.py"
+    "tests/unit/test_domain_matrix_driver.py",
+    "tests/unit/test_stage_controls.py",
+    "tests/unit/test_template_control.py",
+    "tests/unit/test_stage_controls_driver.py"
   ],
   "documents": true,
   "build": [],
@@ -24,5 +28,5 @@
   "built": false,
   "deployed": false,
   "accepts": "BUILD ACCEPTED",
-  "closes": "The stage matrix is built at both cells: the training and the validation entries of ws_pusch_20 and ws_pusch_100 were replayed through the staged harness with every released block decoded, o1_grid equals o2_pilot_ls on the pilot support within the declared tolerance at seven times the bytes, both chains were fitted on every stage with one budget and the same seeds, each threshold was frozen on the validation negatives of its own arm, the matrix of trained stage by tested stage is whole and its pairs pass the checker, and the deployed entry of the cuSense-like chain was exported, built and compared with the reference at both cells. domain_matrix.json, model_registry.json and runtime_parity.json are written per cell and nothing is graded; the PUSCH service time and the latency of the sensor at ota_100mhz are recorded for I-15. Next: I-07 and I-09 fit the other sources, and the held-out entries are read under the frozen protocol."
+  "closes": "The stage matrix is built at both cells: the training and the validation entries of ws_pusch_20 and ws_pusch_100 were replayed through the staged harness with every released block decoded, o1_grid equals o2_pilot_ls on the pilot support within the declared tolerance at seven times the bytes, both chains were fitted on every stage with one budget and the same seeds, each threshold was frozen on the validation negatives of its own arm, the matrix of trained stage by tested stage is whole and its pairs pass the checker, and the deployed entry of the cuSense-like chain was exported, built and compared with the reference at both cells. domain_matrix.json, model_registry.json and runtime_parity.json are written per cell and nothing is graded; the PUSCH service time and the latency of the sensor at ota_100mhz are recorded for I-15. With the half step I-06.5, on the archives and the sample sets that the job kept and with nothing launched: the windows of I-06 were formed again and are those that the job wrote; the delay-Doppler chain was fitted with the window mean removed on windows of 1, 2, 4 and 8 TDD periods and on the window of the demonstration, on o1_grid, o2_pilot_ls and o3_executed, with an oracle row on the stored channel; three statistics that fit no model were formed on the input of the CNN with templates of the target-absent training windows; every count was taken again from the scores at the target of rule 2 and at 5 alerts of 144; the pairs of F1, F13 and F14 pass their checker; and every row that is an arm of a pair passes its floor. stage_controls.json, stage_fidelity.json, fit_spread.json, position.json and controls_registry.json are written per cell. Next: I-07 and I-09 fit the other sources, and the held-out entries are read under the frozen protocol."
 }

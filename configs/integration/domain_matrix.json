@@ -5,6 +5,9 @@
   "mode": "matrix",
   "study": "experiments/infocom_ws/matrix/matrix.json",
   "records": "experiments/infocom_ws",
+  "controls": {
+    "study": "experiments/infocom_ws/matrix/controls.json"
+  },
   "expect": {
     "cells": [
       "demo_20mhz",
@@ -14,6 +17,21 @@
     "pairs": {
       "F1": 6,
       "F2": 2
+    },
+    "controls": {
+      "rows": 38,
+      "by_role": {
+        "F1": 3,
+        "F13": 12,
+        "F14": 12,
+        "exploratory": 6,
+        "oracle": 5
+      },
+      "pairs": {
+        "F1": 2,
+        "F13": 12,
+        "F14": 9
+      }
     }
   }
 }

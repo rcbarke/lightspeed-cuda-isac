@@ -45,7 +45,9 @@ BASE = {"source": "pusch_dmrs", "cell": "demo_20mhz", "ue": "replayed_cfr", "sta
 FAMILIES = {"F1": {"id": "F1", "claim": "C1", "vary": ["stage"]},
             "F7": {"id": "F7", "claim": "C2", "vary": ["gpu_sharing", "factor.sensor_load"]},
             "F4": {"id": "F4", "claim": "C1", "vary": ["chain"]},
-            "F9": {"id": "F9", "claim": "C3", "vary": ["host", "host.channel_filter"]}}
+            "F9": {"id": "F9", "claim": "C3", "vary": ["host", "host.channel_filter"]},
+            "F13": {"id": "F13", "claim": "C1", "vary": ["window_periods", "host", "placement"]},
+            "F14": {"id": "F14", "claim": "C1", "vary": ["detector", "host", "placement"]}}
 
 
 def cell(ident, family="F1", claim="C1", paired=None, drop=(), **changes):
@@ -61,8 +63,10 @@ def cell(ident, family="F1", claim="C1", paired=None, drop=(), **changes):
             "arms": ["replay"], "repetitions": 1, "duration": {"of": "every entry of the group, once", "seconds": None},
             "paired_with": paired, "ota_path": ["twin_only"], "ota_reason": "an Aerial host runs the cell ota_100mhz",
             "status": "planned", "reason": None, "reports": ["detection"], "built_in": ["I-06"]}
-    if drop:
-        made["not_named"] = {key: "the reason it names none" for key in drop}
+    silent = {key: "the reason it names none" for key in drop}
+    if "window_periods" not in axes:  # the factor of F13 alone: every other cell says which window its chain reads
+        silent["window_periods"] = "the observation time is the factor of F13, and this cell reads the window of its chain"
+    made["not_named"] = silent
     made.update(extra)
     return made
 
@@ -127,6 +131,60 @@ class PairTests(unittest.TestCase):
 
 
 class CellTests(unittest.TestCase):
+    def test_a_statistic_names_no_model_and_is_paired_with_the_detector_that_has_one(self):
+        vary = FAMILIES["F14"]["vary"]
+        common = {"stage": "o2_pilot_ls", "runtime": "reference"}
+        cnn = cell("a", "F14", "C1", drop=("training_domain",), **common)
+        delay = cell("b", "F14", "C1", detector="template_delay", drop=("training_domain", "model", "heads"), **common)
+        energy = cell("c", "F14", "C1", detector="template_energy", drop=("training_domain", "model", "heads"), **common)
+        for one in (cnn, delay, energy):
+            ws.check_cell(one, FAMILIES)
+        # The detector is the one key of the pair: a statistic has no model and no head, and that is part of its entry.
+        self.assertEqual(ws.differences(delay, cnn), ["detector"])
+        self.assertEqual(ws.check_pair(delay, cnn, vary), "detector")
+        self.assertEqual(ws.check_pair(energy, delay, vary), "detector")
+        # A statistic that names a model is refused, and so is a pair that also differs in its stage.
+        named = cell("d", "F14", "C1", detector="template_delay", drop=("training_domain",), **common)
+        self.assertIn("a statistic fits no model", refusal(self, lambda: ws.check_cell(named, FAMILIES)))
+        moved = cell("e", "F14", "C1", detector="template_delay", stage="o3_executed", runtime="reference",
+                     drop=("training_domain", "model", "heads"))
+        self.assertIn("differ in detector and stage", refusal(self, lambda: ws.check_pair(moved, cnn, vary)))
+        # Between two detectors that both have a model, the model is compared as before.
+        cfar = cell("f", "F14", "C1", detector="cfar_ca", model="linear", drop=("training_domain",), **common)
+        self.assertIn("differ in detector and model", refusal(self, lambda: ws.check_pair(cfar, cnn, vary)))
+        # A row of the second receiver is paired with the row of the first, and a row of the station with the Spark's.
+        framework = cell("g", "F14", "C1", detector="template_delay", host="aerial_framework",
+                         drop=("training_domain", "model", "heads"), **common)
+        station = cell("h", "F14", "C1", detector="template_delay", host="aerial_framework", placement="gb300_instances",
+                       drop=("training_domain", "model", "heads"), **common)
+        self.assertEqual((ws.check_pair(framework, delay, vary), ws.check_pair(station, framework, vary)),
+                         ("host", "placement"))
+
+    def test_the_observation_time_is_an_axis_and_a_half_step_builds_a_cell(self):
+        vary = FAMILIES["F13"]["vary"]
+        dd = {"model": "linear", "clutter": "none", "heads": ["presence"], "runtime": "reference", "stage": "o2_pilot_ls"}
+        one = cell("a", "F13", "C1", window_periods="1", drop=("training_domain",), built_in=["I-06.5"], **dd)
+        eight = cell("b", "F13", "C1", window_periods="8", drop=("training_domain",), built_in=["I-06.5"], **dd)
+        for item in (one, eight):
+            ws.check_cell(item, FAMILIES)
+            self.assertNotIn("window_periods", item["not_named"])
+        self.assertEqual(ws.check_pair(one, eight, vary), "window_periods")
+        self.assertEqual(ws.AXES["window_periods"], ("8_one_symbol", "8", "4", "2", "1"))
+        # A pair of the family on two stages differs in two keys.
+        other = cell("c", "F13", "C1", window_periods="1", drop=("training_domain",), **dict(dd, stage="o3_executed"))
+        self.assertIn("differ in stage and window_periods", refusal(self, lambda: ws.check_pair(other, eight, vary)))
+        # A cell that names no window says so, and an entry that the registry does not hold is refused by name.
+        silent = cell("d", "F13", "C1", drop=("training_domain",), **dd)
+        del silent["not_named"]["window_periods"]
+        self.assertIn("names no entry on the axis window_periods and does not say why",
+                      refusal(self, lambda: ws.check_cell(silent, FAMILIES)))
+        wrong = cell("e", "F13", "C1", window_periods="3", drop=("training_domain",), **dd)
+        self.assertIn("names the entry '3' on the axis window_periods", refusal(self, lambda: ws.check_cell(wrong, FAMILIES)))
+        # A half step is named as the step it stands behind, and nothing else is a step.
+        for steps in (["I-06.4"], ["I-6.5"], ["I-06.50"], ["DT-06"]):
+            bad = cell("f", "F13", "C1", window_periods="1", drop=("training_domain",), built_in=steps, **dd)
+            self.assertIn("I-<nn>.5 for a half step", refusal(self, lambda bad=bad: ws.check_cell(bad, FAMILIES)))
+
     def test_truth_takes_no_path_but_twin_only_and_a_cell_without_a_path_is_refused(self):
         truth = cell("a", stage="o0_reference")
         ws.check_cell(truth, FAMILIES)
@@ -307,7 +365,8 @@ class RecordTests(unittest.TestCase):
     def test_the_records_of_the_tree_validate_with_every_family_and_every_pair(self):
         protocol, cells = self.records.protocol, self.records.cells
         self.assertEqual(protocol["protocol"], "W")
-        self.assertEqual([family["id"] for family in protocol["families"]], [f"F{n}" for n in range(1, 12)])
+        # F1 to F11 are those of I-01; I-06.5 added F13 and F14, and I-14 adds F12.
+        self.assertEqual([family["id"] for family in protocol["families"]], [f"F{n}" for n in range(1, 12)] + ["F13", "F14"])
         self.assertEqual(self.facts["cells"]["cells"], len(cells))
         self.assertGreaterEqual(self.facts["cells"]["pairs"], 1)
         for name, count in self.facts["cells"]["by_family"].items():
@@ -316,7 +375,7 @@ class RecordTests(unittest.TestCase):
         for item in cells:
             self.assertEqual(item["cell_profile"], item["run"]["axes"]["cell"])
             self.assertTrue(item["ota_path"])
-        self.assertEqual(self.facts["claims"]["families_by_claim"]["C1"], ["F1", "F2", "F3", "F4"])
+        self.assertEqual(self.facts["claims"]["families_by_claim"]["C1"], ["F1", "F2", "F3", "F4", "F13", "F14"])
         self.assertEqual(sorted(self.facts["claims"]["families_by_claim"]), ["C1", "C2", "C3", "E"])
         self.assertEqual(self.facts["levels"]["grades"], True)
         # The families that no cut may remove are those the plan names.
@@ -376,6 +435,31 @@ class RecordTests(unittest.TestCase):
         wrong = copy.deepcopy(self.records.protocol)
         wrong["families"][0]["vary"] = ["weather"]
         self.assertIn("an axis of the registry, a factor.<name>", refusal(self, lambda: ws.check_protocol(wrong)))
+
+    def test_the_two_families_of_the_half_step_state_their_common_target_and_their_slots(self):
+        protocol = self.records.protocol
+        families = ws.families_of(protocol)
+        self.assertEqual((families["F13"]["vary"][0], families["F14"]["vary"][0]), ("window_periods", "detector"))
+        for name in ("F13", "F14"):
+            self.assertEqual((families[name]["common_target"], families[name]["built_in"], families[name]["required"]),
+                             ({"alerts": 5, "of": 144}, ["I-06.5", "I-10"], False))
+        for common in ({"alerts": 144, "of": 5}, {"alerts": 5}, {"alerts": 0, "of": 144}, 0.0347):
+            wrong = copy.deepcopy(protocol)
+            wrong["families"][-1]["common_target"] = common
+            self.assertIn("states its common target", refusal(self, lambda wrong=wrong: ws.check_protocol(wrong)))
+        # The heads and the templates of the half step have a slot each, empty until its job has run on the host.
+        mine = [item for item in protocol["artifacts"] if item["built_in"] == "I-06.5"]
+        self.assertEqual((len(mine), sum(item["chain"] == "delay_doppler" for item in mine),
+                          sum(item["chain"] == "template_control" for item in mine)), (36, 30, 6))
+        self.assertEqual(len({item["id"] for item in protocol["artifacts"]}), len(protocol["artifacts"]))
+        self.assertEqual(sum(item["built_in"] == "I-06" for item in protocol["artifacts"]), 30)
+        # Every cell of the list names the new axis or says which window its chain reads, and only F13 names it.
+        named = {item["family"] for item in self.records.cells if "window_periods" in item["run"]["axes"]}
+        self.assertEqual(named, {"F13"})
+        counts = self.facts["cells"]["by_family"]
+        self.assertEqual((counts["F13"]["cells"], counts["F14"]["cells"]), (60, 56))
+        self.assertEqual((self.facts["cells"]["varied"]["window_periods"], self.facts["cells"]["varied"]["detector"]),
+                         (16, 18))
 
     def test_the_axes_of_the_validator_are_registered_on_the_registry_page(self):
         driver = load_driver()

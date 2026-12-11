@@ -19,8 +19,17 @@ left. The job has four stages per cell, and each ends with one record:
            matrix of trained stage by tested stage         domain_matrix.json, model_registry.json
 
     python scripts/stage_matrix.py plan                      what the job would run; launches nothing
+    python scripts/stage_matrix.py approve --cost FILE --by NAME
+                                                             record the approval of a reviewed cost
     python scripts/stage_matrix.py run                       run or resume the job
     python scripts/stage_matrix.py status                    what a job directory holds
+
+The cost of the job is reviewed before it is spent (rule 8 of docs/dev/TESTING.md, added with
+implementation index I-06.5): `run` launches no stage of the job without the recorded approval
+of the study that the tree holds, experiments/infocom_ws/matrix/approval.json, and a changed
+study is approved again. The cost that is approved is cost.json of `make check-i06`, written on
+this host from what the quick job measured. A quick job, --probe, is what measures the cost and
+asks for none, and a job whose every stage has its record launches nothing and asks for none.
 
 A stage whose record exists is not run again, and nothing is overwritten: a directory that an
 interrupted stage left is renamed, with the suffix .interrupted-N, and stays. The job directory
@@ -56,6 +65,9 @@ from ocudu_cuda_isac.evaluation import domain_matrix as dm  # noqa: E402
 from ocudu_cuda_isac.evaluation import workshop as ws  # noqa: E402
 
 STUDY = "experiments/infocom_ws/matrix/matrix.json"
+APPROVAL = "experiments/infocom_ws/matrix/approval.json"
+APPROVAL_SCHEMA = "ws-stage-job-approval/v1"
+COST_SCHEMA = "domain-matrix-cost/v2"
 JOB_SCHEMA = "ws-stage-job/v1"
 REPLAY_SCHEMA = "domain-replay/v1"
 FITS_SCHEMA = "domain-fits/v1"
@@ -210,6 +222,61 @@ def resolve(study_path=None, probe=False):
 
 def default_job(plan):
     return ROOT / "results" / "runs" / f"i06-matrix-{plan['sha256'][:16]}"
+
+
+# ---------------------------------------------------------------- the approval of a cost
+def binding_of(plan):
+    """What an approval binds of a plan: the study, its budget and its sets by their configurations.
+
+    It binds nothing that a host measured or holds: neither a time nor the state of a set on a
+    disk. A time that is measured again changes no approval, and a changed study is another one.
+    """
+    return dm.sha256_of({
+        "index": plan["index"], "mode": plan["mode"], "study_sha256": plan["study"]["sha256"], "seeds": plan["seeds"],
+        "budget_sha256": plan["budget_sha256"], "entries_per_run": plan["entries_per_run"],
+        "cells": {name: {key: item[key] for key in ("set", "set_config_sha256", "profile_sha256", "slots", "periods")}
+                  for name, item in plan["cells"].items()}})
+
+
+def approval_of(plan, cost, approved_by, note=None):
+    """The ws-stage-job-approval/v1 record of one reviewed cost. It binds the study and nothing of a host."""
+    if plan["mode"] != "matrix":
+        raise JobError("a quick job measures the cost and is not approved: the approval is of the job itself")
+    if not isinstance(cost, dict) or cost.get("schema") != COST_SCHEMA:
+        raise JobError(f"an approval names a {COST_SCHEMA} record: cost.json of make check-i06")
+    if (cost.get("job") or {}).get("binding_sha256") != binding_of(plan):
+        raise JobError(f"the cost was written for the study {str((cost.get('job') or {}).get('binding_sha256'))[:16]}, and "
+                       f"the tree holds {binding_of(plan)[:16]}: write the cost of this tree first, with make check-i06")
+    if not isinstance(approved_by, str) or not approved_by.strip() or not approved_by.isascii():
+        raise JobError("an approval names who approved, in ASCII")
+    return {"schema": APPROVAL_SCHEMA, "index": plan["index"], "approved_by": approved_by.strip(), "utc": utc_now(),
+            "binding_sha256": binding_of(plan), "study": dict(plan["study"]),
+            "cost": {"hours": cost["hours"], "bytes": cost["bytes"], "rule": cost["rule"], "measured_on": cost.get("host"),
+                     "cells": {name: {"hours": item["hours"], "bytes": item["bytes"]} for name, item in cost["cells"].items()}},
+            "note": note}
+
+
+def read_approval(root=ROOT):
+    """The recorded approval, or None where the tree holds none."""
+    path = Path(root) / APPROVAL
+    if not path.is_file():
+        return None
+    return read_json(path)
+
+
+def check_approval(plan, root=ROOT):
+    """Does the recorded approval bind this plan? Raises JobError with the reason where it does not."""
+    approval = read_approval(root)
+    if approval is None:
+        raise JobError(f"the cost of this job is not approved: {APPROVAL} does not exist. Review cost.json of make "
+                       "check-i06, then: python scripts/stage_matrix.py approve --cost FILE --by NAME")
+    if not isinstance(approval, dict) or approval.get("schema") != APPROVAL_SCHEMA:
+        raise JobError(f"{APPROVAL} is no {APPROVAL_SCHEMA} record")
+    if approval.get("binding_sha256") != binding_of(plan):
+        raise JobError(f"the approval binds the study {str(approval.get('binding_sha256'))[:16]} and the tree holds "
+                       f"{binding_of(plan)[:16]}: the study, a set configuration or a cell profile changed since. A "
+                       "changed job is reviewed and approved again")
+    return approval
 
 
 def describe(plan, job, say=print):
@@ -836,8 +903,20 @@ RUNNERS = {"replay": stage_replay, "fit": stage_fit, "export": stage_export, "sc
 
 
 def run(plan, study, protocol, job, host_held=False, references=None, only_cells=None, only_stages=None, say=print):
-    """Run or resume a job. Returns 0 when every stage of every cell asked for has its record."""
+    """Run or resume a job. Returns 0 when every stage of every cell asked for has its record.
+
+    A stage of the job itself is launched under the recorded approval of its cost (rule 8 of the
+    testing page). The approval is read before anything is written: a start that it does not
+    cover leaves no directory behind. A quick job measures the cost and asks for none, and a
+    job whose every stage asked for has its record launches nothing and asks for none.
+    """
     job = Path(job)
+    stages = [stage for stage in STAGES if only_stages is None or stage in only_stages]
+    names = [name for name in plan["cells"] if only_cells is None or name in only_cells]
+    if plan["mode"] == "matrix" and any(not (job / name / RECORDS[stage]).is_file() for name in names for stage in stages):
+        approval = check_approval(plan)
+        say(f"stage_matrix: the cost of this job was approved by {approval['approved_by']} at {approval['utc']}: about "
+            f"{approval['cost']['hours']:.1f} h ({APPROVAL})")
     job.mkdir(parents=True, exist_ok=True)
     if (job / "job.json").is_file():
         known = read_json(job / "job.json")
@@ -849,7 +928,6 @@ def run(plan, study, protocol, job, host_held=False, references=None, only_cells
                                 check=False).stdout.strip() or None
         write_once(job / "job.json", {"schema": JOB_SCHEMA, "plan": plan, "created_utc": utc_now(),
                                       "host": platform.node(), "commit": commit, "python": platform.python_version()})
-    stages = [stage for stage in STAGES if only_stages is None or stage in only_stages]
     with Host(job.name, host_held, job / f"lock-{utc_now().replace(':', '')}.log"):
         for name in plan["cells"]:
             if only_cells is not None and name not in only_cells:
@@ -883,7 +961,7 @@ def complete(plan, job):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=("plan", "run", "status"))
+    parser.add_argument("command", choices=("plan", "approve", "run", "status"))
     parser.add_argument("--study", type=Path, help=f"the declared study (default: {STUDY})")
     parser.add_argument("--job", type=Path, help="the job directory (default: results/runs/i06-matrix-<plan hash>)")
     parser.add_argument("--probe", action="store_true", help="the smallest instance: a few entries, a few epochs, one seed")
@@ -892,6 +970,9 @@ def main(argv=None):
     parser.add_argument("--reference-entry", action="append", default=[], metavar="CELL=DIR",
                         help="the accepted reference entry that binds the transmit grids of a cell")
     parser.add_argument("--host-held", action="store_true", help="the caller holds the host by rule G5 already")
+    parser.add_argument("--cost", type=Path, help="approve: cost.json of make check-i06, written on this host")
+    parser.add_argument("--by", help="approve: who approves")
+    parser.add_argument("--note", help="approve: a note to keep with the approval")
     args = parser.parse_args(argv)
     try:
         references = dict(item.split("=", 1) for item in args.reference_entry)
@@ -899,8 +980,25 @@ def main(argv=None):
         job = args.job or default_job(plan)
         if args.command == "plan":
             absent = describe(plan, job)
+            approval = read_approval()
+            bound = approval is not None and approval.get("binding_sha256") == binding_of(plan)
+            print("  approval: " + ("a quick job asks for none" if args.probe else
+                                    f"by {approval['approved_by']} at {approval['utc']}" if bound else
+                                    f"none that binds this study ({APPROVAL}): run needs one unless every stage has its "
+                                    "record"))
             print(f"stage_matrix: the plan resolves; {absent} set(s) are not traced on this host; nothing was launched "
                   "or written")
+            return 0
+        if args.command == "approve":
+            if args.probe or args.cost is None or not args.by:
+                raise JobError("approve takes the cost of the job and who approves it: --cost FILE --by NAME, without "
+                               "--probe")
+            approval = approval_of(plan, read_json(args.cost), args.by, args.note)
+            path = ROOT / APPROVAL
+            path.write_text(json.dumps(approval, indent=2, sort_keys=True) + "\n", encoding="ascii")
+            print(f"approved by {approval['approved_by']} at {approval['utc']}: study {approval['binding_sha256'][:16]}, "
+                  f"about {approval['cost']['hours']:.1f} h and {approval['cost']['bytes'] / 1e9:.1f} GB")
+            print(f"recorded in {shown(path)}: commit it with the step, then run the job")
             return 0
         if args.command == "status":
             describe(plan, job)

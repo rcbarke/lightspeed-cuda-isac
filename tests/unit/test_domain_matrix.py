@@ -88,11 +88,13 @@ class ArmTests(unittest.TestCase):
         self.assertEqual(dm.role_of("o3_executed", "o3_executed", dm.DEPLOYED_SUPPORT), "deployed_entry")
 
     def test_every_planned_cell_of_the_step_is_one_position_of_the_matrix(self):
-        planned = set()
+        planned, replaced = set(), set()
         for text in (ROOT / "experiments/infocom_ws" / ws.CELLS_FILE).read_text(encoding="ascii").splitlines():
             cell = json.loads(text)
             if dm.INDEX in cell.get("built_in", []) and cell["id"].startswith(dm.REALIZED):
                 planned.add(cell["id"])
+            elif "I-06.5" in cell.get("built_in", []) and cell["id"].startswith(("f1-", "f3-")):
+                replaced.add(cell["id"])
         realized = set()
         for cell in dm.CELL_SHORT:
             for chain in dm.CHAINS:
@@ -100,7 +102,12 @@ class ArmTests(unittest.TestCase):
                     for tested in dm.STAGES:
                         realized.update(dm.cell_ids(cell, chain, trained, tested))
             realized.update(dm.cell_ids(cell, "cusense_like", dm.EXECUTED_STAGE, dm.EXECUTED_STAGE, dm.DEPLOYED_SUPPORT))
-        self.assertEqual(realized, planned)
+        # The positions of the delay-Doppler chain realized ten cells until the half step I-06.5 replaced their rows:
+        # those cells name that step since, and the matrix realizes the others.
+        self.assertEqual(replaced, {name for cell in dm.CELL_SHORT for stage in dm.STAGES
+                                    for name in dm.cell_ids(cell, "delay_doppler", stage, stage)})
+        self.assertEqual(realized - replaced, planned)
+        self.assertEqual(realized & replaced, replaced)
         self.assertEqual(dm.cell_ids("ota_100mhz", "cusense_like", "o0_reference", "o3_executed"), ["f2-100-ideal"])
         self.assertEqual(dm.cell_ids("demo_20mhz", "cusense_like", "o3_executed", "o3_executed"),
                          ["f1-20-cnn-o3", "f2-20-executed", "f10-20"])

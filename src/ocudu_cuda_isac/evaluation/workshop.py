@@ -79,7 +79,8 @@ AXES = {
     "stage": ("o3_executed", "o2_pilot_ls", "o1_grid", "o0_reference"),
     "clutter": ("background_magnitude", "background_complex", "background_recursive", "mti_2", "mti_3", "whitening",
                 "projection", "nlms", "rls", "none"),
-    "detector": ("frozen_threshold", "cfar_ca", "cfar_os", "cfar_go", "cfar_so"),
+    "detector": ("frozen_threshold", "cfar_ca", "cfar_os", "cfar_go", "cfar_so", "template_energy",
+                 "template_energy_nearest", "template_delay"),
     "angle": ("none", "bartlett", "music"),
     "model": ("cusense_cnn", "linear", "gru", "transformer", "joint", "none"),
     "heads": ("presence", "location_grid", "position", "delay", "doppler", "angle"),
@@ -92,12 +93,18 @@ AXES = {
     "host": ("deepsig_ocudu", "aerial_framework", "aerial_ocudu"),
     "runtime": ("native", "reference", "fused_trt"),
     "chain": ("project", "aerial_isac_sdk"),
+    "window_periods": ("8_one_symbol", "8", "4", "2", "1"),
 }
 MULTI = ("heads",)
 # A run that names the released SRS chain names no entry on these axes: they are the SDK's own, and are
 # recorded with its configuration. The SDK reads SRS.
 CHAIN_OWNED = ("clutter", "detector", "angle", "model", "heads", "runtime")
 EXTERNAL_CHAIN, EXTERNAL_SOURCE = "aerial_isac_sdk", "srs"
+# The entries of the axis detector that are a statistic on the input of a chain and fit no model (implementation
+# index I-06.5, family F14). A cell that names one names no entry on these axes: a statistic has no model and no
+# head, and where a pair sets it against a detector that has both, the detector is the one key that differs.
+STATISTIC_DETECTORS = ("template_energy", "template_energy_nearest", "template_delay")
+DETECTOR_OWNED = ("model", "heads")
 # The models of this project that have a native unit. Every other chain reports accuracy (rule 7).
 NATIVE_MODELS = ("cusense_cnn",)
 REFERENCE_LABEL = "reference_runtime"
@@ -129,7 +136,7 @@ CELL_OPTIONAL = ("not_named", "stimulus", "factors", "host_settings", "chain_set
 NAME = re.compile(r"^[a-z0-9][a-z0-9_.-]*$")
 FAMILY = re.compile(r"^F[1-9]\d*$")
 CLAIM = re.compile(r"^(C[1-9]\d*|E)$")
-STEP = re.compile(r"^I-\d\d$")
+STEP = re.compile(r"^I-\d\d(\.5)?$")  # a half step, as I-06.5, is built behind the step it completes
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 DATE = re.compile(r"^\d{4}-\d\d-\d\d$")
 
@@ -283,6 +290,11 @@ def check_cell(cell, families=None):
         if axes.get("source") != EXTERNAL_SOURCE:
             raise WorkshopError(f"{where} runs the chain {EXTERNAL_CHAIN} on the source {axes.get('source')!r}: the SDK "
                                 f"reads {EXTERNAL_SOURCE}")
+    if axes.get("detector") in STATISTIC_DETECTORS:
+        named = [axis for axis in DETECTOR_OWNED if axis in axes]
+        if named:
+            raise WorkshopError(f"{where} names the statistic {axes['detector']} on the axis detector and an entry on "
+                                f"{_some(named)}: a statistic fits no model and has no head, and says so under not_named")
     if "cell" not in axes or cell["cell_profile"] != axes["cell"]:
         raise WorkshopError(f"{where} names the cell profile {cell['cell_profile']!r} and the entry "
                             f"{axes.get('cell')!r} on the axis cell: a result names one cell")
@@ -351,7 +363,7 @@ def check_cell(cell, families=None):
         _settings(cell, name, where)
     steps = cell["built_in"]
     if not isinstance(steps, list) or not steps or any(not isinstance(step, str) or not STEP.match(step) for step in steps):
-        raise WorkshopError(f"{where} names the steps that build it, I-<nn>")
+        raise WorkshopError(f"{where} names the steps that build it, I-<nn>, or I-<nn>.5 for a half step")
     for name in ("stimulus", "chain_fit", "note"):
         if cell.get(name) is not None and not _text(cell[name]):
             raise WorkshopError(f"{where}: {name} is a text or absent")
@@ -365,10 +377,15 @@ def differences(first, second):
     setting that belongs to one host or to one chain as host.<name> or chain.<name>: it is
     compared where both cells run that host or that chain, and is part of the entry where they
     do not. Where the chain differs, the axes that the external chain owns are not compared.
-    An axis that one cell names and the other does not is a difference.
+    Where the detector differs and one of the two is a statistic that fits no model, the axes
+    model and heads are not compared: they are part of that entry. An axis that one cell names
+    and the other does not is a difference.
     """
     mine, theirs = axes_of(first), axes_of(second)
     owned = CHAIN_OWNED if mine.get("chain") != theirs.get("chain") else ()
+    if mine.get("detector") != theirs.get("detector") \
+            and {mine.get("detector"), theirs.get("detector")} & set(STATISTIC_DETECTORS):
+        owned = tuple(owned) + DETECTOR_OWNED
     found = [axis for axis in AXES if axis not in owned and mine.get(axis) != theirs.get(axis)]
     groups = [("factors", "factor", True), ("host_settings", "host", mine.get("host") == theirs.get("host")),
               ("chain_settings", "chain", mine.get("chain") == theirs.get("chain"))]
@@ -777,7 +794,7 @@ def check_protocol(protocol, directory=None):
         raise WorkshopError("the protocol holds its families")
     for family in families:
         _fields(family, ("id", "title", "claim", "vary", "freeze", "at", "built_in", "required"),
-                ("measured_in", "note", "cut"), "a family")
+                ("measured_in", "note", "cut", "common_target"), "a family")
         if not isinstance(family["id"], str) or not FAMILY.match(family["id"]) or family["id"] in seen:
             raise WorkshopError(f"a family is F<n>, once: {family['id']!r}")
         seen.add(family["id"])
@@ -793,6 +810,12 @@ def check_protocol(protocol, directory=None):
         if not isinstance(at, list) or not at or any(name not in protocol["cell_profiles"] for name in at):
             raise WorkshopError(f"the family {family['id']} names the cell profiles it is planned at, of those the protocol "
                                 "holds")
+        common = family.get("common_target")
+        if common is not None and (not isinstance(common, dict) or set(common) != {"alerts", "of"}
+                                   or not _count(common["alerts"]) or not _count(common["of"])
+                                   or not 0 < common["alerts"] < common["of"]):
+            raise WorkshopError(f"the family {family['id']} states its common target as alerts of a count of "
+                                "target-absent windows: a second target that every entry of the family resolves (rule 2)")
         if not isinstance(family["required"], bool) or not _text(family["freeze"]) or not _text(family["title"]) \
                 or any(not STEP.match(str(step)) for step in family["built_in"]):
             raise WorkshopError(f"the family {family['id']} says what it freezes, which steps build it and whether a claim "

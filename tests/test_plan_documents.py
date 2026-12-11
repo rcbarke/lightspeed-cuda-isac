@@ -17,6 +17,12 @@ its own, with an implementation index I-01 to I-17. It holds no card: each of it
 whose cards stay in the twin document. Checked here: its steps count upward and each has a section, it starts only
 from steps of the twin that are accepted, every ticket it names has its card in the twin document, and that card
 says, in a bullet of that date, which steps hold its pass, so that what a pass leaves out stays a requirement.
+
+Since 2026-12-11 the workshop document may hold a half step, as I-06.5: work that corrects or completes a step
+and is closed by the gate of that step, run once more. It is no step of the count. Checked here: its row and its
+section stand directly behind those of the step it completes, it starts from that step alone and names its gate,
+every ticket it names has its card in the twin document, and that card says so in one dated bullet that links the
+section. The index of the plan names the steps of a ticket and no half step.
 """
 
 import hashlib
@@ -49,6 +55,9 @@ ROW = re.compile(r"^\| (S\d+\.\d+) \| \[[^\]]+\]\(([^)#]+)#([^)]+)\) \|", re.M)
 # starts from, what closes it and the date of its acceptance.
 STEP = re.compile(r"^\| ((?:DT|OTA|I)-\d\d) \|")
 STEP_NAME = re.compile(r"\b(?:DT|OTA|I)-\d\d\b")
+# A half step of the workshop document: I-<nn>.5 stands behind I-<nn> and is closed by its gate. STEP does not
+# match its row, so it is no step of the count, and STEP_NAME reads its name as that of the step it completes.
+HALF = re.compile(r"^\| (I-\d\d\.5) \|")
 TICKET = re.compile(r"S\d+\.\d+")
 HELD = re.compile(r"^\| (S\d+\.\d+) \| \[[^\]]+\]\([^)]+\) \| [^|]+ \| [^|]+ \|([^|]*)\|", re.M)
 # The tickets whose card is in the twin document and which the over-the-air document performs a second time.
@@ -152,6 +161,11 @@ def documents():
 def steps(path):
     """The rows of the implementation index of a document, each as its seven cells."""
     return [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in prose(path) if STEP.match(line)]
+
+
+def half_steps(path):
+    """The rows of the half steps of an implementation index, each as its seven cells."""
+    return [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in prose(path) if HALF.match(line)]
 
 
 def card_lines(path):
@@ -333,6 +347,44 @@ class PlanDocumentTests(unittest.TestCase):
         for name in ("scope", "left-to-the-twin", "the-lean-gate", "rules-of-the-study", "resolved-at-the-pins"):
             self.assertIn(name, anchors(WS), name)
         self.assertIn("workshop-passes", anchors(TWIN))
+
+    def test_a_half_step_stands_behind_its_step_and_its_tickets_say_so(self):
+        text, halves = WS.read_text(encoding="utf-8"), half_steps(WS)
+        self.assertIn("I-06.5", [cells[0] for cells in halves], "the workshop document holds the half step I-06.5")
+        order = [(HALF.match(line) or STEP.match(line)).group(1) for line in prose(WS)
+                 if HALF.match(line) or STEP.match(line)]
+        self.assertEqual(len(order), len(set(order)), "an index names a step or a half step once")
+        sections = re.findall(r"^### (I-\d\d(?:\.5)?) ", text, re.M)
+        self.assertEqual(sections, order, "every step and every half step has one section, in the order of the index")
+        cards = card_lines(TWIN)
+        for cells in halves:
+            self.assertEqual(len(cells), 7, cells[0])
+            index, stage, tickets, what, starts, closes, done = cells
+            behind, anchor = index[:-2], index.lower().replace(".", "-")
+            # Its row and its section stand directly behind those of the step it completes.
+            self.assertEqual(order[order.index(index) - 1], behind, f"{index} does not stand behind {behind}")
+            self.assertIn(f'<a id="{anchor}"></a>', text, index)
+            self.assertRegex(stage, r"^W\d$", index)
+            self.assertIn(f'<a id="stage-{stage.lower()}"></a>', text, f"{index}: {stage} is no stage")
+            # It starts from that step alone, and the gate of that step closes it.
+            self.assertEqual(STEP_NAME.findall(starts), [behind], f"{index} starts from the step it completes")
+            self.assertIn("accept-" + behind.lower().replace("-", ""), closes, f"{index} is closed by the gate of {behind}")
+            self.assertTrue(what, index)
+            self.assertRegex(done, r"^(\d{4}-\d\d-\d\d)?$", index)
+            # Every ticket it names has its card in the twin, and the card says so in one dated bullet with the link.
+            found = TICKET.findall(tickets)
+            self.assertTrue(found, f"{index} names no ticket")
+            self.assertEqual(tickets, ", ".join(found), index)
+            self.assertEqual(len(found), len(set(found)), f"{index} names a ticket twice")
+            link = f"({WS.name}#{anchor})"
+            for ticket in found:
+                self.assertIn(ticket, cards, f"{ticket} is named by {index} and has no card in the twin")
+                said = [line for line in cards[ticket] if line.startswith("- **") and link in line]
+                self.assertEqual(len(said), 1, f"the card of {ticket} names {index} in one bullet")
+                self.assertRegex(said[0], r"^- \*\*[^*]+ \(\d{4}-\d\d-\d\d\)\.\*\*", ticket)
+        # The index of the plan names the steps of a ticket: a half step is found through the step it stands behind.
+        for ticket, listed in HELD.findall(INDEX.read_text(encoding="utf-8")):
+            self.assertNotRegex(listed, r"\d\.5\b", ticket)
 
     def test_every_card_of_the_single_plan_keeps_the_lines_it_had(self):
         now = {}
