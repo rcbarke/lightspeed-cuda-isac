@@ -2,13 +2,13 @@
 """Read-only summary of the kept job of implementation index I-08 (the released SRS chain as the baseline).
 
 A diagnostic by rule 20 of docs/dev/TESTING.md: it asks of the kept job what no gate asked,
-launches nothing, holds no lock and changes nothing in the checkout. Keep this file OUTSIDE
-the checkout (an untracked file in the tree fails 'committed tree' at the next gate). Its
-figures are provisional until a step under a gate has produced them again.
+launches nothing, holds no lock and changes nothing in the checkout. The owner keeps it at the
+root of the checkout since 2026-12-11, beside the other summary scripts; it writes outside the
+checkout alone. Its figures are provisional until a step under a gate has produced them again.
 
 Run it on the host that holds the job, with the interpreter of the environment isac:
 
-    ~/lightspeed-cuda-isac/isac/bin/python ~/i08_summary.py --repo ~/lightspeed-cuda-isac
+    python aerial_isac_sdk_comparison.py --repo .
 
 It writes summary.txt and summary.json to a directory outside the checkout (--out, by default
 ~/i08-summary-<plan>), prints summary.txt, and ends with status 0 where every reproduction
@@ -30,6 +30,14 @@ What it reports, for each cell:
   5. the scores of this project's chain: threshold, margins and the area under the curve
      formed again;
   6. the members on which the two chains of the pair of F4 decide differently.
+
+Version 2 (after the first run on the kept job, 2026-12-11) changes no figure of version 1 and
+adds: the count of members that hold an observation anywhere; the distance of the nearest
+observation against the resolution that the SDK itself states in its results document; for a
+target-present alert that lies off the mover, what the target-absent partner of its entry
+shows; whether the two members of an entry share their noise, by the correlation of their
+residuals at delays that no path of the room reaches; and summary.json now holds every
+listed case and the distances by member, which version 1 announced and did not write.
 """
 import argparse
 import hashlib
@@ -183,6 +191,16 @@ class Maps:
         median = float(np.median(power))
         return float(self.delays_ns[column]), float(self.dopplers_hz[row]), decibel(float(power[row, column]) / median)
 
+    def far(self, member):
+        """The slow-time residual of one interval at delays that no path of the room reaches: noise."""
+        np = self.np
+        first = member * self.occasions
+        received = np.asarray(self.grid[first:first + self.occasions])[:, :, self.comb].astype(np.complex128)
+        squares = received * np.conj(self.sequence)[None, None, :]
+        delay = np.fft.ifft(squares - squares.mean(axis=0, keepdims=True), axis=2)
+        pilots = delay.shape[2]
+        return delay[:, :, pilots // 4: 3 * pilots // 4]
+
 
 def area_under_curve(labels, logits):
     """The rank statistic of two classes, ties counted half."""
@@ -223,6 +241,13 @@ def summarize_cell(np, sb, srs, repo, job_dir, plan, name, say, faults):
         made[f"map_peak_over_median_db_{case}"] = sorted(round(value[2], 2) for value in peaks[case].values())
     say(f"  the map of this tool, peak over median: target present {spread([v[2] for v in peaks['positives'].values()], ' dB')}"
         f"; target absent {spread([v[2] for v in peaks['negatives'].values()], ' dB')} (min / median / max)")
+    shared = []
+    for item in exports["positives"]["members"]:
+        absent, present = maps["negatives"].far(item["member"]), maps["positives"].far(item["member"])
+        shared.append(float(abs(np.vdot(absent, present)) / math.sqrt(np.vdot(absent, absent).real * np.vdot(present, present).real)))
+    made["correlation_of_the_far_delay_residuals_of_the_two_members"] = sorted(round(value, 4) for value in shared)
+    say(f"  the two members of an entry at delays that no path reaches: their residuals correlate at {spread(shared, '', 4)} "
+        "(min / median / max over the entries; near 1 where both hold one noise realization)")
     entries = [("at_point", detect["arms"].get("at_point")), ("shipped_file", detect["points"].get("shipped_file"))] \
         + [(key, value) for key, value in sorted(detect["controls"].items())]
     kept_decisions = {}
@@ -241,6 +266,9 @@ def summarize_cell(np, sb, srs, repo, job_dir, plan, name, say, faults):
             if sha256_file(path) != entry["runs"][case]["results"]["sha256"]:
                 raise SummaryError(f"{path} is not the file that the record of {label} binds")
             results = read_json(path)
+            link = results["links"][0]
+            stated = (sb.path_time_ns(link["range_resolution_m"]),
+                      abs(sb.doppler_hz(link["velocity_resolution_mps"], carrier_hz)))
             again += sb.import_results(results, exports[case]["members"], occasions, region, carrier_hz, toa[case])
             observed[case] = all_observations(sb, results, exports[case]["members"], occasions, region, carrier_hz, toa[case])
         differ = sum(first != second for first, second in zip(kept, again)) + abs(len(kept) - len(again))
@@ -248,7 +276,9 @@ def summarize_cell(np, sb, srs, repo, job_dir, plan, name, say, faults):
             faults.append(f"{name} {label}: {differ} of {len(kept)} decisions formed again differ from the kept ones")
         say(f"  {label} at cfar.pfa {entry['pfa']}: reads as written, {len(kept) - differ} of {len(kept)} decisions formed "
             "again are the kept ones")
-        record = {"pfa": entry["pfa"], "decisions": len(kept), "decisions_that_differ": differ, "labels": {}}
+        record = {"pfa": entry["pfa"], "decisions": len(kept), "decisions_that_differ": differ, "labels": {},
+                  "resolution_that_the_sdk_states": {"ns": stated[0], "hz": stated[1]}}
+        partner = {item["member"]: item for item in kept if not item["label"]}
         for case, wanted in CASES:
             rows = [item for item in kept if item["label"] == wanted]
             eligible = [item for item in rows if item["eligible"]]
@@ -257,9 +287,10 @@ def summarize_cell(np, sb, srs, repo, job_dir, plan, name, say, faults):
             inside = sum(item["inside"] for item in eligible)
             outside = sum(item["outside"] for item in eligible)
             with_outside = sum(1 for item in eligible if item["outside"])
+            with_any = sum(1 for item in eligible if item["observations"])
             strongest = [item["strongest"] for item in alerts]
-            near_strongest = near_any = 0
-            apart, off_ns, off_hz = [], [], []
+            near_strongest = near_any = near_stated = 0
+            apart, off_ns, off_hz, by_member, off_the_mover = [], [], [], [], []
             for item in alerts:
                 tau, shift, _ = peaks[case][item["member"]]
                 found = [one for one in observed[case][item["member"]] or [] if sb.inside(one, region)]
@@ -267,6 +298,11 @@ def summarize_cell(np, sb, srs, repo, job_dir, plan, name, say, faults):
                                                                 (one["doppler_hz"] - shift) / doppler_cell))
                 off_ns.append(nearest["path_time_ns"] - tau)
                 off_hz.append(nearest["doppler_hz"] - shift)
+                by_member.append([item["episode_id"], round(off_ns[-1], 3), round(off_hz[-1], 3)])
+                if abs(off_ns[-1]) <= stated[0] and abs(off_hz[-1]) <= stated[1]:
+                    near_stated += 1
+                else:
+                    off_the_mover.append((item, nearest, tau, shift))
                 close = [one for one in found if abs(one["path_time_ns"] - tau) <= delay_cell
                          and abs(one["doppler_hz"] - shift) <= doppler_cell]
                 best = item["strongest"]
@@ -278,9 +314,11 @@ def summarize_cell(np, sb, srs, repo, job_dir, plan, name, say, faults):
                     apart.append((item, tau, shift))
             word = "target present" if wanted else "target absent"
             say(f"    {word}: {len(alerts)} of {len(eligible)} alert ({len(rows) - len(eligible)} skipped); {total} "
-                f"observations, {inside} inside the region and {outside} outside, in {with_outside} members")
+                f"observations, {inside} inside the region and {outside} outside, in {with_outside} members; {with_any} "
+                "members hold an observation anywhere")
             tally = {"of": len(rows), "eligible": len(eligible), "alerts": len(alerts), "observations": total,
                      "inside": inside, "outside": outside, "members_with_an_observation_outside": with_outside,
+                     "members_with_an_observation_anywhere": with_any,
                      "strongest_within_one_cell_of_the_map_peak": near_strongest,
                      "an_observation_within_one_cell_of_the_map_peak": near_any, "listed": []}
             if strongest and detail:
@@ -294,11 +332,33 @@ def summarize_cell(np, sb, srs, repo, job_dir, plan, name, say, faults):
                     f"{len(alerts)}; the nearest observation lies {spread(off_ns, ' ns', 2)} and "
                     f"{spread(off_hz, ' Hz', 2)} from the peak")
                 tally["nearest_observation_minus_map_peak"] = {"ns": sorted(round(value, 3) for value in off_ns),
-                                                               "hz": sorted(round(value, 3) for value in off_hz)}
-                for item, tau, shift in apart[:6]:
+                                                               "hz": sorted(round(value, 3) for value in off_hz),
+                                                               "by_member": by_member}
+                tally["nearest_within_the_resolution_that_the_sdk_states"] = near_stated
+                with_partner = sum(1 for item in alerts if partner.get(item["member"], {}).get("alert"))
+                tally["alerts_whose_target_absent_partner_alerts"] = with_partner
+                say(f"      against the resolution that the SDK states, {stated[0]:.1f} ns by {stated[1]:.2f} Hz: the nearest "
+                    f"observation lies within it in {near_stated} of {len(alerts)}; the target-absent partner of {with_partner} "
+                    "of these alerts alerts as well")
+                tally["beyond_the_stated_resolution"] = []
+                for item, nearest, tau, shift in off_the_mover:
+                    other = partner.get(item["member"])
+                    text = (f"{item['episode_id']}: the nearest observation, {nearest['path_time_ns']:.1f} ns "
+                            f"{nearest['doppler_hz']:+.1f} Hz at {decibel(nearest['snr']):.1f} dB, against the map peak at "
+                            f"{tau:.1f} ns {shift:+.1f} Hz; its target-absent partner "
+                            + (f"alerts at {other['strongest']['path_time_ns']:.1f} ns {other['strongest']['doppler_hz']:+.1f} Hz "
+                               f"at {decibel(other['strongest']['snr']):.1f} dB" if other and other.get("alert") else "is quiet"))
+                    tally["beyond_the_stated_resolution"].append(text)
+                for text in tally["beyond_the_stated_resolution"][:6]:
+                    say(f"        beyond that resolution: {text}")
+                if len(off_the_mover) > 6:
+                    say(f"        and {len(off_the_mover) - 6} more, in summary.json")
+                tally["apart"] = []
+                for item, tau, shift in apart:
                     best = item["strongest"]
-                    text = (f"{item['episode_id']}: SDK {best['path_time_ns']:.1f} ns {best['doppler_hz']:+.1f} Hz, map "
-                            f"{tau:.1f} ns {shift:+.1f} Hz at {peaks[case][item['member']][2]:.1f} dB over median")
+                    tally["apart"].append(f"{item['episode_id']}: SDK {best['path_time_ns']:.1f} ns {best['doppler_hz']:+.1f} Hz, "
+                                          f"map {tau:.1f} ns {shift:+.1f} Hz at {peaks[case][item['member']][2]:.1f} dB over median")
+                for text in tally["apart"][:6]:
                     tally["listed"].append(text)
                     say(f"        apart: {text}")
                 if len(apart) > 6:
@@ -307,13 +367,22 @@ def summarize_cell(np, sb, srs, repo, job_dir, plan, name, say, faults):
             if not detail:
                 pass
             elif wanted:
-                for item in [one for one in eligible if not one["alert"]][:8]:
+                missed = [one for one in eligible if not one["alert"]]
+                tally["missed"] = []
+                for item in missed:
                     tau, shift, level = peaks[case][item["member"]]
                     where = conditions[item["member"]]
-                    text = (f"{item['episode_id']} ({where['clutter']}, {where['snr_db']:g} dB): the map peak is {level:.1f} dB "
-                            f"over median at {tau:.1f} ns {shift:+.1f} Hz; the SDK made {item['observations']} observations")
+                    tally["missed"].append(f"{item['episode_id']} ({where['clutter']}, {where['snr_db']:g} dB): the map peak is "
+                                           f"{level:.1f} dB over median at {tau:.1f} ns {shift:+.1f} Hz; the SDK made "
+                                           f"{item['observations']} observations")
+                if missed:
+                    say(f"      missed {len(missed)}: the map peak of those intervals is "
+                        f"{spread([peaks[case][one['member']][2] for one in missed], ' dB')} over median")
+                for text in tally["missed"][:8]:
                     tally["listed"].append("missed " + text)
                     say(f"      missed: {text}")
+                if len(missed) > 8:
+                    say(f"      and {len(missed) - 8} more, in summary.json")
             else:
                 for item in alerts[:8]:
                     best, where = item["strongest"], conditions[item["member"]]
@@ -388,7 +457,7 @@ def main():
     try:
         import numpy as np
     except ImportError:
-        sys.exit("NumPy is missing: run this tool with the interpreter of the environment isac, <checkout>/isac/bin/python")
+        sys.exit("NumPy is missing: run this tool with the interpreter of the environment isac")
     from ocudu_cuda_isac.evaluation import srs_baseline as sb
     from ocudu_cuda_isac.sensing.sources import srs
 
@@ -419,7 +488,7 @@ def main():
     say(f"  the job directory holds {len(kept)} files and {size / 1e9:.2f} GB")
     if same is False:
         faults.append("the accepted commit is not the commit of the job plus the delivered patch")
-    summary = {"schema": "i08-summary/v1", "job": job_dir.name, "provenance": facts, "cells": {}}
+    summary = {"schema": "i08-summary/v2", "job": job_dir.name, "provenance": facts, "cells": {}}
     try:
         for name in sorted(plan["cells"]):
             summary["cells"][name] = summarize_cell(np, sb, srs, repo, job_dir, plan, name, say, faults)

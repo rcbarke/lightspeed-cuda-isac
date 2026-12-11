@@ -361,8 +361,9 @@ The study gains none after its job (rule 17); it is a control of the next study 
 
 <a id="the-diagnostic"></a>
 
-**A diagnostic of the kept job (rule 20).** `i08_summary.py` is a tool outside the tree that reads the job of
-this step and changes nothing. It compares the two commits; forms the decisions of every arm, point and
+**A diagnostic of the kept job (rule 20).** `aerial_isac_sdk_comparison.py` is a read-only tool that reads the job
+of this step and changes nothing. It was written outside the tree, and the owner keeps it at the root of the
+checkout since 2026-12-11, in its second version; it writes outside the checkout alone, and no gate runs it. It compares the two commits; forms the decisions of every arm, point and
 control again with the functions of the tree and holds them against the kept ones; counts the observations of
 the SDK inside and outside the search region; and sets them beside a control that shares no code with the SDK
 or with the chain of this project: a delay-Doppler map of each interval, formed from the exported grid with
@@ -551,13 +552,13 @@ map peak is 5.3 to 7.1 dB over the median: noise, as the search had suggested.
 - The effect of the SDK's phase compensation on these sets beyond what the diagnostic bounds: no control ran
   without it.
 
-**Open, for the owner.** (1) Whether the reduction of I-17 states, beside the detected count of the baseline,
-how many of its target-present alerts hold an observation at the mover. With shared noise the two differ by
-up to the alerts that the rule allows, and the count needs the map of the diagnostic in a step under a gate.
-(2) Whether F4 gains an entry that is not at its ceiling: a shorter interval for both chains, such as the
-window of eight occasions, whose 512 target-absent windows resolve 0.01, or a lower signal-to-noise ratio. It
-is a study record of its own, under a plan of its own, and the SDK has not been run at eight occasions.
-(3) A control with `--phase-mode none`, in that same record.
+**Decided by the owner on 2026-12-11.** Three questions stood here, and each was answered on the day of the
+acceptance. (1) Yes: the reduction of I-17 states, beside the detected count of the baseline, how many of its
+target-present alerts lie at the target. (2) Yes: F4 gains entries that are not at their ceiling, as a sweep
+over intervals of 4, 8, 16 and 32 occasions that characterizes an operating regime. (3) Yes to a control with
+`--phase-mode none`, in the twin, DT-11, after a check that no claim of the workshop paper rests on it. The
+half step [I-08.5](../dev/DEVELOPMENT_INFOCOM_WS.md#i-08-5) builds the first two and gives the reasons of the
+third.
 
 **What the run hands on.** I-09 forms the pair of the cell `srs` of F3 with `pusch_dmrs`, from the rows `w8`
 above. `registry.json` of the job holds the four artifacts and the two frozen records of the baseline by hash

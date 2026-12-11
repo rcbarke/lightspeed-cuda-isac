@@ -67,15 +67,17 @@ PASS = "- **Pass in the workshop paper (2026-12-09).**"
 # The lines that each card had in the single plan of 2026-12-01, docs/dev/DEVELOPMENT.md at commit 94af03b, as the
 # split of 2026-12-07 carried them: how many, and the first sixteen digits of the SHA-256 of those lines joined by
 # line feeds. They are the first lines of the card wherever it is now, 335 in all. One of them, in S5.5, differs
-# from the single plan by the target of a link. A card is amended by a dated bullet behind these lines.
+# from the single plan by the target of a link. Eight more, in S4.3, S4.4 and S4.6, differ by the name of one
+# page alone: the owner renamed ADVISOR_DEMO.md to CUSENSE-LIKE_DEMO.md on 2026-12-11, in docs/demo and in
+# docs/interfaces, and the links of those lines follow it. A card is amended by a dated bullet behind these lines.
 SINGLE = {
     "S0.1": (3, "2a18108c6f3cfcd4"), "S0.2": (3, "03447bd25c459c01"), "S0.3": (3, "eef9b8a127bf05ee"),
     "S1.1": (9, "6c4f6dcefbb371fc"), "S1.2": (2, "e7f947a591a8dba1"), "S2.1": (6, "7eaf6588a7582c93"),
     "S2.2": (7, "8375063356fc4294"), "S2.3": (9, "6fe710e0093fdcd5"), "S2.4": (10, "6b23c7df347023ef"),
     "S3.1": (8, "6fc39bb3d883074d"), "S3.2": (9, "ef3a7bf6564b4597"), "S3.3": (7, "6efd55d8009cf077"),
     "S3.4": (7, "4008bdfd68d80150"), "S3.5": (8, "ff09d96e6669a5a1"), "S3.6": (9, "8042932fb44a0f18"),
-    "S4.1": (13, "8aca5e996128bc0e"), "S4.2": (10, "67132bf8899216c3"), "S4.3": (16, "e4ad4edc1151bba7"),
-    "S4.4": (13, "56eaac1cf9101135"), "S4.5": (11, "8f3a7d7398b780ad"), "S4.6": (16, "e141aebb3dc04b50"),
+    "S4.1": (13, "8aca5e996128bc0e"), "S4.2": (10, "67132bf8899216c3"), "S4.3": (16, "6b8c9884933da34f"),
+    "S4.4": (13, "d1034b783e0f4728"), "S4.5": (11, "8f3a7d7398b780ad"), "S4.6": (16, "0908456d9396e108"),
     "S5.1": (5, "2e7f9e6be142ac65"), "S5.2": (7, "24e6aba1a7f8b047"), "S5.3": (4, "e6b9de10cfeb99f6"),
     "S5.4": (4, "a9c0030106b55a9c"), "S5.5": (8, "bc138539b0bc83b3"), "S5.6": (5, "3c215eb567e5e317"),
     "S6.1": (4, "ce0e9fed9825ff9e"), "S6.2": (5, "5c45af27d6e46710"), "S6.3": (5, "beffb6d4da1e65af"),
