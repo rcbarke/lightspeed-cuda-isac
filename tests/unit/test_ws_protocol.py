@@ -447,10 +447,24 @@ class RecordTests(unittest.TestCase):
             wrong = copy.deepcopy(protocol)
             wrong["families"][-1]["common_target"] = common
             self.assertIn("states its common target", refusal(self, lambda wrong=wrong: ws.check_protocol(wrong)))
-        # The heads and the templates of the half step have a slot each, empty until its job has run on the host.
+        # The heads and the templates of the half step have a slot each. Its acceptance filled them from the registry
+        # of the accepted run: a hash for each, and for a head the hash of its budget and its frozen threshold.
         mine = [item for item in protocol["artifacts"] if item["built_in"] == "I-06.5"]
         self.assertEqual((len(mine), sum(item["chain"] == "delay_doppler" for item in mine),
                           sum(item["chain"] == "template_control" for item in mine)), (36, 30, 6))
+        negatives = {"p1": 1152, "p2": 576, "p4": 288, "p8": 144, "p8s1": 144}
+        for item in mine:
+            self.assertRegex(item["sha256"], r"^[0-9a-f]{64}$", item["id"])
+            if item["chain"] != "delay_doppler":
+                continue
+            self.assertRegex(item["budget_sha256"], r"^[0-9a-f]{64}$", item["id"])
+            point = item["threshold"]
+            # Rule 2 where the negatives resolve 0.01, and 5 alerts of its own negatives where they do not.
+            self.assertEqual((point["group"], point["negatives"]), ("validation", negatives[item["window"]]), item["id"])
+            self.assertEqual(point["allowed"], 11 if point["negatives"] == 1152 else 5, item["id"])
+            target = 0.01 if point["negatives"] >= 500 else 5 / point["negatives"]
+            self.assertEqual(point["target_false_alarm"], target, item["id"])
+        self.assertEqual(len({item["budget_sha256"] for item in mine if item["chain"] == "delay_doppler"}), 1)
         self.assertEqual(len({item["id"] for item in protocol["artifacts"]}), len(protocol["artifacts"]))
         self.assertEqual(sum(item["built_in"] == "I-06" for item in protocol["artifacts"]), 30)
         # Every cell of the list names the new axis or says which window its chain reads, and only F13 names it.
