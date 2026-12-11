@@ -43,6 +43,8 @@ PRINTED = {"preprocessing": {"oversampling_delay": 1.2, "oversampling_doppler": 
            "cfar": {"guard_width": [3.0, 2.0], "guard_extent": [0.77, 0.0], "training_extent": [3.1, 48.9],
                     "wrap": [True, True], "grouping_extent": [0.39, 4.8], "pfa": 1e-12}}
 # The last line of that SDK at an interval of 8 records, word for word.
+# The last line of a run that failed on the device, as the first job of the step showed it on the Spark.
+DEVICE_ERROR = "For more detailed error information, run with CUDA_LOG_FILE=stderr"
 REFUSED_AT_8 = ("ValueError: wrapped axis 0 has length 16, but the training window needs at least 19 samples (2 * "
                 "(guard_cells + training_cells) + 1); the cyclic window would overlap itself and the effective Pfa would "
                 "not match the requested one")
@@ -138,6 +140,19 @@ def entry_record(**changes):
     made.update(changes)
     made["sha256"] = sb.sha256_of({key: value for key, value in made.items() if key != "sha256"})
     return made
+
+
+def blocked_record(last_line, occasions, **changes):
+    """A blocked entry as the job freezes it: the message of its run, what was read at the pin, and what blocks it."""
+    read = sw.doppler_window(PRINTED, occasions, PERIOD_S, CARRIER_HZ)
+    answer = sw.answer_of(last_line, read) or {"blocked_by": None, "refusal": None, "no_interval": None,
+                                               "as_read_at_the_pin": None}
+    made = {"state": "blocked", "reason": f"the SDK's own command ended with status 1: {last_line!r}",
+            "pfa": {"entry": None, "common": None}, "blocked_by": answer["blocked_by"],
+            "window": {"read_at_the_pin": read, "stated_by_the_sdk": None, "refusal": answer["refusal"],
+                       "no_interval": answer["no_interval"], "as_read_at_the_pin": answer["as_read_at_the_pin"]}}
+    made.update(changes)
+    return entry_record(**made)
 
 
 class StudyTests(unittest.TestCase):
@@ -438,11 +453,49 @@ class EntryTests(unittest.TestCase):
         self.assertIn("at most the allowed target-absent windows alert", sw.check(lambda: sw.check_entry(over)))
 
     def test_a_blocked_entry_states_the_message_of_a_run_and_no_value(self):
-        blocked = entry_record(state="blocked", reason="the SDK's own command ended with status 1: " + REFUSED_AT_8,
-                               pfa={"entry": None, "common": None})
+        blocked = blocked_record(REFUSED_AT_8, 8)
         self.assertEqual(sw.check_entry(blocked)["state"], "blocked")
-        silent = entry_record(state="blocked", reason=None, pfa={"entry": None, "common": None})
+        self.assertEqual(blocked["blocked_by"], "refusal_of_the_configuration")
+        silent = blocked_record(REFUSED_AT_8, 8, reason=None)
         self.assertIn("states the message that a run of the SDK showed", sw.check(lambda: sw.check_entry(silent)))
+
+    def test_a_failed_run_is_no_answer_of_the_sdk(self):
+        # The last line of the run that the first job of the step recorded as a blocked cell, on the Spark on
+        # 2026-12-11: an error of the device, and nothing that the SDK says of its configuration or its intervals.
+        read = sw.doppler_window(PRINTED, 16, PERIOD_S, CARRIER_HZ)
+        self.assertIsNone(sw.answer_of(DEVICE_ERROR, read))
+        self.assertIsNone(sw.answer_of("", read))
+        self.assertIsNone(sw.answer_of(None, read))
+        self.assertIsNone(sw.answer_of("Killed", read))
+        refusal = sw.answer_of(REFUSED_AT_8, sw.doppler_window(PRINTED, 8, PERIOD_S, CARRIER_HZ))
+        self.assertEqual((refusal["blocked_by"], refusal["refusal"], refusal["no_interval"], refusal["as_read_at_the_pin"]),
+                         ("refusal_of_the_configuration", {"axis": 0, "length": 16, "needs": 19}, None, True))
+        # The same message at an entry whose window was read otherwise at the pin is an answer, and not the reading.
+        self.assertFalse(sw.answer_of(REFUSED_AT_8, read)["as_read_at_the_pin"])
+        formed = sw.answer_of("no uniformly sampled CPI of 16 slots in the selection", read)
+        self.assertEqual((formed["blocked_by"], formed["refusal"], formed["no_interval"], formed["as_read_at_the_pin"]),
+                         ("no_interval_formed", None, {"slots": 16}, None))
+        self.assertEqual(sw.BLOCKED_BY, ("refusal_of_the_configuration", "no_interval_formed"))
+
+    def test_a_blocked_entry_rests_on_an_answer_of_the_sdk_and_on_no_failed_run(self):
+        # What the first job froze at demo_20mhz for 16 occasions: blocked, with the error of the device as its reason.
+        failed = blocked_record(DEVICE_ERROR, 16)
+        said = sw.check(lambda: sw.check_entry(failed))
+        self.assertIn("is no answer of the SDK about its configuration or its intervals", said)
+        self.assertIn("it is run again, and it is no blocked cell", said)
+        # An answer about the intervals blocks an entry as an answer about the configuration does.
+        self.assertEqual(sw.check_entry(blocked_record("no uniformly sampled CPI of 16 slots in the selection", 16))
+                         ["blocked_by"], "no_interval_formed")
+        # A refusal that names another window than the one read at the pin is a reading to correct, and no record.
+        self.assertIn("the reading is corrected before the entry is frozen",
+                      sw.check(lambda: sw.check_entry(blocked_record(REFUSED_AT_8, 16))))
+        # The record states what its message says, and nothing else.
+        self.assertIn("its record states another reason or another window",
+                      sw.check(lambda: sw.check_entry(blocked_record(REFUSED_AT_8, 8, blocked_by="no_interval_formed"))))
+        self.assertIn("its record states another reason or another window",
+                      sw.check(lambda: sw.check_entry(blocked_record(REFUSED_AT_8, 8, blocked_by=None))))
+        self.assertIn("is decided and names what it is blocked by",
+                      sw.check(lambda: sw.check_entry(entry_record(blocked_by="refusal_of_the_configuration"))))
 
 
 class RowTests(unittest.TestCase):

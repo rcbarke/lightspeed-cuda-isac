@@ -207,7 +207,7 @@ class JobTests(unittest.TestCase):
         if cls.job_status == 0 and (cls.check_out / "sweep_cost.json").is_file():
             plan, study, parent, source, _ = sweep.resolve(cls.sweep_path, cls.job)
             sweep.run(plan, study, parent, cls.sweep_job, source, host_held=True,
-                      cost=tool.read_json(cls.check_out / "sweep_cost.json"), say=lambda text: None)
+                      cost=tool.read_json(cls.check_out / "sweep_cost.json"), say=lambda text: None, uncommitted=True)
         cls.gate_out = cls.root / "gate" / "srs_sdk_baseline"
         cls.gate_status, cls.gate_said = run_driver(["--config", cls.configs["baseline"], "--source", cls.kept[1],
                                                      "--job", cls.job, "--sweep-job", cls.sweep_job, "--output-dir",

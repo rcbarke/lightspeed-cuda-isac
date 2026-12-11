@@ -39,6 +39,18 @@ and overwrites nothing:
 
 When both cells have their rows the job writes srs_sweep.json and registry.json.
 
+An entry of the released chain is blocked by an answer of the SDK and by nothing else: its
+command refuses its configuration, or it forms no interval of the asked length. A run that
+ends in any other way, the error of the device among them, is a failed run (rule 33 of
+docs/dev/TESTING.md). It freezes nothing: its directory is set aside as <name>.failed-<n>
+with its log, the job stops with the end of that log, and the next start makes the run once
+more. The first job of this step, on 2026-12-11, recorded such a run as a blocked cell, and
+this rule is a part of the plan since: the plan of that job is another, and its directory
+is kept beside the one of this plan and is cited by nothing.
+
+The job of record starts on a committed tree (rule 27). Where the tree holds a change or an
+untracked file the job names it and does not start; --uncommitted records the start as it is.
+
 The quick check of I-08, make check-i08, runs the smallest instance of this job with --probe on
 the quick job of I-08 of the same run, and writes sweep_cost.json. The job starts with that
 record. It holds the host by rule G5 of the guard while it runs, and it is in no gate: make
@@ -157,7 +169,7 @@ def resolve(study_path=None, source=None, probe=False):
             "sdk": dict(parent_plan["sdk"]),
             "protocol": {"protocol": protocol["protocol"], "version": protocol["version"]},
             "group": parent_plan["group"], "take": parent_plan["take"], "sizes": parent_plan["sizes"],
-            "common_target": dict(study["common_target"]), "budget": budget,
+            "common_target": dict(study["common_target"]), "blocked_by": list(sw.BLOCKED_BY), "budget": budget,
             "budget_sha256": sb.sha256_of({"chain": parent["chain"]["budget_of"]["chain"], "budget": budget,
                                            "entries": [[entry["tag"], entry["occasions"]] for entry in entries],
                                            "static": parent["chain"]["static"]}),
@@ -203,6 +215,9 @@ def describe(plan, study, parent, job, source, present, say=print):
         f"alerts of {common['of']}; an alert of the released chain is held to the place of the target on "
         f"{study['place']['stage']}, within the resolution that the SDK states; the corrections that a results "
         "document may name: " + ", ".join(f"{key} {value}" for key, value in sorted(study["corrections"].items())))
+    say("  an entry of the released chain is blocked by an answer of the SDK alone, " + " or ".join(plan["blocked_by"])
+        + ": a run that fails in another way stops the job, is set aside with its log, and is made again at the next "
+          "start (rule 33)")
     if plan["mode"] == "probe":
         say(f"  quick job: the entries that the quick job of {sw.PARENT} read, {plan['take']}, with "
             f"{study['probe']['bisections']} bisections of a search and a run of {plan['sizes'][0]} members beside the "
@@ -408,8 +423,41 @@ def entry_flags(cell, entry, pfa):
     return base.flags_of(settings)
 
 
+def is_answer(text):
+    """Is the last line of a run an answer of the SDK about its configuration or about its intervals?"""
+    return sw.parse_refusal(text) is not None or sw.NO_INTERVAL.search(text or "") is not None
+
+
+def set_failed(path):
+    """Rename the directory of a run that failed. It stays beside the next attempt, with its log and its record."""
+    path = Path(path)
+    number = 1
+    while path.with_name(f"{path.name}.failed-{number}").exists():
+        number += 1
+    moved = path.with_name(f"{path.name}.failed-{number}")
+    path.rename(moved)
+    return moved
+
+
+def tail_of(log, lines=25):
+    """The end of a log as printable lines."""
+    try:
+        said = Path(log).read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError as error:
+        return [f"(the log was not read: {error})"]
+    return [printable(line, 300) for line in said[-lines:] if line.strip()]
+
+
 def run_sdk(cell, tag, name, case, flags, trace=None):
-    """One run of the SDK's command in a directory of its own. A run that has its record is read and not run again."""
+    """One run of the SDK's command in a directory of its own. A run that has its record is read and not run again.
+
+    A run returns in two ways: it wrote its results document, or its last line is an answer of
+    the SDK about its configuration or its intervals, which its caller may record. A run that
+    ends in any other way failed (rule 33 of the testing page): the error of the device or of
+    the host, a timeout, or a status of 0 without a document. Such a run is no record of the
+    job. Its directory is set aside with its log, the job stops with the end of that log, and
+    the next start makes the run once more.
+    """
     directory = cell.directory / "runs" / tag / name
     if (directory / "run.json").is_file():
         return read_json(directory / "run.json")
@@ -432,6 +480,17 @@ def run_sdk(cell, tag, name, case, flags, trace=None):
               "skipped_by_the_sdk": int(skipped.group(1)) if skipped else 0,
               "results": {"file": shown(results), "sha256": digest(results), "bytes": results.stat().st_size}
               if status == 0 and results.is_file() else None, "utc": utc_now()}
+    if record["results"] is None and not is_answer(last):
+        tail = tail_of(directory / "sdk.log")
+        write_once(directory / "run.json", dict(record, failed=True))
+        moved = set_failed(directory)
+        raise JobError(
+            f"{cell.name} {tag}: the run {name} of the SDK's command failed, with status {status} and the last line "
+            f"{last!r}. That is no answer of the SDK about its configuration or its intervals, so it blocks nothing and "
+            f"nothing was frozen (rule 33). The attempt was set aside as {shown(moved)}, and its log ends:\n"
+            + "\n".join(f"    {line}" for line in tail)
+            + "\nStart the job again when the host is free: this run is then made once more. Where it fails the same "
+              "way twice, the log decides what it is, and no guess")
     write_once(directory / "run.json", record)
     return record
 
@@ -536,15 +595,27 @@ def freeze_entry(cell, entry, read):
         "sdk": dict(cell.plan["sdk"]), "environment_sha256": read_json(cell.job / ENVIRONMENT_FILE)["files_sha256"],
         "kept_record_sha256": kept_point["sha256"],
         "window": {"read_at_the_pin": read["read_at_the_pin"]["entries"][tag], "stated_by_the_sdk": None,
-                   "refusal": None, "as_read_at_the_pin": None},
+                   "refusal": None, "no_interval": None, "as_read_at_the_pin": None},
+        "blocked_by": None,
         "read_before_the_freeze": {"target_absent": True, "target_present": False,
                                    "what": "every run of both searches read the trace of the target-absent members "
                                            "alone"}}
     pin = record["window"]["read_at_the_pin"]
     if first["status"] != 0 or not first["results"]:
-        refusal = sw.parse_refusal(first["last_line"])
-        record["window"].update(refusal=refusal, as_read_at_the_pin=None if refusal is None else (
-            not pin["accepted"] and refusal["length"] == pin["doppler_fft"] and refusal["needs"] == pin["needs"]))
+        # run_sdk returns such a run only where its last line is an answer of the SDK: a run that failed in
+        # another way stopped the job there, and froze nothing.
+        answer = sw.answer_of(first["last_line"], pin)
+        if answer is None:
+            raise JobError(f"{cell.name} {tag}: the run {first['name']} ended with status {first['status']} and "
+                           f"{first['last_line']!r}, which is no answer of the SDK about this entry ({first['log']})")
+        if answer["refusal"] is not None and not answer["as_read_at_the_pin"]:
+            raise JobError(f"{cell.name} {tag}: the SDK refuses a window that needs {answer['refusal']['needs']} of "
+                           f"{answer['refusal']['length']} Doppler bins, and at the pin it was read as {pin['needs']} of "
+                           f"{pin['doppler_fft']}, " + ("accepted" if pin["accepted"] else "refused")
+                           + f": the reading is corrected before the entry is frozen ({first['log']})")
+        record["window"].update(refusal=answer["refusal"], no_interval=answer["no_interval"],
+                                as_read_at_the_pin=answer["as_read_at_the_pin"])
+        record["blocked_by"] = answer["blocked_by"]
         reason = (f"the SDK's own command, {sb.SDK_NAME} at {cell.plan['sdk']['commit'][:12]} with the shipped detection "
                   f"file and an interval of {entry['occasions']} occasions, decided on no window of this entry and ended "
                   f"with status {first['status']}: {first['last_line']!r} (the run {first['log']})")
@@ -614,7 +685,7 @@ def stage_point(cell):
         if not path.is_file():
             write_once(path, freeze_entry(cell, entry, read))
         record = read_json(path)
-        made[tag] = {"state": record["state"], "reason": record["reason"],
+        made[tag] = {"state": record["state"], "reason": record["reason"], "blocked_by": record["blocked_by"],
                      "record": {"file": str(path.relative_to(cell.directory)), "sha256": record["sha256"]},
                      "pfa": record["pfa"], "frozen_utc": record["frozen_utc"], "window": record["window"],
                      "runs": len(record["commands"])}
@@ -629,7 +700,8 @@ def stage_point(cell):
             said.append(f"{tag} blocked: the SDK's own command decided on no window of an interval of "
                         f"{entry['occasions']} occasions" + (
                             f" and names a Doppler axis of {refusal['length']} bins where its window needs "
-                            f"{refusal['needs']}" if refusal else "") + f" (the record {record['sha256'][:16]})")
+                            f"{refusal['needs']}" if refusal else " and says that it formed no interval of that length")
+                        + f" (the record {record['sha256'][:16]})")
     # The entry of the job that is read: its record is that of I-08, by the hash it names.
     try:
         targets = sw.targets_of(len(cell.members("negatives")), cell.study["common_target"], cell.quick)
@@ -1049,7 +1121,8 @@ def stage_rows(cell):
             "tag": tag, "occasions": entry["occasions"], "windows_per_member": entry["windows_per_member"],
             "duration_ms": entry["duration_ms"], "doppler_cell_hz": entry["doppler_cell_hz"], "kept": entry["kept"],
             "targets_stated": stated, "rows": by_target,
-            "baseline": {"state": state["state"], "reason": state["reason"], "record_sha256": record_sha256,
+            "baseline": {"state": state["state"], "reason": state["reason"], "blocked_by": state.get("blocked_by"),
+                         "record_sha256": record_sha256,
                          "record": state["record"]["file"], "frozen_utc": state["frozen_utc"], "pfa": state["pfa"],
                          "window": state["window"],
                          "corrections": read["kept_entry"]["corrections"] if entry["kept"] else baseline.get("corrections"),
@@ -1182,9 +1255,17 @@ def cost_of(probe_plan, probe_job, plan, study, parent, below):
         members, measured = count[plan["group"]], read["members"]
         process = point["process"] or {"seconds_per_run": 0.0, "seconds_per_window": 0.0, "fit": "no decided entry"}
         start, rate = process["seconds_per_run"], process["seconds_per_window"]
-        runs, seconds = 0, 0.0
+        runs, seconds, refused = 0, 0.0, []
         for tag, entry in item["entries"].items():
             if entry["kept"]:
+                continue
+            if point["entries"][tag]["state"] == "blocked":
+                # The quick job ran the SDK's command at this entry and the SDK answered that it decides on no
+                # window of it. The answer is of the configuration or of the clock of the trace, which the job
+                # shares with the quick job, so the entry costs the job the one run that asks again.
+                refused.append(tag)
+                runs += 1
+                seconds += start
                 continue
             # At most: two searches that share their first runs, and the target-present trace at both values.
             most = 2 * search + 2
@@ -1195,7 +1276,8 @@ def cost_of(probe_plan, probe_job, plan, study, parent, below):
         seconds += occasions * per_occasion + chain["seconds"]["fits"]
         seconds += (read["seconds"] + place["seconds"]) * members / max(measured, 1)
         size = tree_bytes(out) * members / max(measured, 1)
-        cells[name] = {"entries": count, "runs_of_the_sdk_at_most": runs, "hours": seconds / 3600.0, "bytes": int(size),
+        cells[name] = {"entries": count, "runs_of_the_sdk_at_most": runs, "refused_in_the_quick_job": refused,
+                       "hours": seconds / 3600.0, "bytes": int(size),
                        "measured": {"seconds_per_run": start, "seconds_per_window": rate, "fit": process["fit"],
                                     "runs": process.get("runs"), "seconds_per_occasion_of_the_chain": per_occasion,
                                     "seconds_of_the_fits": chain["seconds"]["fits"],
@@ -1212,7 +1294,8 @@ def cost_of(probe_plan, probe_job, plan, study, parent, below):
                     "target-present trace allow at most, each its start and its windows; the occasions of the chain; and "
                     "the reading of the kept job and the places, by its members. Each rate was measured by the quick job "
                     "of this tree as one process on this host: an estimate, and no expectation of a gate. An entry that "
-                    "the SDK refuses costs one run"}
+                    "the SDK refused in the quick job costs the one run that asks it again: the first quick check of the "
+                    "step counted both searches at such an entry and wrote 53 min for a job of about three (rule 16)"}
 
 
 def check_start(plan, study, cost, approved_by, say=print):
@@ -1272,16 +1355,21 @@ def hold_environment(parent, job, source, say=print):
 
 
 def tree_state():
-    """The commit of the checkout and whether its tree was committed: (commit, True, False or None where Git is absent)."""
+    """The commit of the checkout, whether its tree was committed, and what Git named where it was not.
+
+    (commit, True, False or None where Git is absent, the lines of git status --porcelain). An
+    untracked file is a change as well: the gate of a step reads a tree without one.
+    """
     def ask(*words):
         done = subprocess.run(["git", "-C", str(ROOT), *words], capture_output=True, text=True, check=False)
         return done.returncode, done.stdout
 
     status, commit = ask("rev-parse", "HEAD")
     if status != 0:
-        return None, None
+        return None, None, []
     status, changed = ask("status", "--porcelain")
-    return commit.strip() or None, (not changed.strip()) if status == 0 else None
+    lines = [printable(line, 200) for line in changed.splitlines() if line.strip()]
+    return commit.strip() or None, (not lines) if status == 0 else None, lines[:20]
 
 
 def state(plan, job):
@@ -1294,7 +1382,7 @@ def complete(plan, job):
 
 
 def run(plan, study, parent, job, source, host_held=False, only_cells=None, only_stages=None, cost=None,
-        approved_by=None, say=print):
+        approved_by=None, say=print, uncommitted=False):
     """Run or resume a job. Returns 0 when every stage of every cell has its record and the record of the step is written."""
     job, source = Path(job), Path(source)
     if not (source / "job.json").is_file():
@@ -1315,14 +1403,20 @@ def run(plan, study, parent, job, source, host_held=False, only_cells=None, only
             raise JobError(f"{shown(job)} holds the job of the plan {str(known.get('plan', {}).get('sha256'))[:16]}, and "
                            f"this plan is {plan['sha256'][:16]}: a changed study runs in a directory of its own")
     else:
-        commit, committed = tree_state()
+        commit, committed, changes = tree_state()
+        if committed is False and plan["mode"] == "job":
+            named = "; ".join(changes[:6]) + (f" and {len(changes) - 6} more" if len(changes) > 6 else "")
+            if not uncommitted:
+                raise JobError(f"the tree holds changes or files that are in no commit: {named}. A job that will be "
+                               "cited runs on a committed tree (rule 27), and an untracked file is a change as well. "
+                               "Commit or move them and start again: nothing was written. To record a start on the "
+                               "tree as it is, add --uncommitted, and the gate will say that the job did so")
+            say(f"run_srs_sweep: NOTE the job starts on a tree with changes or files that are in no commit: {named}. "
+                "The start is recorded with them (rule 27), and the gate will say so")
         write_once(job / "job.json", {"schema": JOB_SCHEMA, "plan": plan, "created_utc": utc_now(),
                                       "host": platform.node(), "commit": commit, "tree_committed": committed,
-                                      "python": platform.python_version(), "source": shown(source), "cost": cost,
-                                      "approved_by": approved_by})
-        if committed is False:
-            say("run_srs_sweep: NOTE the tree holds uncommitted changes: a job that will be cited runs on a committed "
-                "tree (rule 27), and the gate will say that this one did not")
+                                      "tree_changes": changes, "python": platform.python_version(),
+                                      "source": shown(source), "cost": cost, "approved_by": approved_by})
     with Host(job.name, host_held, job / f"lock-{utc_now().replace(':', '')}.log"):
         hold_environment(parent, job, source, say)
         for name in names:
@@ -1361,6 +1455,8 @@ def main(argv=None):
     parser.add_argument("--host-held", action="store_true", help="the caller holds the host by rule G5 already")
     parser.add_argument("--cost", type=Path, help="run: sweep_cost.json of make check-i08, written on this host")
     parser.add_argument("--approved-by", help="run: who approved a cost above the bound of the study")
+    parser.add_argument("--uncommitted", action="store_true",
+                        help="run: start the job on a tree with changes or untracked files, and record that it did")
     args = parser.parse_args(argv)
     try:
         if args.probe and args.source is None and args.command == "run":
@@ -1381,7 +1477,8 @@ def main(argv=None):
             print("run_srs_sweep: the job is " + ("complete" if complete(plan, job) else "not complete"))
             return 0 if complete(plan, job) else 1
         cost = read_json(args.cost) if args.cost else None
-        status = run(plan, study, parent, job, source, args.host_held, args.cell, args.stage, cost, args.approved_by)
+        status = run(plan, study, parent, job, source, args.host_held, args.cell, args.stage, cost, args.approved_by,
+                     uncommitted=args.uncommitted)
         print(f"run_srs_sweep: the job in {shown(job)} is " + ("complete" if status == 0 else
                                                                 "not complete: stages remain"))
         return status

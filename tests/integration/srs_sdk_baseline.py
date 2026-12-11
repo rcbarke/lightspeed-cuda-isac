@@ -194,8 +194,12 @@ def note_commit(grader, name, what, known):
                           f"{commit[:7]}: what the gate forms again is formed at its own commit, and whether the two "
                           "differ by the delivered patch alone is one comparison outside the gate (rule 27)")
     if known.get("tree_committed") is False:
-        grader.note(name, f"{what} started on a tree that held uncommitted changes: its commit names the parent of what "
-                          "ran (rule 27)")
+        changes = known.get("tree_changes") or []
+        grader.note(name, f"{what} started on a tree that held changes or files that are in no commit"
+                    + (": " + "; ".join(changes[:6]) + (f" and {len(changes) - 6} more" if len(changes) > 6 else "")
+                       if changes else "")
+                    + f". What ran is the tree of the commit {str(known.get('commit'))[:7]} with them, and whether they "
+                      "are a part of what ran is not recorded (rule 27)")
 
 
 # ---------------------------------------------------------------- study
@@ -384,11 +388,17 @@ def run_records(setup, grader):
                         + f", against a delay cell of {cell_ns:.2f} ns: what the SDK's correction per record removes "
                           "from each record, and so puts into slow time where the channel itself did not move. The "
                           "controls with another correction stand beside the arm")
-        grader.check(case, f"{name} as_shipped", shipped["state"] in sb.STATES
-                     and (shipped["state"] == "decided" or bool(shipped["reason"])),
+        # A blocked arm rests on an answer of the SDK about its intervals or its configuration, and on no failed run
+        # (rule 33 of the testing page).
+        answered = shipped["state"] == "decided" or (bool(shipped["reason"]) and (
+            sw.NO_INTERVAL.search(shipped["reason"]) is not None or sw.parse_refusal(shipped["reason"]) is not None))
+        grader.check(case, f"{name} as_shipped", shipped["state"] in sb.STATES and answered,
                      f"the command of the SDK's walkthrough was run as it is, {' '.join(shipped['flags'])}: "
                      + ("it decided on the members" if shipped["state"] == "decided" else
-                        f"a blocked cell with the reason that the run showed: {shipped['reason']}"))
+                        f"a blocked cell with the reason that the run showed: {shipped['reason']}"
+                        + ("" if answered else ". That message is no answer of the SDK about its intervals or its "
+                                               "configuration: a run that failed in another way is run again, and it "
+                                               "is no blocked cell (rule 33)")))
         hashed = point["sha256"] == sb.sha256_of({key: value for key, value in point.items() if key != "sha256"})
         listed = refused(lambda: sb.check_changed(sb.changed_settings(shipped["flags"], point["flags"]), point["listed"]))
         config_ok = refused(lambda: sb.config_changes(shipped["configuration"], point["configuration"], point["listed"]))
@@ -764,13 +774,19 @@ def run_sweep_records(setup, grader):
                         + (", ".join(f"{value} {key.split('_')[0]}" for key, value in sorted(pin["stated_by_the_sdk"].items()))
                            + " bins a side" if pin["stated_by_the_sdk"] else "no stated size")
                         + (", as read at the pin" if pin["as_read_at_the_pin"] else
-                           ", which is NOT what was read at the pin"))
+                           ", which is NOT what was read at the pin" if pin["as_read_at_the_pin"] is False else
+                           ", which the results document does not state"))
+                if problem is None and pin["as_read_at_the_pin"] is False:
+                    problem = (f"the SDK states a CFAR window along Doppler of {pin['stated_by_the_sdk']} at this entry, "
+                               f"and at the pin it was read as {pin['read_at_the_pin']}: the reading is corrected "
+                               "before the entry is a record")
             else:
+                # check_entry above refused a blocked entry whose message is no answer of the SDK (rule 33).
                 said = (f"a blocked cell with the reason that a run showed, frozen {record['frozen_utc']} as "
                         f"{record['sha256'][:16]}: {record['reason']}. Read at the pin: its window needs "
                         f"{pin['read_at_the_pin']['needs']} of {pin['read_at_the_pin']['doppler_fft']} Doppler bins, "
                         + ("which is what the message names" if pin["as_read_at_the_pin"] else
-                           "and the message names something else or nothing of it")
+                           "and the SDK says that it formed no interval of that length on the trace")
                         + ". The row of this project's chain at this entry is the arm of no pair")
             head = by_tag[tag]
             ordered = head["baseline_record_sha256"] == record["sha256"] and record["sha256"][:16] in head["id"] \
@@ -1017,8 +1033,10 @@ def run_sweep_cost(setup, grader):
     grader.check(name, "written", cost["hours"] > 0 and cost["bytes"] > 0,
                  f"sweep_cost.json: the job of the plan {whole['sha256'][:16]} is estimated at {60 * cost['hours']:.1f} min "
                  f"and {cost['bytes'] / 1e9:.2f} GB on {cost['host']}, as one process: " + "; ".join(
-                     f"{cell}: at most {item['runs_of_the_sdk_at_most']} runs of the SDK, "
-                     f"{item['measured']['seconds_per_run']:.1f} s for a run and "
+                     f"{cell}: at most {item['runs_of_the_sdk_at_most']} runs of the SDK"
+                     + (f", one for each entry that the SDK refused in the quick job, "
+                        f"{', '.join(item['refused_in_the_quick_job'])}" if item["refused_in_the_quick_job"] else "")
+                     + f", {item['measured']['seconds_per_run']:.1f} s for a run and "
                      f"{1e3 * item['measured']['seconds_per_window']:.2f} ms for a window ({item['measured']['fit']}), "
                      f"{60 * item['hours']:.1f} min" for cell, item in cost["cells"].items())
                  + ". An estimate, measured by the quick job of this run, and no expectation of the gate")

@@ -67,7 +67,7 @@ AMENDED = ("tests/integration/srs_sdk_baseline.py", "configs/integration/srs_sdk
            "experiments/infocom_ws/gates/i08.json", "tests/unit/test_srs_baseline_driver.py",
            "experiments/infocom_ws/cells.jsonl", "experiments/infocom_ws/protocol.json",
            "docs/interfaces/SRS_BASELINE.md", "docs/dev/DEVELOPMENT_INFOCOM_WS.md", "docs/dev/TESTING.md",
-           "baselines/aerial_isac_sdk/README.md")
+           "baselines/aerial_isac_sdk/README.md", "README.md")
 WINDOWS = {"i4": 8, "i8": 4, "i16": 2, "i32": 1}
 
 
@@ -140,6 +140,23 @@ class TreeTests(unittest.TestCase):
         self.assertEqual(probe["mode"], "probe")
         self.assertEqual(tool.binding_of(plan), tool.binding_of(probe))
         self.assertNotEqual(plan["sha256"], probe["sha256"])
+
+    @unittest.skipIf(np is None, "the plan of the step forms the windows of the chain, with NumPy")
+    def test_the_plan_of_the_tree_holds_the_rule_of_a_blocked_entry_and_is_not_that_of_the_first_job(self):
+        # The first job of the step ran on the Spark on 2026-12-11 under the plan 222c1a6f0868f643, which did not
+        # hold the rule, and it recorded a run that failed on the device as a blocked cell. The rule is a part of
+        # the plan since, so the job of record has a directory of its own and the first one is cited by nothing.
+        # The study has the bytes of that day: an input of a plan hash is not edited once a job has run (rule 17).
+        plan = tool.resolve()[0]
+        self.assertEqual(plan["blocked_by"], list(sw.BLOCKED_BY))
+        self.assertEqual(plan["study"]["sha256"][:16], "49a936914dce4ca3")
+        self.assertNotEqual(plan["sha256"][:16], "222c1a6f0868f643")
+        self.assertNotEqual(tool.default_job(plan).name, "i08-sweep-222c1a6f0868f643")
+        # The rule is hashed with the plan: a plan without it is another plan. When the correction was built, the
+        # plan of the tree without this one field hashed to that of the first job; the case does not pin that,
+        # since a hash that is computed from the tree is no assertion for a later tree (rule 15).
+        without = {key: value for key, value in plan.items() if key not in ("sha256", "blocked_by")}
+        self.assertNotEqual(sb.sha256_of(without), plan["sha256"])
 
     def test_the_gate_file_of_i08_names_the_modules_of_the_half_step_and_no_suite(self):
         gate = json.loads(GATE.read_text(encoding="ascii"))
@@ -233,8 +250,10 @@ class JobTests(unittest.TestCase):
             cls.plan, cls.study, cls.parent, cls.source, _ = tool.resolve(cls.study_path, cls.job_below)
             cls.cost = base.read_json(cls.check_out / "sweep_cost.json")
             cls.said = []
+            # The tree of a unit case is whatever its host holds: the sandbox and the quick check run on an applied
+            # patch, the gate on a commit. The start is recorded as it is, and a case of its own holds the refusal.
             cls.job_status = tool.run(cls.plan, cls.study, cls.parent, cls.job, cls.source, host_held=True, cost=cls.cost,
-                                      say=cls.said.append)
+                                      say=cls.said.append, uncommitted=True)
         cls.gate_out = cls.root / "gate" / "srs_sdk_baseline"
         cls.gate_status, cls.gate_said = run_driver(["--config", cls.configs["baseline"], "--source", cls.kept[1],
                                                      "--job", cls.job_below, "--sweep-job", cls.job, "--output-dir",
@@ -280,8 +299,10 @@ class JobTests(unittest.TestCase):
         job = self.root / name
         arguments.setdefault("only_cells", ["demo_20mhz"])
         try:
+            arguments.setdefault("uncommitted", True)
+            arguments.setdefault("say", lambda text: None)
             return tool.run(self.plan, self.study, self.parent, job, arguments.pop("source", self.source), host_held=True,
-                            cost=self.cost, say=lambda text: None, **arguments), job
+                            cost=self.cost, **arguments), job
         except tool.JobError as error:
             return str(error), job
 
@@ -298,7 +319,10 @@ class JobTests(unittest.TestCase):
             # A run on two sizes at the longest decided entry: the start of a run is no rate (rule 23).
             self.assertEqual(item["measured"]["fit"], "a line through 2 runs of 2 sizes")
             self.assertEqual([run["windows"] for run in item["measured"]["runs"]], [8, 4])
-            self.assertEqual(item["runs_of_the_sdk_at_most"], 3 * (2 * (2 + 6) + 2))
+            # The quick job asked the SDK at every entry: the two that it refused cost the job one run each, and the
+            # entry that it decides on costs two searches and the target-present trace at both values (rule 16).
+            self.assertEqual(item["refused_in_the_quick_job"], ["i4", "i8"])
+            self.assertEqual(item["runs_of_the_sdk_at_most"], 2 + (2 * (2 + 6) + 2))
         self.assertTrue((self.check_out / "sweep" / tool.RECORD_FILE).is_file())
         lines = lines_of(self.check_out)
         self.assertTrue(any(line.startswith("PASS  I-08.5 sweep_job quick job") for line in lines))
@@ -377,15 +401,121 @@ class JobTests(unittest.TestCase):
         known = base.read_json(self.job / "job.json")
         self.assertIn("tree_committed", known)
         self.assertEqual(known["commit"], driver.gate_commit())
+        self.assertIsInstance(known["tree_changes"], list)
         job = self.copy_of("uncommitted")
-        changed = dict(known, tree_committed=False, commit="0" * 40)
+        # As the first job of the step started on the Spark: at the commit of the step, beside one untracked file.
+        changed = dict(known, tree_committed=False, tree_changes=["?? quick.zip"], commit="0" * 40)
         (job / "job.json").write_text(json.dumps(changed), encoding="ascii")
         status, said = self.gate("gate-uncommitted", job)
         self.assertEqual(status, 0, said)
         notes = [line for line in said.splitlines() if line.startswith("NOTE  I-08.5 sweep_job")]
         if driver.gate_commit() is not None:
             self.assertTrue(any("was created at the commit 0000000 and the gate runs at" in line for line in notes), notes)
-        self.assertTrue(any("started on a tree that held uncommitted changes" in line for line in notes), notes)
+        self.assertTrue(any("started on a tree that held changes or files that are in no commit: ?? quick.zip" in line
+                            and "whether they are a part of what ran is not recorded (rule 27)" in line
+                            for line in notes), notes)
+
+    def test_a_job_of_record_does_not_start_on_a_tree_that_is_not_committed(self):
+        kept = tool.tree_state
+        lines = []
+        try:
+            tool.tree_state = lambda: ("a" * 40, False, ["?? quick.zip"])
+            status, job = self.fresh("dirty", only_stages=["read"], uncommitted=False)
+            self.assertIn("the tree holds changes or files that are in no commit: ?? quick.zip", status)
+            self.assertIn("nothing was written", status)
+            self.assertIn("--uncommitted", status)
+            self.assertFalse(job.exists())
+            # Told to, it starts, and its record says what the tree held.
+            status, job = self.fresh("dirty", only_stages=["read"], uncommitted=True, say=lines.append)
+            self.assertEqual(status, 1)
+            known = base.read_json(job / "job.json")
+            self.assertEqual((known["commit"], known["tree_committed"], known["tree_changes"]),
+                             ("a" * 40, False, ["?? quick.zip"]))
+            self.assertTrue(any("NOTE the job starts on a tree with changes or files that are in no commit: ?? quick.zip"
+                                in line for line in lines), lines)
+            # A committed tree needs no word.
+            tool.tree_state = lambda: ("b" * 40, True, [])
+            status, job = self.fresh("clean", only_stages=["read"], uncommitted=False)
+            self.assertEqual(status, 1)
+            self.assertEqual(base.read_json(job / "job.json")["tree_committed"], True)
+        finally:
+            tool.tree_state = kept
+
+    # ---------------------------------------------------------------- a failed run is no blocked cell (rule 33)
+    def test_a_run_that_fails_on_the_device_stops_the_job_and_blocks_nothing(self):
+        # What happened to the first job on the Spark: the first run of the entry of 16 occasions at demo_20mhz ended
+        # with an error of the device. That job froze the entry as a blocked cell. This one stops.
+        double.FAIL[16] = 1
+        try:
+            status, job = self.fresh("device", only_stages=["read", "point"])
+        finally:
+            double.FAIL.clear()
+        self.assertIsInstance(status, str)
+        self.assertIn("demo_20mhz i16: the run search-1.00e-12 of the SDK's command failed, with status 1", status)
+        self.assertIn(double.DEVICE_ERROR, status)
+        self.assertIn("is no answer of the SDK about its configuration or its intervals", status)
+        self.assertIn("nothing was frozen (rule 33)", status)
+        self.assertIn("this run is then made once more", status)
+        out = job / "demo_20mhz"
+        self.assertFalse((out / "entries" / "i16" / tool.ENTRY_FILE).exists())
+        self.assertFalse((out / "point.json").exists())
+        # The entries that the SDK answered before it are frozen, each by its answer.
+        for tag in ("i4", "i8"):
+            record = sw.check_entry(base.read_json(out / "entries" / tag / tool.ENTRY_FILE))
+            self.assertEqual((record["state"], record["blocked_by"]), ("blocked", "refusal_of_the_configuration"))
+        # The failed attempt stays beside the next one, with its log and its record.
+        aside = out / "runs" / "i16" / "search-1.00e-12.failed-1"
+        self.assertIn("set aside as", status)
+        self.assertIn("search-1.00e-12.failed-1", status)
+        self.assertTrue((aside / "sdk.log").is_file())
+        failed = base.read_json(aside / "run.json")
+        self.assertEqual((failed["status"], failed["last_line"], failed["failed"], failed["results"]),
+                         (1, double.DEVICE_ERROR, True, None))
+        self.assertFalse((out / "runs" / "i16" / "search-1.00e-12").exists())
+        # The next start makes the run once more, and the entry is decided as the SDK decides it.
+        status, _ = self.fresh("device", only_stages=["read", "point"])
+        self.assertEqual(status, 1)
+        record = sw.check_entry(base.read_json(out / "entries" / "i16" / tool.ENTRY_FILE))
+        self.assertEqual((record["state"], record["blocked_by"]), ("decided", None))
+        self.assertTrue((aside / "sdk.log").is_file())
+        self.assertEqual(base.read_json(out / "point.json")["entries"]["i16"]["state"], "decided")
+
+    def test_a_run_that_fails_twice_stops_the_job_twice_and_keeps_both_attempts(self):
+        double.FAIL[16] = 2
+        try:
+            first, job = self.fresh("device-twice", only_stages=["read", "point"])
+            second, _ = self.fresh("device-twice", only_stages=["read", "point"])
+        finally:
+            double.FAIL.clear()
+        self.assertIn("search-1.00e-12.failed-1", first)
+        self.assertIn("search-1.00e-12.failed-2", second)
+        runs = job / "demo_20mhz" / "runs" / "i16"
+        self.assertEqual(sorted(path.name for path in runs.iterdir() if path.is_dir()),
+                         ["search-1.00e-12.failed-1", "search-1.00e-12.failed-2"])
+        self.assertFalse((job / "demo_20mhz" / "entries" / "i16").exists())
+
+    def test_a_blocked_cell_that_rests_on_a_failed_run_fails_the_gate(self):
+        # The record that the first job of the step froze on the Spark, seeded into a job that is whole: an entry
+        # blocked with the error of the device as the message of its run.
+        job = self.copy_of("failed-run")
+        path = job / "demo_20mhz" / "entries" / "i4" / tool.ENTRY_FILE
+        record = base.read_json(path)
+        record["reason"] = ("the SDK's own command decided on no window of this entry and ended with status 1: "
+                            f"{double.DEVICE_ERROR!r}")
+        record["window"].update(refusal=None, as_read_at_the_pin=None)
+        record["blocked_by"] = None
+        record["sha256"] = sb.sha256_of({key: value for key, value in record.items() if key != "sha256"})
+        path.write_text(json.dumps(record), encoding="ascii")
+        status, said = self.gate("gate-failed-run", job)
+        self.assertEqual(status, 1, said)
+        self.assertIn("FAIL  I-08.5 sweep_records demo_20mhz i4 released chain: the entry i4 at demo_20mhz is blocked, and "
+                      "the message of its run is no answer of the SDK about its configuration or its intervals", said)
+        self.assertIn("PASS  I-08.5 sweep_records ota_100mhz i4 released chain", said)
+        self.assertIn("PASS  I-08.5 sweep_records demo_20mhz i8 released chain", said)
+
+    def test_the_rule_of_a_blocked_entry_is_a_part_of_the_plan_of_a_job(self):
+        self.assertEqual(self.plan["blocked_by"], ["refusal_of_the_configuration", "no_interval_formed"])
+        self.assertEqual(base.read_json(self.job / "job.json")["plan"]["blocked_by"], list(sw.BLOCKED_BY))
 
     # ---------------------------------------------------------------- what the records hold
     def test_the_record_holds_what_the_card_accepts(self):
@@ -404,7 +534,9 @@ class JobTests(unittest.TestCase):
                               f"{wanted[1]} samples", base_["reason"])
                 self.assertEqual(base_["pfa"], {"entry": None, "common": None})
                 self.assertTrue(base_["window"]["as_read_at_the_pin"])
+                self.assertEqual(base_["blocked_by"], "refusal_of_the_configuration")
             decided = entries["i16"]["baseline"]
+            self.assertIsNone(decided["blocked_by"])
             self.assertEqual(sorted(decided["pfa"]), ["common", "entry"])
             self.assertTrue(all(decided["pfa"].values()))
             self.assertEqual(decided["window"]["stated_by_the_sdk"], {"guard_cells": 6, "training_cells": 6,

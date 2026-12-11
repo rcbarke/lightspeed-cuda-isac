@@ -29,6 +29,12 @@ and of the quick check on the host.
 OBSERVE and SKIP are those of the double of I-08. A key is a member number, which names every
 window of that member, or (member, window). ACCEPT names intervals that this double decides
 on although the configuration refuses them, and CORRECTIONS what a results document names.
+
+FAIL names runs that fail without an answer of the SDK: {records of an interval: how many
+runs of that length fail}. Such a run ends with status 1 and the last line DEVICE_ERROR, the
+one line that the first job of the step showed on the Spark on 2026-12-11, where the run of
+an interval of 16 records failed on the device and was recorded as a blocked cell. A run
+that fails so is no answer of the SDK, and the job stops on it (rule 33 of the testing page).
 """
 
 import copy
@@ -64,7 +70,10 @@ REFUSAL = ("ValueError: wrapped axis 0 has length {length}, but the training win
 CORRECTIONS = {"timing_advance": {"mode": "per_slot", "max_abs_us": 10.0},
                "phase": {"mode": "band_xcorr_common", "zero_doppler_anchor": True, "gamma_gate": False,
                          "coherence_threshold": 0.8}}
-ACCEPT = set()
+# The last line of a run that failed on the device, as the Spark showed it. What stood above it is not
+# known to this double, and it invents none of it.
+DEVICE_ERROR = "For more detailed error information, run with CUDA_LOG_FILE=stderr"
+ACCEPT, FAIL = set(), {}
 OBSERVE, SKIP, LAUNCHED = double.OBSERVE, double.SKIP, double.LAUNCHED
 OBSERVATION = {"range_m": 15.0, "velocity_mps": -2.0, "range_std_m": 0.2, "velocity_std_mps": 0.01,
                "spatial_freq_v": None, "spatial_freq_h": None}
@@ -93,6 +102,9 @@ def run_detect(words, realtime=False):
     if "--print-config" in option:
         return 0, json.dumps(config, indent=2)
     occasions, slots = export["interval"]["occasions"], int(option.get("--cpi-slots", 128))
+    if FAIL.get(slots, 0) > 0:
+        FAIL[slots] -= 1
+        return 1, "Traceback (most recent call last):\n  raise self._exception\n" + DEVICE_ERROR
     period_s = export["interval"]["occasion_period_ns"] * 1e-9
     carrier_hz = float(option["--carrier-hz"])
     if slots > occasions or occasions % slots:
@@ -189,9 +201,10 @@ def install(tool, root):
     def undo():
         restore()
         ACCEPT.clear()
+        FAIL.clear()
 
     return undo
 
 
 __all__ = ["launch", "run_detect", "study_of", "install", "configuration_of", "CONFIGURATION", "CORRECTIONS", "REFUSAL",
-           "ACCEPT", "OBSERVE", "SKIP", "LAUNCHED"]
+           "DEVICE_ERROR", "ACCEPT", "FAIL", "OBSERVE", "SKIP", "LAUNCHED"]

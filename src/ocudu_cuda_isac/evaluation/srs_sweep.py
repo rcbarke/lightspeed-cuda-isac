@@ -65,6 +65,13 @@ ROW_FIELDS = ("schema", "id", "family", "cells", "cell", "set", "group", "chain"
 # The message with which the CFAR of the pin refuses a cyclic window that is wider than its axis, as a run of
 # aerial-isac detect-measured printed it at intervals of 4 and of 8 records (read at the pin, 2026-12-11).
 REFUSAL = re.compile(r"wrapped axis (\d+) has length (\d+), but the training window needs at least (\d+) samples")
+# The last line of the SDK's command where it forms no interval of the asked length on a trace, as the arm
+# as_shipped of I-08 showed it.
+NO_INTERVAL = re.compile(r"no uniformly sampled CPI of (\d+) slots")
+# What a blocked entry of the released chain may rest on: an answer of the SDK about its configuration or about
+# its intervals. A run that failed in any other way, a fault of the device or of the host among them, is a
+# failed run. It is run again, and it blocks nothing (rule 33 of the testing page).
+BLOCKED_BY = ("refusal_of_the_configuration", "no_interval_formed")
 
 
 class SweepError(ValueError):
@@ -236,6 +243,27 @@ def parse_refusal(text):
     if not found:
         return None
     return {"axis": int(found.group(1)), "length": int(found.group(2)), "needs": int(found.group(3))}
+
+
+def answer_of(text, pin):
+    """What a run of the SDK's command that decided on no window says of an entry, or None where it says nothing of it.
+
+    An entry of the released chain is blocked by an answer of the SDK and by nothing else: its
+    command refuses its configuration, in the words of REFUSAL, or it forms no interval of the
+    asked length on the trace, in the words of NO_INTERVAL. text is the last line of the run or
+    a reason that quotes it, and pin what was read at the pin of the window of the entry. Any
+    other last line, the error of a device among them, is no answer: None.
+    """
+    refusal = parse_refusal(text)
+    if refusal is not None:
+        return {"blocked_by": BLOCKED_BY[0], "refusal": refusal, "no_interval": None,
+                "as_read_at_the_pin": bool(not pin["accepted"] and refusal["length"] == pin["doppler_fft"]
+                                           and refusal["needs"] == pin["needs"])}
+    found = NO_INTERVAL.search(text or "")
+    if found:
+        return {"blocked_by": BLOCKED_BY[1], "refusal": None, "no_interval": {"slots": int(found.group(1))},
+                "as_read_at_the_pin": None}
+    return None
 
 
 def corrections_of(results):
@@ -454,8 +482,10 @@ def check_entry(record):
     """Check the frozen record of the released chain at one entry and return it.
 
     Refused: a record without the hash it names, an entry whose threshold was searched on a
-    target-present window, a changed setting that the arm does not list, and a blocked entry
-    without the message that a run showed.
+    target-present window, a changed setting that the arm does not list, a blocked entry
+    without the message that a run showed, a blocked entry whose message is no answer of the
+    SDK about its configuration or its intervals, and a refusal that names another window
+    than was read at the pin.
     """
     if not isinstance(record, dict) or record.get("schema") != ENTRY_SCHEMA or record.get("index") != INDEX:
         raise SweepError(f"the record is no {ENTRY_SCHEMA} record of {INDEX}")
@@ -473,7 +503,26 @@ def check_entry(record):
         if record["state"] == "blocked":
             if not _text(record["reason"]) or any(record["pfa"][name] is not None for name in TARGETS):
                 raise SweepError(f"{where} is blocked: it states the message that a run of the SDK showed and no value")
+            window = record["window"]
+            answer = answer_of(record["reason"], window["read_at_the_pin"])
+            if answer is None:
+                raise SweepError(f"{where} is blocked, and the message of its run is no answer of the SDK about its "
+                                 "configuration or its intervals. A run that failed in another way is a failed run: it is "
+                                 "run again, and it is no blocked cell")
+            if record.get("blocked_by") != answer["blocked_by"] or window["refusal"] != answer["refusal"] \
+                    or window.get("no_interval") != answer["no_interval"]:
+                raise SweepError(f"{where} is blocked by {answer['blocked_by']}, as the message of its run says, and its "
+                                 "record states another reason or another window")
+            if answer["refusal"] is not None and not (answer["as_read_at_the_pin"] and window["as_read_at_the_pin"] is True):
+                read = window["read_at_the_pin"]
+                raise SweepError(f"{where}: the SDK refuses a window that needs {answer['refusal']['needs']} of "
+                                 f"{answer['refusal']['length']} Doppler bins, and at the pin it was read as "
+                                 f"{read['needs']} of {read['doppler_fft']}, " + ("accepted" if read["accepted"] else
+                                                                                   "refused")
+                                 + ": the reading is corrected before the entry is frozen")
             return record
+        if record.get("blocked_by") is not None:
+            raise SweepError(f"{where} is decided and names what it is blocked by")
         sb.check_changed(record["changed"], record["listed"])
         for name in TARGETS:
             point = record["operating_points"][name]
@@ -721,6 +770,7 @@ def check(action, *errors):
 
 
 __all__ = ["SweepError", "check_study", "entries_of", "doppler_cell_hz", "windows_of", "targets_of", "doppler_window",
-           "parse_refusal", "corrections_of", "check_corrections", "resolution_of", "import_windows", "counts_of",
+           "parse_refusal", "answer_of", "corrections_of", "check_corrections", "resolution_of", "import_windows",
+           "counts_of",
            "at_target", "alerts_at_target", "separation", "check_entry", "check_row", "check_pair", "pair_table",
            "shortest", "check_record", "planned_cells"]

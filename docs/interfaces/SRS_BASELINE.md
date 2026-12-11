@@ -6,7 +6,8 @@ family in [S6.7](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-7). **Accepted on 2026-12
 [the accepted run](#accepted-run).** Nothing on this page is a result: the step runs on validation entries, and
 it grades nothing. [What the paper can state of it](#what-the-paper-can-state), and what it cannot, is listed
 with the run. A half step behind it, I-08.5, states the pair at four intervals and the alerts of
-the released chain at the target: [the half step](#the-half-step). It is built and not yet accepted.
+the released chain at the target: [the half step](#the-half-step). It ran once on the Spark and is not
+accepted: [the first run](#the-first-run-of-the-half-step) holds why.
 
 The released chain is the detection of the NVIDIA Aerial ISAC SDK, pinned at v1.1.0,
 `c8c4f2ceadddccd744165030de7ed379a9ad0db8`. It is the arm that the chain of this project is compared with in
@@ -576,8 +577,9 @@ a study is declared (rule 28), and a figure of a quick job is no figure of the j
 
 Implementation index I-08.5 of [the workshop paper](../dev/DEVELOPMENT_INFOCOM_WS.md#i-08-5), selector
 `srs_sdk_baseline`: of [S6.15](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-15) the arm `at_point` at further
-intervals, and of [S6.7](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-7) the rows. **Built on 2026-12-11 and not
-accepted: nothing of it has run on the Spark.** It launches no receiver and traces no set. It reads what the
+intervals, and of [S6.7](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-7) the rows. **Built on 2026-12-11, run once on
+the Spark the same day, and not accepted: [the first run](#the-first-run-of-the-half-step) recorded a failed
+run of the SDK as a blocked cell, and the job is run again under a corrected plan.** It launches no receiver and traces no set. It reads what the
 jobs of I-07 and I-08 kept, and it edits no byte of `baseline.json`, of the tool of I-08 or of its checker.
 
 ### What it adds
@@ -622,7 +624,8 @@ then shown by a run of the pinned SDK on a development host, on the CPU, on trac
   this project's chain at that entry is the arm of no pair. No setting is changed to make the window fit:
   `--guard-width` is no setting that `at_point` lists, and a chain with another guard is not the released
   chain. The job runs the command at every entry on the host and records what the SDK answers, so an entry
-  is blocked by a run and by no expectation.
+  is blocked by a run and by no expectation. A run that fails in another way is no answer and blocks nothing
+  ([rule 33](../dev/TESTING.md#the-rules)): the first job on the Spark showed why that has to be said.
 - **How it places shorter intervals on the clock of I-08.** A member is 32 records followed by 160 ms without
   a record. At 16 records the SDK forms the windows of a member one after the other, 2 for each member, none
   across two members and none skipped.
@@ -668,10 +671,18 @@ control without the phase compensation of the SDK, which stays with DT-11.
 ### The job: six stages per cell
 
 `scripts/run_srs_sweep.py`, with the commands `plan`, `run --cost FILE` and `status`, in
-`results/runs/i08-sweep-<16 digits of its plan hash>`. It first holds the files that `isac-sdk` imports
+`results/runs/i08-sweep-<16 digits of its plan hash>`, which is `i08-sweep-b8532c5ac60ddad0` for the tree. It
+first holds the files that `isac-sdk` imports
 against the digest of the proof that the job of I-08 kept, and runs the SDK's own tests no second time: every
 entry is then run by the environment that decided the entry of 32. Each stage ends in one record, is never
 run twice and overwrites nothing.
+
+A run of the SDK returns to the job in two ways: it wrote its results document, or its last line is an
+answer of the SDK about its configuration or its intervals. Any other end is a failed run, an error of the
+device, a timeout or a status of 0 without a document among them. The job then stops with the end of the
+log, the directory of the run is set aside as `<name>.failed-<n>` with its log and its record, nothing is
+frozen, and the next start makes the run once more. Where a run fails the same way twice, its log decides
+what it is.
 
 | Stage | Does | Record |
 | --- | --- | --- |
@@ -682,8 +693,9 @@ run twice and overwrites nothing.
 | `place` | The place of the target in every target-present window of every entry | `place.json`, `places/<tag>.jsonl` |
 | `rows` | The rows of F4 at each entry and both targets, the alerts at the target, the pairs, the floors as a report, and the entry of 32 against the kept rows | `rows.json` |
 
-The job needs the GPU for the runs of the SDK and holds the host by rule G5. It records the commit it ran at
-and whether the tree was committed (rule 27).
+The job needs the GPU for the runs of the SDK and holds the host by rule G5. It starts on a committed tree
+(rule 27): where Git names a change or an untracked file, the job names it and does not start, and
+`--uncommitted` records the start as it is, with what Git named. A quick job runs on the applied patch.
 
 ### Records of the half step
 
@@ -691,7 +703,8 @@ and whether the tree was committed (rule 27).
 | --- | --- | --- |
 | `experiments/infocom_ws/baseline/sweep.json` | `ws-srs-sweep/v1` | The declared study. It names the study and the plan of I-08 by hash. An input of the plan hash: not edited once the job has run (rule 17). |
 | `environment.json` | | The digest of the files that `isac-sdk` imports, at the start of the job, beside that of the proof. |
-| `<cell>/entries/<tag>/at_point.json` | `sweep-entry/v1` | One entry of the released chain: decided, with every command line, the configuration, both searches and its hash; or blocked, with the SDK's last line and what was read at the pin. |
+| `<cell>/entries/<tag>/at_point.json` | `sweep-entry/v1` | One entry of the released chain: decided, with every command line, the configuration, both searches and its hash; or blocked, with the SDK's last line, what was read at the pin, and `blocked_by`, which of the two answers of the SDK it is. |
+| `<cell>/runs/<tag>/<name>/`, `<name>.failed-<n>/`, `<name>.interrupted-<n>/` | | One run of the SDK with its log and its record. A failed and an interrupted attempt stay beside the run that replaced them and are records of nothing. |
 | `<cell>/decisions/*.jsonl` | `sweep-decision/v1` | One line per window: eligible or skipped, the alert, and every observation inside the region. |
 | `<cell>/rows.json` | `sweep-row/v1` | The rows, the pairs with their tables, the refused pairings with the reason, the floors, and the shortest entry at which a chain detects. |
 | `srs_sweep.json`, `registry.json` | `srs-sweep/v1` | The record of the step: for each cell and entry the frozen record with its two values of `cfar.pfa`, both arms at both targets with their denominators and skipped windows, the pair tables, the alerts at the target, the acquisition time, and the counts by noise level and clutter state. |
@@ -714,8 +727,10 @@ that its entries realize. Every file read of the job of I-08 has the hash that j
 decisions of the entry of 32 formed again are the kept ones, in the job and at the commit of the gate. Every
 entry was run by the environment that the job of I-08 proved. A decided entry changed the three settings that
 it lists and no other, was frozen on target-absent windows alone, names the corrections that the study
-declares, and has the hash it names; a blocked entry holds the SDK's own message, and what that message names
-is what was read at the pin. Each head was frozen at or after the record of its entry and names it. The
+declares, and has the hash it names; a blocked entry holds an answer of the SDK, the refusal of its
+configuration or the statement that it formed no interval, and a refusal names the window that was read at
+the pin. An entry that is blocked by any other message fails the gate (rule 33), and so does a decided entry
+whose results document states another CFAR window than was read at the pin. Each head was frozen at or after the record of its entry and names it. The
 decisions formed again from the results documents are those of the record. Every row adds up, the alerts at
 the target counted again from the decisions and the places are those of the row, and a pair varies the chain
 alone at one interval and one target. The rows of the entry of 32 hold the counts of the rows that the job of
@@ -737,7 +752,97 @@ make accept-i08                                                # reads the job o
 
 The environment `isac-sdk` exists since `make baseline-env` of I-08. The job of I-08 is kept and is not run
 again. A quick job is not at the operating point of the job, and no sentence about the sets is taken from it
-(rule 29).
+(rule 29). Nothing that is no part of the commit lies in the checkout when the job starts: a patch file, an
+archive of a run directory and a diagnostic tool are kept beside it. The job is left to end, or to stop by
+itself. A job that stops names the log that says why, and that log is what is sent back.
+
+<a id="the-first-run-of-the-half-step"></a>
+
+### The first run on the Spark, and why it is not the acceptance
+
+On 2026-12-11, on `spark-ecf8`, in the order of the card. **The gate passed, and the step is not accepted on
+that run: one cell of the job is wrong, and the gate did not fail on it.**
+
+| Part | When (UTC) | What it showed |
+| --- | --- | --- |
+| `make check-i08` | 21:40:59, under six minutes | Passed on its first start: 141 unit cases with none skipped, 10 of 10 cases and 67 of 67 checks. Both quick jobs ran on `cuda`. At both cells the SDK refused 4 and 8 records with the message and the numbers read at the pin, and decided at 16. |
+| The commit | | `5029577`, 19 files, 5,075 insertions and 47 deletions: the delivered patch. |
+| The job, first start | 21:51:54 | Started beside one untracked file, an archive of the quick check, and recorded that. Stopped by hand during the first run of the SDK at 16 occasions at `demo_20mhz`. |
+| The job, second start | 21:52:41, about two minutes | Completed, in `results/runs/i08-sweep-222c1a6f0868f643`. |
+| `make accept-i08` | 21:56:55, under a minute | `BUILD ACCEPTED` at `5029577`, run `i08-spark-ecf8-20261211T215655Z`: 77 PASS, 40 NOTE and no FAIL, 8 of 8 cases and 65 of 65 checks. |
+
+**What is wrong.** At the second start the job set the stopped attempt aside and made the run again: the
+SDK's command at 16 occasions on the target-absent trace of `demo_20mhz`. It ended with status 1 and the last
+line `For more detailed error information, run with CUDA_LOG_FILE=stderr`. That is an error of the device.
+The job froze the entry as a blocked cell with that line as its reason, record `dfe84293c40bf651`, as if the
+SDK had refused its configuration, and the row of this project's chain there became the arm of no pair. The
+gate printed the line as a blocked cell *with the reason that a run showed*, added that the message *names
+something else or nothing* of what was read at the pin, and passed.
+
+The SDK does not refuse that entry. Read at the pin, its window needs 25 of 32 Doppler bins. In the quick
+check of the same hour the same command decided at that entry of that cell, on 24 target-absent windows, and
+at `ota_100mhz` the job itself decided on 256. Why the device failed is not known here: the log of that run
+is on the Spark, `results/runs/i08-sweep-222c1a6f0868f643/demo_20mhz/runs/i16/search-1.00e-12/sdk.log`, and
+was not sent. What is known is its place. The SDK runs its windows on worker processes on the device: a log
+of the quick job reads `24 snapshots on 3 worker processes, processing on cuda`. And the failed run started
+less than 40 s after a run of the same command had been stopped by hand. Whether workers of the stopped run
+still held the device is what that log and the host can say, and nothing here asserts it.
+
+**What was wrong in the build, twice.** The job read the card's words *an entry at which the SDK's own
+command forms no interval, or refuses its configuration, is a blocked cell* as: any run that ends without a
+results document. And the gate held a blocked entry to having a reason, and stated beside it whether that
+reason was the one read at the pin, where it should have failed. Neither unit module had a run that failed in
+a third way: the double of the SDK answered or refused, as the SDK did on the CPU of the development host.
+
+**The correction, [rule 33 of the testing page](../dev/TESTING.md#the-rules).** An entry of the released
+chain is blocked by an answer of the SDK and by nothing else: the refusal of its configuration, in the words
+that were read at the pin, or the statement that it formed no interval of the asked length. A run that ends
+in any other way is a failed run. The job stops on it, prints the end of its log, sets its directory aside
+as `<name>.failed-<n>` and freezes nothing; the next start makes the run once more. The checker refuses a
+blocked record whose message is no such answer, and a refusal that names another window than the one read at
+the pin, so the gate fails on either. The same check now holds the arm `as_shipped` of I-08, whose accepted
+reason is the SDK's own statement that it formed no interval of 128 records. The rule is a field of the plan,
+`blocked_by`. The plan of the tree is therefore another, `b8532c5ac60ddad0`, and its job runs in a directory
+of its own. `sweep.json` has the bytes of the first job (rule 17), which a unit case holds, and when the
+correction was built the plan of the tree without that one field hashed to `222c1a6f0868f643`: the two plans
+differ by the rule and by nothing else. The directory of the first job stays where it is and is cited by
+nothing.
+
+Two smaller things of the same run are corrected with it. The job of record does not start on a tree that
+holds a change or an untracked file: it names them and stops, and `--uncommitted` records such a start as it
+is. And the cost counts an entry that the SDK refused in the quick job as the one run that asks it again:
+the quick check had written 53.2 min for a job of about three.
+
+**What the first job counted, for the reader who plans.** Counts of validation windows of a job that is not
+the job of record. They are provisional until the job of the plan of the tree has produced them again, and
+they grade nothing.
+
+| Entry | Chain | `ota_100mhz`: detected, alerts | `demo_20mhz`: detected, alerts |
+| --- | --- | --- | --- |
+| `i4`, 20 ms, own target | released | blocked, refused by the SDK | blocked, refused by the SDK |
+| | this project | 836 of 1,024, 10 of 1,024 | 599 of 1,024, 10 of 1,024 |
+| `i8`, 40 ms, own target | released | blocked, refused by the SDK | blocked, refused by the SDK |
+| | this project | 499 of 512, 5 of 512 | 447 of 512, 5 of 512 |
+| `i16`, 80 ms, own target | released | 252 of 256, 5 of 256, at `cfar.pfa` 1.13e-02 | **not counted: the failed run** |
+| | this project | 256 of 256, 5 of 256 | 253 of 256, 5 of 256 |
+| `i32`, 160 ms, the pair of I-08 | released | 128 of 128, 5 of 128 | 127 of 128, 4 of 128 |
+| | this project | 128 of 128, 5 of 128 | 128 of 128, 5 of 128 |
+
+At `ota_100mhz` and 80 ms the pair holds 252 windows that both chains detect, 4 that this project's chain
+detects alone and none that the released chain detects alone, and of the 252 alerts of the released chain 246
+lie at the target within the 16.6 ns and 24.7 Hz that it states, with the nearest observation +0.3 ns and
+-0.3 Hz from the place in the median. At 160 ms 127 of its 128 alerts lie at the target at `ota_100mhz` and
+125 of 127 at `demo_20mhz`. The entry of 32 occasions equals the rows that the job of I-08 kept, at both
+cells, by noise level and clutter state. By noise level this project's chain is not at its ceiling at 20 ms:
+at 10 dB it detects 158 of 336 windows at `ota_100mhz` and 49 of 336 at `demo_20mhz`, at the target of the
+entry.
+
+**What that says of the second decision of the owner.** F4 was to gain entries that are not at their
+ceiling. For this project's chain it does, at 20 and 40 ms. For the pair it gains one entry, 80 ms, and at
+`ota_100mhz` that entry is close to its ceiling as well: 252 and 256 of 256. The released chain has no row
+under 80 ms, because its shipped configuration does not fit a Doppler axis that short. A pair under 80 ms
+needs the arm with a narrower guard that [the first reading](#readings-of-the-half-step-to-confirm) leaves
+to a study of its own.
 
 ### What a development host showed of the half step
 
@@ -755,8 +860,12 @@ Built without the Spark, the sets or the kept jobs (rule 25). What ran there:
   member of 32 occasions: 10 of 10 and 8 of 8 cases, the entries of 4 and 8 blocked with the SDK's message,
   the entry of 16 decided, and the entry of 32 equal to the rows of the stand-in job of I-08. Seeded faults
   each fail their own check. No figure of that run is a figure of the study.
-- **130 unit cases of the six modules of the gate file, none skipped**, with and without a stand-in of the two
-  job directories in the tree (the ninth line of the split).
+- **138 unit cases of the six modules of the gate file, none skipped**, with and without a stand-in of the
+  job directories in the tree (the ninth line of the split). Eight of them came with the correction after the
+  first run: a run that fails on the device stops the job, freezes nothing, is set aside and is made again;
+  the record that the first job froze fails the checker and, seeded into a whole job, the gate; the plan of
+  the tree is that of the first job with the rule added; and a job of record does not start on a tree that
+  holds an untracked file.
 
 What only the Spark can answer, each by the first quick check: every run of the SDK on `cuda`; that the
 environment has the digest of the proof of the kept job; the reading of the kept jobs of I-07 and I-08 from
@@ -769,6 +878,8 @@ the study of a unit case names a common target of 5 alerts of its own target-abs
 the tree behind them are held by `TreeTests.test_the_configuration_of_the_driver_names_the_study_and_the_counts_of_the_half_step`
 of `tests/unit/test_srs_sweep_driver.py`, against the checker, and by the vectors of `tests/unit/test_srs_sweep.py`.
 What the doubles replace, the programs of `isac-sdk`, is held against the real SDK by `tests/unit/test_srs_sweep_sdk.py`.
+One answer of the double is held against nothing but the Spark: the line of the failed run, which the double
+repeats word for word and to which it adds nothing that the host did not show.
 
 <a id="readings-of-the-half-step-to-confirm"></a>
 
