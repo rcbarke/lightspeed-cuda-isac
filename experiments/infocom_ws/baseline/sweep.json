@@ -1,0 +1,79 @@
+{
+ "schema": "ws-srs-sweep/v1",
+ "index": "I-08.5",
+ "selector": "srs_sdk_baseline",
+ "family": "F4",
+ "tickets": [
+  "S6.15",
+  "S6.7"
+ ],
+ "records": "experiments/infocom_ws",
+ "job_of": {
+  "index": "I-08",
+  "study": "experiments/infocom_ws/baseline/baseline.json",
+  "study_sha256": "1fbf7bb95377c77e24f027bfcda86d7ba3ce476ab46cb5ce6ef66ea60e04027b",
+  "plan_sha256_16": "04dd661ae1d3a2a9"
+ },
+ "entries": [
+  {
+   "tag": "i4",
+   "occasions": 4
+  },
+  {
+   "tag": "i8",
+   "occasions": 8
+  },
+  {
+   "tag": "i16",
+   "occasions": 16
+  },
+  {
+   "tag": "i32",
+   "occasions": 32
+  }
+ ],
+ "common_target": {
+  "alerts": 5,
+  "of": 128
+ },
+ "corrections": {
+  "phase": "band_xcorr_common",
+  "timing_advance": "per_slot"
+ },
+ "place": {
+  "stage": "o0_reference",
+  "static": "window_mean",
+  "oversampling": 8,
+  "floor_db": 120.0,
+  "within": "sdk_stated_resolution"
+ },
+ "summary": {
+  "detects_at": [
+   0.5,
+   0.9
+  ]
+ },
+ "probe": {
+  "bisections": 3
+ },
+ "cost": {
+  "approval_above": {
+   "hours": 1.0,
+   "bytes": 50000000000
+  }
+ },
+ "readings": [
+  "The entries. Windows of 4, 8, 16 and 32 occasions of SRS, 20, 40, 80 and 160 ms at one occasion per 5 ms, without overlap inside a member of 32 occasions: 8, 4, 2 and 1 windows for each member and none across two, so 1,024, 512, 256 and 128 target-absent windows at a cell. The entry of 32 occasions is the pair of I-08. It is read from the job of that step and is not run again: before a row of this step is kept, its decisions are formed again from the results documents that job kept and held against the kept ones, and its rows and its pair table are held against the kept rows (rule 21).",
+  "The released chain at an entry. The arm at_point of I-08 with the three settings that it lists and no other: --cpi-slots at the occasions of the entry, --snapshot-interval-s at the duration of its window, and --pfa. The detection file is the shipped one by its hash, and the two command lines and the two configurations that the SDK prints are compared as in I-08. The traces are those that the job of I-08 wrote, by their hashes: on their clock a member is 32 records followed by 160 ms without a record, and a first run of the pinned SDK on a development host showed that it then forms the windows of a member one after the other, 2 for each member at 16 records, with none across two members and none skipped.",
+  "The entries that the SDK refuses. Read at the pin and shown by the same first run: with the shipped detection file the SDK forms its Doppler axis with 8, 16, 32 and 64 bins at 4, 8, 16 and 32 records, its guard is 6 bins a side and its training window 2, 3, 6 and 12, so its cyclic CFAR window needs 17, 19, 25 and 37 bins. At 4 and at 8 records that is more than the axis holds, and its command ends with the message 'wrapped axis 0 has length 16, but the training window needs at least 19 samples' (at 8 records). By the card such an entry is a blocked cell with the SDK's message as the reason that a run showed (rule 9), and the row of this project's chain at that entry is the arm of no pair. No further setting is changed to make the window fit: --guard-width is no setting that the arm lists, and a chain with another guard is no released chain. The job runs the command at every entry and records what the SDK answers on the host, so an entry is blocked by a run and by no expectation. If the owner wants an arm with a narrower guard at 4 and 8 records, it is a control of a study of its own, declared before a job.",
+  "The two targets (rule 2). Each entry is stated at the target that its target-absent windows resolve, 0.01 at 4 and at 8 occasions, 5 alerts of 256 at 16 and 5 of 128 at 32, which allow 10 of 1,024, 5 of 512, 5 of 256 and 5 of 128. The entries are compared at one target that all resolve, 5 of 128, which allows 40, 20, 10 and 5, counted in whole numbers. So the released chain has two frozen values of cfar.pfa at an entry, each found by the declared search of I-08 on the target-absent trace alone, and this project's chain two frozen thresholds of one head; a pair is formed at each. The search region is that of I-08 at every entry and is a part of the operating point. At the entry of 32 occasions the two targets are one, and its rows at the common target are its rows at its own.",
+  "The order. For each entry the record of the released chain is frozen and hashed before a target-present record of that entry is read, and one linear head of this project's chain is fitted after it, on the budget of I-06, with the first 16 digits of that hash in its name: ws-<cell>-dd-srs-i<occasions>-<hash>. A head at an entry that the SDK refuses names the record that holds the refusal. The heads i32 and w8 of I-08 are kept as they are: i32 is the head of the entry of 32 occasions, and w8 stays the cell srs of F3.",
+  "The environment. The entry of 32 occasions was decided by the environment isac-sdk that the job of I-08 proved against the pin, file for file and by the SDK's own tests. This job holds the files that the environment imports now against the digest of that proof at every start and runs the SDK's tests no second time; where they differ it does not start. So every entry of the sweep is run by one environment.",
+  "The place of the target. For each target-present window the delay-Doppler map of the stored channel g H on the comb, the oracle stage of I-08, is formed with the window mean removed, by an inverse transform over the comb and a transform over the occasions, without a taper and without a correction, sampled 8 times finer than its cell by zero padding as the diagnostic of I-08 sampled its own map. Its peak inside the search region is the place of the target. A window whose moving power lies more than 120 dB under its whole power has no place: the target stands still in it, and an alert of such a window is counted as that and is neither at the target nor off it.",
+  "An alert at the target. An alert of the released chain lies at the target where an observation of it inside the search region lies within the resolution that the SDK states in its results document, links[].range_resolution_m and links[].velocity_resolution_mps, in delay and in Doppler; Doppler is taken the shorter way round its unambiguous span. A row of the released chain states its detected count, how many of those alerts lie at the target, how many lie off it, and how many have a target-absent partner that alerts as well, since both members of an entry hold one noise realization. This project's chain places nothing: its row states how many target-present scores lie above every target-absent one, and the same count of partners.",
+  "The corrections. The results document of the pin names two corrections of the measured path, timing_advance in the mode per_slot and phase in the mode band_xcorr_common, and this study declares both. A run whose results document names another correction or another mode stops the job. No control without the phase compensation is run here: it is DT-11 of the twin, by the third decision of the owner on 2026-12-11. In its place every row of the released chain states how far the nearest observation lies from the place of the target, in delay and in Doppler, and how many alerts lie beyond the stated resolution, at every entry.",
+  "The floor and what a sweep states. The floor of rule 14 is that of the entry of 32 occasions, an area under the curve of 0.75: an entry at which this project's chain falls under it is reported as that and is no blocked row, since the factor of the sweep is the interval. For each chain and each target the record states, at each noise level, the detected count of every entry and the shortest entry at which the chain detects at least a half and at least nine tenths of the target-present windows of that level. The card asks for the shortest interval at which a chain detects and names no fraction: the two fractions are this reading, and both are stated. The intervals stand side by side and are not pooled, and an entry at its ceiling shows no difference and no equality (rule 15).",
+  "The cell list. Twelve planned cells of F4 name this step, f4-<cell>-i<occasions>-sdk-at_point and f4-<cell>-i<occasions>-project at 4, 8 and 16 occasions, each pair with the factor interval_occasions; the entry of 32 occasions realizes the six cells of I-08. A cell holds both targets of its entry, as a cell of F13 does, and the family states the common target of 5 alerts of 128. A cell of the released chain at an entry that the SDK refuses is marked blocked with the reason of the run when the step is accepted."
+ ],
+ "note": "The declared study of implementation index I-08.5, the half step behind I-08. This file is an input of the plan hash of the job of the step, scripts/run_srs_sweep.py: it is not edited once that job has run (rule 17 of docs/dev/TESTING.md). It names the study of I-08 by its hash and edits no byte of it. What is decided after the job is recorded in a document."
+}

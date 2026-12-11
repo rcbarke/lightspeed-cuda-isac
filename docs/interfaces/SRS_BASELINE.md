@@ -5,7 +5,8 @@ Implementation index I-08 of [the workshop paper](../dev/DEVELOPMENT_INFOCOM_WS.
 family in [S6.7](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-7). **Accepted on 2026-12-11 as a build acceptance:
 [the accepted run](#accepted-run).** Nothing on this page is a result: the step runs on validation entries, and
 it grades nothing. [What the paper can state of it](#what-the-paper-can-state), and what it cannot, is listed
-with the run.
+with the run. A half step behind it, I-08.5, states the pair at four intervals and the alerts of
+the released chain at the target: [the half step](#the-half-step). It is built and not yet accepted.
 
 The released chain is the detection of the NVIDIA Aerial ISAC SDK, pinned at v1.1.0,
 `c8c4f2ceadddccd744165030de7ed379a9ad0db8`. It is the arm that the chain of this project is compared with in
@@ -568,6 +569,226 @@ the Framework's receiver, takes no file of this step. It takes four things of it
 proven by its own tests in its own environment before its first run counts (rule 26), a job that will be
 cited runs on a committed tree (rule 27), what a product applies by default is read in what it writes before
 a study is declared (rule 28), and a figure of a quick job is no figure of the job (rule 29).
+
+<a id="the-half-step"></a>
+
+## The half step I-08.5: the interval sweep and the alerts at the target
+
+Implementation index I-08.5 of [the workshop paper](../dev/DEVELOPMENT_INFOCOM_WS.md#i-08-5), selector
+`srs_sdk_baseline`: of [S6.15](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-15) the arm `at_point` at further
+intervals, and of [S6.7](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-7) the rows. **Built on 2026-12-11 and not
+accepted: nothing of it has run on the Spark.** It launches no receiver and traces no set. It reads what the
+jobs of I-07 and I-08 kept, and it edits no byte of `baseline.json`, of the tool of I-08 or of its checker.
+
+### What it adds
+
+The pair of I-08 is at its ceiling at 160 ms, so it checks the reference chain and ranks nothing. The half step
+states the same pair at four intervals and says of every alert of the released chain whether it lies at the
+target:
+
+- **The entries.** Windows of 4, 8, 16 and 32 occasions without overlap inside a member of 32, each at the
+  target that its windows resolve and at one common target.
+- **The alerts at the target.** A function of the tree places the target in every target-present window from
+  the stored channel, and an alert of the released chain is held to that place within the resolution that
+  the SDK states of itself.
+- **Nothing of I-08 again.** The entry of 32 occasions is the pair of I-08. It is read from the kept job by
+  hash, its decisions are formed again and held against the kept ones (rule 21), and its rows are held
+  against the kept rows.
+
+| Entry | Occasions | Window | Windows of a member | Target-absent windows of a cell | Allowed at its own target | Allowed at 5 of 128 | Doppler cell |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `i4` | 4 | 20 ms | 8 | 1,024 | 10 | 40 | 50 Hz |
+| `i8` | 8 | 40 ms | 4 | 512 | 5 | 20 | 25 Hz |
+| `i16` | 16 | 80 ms | 2 | 256 | 5 | 10 | 12.5 Hz |
+| `i32` | 32 | 160 ms | 1 | 128 | 5 | 5 | 6.25 Hz |
+
+### Resolved at the pin and on a first run
+
+The card asks three things before the study is declared (rule 28). Each was read in the source of the pin and
+then shown by a run of the pinned SDK on a development host, on the CPU, on traces with the clock of I-08.
+
+| Records of an interval | Doppler bins of the SDK | Guard, a side | Training, a side | Its cyclic window needs | The SDK's own command |
+| --- | --- | --- | --- | --- | --- |
+| 4 | 8 | 6 | 2 | 17 | refuses, status 1 |
+| 8 | 16 | 6 | 3 | 19 | refuses, status 1 |
+| 16 | 32 | 6 | 6 | 25 | decides |
+| 32 | 64 | 6 | 12 | 37 | decides, as in I-08 |
+
+- **The SDK refuses 4 and 8 records with its shipped detection file.** Its last line at 8 records is
+  `ValueError: wrapped axis 0 has length 16, but the training window needs at least 19 samples (2 *
+  (guard_cells + training_cells) + 1); the cyclic window would overlap itself and the effective Pfa would not
+  match the requested one`, and at 4 records the same with a length of 8 and 17 samples. By the card such an
+  entry is a blocked cell with the SDK's message as the reason that a run showed (rule 9), and the row of
+  this project's chain at that entry is the arm of no pair. No setting is changed to make the window fit:
+  `--guard-width` is no setting that `at_point` lists, and a chain with another guard is not the released
+  chain. The job runs the command at every entry on the host and records what the SDK answers, so an entry
+  is blocked by a run and by no expectation.
+- **How it places shorter intervals on the clock of I-08.** A member is 32 records followed by 160 ms without
+  a record. At 16 records the SDK forms the windows of a member one after the other, 2 for each member, none
+  across two members and none skipped.
+- **What its results document names.** Two corrections of the measured path, `timing_advance` in the mode
+  `per_slot` and `phase` in the mode `band_xcorr_common`; the study declares both, and a run that names
+  another stops the job. The resolution that it states is 94.5 ns at `demo_20mhz` and 16.6 ns at
+  `ota_100mhz` in delay, and 24.7 Hz at 16 records and 12.0 Hz at 32 in Doppler, about twice the Doppler cell
+  of the window.
+
+So, unless a run on the Spark answers otherwise, **F4 gains one pair that is new, at 80 ms, and this
+project's chain alone at 20 and 40 ms.** That is the first reading for the owner, [below](#readings-of-the-half-step-to-confirm).
+
+### The two targets and the order
+
+Rule 2 holds at every entry. The released chain has two frozen values of `cfar.pfa` at an entry, each found by
+the declared search of I-08 on the target-absent trace alone: one at the target that the windows of the entry
+resolve and one at the common target, 5 alerts of 128, counted in whole numbers. This project's chain has two
+thresholds of one head. A pair is formed at each target. The search region is that of I-08 at every entry and
+is a part of the operating point. At 32 occasions the two targets are one.
+
+For each entry the record of the released chain is frozen and hashed before a target-present record of that
+entry is read, and the head of this project's chain is fitted after it and named by it:
+`ws-<cell>-dd-srs-i<occasions>-<16 digits of the hash>`. A head at an entry that the SDK refuses names the
+record that holds the refusal. The heads `i32` and `w8` of I-08 are kept as they are.
+
+### The place of the target
+
+`place_of` in `src/ocudu_cuda_isac/episodes/srs_sweep.py` forms the delay-Doppler map of a window from the
+stored channel g H on the comb, the oracle stage `o0_reference` of I-08, with the window mean removed: an
+inverse transform over the comb and a transform over the occasions, with no taper and no correction, sampled
+8 times finer than its cell. Its peak inside the search region is the place of the target. A window whose
+moving power lies more than 120 dB under its whole power has no place.
+
+An alert of the released chain lies at the target where an observation of it inside the search region lies
+within the stated resolution of that place, in delay and in Doppler, the shorter way round the Doppler span.
+A row of the released chain states its detected count, how many of those alerts lie at the target, how many
+lie off it, how many have no place, how far the nearest observation lies from the place, and how many have a
+target-absent partner that alerts as well, since both members of an entry hold one noise realization. A row
+of this project's chain places nothing: it states how many target-present scores lie above every
+target-absent one, and the same count of partners. These distances at every entry are what stands in for the
+control without the phase compensation of the SDK, which stays with DT-11.
+
+### The job: six stages per cell
+
+`scripts/run_srs_sweep.py`, with the commands `plan`, `run --cost FILE` and `status`, in
+`results/runs/i08-sweep-<16 digits of its plan hash>`. It first holds the files that `isac-sdk` imports
+against the digest of the proof that the job of I-08 kept, and runs the SDK's own tests no second time: every
+entry is then run by the environment that decided the entry of 32. Each stage ends in one record, is never
+run twice and overwrites nothing.
+
+| Stage | Does | Record |
+| --- | --- | --- |
+| `read` | Every file of the job of I-08 that this step reads, against the hash that job binds it by, and the decisions of the entry of 32 formed again | `read.json` |
+| `point` | The released chain at each further entry: `at_point` with `--cpi-slots`, `--snapshot-interval-s` and `--pfa`, searched at both targets on the target-absent trace. One frozen record for each entry, decided or blocked | `point.json`, `entries/<tag>/at_point.json` |
+| `detect` | After the freeze: every decided entry on the target-present trace at both values, with every observation inside the region | `detect.json`, `decisions/<tag>-<target>.jsonl` |
+| `chain` | One head of this project's chain for each further entry, fitted after the record of that entry | `chain.json`, `chain/` |
+| `place` | The place of the target in every target-present window of every entry | `place.json`, `places/<tag>.jsonl` |
+| `rows` | The rows of F4 at each entry and both targets, the alerts at the target, the pairs, the floors as a report, and the entry of 32 against the kept rows | `rows.json` |
+
+The job needs the GPU for the runs of the SDK and holds the host by rule G5. It records the commit it ran at
+and whether the tree was committed (rule 27).
+
+### Records of the half step
+
+| Record | Schema | Holds |
+| --- | --- | --- |
+| `experiments/infocom_ws/baseline/sweep.json` | `ws-srs-sweep/v1` | The declared study. It names the study and the plan of I-08 by hash. An input of the plan hash: not edited once the job has run (rule 17). |
+| `environment.json` | | The digest of the files that `isac-sdk` imports, at the start of the job, beside that of the proof. |
+| `<cell>/entries/<tag>/at_point.json` | `sweep-entry/v1` | One entry of the released chain: decided, with every command line, the configuration, both searches and its hash; or blocked, with the SDK's last line and what was read at the pin. |
+| `<cell>/decisions/*.jsonl` | `sweep-decision/v1` | One line per window: eligible or skipped, the alert, and every observation inside the region. |
+| `<cell>/rows.json` | `sweep-row/v1` | The rows, the pairs with their tables, the refused pairings with the reason, the floors, and the shortest entry at which a chain detects. |
+| `srs_sweep.json`, `registry.json` | `srs-sweep/v1` | The record of the step: for each cell and entry the frozen record with its two values of `cfar.pfa`, both arms at both targets with their denominators and skipped windows, the pair tables, the alerts at the target, the acquisition time, and the counts by noise level and clutter state. |
+| `sweep_cost.json`, of the quick check | `srs-sweep-cost/v1` | What the job costs on the host, from a quick job with a run of the SDK on two sizes (rule 23). The job starts with it. |
+
+The draft of the cell list gains 12 planned cells of F4, `f4-<cell>-i<occasions>-sdk-at_point` and
+`f4-<cell>-i<occasions>-project` at 4, 8 and 16 occasions, with the factor `interval_occasions`; a cell holds
+both targets of its entry, as a cell of F13 does. The family states the common target of 5 alerts of 128. The
+cell list holds 207 cells. A cell of the released chain at an entry that the SDK refuses is marked blocked,
+with the reason of the run, when the step is accepted.
+
+### The gate of the half step
+
+The driver of I-08 has three more cases, and the quick check a fourth, each with the index I-08.5 on its
+lines: `sweep_job`, `sweep_records`, `sweep_refusals` and `sweep_cost`. `make check-i08` then runs 10 cases
+and `make accept-i08` 8.
+
+**Conditions.** The study reads the complete job of I-08 of the plan it names. The 12 planned cells are those
+that its entries realize. Every file read of the job of I-08 has the hash that job binds it by, and the
+decisions of the entry of 32 formed again are the kept ones, in the job and at the commit of the gate. Every
+entry was run by the environment that the job of I-08 proved. A decided entry changed the three settings that
+it lists and no other, was frozen on target-absent windows alone, names the corrections that the study
+declares, and has the hash it names; a blocked entry holds the SDK's own message, and what that message names
+is what was read at the pin. Each head was frozen at or after the record of its entry and names it. The
+decisions formed again from the results documents are those of the record. Every row adds up, the alerts at
+the target counted again from the decisions and the places are those of the row, and a pair varies the chain
+alone at one interval and one target. The rows of the entry of 32 hold the counts of the rows that the job of
+I-08 kept, by noise level and clutter state as well, and its pair the table of the kept pair. The floor is
+that of the entry of 32. Each of the four seeded faults of the card is refused with its reason.
+
+**Stated and no condition.** The detected counts, the values of `cfar.pfa`, the distances of the observations
+from the place of the target, the floor of a further entry, and the shortest entry at which a chain detects.
+No figure of the diagnostic of I-08 is an expectation (rule 22).
+
+### The order on the Spark
+
+```
+make check-i08                                                 # both quick jobs; writes cost.json and sweep_cost.json
+git add -A && git commit                                       # the job and the gate read a committed tree
+python scripts/run_srs_sweep.py run --cost results/runs/<i08 check run>/srs_sdk_baseline/sweep_cost.json
+make accept-i08                                                # reads the job of I-08 and the job of I-08.5
+```
+
+The environment `isac-sdk` exists since `make baseline-env` of I-08. The job of I-08 is kept and is not run
+again. A quick job is not at the operating point of the job, and no sentence about the sets is taken from it
+(rule 29).
+
+### What a development host showed of the half step
+
+Built without the Spark, the sets or the kept jobs (rule 25). What ran there:
+
+- **The pinned SDK itself, on the CPU**, at 4, 8, 16 and 32 records at both cells: everything of [the
+  section above](#resolved-at-the-pin-and-on-a-first-run). `tests/unit/test_srs_sweep_sdk.py` launches it and
+  holds the double of the driver against it: the configuration that the SDK prints, the words and the numbers
+  of its refusal, its windows on the clock of I-08, its corrections and its stated resolution. A mover on a
+  fabricated channel is observed by the SDK at the place that `place_of` gives, within the stated resolution.
+- **The unit vectors of the card**, in `tests/unit/test_srs_sweep.py`: the Doppler cells, the alerts that each
+  target allows, the windows of a member, the place of one moving path within a cell, an observation inside
+  and outside the stated resolution, an alert whose partner alerts, and the four refusals.
+- **The whole order behind the doubles**, quick check, job and gate, on a stand-in of the kept jobs with a
+  member of 32 occasions: 10 of 10 and 8 of 8 cases, the entries of 4 and 8 blocked with the SDK's message,
+  the entry of 16 decided, and the entry of 32 equal to the rows of the stand-in job of I-08. Seeded faults
+  each fail their own check. No figure of that run is a figure of the study.
+- **130 unit cases of the six modules of the gate file, none skipped**, with and without a stand-in of the two
+  job directories in the tree (the ninth line of the split).
+
+What only the Spark can answer, each by the first quick check: every run of the SDK on `cuda`; that the
+environment has the digest of the proof of the kept job; the reading of the kept jobs of I-07 and I-08 from
+the disk; whether the pinned SDK answers at 4 and 8 records on the host as it did on the CPU; the cost; and
+every figure of the sets.
+
+No switch of the driver's configuration is turned off by a unit case. The unit configuration puts the counts
+of the stand-in in the place of those of the sets, `expect.sweep.negatives` and `expect.sweep.allowed`, and
+the study of a unit case names a common target of 5 alerts of its own target-absent members. The numbers of
+the tree behind them are held by `TreeTests.test_the_configuration_of_the_driver_names_the_study_and_the_counts_of_the_half_step`
+of `tests/unit/test_srs_sweep_driver.py`, against the checker, and by the vectors of `tests/unit/test_srs_sweep.py`.
+What the doubles replace, the programs of `isac-sdk`, is held against the real SDK by `tests/unit/test_srs_sweep_sdk.py`.
+
+<a id="readings-of-the-half-step-to-confirm"></a>
+
+### Readings of the card of the half step to confirm
+
+The study lists eleven readings in full. Five decide what the paper will say. The study is an input of the
+plan hash, so the first three are decided before the job runs.
+
+1. **The released chain is blocked at 4 and at 8 occasions, and nothing is changed to unblock it.** F4 then
+   holds a pair at 16 and at 32 occasions, and this project's chain alone at 4 and 8. The other reading, an
+   arm with a narrower guard at those entries, is a control of a study of its own and is not built: it would
+   be a chain that NVIDIA did not release, at a setting that this project chose.
+2. **"The shortest interval at which it detects" is stated at two fractions**, at least a half and at least
+   nine tenths of the target-present windows of a noise level. The card names no fraction.
+3. **The place of the target is the peak of the map without a taper, sampled 8 times finer than its cell**,
+   as the diagnostic of I-08 sampled its own, and a window that moves less than -120 dB has no place.
+4. **A cell of the cell list holds both targets of its entry**, as a cell of F13 does, so 12 cells are
+   planned and not 24.
+5. **The environment is held against the proof of the job of I-08, and the SDK's tests are not run again.**
+   Where the files that `isac-sdk` imports differ from that proof, the job does not start.
 
 ## Left to the twin
 

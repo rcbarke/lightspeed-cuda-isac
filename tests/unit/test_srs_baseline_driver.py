@@ -14,6 +14,12 @@ a chain fitted before the freeze, and a skipped interval. Beside them the plan m
 configurations of the tree, which launches nothing and leaves the tree as it found it, and the
 gate file of the step. No SDK, no simulator and no GPU: what the SDK itself does is the business
 of tests/unit/test_srs_baseline_sdk.py.
+
+Since implementation index I-08.5 the driver of this step closes that half step as well, so
+both of its modes run the interval sweep behind the doubles of tests/unit/srs_sweep_double.py:
+here on entries of 4, 8 and 16 occasions of a member of 16, of which the first two are refused
+as the pinned SDK refuses them and the third is the interval of this step, read and not run
+again. The cases of the half step itself are those of tests/unit/test_srs_sweep_driver.py.
 """
 
 import contextlib
@@ -38,10 +44,12 @@ sys.path.insert(0, str(ROOT / "tests" / "integration"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ocudu_cuda_isac.evaluation import srs_baseline as sb  # noqa: E402
 import run_srs_baseline as tool  # noqa: E402
+import run_srs_sweep as sweep  # noqa: E402
 import srs_sdk_baseline as driver  # noqa: E402
 
 if np is not None:
     import srs_baseline_double as double  # noqa: E402
+    import srs_sweep_double as sweep_double  # noqa: E402
 
 GATE = ROOT / "experiments/infocom_ws/gates/i08.json"
 CONFIG = ROOT / "configs/integration/srs_sdk_baseline.json"
@@ -177,8 +185,14 @@ class JobTests(unittest.TestCase):
         cls.kept = double.kept_job()
         cls.temporary = tempfile.TemporaryDirectory()
         cls.root = Path(cls.temporary.name)
-        cls.restore = double.install(tool, cls.root)
+        cls.restore = sweep_double.install(tool, cls.root)
         cls.study_path, cls.declared = double.study_of(cls.root, cls.kept)
+        entries = tool.read_json(cls.kept[1] / "ota_100mhz" / "entries.json")["entries"]
+        cls.negatives = sum(row["group"] == "validation" for row in entries)
+        # The half step on these entries: windows of 4 and of 8 occasions, and the interval of this step, 16.
+        cls.sweep_path, _ = sweep_double.study_of(
+            cls.root, cls.study_path, tool.resolve(cls.study_path)[0], entries=(4, 8, 16),
+            common_target={"alerts": sb.sc.rule_point(cls.negatives)["allowed"], "of": cls.negatives})
         cls.configs = {mode: cls.config(mode, cls.study_path) for mode in driver.MODES}
         cls.check_out = cls.root / "check" / "srs_sdk_baseline"
         cls.check_status, cls.check_said = run_driver(["--config", cls.configs["probe"], "--source", cls.kept[1],
@@ -189,9 +203,15 @@ class JobTests(unittest.TestCase):
         if (cls.check_out / "cost.json").is_file():
             cls.job_status = tool.run(cls.plan, cls.study, cls.job, cls.kept[1], host_held=True,
                                       cost=tool.read_json(cls.check_out / "cost.json"), say=lambda text: None)
+        cls.sweep_job = cls.root / "sweep"
+        if cls.job_status == 0 and (cls.check_out / "sweep_cost.json").is_file():
+            plan, study, parent, source, _ = sweep.resolve(cls.sweep_path, cls.job)
+            sweep.run(plan, study, parent, cls.sweep_job, source, host_held=True,
+                      cost=tool.read_json(cls.check_out / "sweep_cost.json"), say=lambda text: None)
         cls.gate_out = cls.root / "gate" / "srs_sdk_baseline"
         cls.gate_status, cls.gate_said = run_driver(["--config", cls.configs["baseline"], "--source", cls.kept[1],
-                                                     "--job", cls.job, "--output-dir", cls.gate_out])
+                                                     "--job", cls.job, "--sweep-job", cls.sweep_job, "--output-dir",
+                                                     cls.gate_out])
 
     @classmethod
     def tearDownClass(cls):
@@ -203,13 +223,19 @@ class JobTests(unittest.TestCase):
     def config(cls, mode, study_path, name=None):
         """The configuration of the tree for the stand-in of the kept job: its interval and its counts."""
         config = json.loads(CONFIG.read_text(encoding="ascii"))
-        config.update(mode=mode, study=str(study_path))
+        config.update(mode=mode, study=str(study_path), sweep={"study": str(cls.sweep_path)})
         config["expect"].update(interval_occasions=16, interval_ms=80.0, interval_negatives=4, alerts_allowed=0,
                                 window_negatives=8)
-        entries = tool.read_json(cls.kept[1] / "ota_100mhz" / "entries.json")["entries"]
-        negatives = sum(row["group"] == "validation" for row in entries)
+        negatives = cls.negatives
         config["expect"].update(interval_negatives=negatives, alerts_allowed=sb.sc.rule_point(negatives)["allowed"],
                                 window_negatives=2 * negatives)
+        windows = {"i4": 4, "i8": 2, "i16": 1}
+        config["expect"]["sweep"] = {
+            "entries": {"i4": 4, "i8": 8, "i16": 16}, "windows_per_member": windows,
+            "negatives": {tag: per * negatives for tag, per in windows.items()},
+            "allowed": {"entry": {tag: sb.sc.rule_point(per * negatives)["allowed"] for tag, per in windows.items()},
+                        "common": {tag: per * sb.sc.rule_point(negatives)["allowed"] for tag, per in windows.items()}},
+            "planned_cells": 12}
         path = cls.root / f"config-{name or mode}.json"
         path.write_text(json.dumps(config), encoding="ascii")
         return path
@@ -221,14 +247,14 @@ class JobTests(unittest.TestCase):
         return target
 
     def gate(self, job, name):
-        return run_driver(["--config", self.configs["baseline"], "--source", self.kept[1], "--job", job, "--output-dir",
-                           self.root / name / "srs_sdk_baseline"])
+        return run_driver(["--config", self.configs["baseline"], "--source", self.kept[1], "--job", job, "--sweep-job",
+                           self.sweep_job, "--output-dir", self.root / name / "srs_sdk_baseline"])
 
     def test_the_quick_check_runs_the_quick_job_and_writes_what_the_job_costs(self):
         self.assertEqual(self.check_status, 0, self.check_said)
         grade = tool.read_json(self.check_out / "grade.json")
         self.assertEqual((grade["mode"], grade["judgment"], grade["cases"], grade["cases_passed"], grade["checks_failed"],
-                          grade["hardware_gate"]), ("probe", "pass", 6, 6, 0, "closed"))
+                          grade["hardware_gate"]), ("probe", "pass", 10, 10, 0, "closed"))
         self.assertIn("no acceptance", grade["acceptance"])
         cost = tool.read_json(self.check_out / "cost.json")
         self.assertEqual((cost["schema"], cost["job"]["plan_sha256"], cost["job"]["binding_sha256"]),
@@ -256,7 +282,8 @@ class JobTests(unittest.TestCase):
         self.assertEqual(self.gate_status, 0, self.gate_said)
         grade = tool.read_json(self.gate_out / "grade.json")
         self.assertEqual((grade["mode"], grade["judgment"], grade["cases"], grade["cases_passed"], grade["checks_failed"]),
-                         ("baseline", "pass", 5, 5, 0))
+                         ("baseline", "pass", 8, 8, 0))
+        self.assertEqual(grade["half_step"]["index"], "I-08.5")
         self.assertIn("build accepted", grade["acceptance"])
         for name in (tool.RECORD_FILE, tool.REGISTRY_FILE, tool.VERIFY_FILE, "manifest.json"):
             self.assertTrue((self.gate_out / name).is_file(), name)
