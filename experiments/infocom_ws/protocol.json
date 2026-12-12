@@ -115,7 +115,10 @@
       {"artifact": "ws-20-cnn-o3-deployed-s20261213", "cell_profile": "demo_20mhz", "built_in": "I-06", "sha256": "2d4969666f8062152d4ce2e658c4a5e0f48ab3df9f888ee3a30d8dac2a9cf601", "artifact_sha256": "4e021041bcc5b5a4140e7bd6031260bc1be415915cac083a73bfb73465724574", "onnx_sha256": "e1ed1d1af9d7b0f4722c8da45951741f32b40de067bd7e3b3063d30d67f76228", "library": "tensorrt 11.5.0.63", "device": "NVIDIA GB10", "precision": "fp32", "input": [1, 4, 612]},
       {"artifact": "ws-100-cnn-o3-deployed-s20261213", "cell_profile": "ota_100mhz", "built_in": "I-06", "sha256": "b0238a7aab6d603fd0e8fee970bc43852e6aefe4d96da841680f3911873fabf4", "artifact_sha256": "353a0d14e1fe89ea2eb182308498698240098b7c4b1bd25eb9376e1d221e0701", "onnx_sha256": "4cd115ae5463ac3608b8f1a0885b294377b19c569c989ea4bbaac5cf7305ffef", "library": "tensorrt 11.5.0.63", "device": "NVIDIA GB10", "precision": "fp32", "input": [1, 4, 3276]}
     ],
-    "station": []
+    "station": [
+      {"artifact": "ws-20-cnn-o3-deployed-s20261213", "cell_profile": "demo_20mhz", "built_in": "I-06", "sha256": "928960f15a88907d2b5ce2adda854446ba911cb533dc8f4d99407559e9cd4d8f", "artifact_sha256": "4e021041bcc5b5a4140e7bd6031260bc1be415915cac083a73bfb73465724574", "onnx_sha256": "e1ed1d1af9d7b0f4722c8da45951741f32b40de067bd7e3b3063d30d67f76228", "library": "tensorrt 11.5.0.63", "device": "NVIDIA GB300", "precision": "fp32", "input": [1, 4, 612]},
+      {"artifact": "ws-100-cnn-o3-deployed-s20261213", "cell_profile": "ota_100mhz", "built_in": "I-06", "sha256": "127b5efae2efee280ebd9da68f4dc3fb1e52f543b9cd65d9c86a238548540ec4", "artifact_sha256": "353a0d14e1fe89ea2eb182308498698240098b7c4b1bd25eb9376e1d221e0701", "onnx_sha256": "4cd115ae5463ac3608b8f1a0885b294377b19c569c989ea4bbaac5cf7305ffef", "library": "tensorrt 11.5.0.63", "device": "NVIDIA GB300", "precision": "fp32", "input": [1, 4, 3276]}
+    ]
   },
   "runner": {"path": "scripts/run_workshop.py", "built_in": "I-15", "sha256": null},
   "reduction": {"path": null, "built_in": "I-17", "sha256": null},
