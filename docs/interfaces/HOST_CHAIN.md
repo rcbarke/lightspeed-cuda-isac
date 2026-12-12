@@ -1,6 +1,6 @@
 # The short chain of a further host
 
-Implementation index [I-12](../dev/DEVELOPMENT_INFOCOM_WS.md#i-12) of the workshop paper, selector `host_chain`: a lean pass of [Sprint 0.4](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s0-4), the host profile and the gates that the cells of family F11 execute. Not the whole chain of gates, no bundle, no session and no role. Built on 2026-12-12 and not run on a host yet: [the state](#state).
+Implementation index [I-12](../dev/DEVELOPMENT_INFOCOM_WS.md#i-12) of the workshop paper, selector `host_chain`: a lean pass of [Sprint 0.4](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s0-4), the host profile and the gates that the cells of family F11 execute. Not the whole chain of gates, no bundle, no session and no role. Accepted on 2026-12-12 on the GB300 station, as a build acceptance: [the accepted run](#accepted-run).
 
 A further host is given nothing that it can build. It builds the receiver, the patched receiver, both adapters, the sensing core, the DU and every engine for its own CPU and GPU, and it is handed, by hash, what it must not form again: the frozen artifacts with their thresholds, the records and the scores of the reference host, and the reference pairs with their grant stores. **It fits no model and traces no channel.** It then runs the accepted tools and drivers of the tree as they are, in order, and its record says what passed, what was rebuilt, what was copied and what differs from the reference host.
 

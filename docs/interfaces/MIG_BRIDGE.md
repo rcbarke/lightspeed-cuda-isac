@@ -1,6 +1,6 @@
 # The GPU instances of the station and their controls
 
-Implementation index [I-13](../dev/DEVELOPMENT_INFOCOM_WS.md#i-13) of the workshop paper, selector `mig_bridge`: a lean pass of [Sprint 8.1](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s8-1) and of [Sprint 8.2](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s8-2). The inventory of the station, the binding of the receiver and of the sensor each to a GPU instance of its own, and the cells of family F11 on the station: the full device under MPS, the full device outside every daemon, and two GPU instances. No bridge under a slow consumer, no rising load to a failing cell, no energy and no row of the Framework. Built on 2026-12-12 and not run on a host yet: [the state](#state).
+Implementation index [I-13](../dev/DEVELOPMENT_INFOCOM_WS.md#i-13) of the workshop paper, selector `mig_bridge`: a lean pass of [Sprint 8.1](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s8-1) and of [Sprint 8.2](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s8-2). The inventory of the station, the binding of the receiver and of the sensor each to a GPU instance of its own, and the cells of family F11 on the station: the full device under MPS, the full device outside every daemon, and two GPU instances. No bridge under a slow consumer, no rising load to a failing cell, no energy and no row of the Framework. Accepted on 2026-12-12 on the GB300 station, as a build acceptance: [the accepted run](#accepted-run).
 
 **What this family says.** What the placement of the receiver and of the sensor on one station does to each of them, on one offered schedule. A cell is read against the DSP-only control of its own session, and a cell of two instances against the cell of MPS on the same station. Nothing is graded: every time is a distribution with its sample count. Nothing is read against the Spark: the two machines differ in capacity.
 
@@ -104,7 +104,7 @@ For each role the probe of the sensing core runs once. It is the one that `scrip
 | The driver lists the probe in another instance | Contradiction |
 | The driver does not list the probe, or lists it without an instance | Said, and decides nothing |
 
-A binding is proven where each role has a reading that proves it and no reading contradicts it. **A session whose binding is not proven launches nothing**: every cell of the call is a blocked cell with what was read. Two readings are used because which of them the station gives is not known here: the documentation of CUDA says that the identifier of a device in MIG mode is the UUID of its compute instance, and the process table of `nvidia-smi` has its columns `GI` and `CI`, and neither was read on a GB300.
+A binding is proven where each role has a reading that proves it and no reading contradicts it. **A session whose binding is not proven launches nothing**: every cell of the call is a blocked cell with what was read. Two readings are used because it was not known, when the step was built, which of them a host gives. **On the station the process table proves the binding.** With the driver 595.58.03 and the CUDA toolkit 13.2 a process that is bound to an instance is given the UUID of the parent GPU as the identifier of its device, which names no instance and decides nothing, and the driver lists the process under the GPU instance and the compute instance that it runs in, for a user who is not the administrator.
 
 With MIG off the probe runs once on the full device, where nothing depends on it, and the call records whether the CUDA runtime names the GPU by the digits of the UUID that `nvidia-smi` prints. So the comparison that the proof rests on is known before the state is changed.
 
@@ -112,7 +112,7 @@ With MIG off the probe runs once on the full device, where nothing depends on it
 
 ## The engine of a sensor in an instance
 
-An engine names the device it was built on, and the core loads it on that device alone. The engines of the protocol draft, `928960f15a88907d` at `demo_20mhz` and `127b5efae2efee28` at `ota_100mhz`, were built by the chain of I-12 on the full device. The sensor of a GPU instance is therefore given an engine that was built in that instance, from the same frozen artifact: `scripts/native_core.py engine` with the UUID of the sensor in its environment, once per artifact in a session, kept under `engines/` of the session. The row of a cell names the engine, its artifact and the instance it was built in. A build that does not end with an engine fails its part with the end of its log; whether TensorRT refused the instance is read there and assumed nowhere. The engine fills no slot of the protocol draft: [to confirm](#decided-with-the-step-to-confirm).
+An engine names the device it was built on, and the core loads it on that device alone. The engines of the protocol draft, `928960f15a88907d` at `demo_20mhz` and `127b5efae2efee28` at `ota_100mhz`, were built by the chain of I-12 on the full device. The sensor of a GPU instance is therefore given an engine that was built in that instance, from the same frozen artifact: `scripts/native_core.py engine` with the UUID of the sensor in its environment, once per artifact in a session, kept under `engines/` of the session. The row of a cell names the engine, its artifact and the instance it was built in. A build that does not end with an engine fails its part with the end of its log; whether TensorRT refused the instance is read there and assumed nowhere. The engine fills no slot of the protocol draft: [to confirm](#decided-with-the-step-to-confirm). On the station the engine of each of the two artifacts was built in the instance of the sensor and loaded there, in the quick session `7af467d7301f9987` of the artifact `f79cf8e924990703` and `ca877207193e3f06` of `353a0d14e1fe89ea`, and a session builds its own. Such an engine names its device as `NVIDIA GB300 MIG 3g.126gb` with the digits of the UUID of the parent GPU, since that is what the CUDA runtime gives in an instance.
 
 ## The cells and their pairs
 
@@ -218,7 +218,7 @@ The order of the card: quick check, commit, sessions, gate. Everything below run
 | Session, MIG on | `python scripts/run_m3.py session` | 9 cells, 33 launches |
 | Gate | `make accept-i13` | It launches nothing and reads the two sessions |
 
-`python scripts/run_m3.py status` says what the sessions of a host hold. `--only PART` runs one part, as `staged_harness-demo_20mhz`, and `--again` runs an executed part again in a new attempt. The tool holds the host by rule G5 while it launches. The counts are the launches of the arms with their warm-up, as `python scripts/run_m3.py plan` prints them. Beside them the part of the staged harness with MIG off makes one launch more, `sense_host` on the records that its first cell of `mps_default` kept, which is the control of the sensor of I-05; a session with MIG on builds the engine of the sensor once per artifact; and each call with MIG on runs one probe per role. No duration is stated here: none was measured.
+`python scripts/run_m3.py status` says what the sessions of a host hold. `--only PART` runs one part, as `staged_harness-demo_20mhz`, and `--again` runs an executed part again in a new attempt. The tool holds the host by rule G5 while it launches. The counts are the launches of the arms with their warm-up, as `python scripts/run_m3.py plan` prints them. Beside them the part of the staged harness with MIG off makes one launch more, `sense_host` on the records that its first cell of `mps_default` kept, which is the control of the sensor of I-05; a session with MIG on builds the engine of the sensor once per artifact; and each call with MIG on runs one probe per role. The gate reads the launches of the arms again, without the warm-up: 50 of the session with MIG off and 30 of the session with MIG on. The durations of the accepted sessions are in [the accepted run](#accepted-run): about nine minutes with MIG off and under six with MIG on.
 
 **On the reference host** the gate closes nothing and says so: the cells of F11 are those of the station. `make check-i13` passes there, and `python scripts/run_m3.py session --quick` is a rehearsal of the launcher on the full device, 6 cells and 22 launches: its rows carry the name and the placement of that host, the quick check reads them, and the checker refuses each as a control of a cell of the station.
 
@@ -260,17 +260,17 @@ Read on 2026-12-12, on the tree of the first patch at commit `8aafd9f`. Nothing 
 |---|---|---|
 | The Spark | `make check-i13`, and `python scripts/run_m3.py session --quick` as a rehearsal on the full device | The quick check passed and every part was executed, 6 cells in 52 s, 49 s and 71 s. The two functions that call the accepted drivers of I-05 and of I-11 run on real builds, in both launch modes. The CUDA runtime names the GB10 by the digits of the UUID that `nvidia-smi` prints |
 | The station, MIG off | `make check-i13`, the quick session, the session | The quick check passed. Every part of the quick session was executed, in 53 s, 44 s and 71 s, and every part of the session, of which the gNB of record at `ota_100mhz` took 211 s for its five cells. The overlays of the chain resolve, with the attempt `sense-core.1` as the run of Sprint 3.6, and the driver of I-05 runs on the GB300. The CUDA runtime names the GB300 by the digits of its UUID, and a sensor on the full device sees 152 multiprocessors |
-| The station, MIG on | The commands of the layout, `inventory`, `bind` | The layout was created as declared: the GPU instances 1 and 2, each with the compute instance 0, 126976 MiB and 72 multiprocessors. The first `bind` was refused before a probe ran |
+| The station, MIG on | The commands of the layout, `inventory` and `bind`; then, behind the second patch at `eac36c2`, `bind`, the quick session, the session and the gate | The layout was created as declared: the GPU instances 1 and 2, each with the compute instance 0, 126976 MiB and 72 multiprocessors. The mode took effect at once, with no pending state. The first `bind` was refused before a probe ran. Behind the second patch the binding was proven, every part of the quick session was executed, in 33 s, 25 s and 44 s, every part of the session, and the gate passed |
 
 **The refused binding was a fault of the reader of this step, and its cause was read from the record of that call.** The inventory named both devices with their UUIDs and no GPU instance for either, so nothing showed that they are two GPU instances, and the binding was refused as the rule says. Two things gave that inventory. The driver prints each device of `nvidia-smi -q` as a block `MIG Device` under its GPU, and the reader took a device only under a line `MIG devices`, which the form it was written from has and this driver does not print. And the two tables that stand in for the listing ended with `Insufficient Permissions` for the user who ran the tool. The configuration of the station was as declared. The reader now takes both forms, the record says what the tables answered, and the answers of the station are a vector of the unit module: on them the declared layout binds the receiver to the GPU instance 1 and the sensor to the GPU instance 2.
 
 **Two more faults were found on the same answers and corrected with it, before either could act.** The reader of `nvidia-smi` without an option took the two rows of the box `MIG devices` for processes with the identifiers 0 and 1; it reads the box `Processes` alone now. And the record of a proof kept, as the status of a probe, the status of the last question to `nvidia-smi` behind it.
 
-Not answered yet: what the CUDA runtime names as the device of a process in a GPU instance, whether the driver lists such a process for a user, and the build of an engine in an instance. `python scripts/run_m3.py bind` and the quick session with MIG on show them.
+**What the station answered behind the second patch.** The CUDA runtime gives a process in a GPU instance the UUID of the parent GPU. The driver lists such a process under its GPU instance and its compute instance, for a user, and the binding is proven by that reading. The engine of each artifact builds in the instance of the sensor and loads there. A sensor in its instance sees 72 multiprocessors, in 9 of 9 cells, where one on the full device sees 152. The sessions with MIG on held the host by rule G5, and each part left no MPS daemon of the checkout, read back. [The accepted run](#accepted-run) holds the rest.
 
 ## Decided with the step, to confirm
 
-Each is a reading of the card by the builder. The first three are values of `experiments/infocom_ws/station/station.json`.
+Each is a reading of the card by the builder. The first three are values of `experiments/infocom_ws/station/station.json`. The accepted sessions ran on the study as it was built, so the first four hold for the accepted run. They stay the owner's to confirm: a change of one of the first three is another study, and its sessions are run again.
 
 1. **The layout is two instances of `3g.126gb`**, the symmetric pair that the preflight of the station named, with the roles told apart by the device index of `nvidia-smi -L`. The card of S8.1 names 4g.126gb for the receiver and 3g.126gb for the sensor as a candidate: it is a change of two profiles in the study, and the unit module holds its reversed form.
 2. **The floor of 16384 MiB per role** refuses a layout of the smallest profiles. It is no measured need.
@@ -297,6 +297,105 @@ No cause is assumed from a summary. Send back what the run kept:
 
 The bridge under a slow consumer until its credits exhaust, the load at which a cell fails, both workloads as two MPS clients inside one instance, the energy, the calibration of the station and the rows of the Framework (DT-31 to DT-33).
 
+## Accepted run
+
+`make accept-i13` passed on `ai-ran-foundry` on 2026-12-12 (UTC) at commit `eac36c2`, run `i13-ai-ran-foundry-20261212T215132Z`, as a build acceptance: no FAIL in the summary, 155 unit cases of five modules with none skipped, 7 of 7 cases and 18 of 18 checks, hardware gate closed. It launched nothing and read the two sessions of the station. The study is `be1610d6066daef0`, `mig_inventory.json` is `dd7f0dfc540c4697` and `station_matrix.json` is `dabec60aa8f039f9`: 24 cells executed and none blocked, 18 of 18 pairs, 15 in `gpu_sharing` and 3 in `factor.sensor_load`, and the three cells of the Framework's pipeline as blocked cells. The gate ran neither suite and names the demonstration suite as owed in a `NOTE` line. Nothing below is graded, nothing is ranked, and nothing is read against the Spark.
+
+**The two sessions.**
+
+| State | Session | Commit | Staged harness, `demo_20mhz` | gNB of record, `demo_20mhz` | gNB of record, `ota_100mhz` | Launches that the gate read again |
+|---|---|---|---|---|---|---|
+| MIG off | `i13-session-mig_off-ai-ran-foundry` | `8aafd9f` | 5 cells, 149 s | 5 cells, 150 s | 5 cells, 211 s | 50, of 15 cells |
+| MIG on | `i13-session-mig_on-ai-ran-foundry` | `eac36c2` | 3 cells, 97 s | 3 cells, 94 s | 3 cells, 136 s | 30, of 9 cells |
+
+Each session ran in one call, and every part was executed in its first attempt. The two sessions ran at two commits. Between them lies the second patch of the step, which corrects the readers of what `nvidia-smi` prints with MIG enabled: a session with MIG off asks none of those questions, and it was not run again. The quick sessions before them took 53 s, 44 s and 71 s with MIG off and 33 s, 25 s and 44 s with MIG on, and the rehearsal on the Spark 52 s, 49 s and 71 s.
+
+**The inventory and the binding.**
+
+| | MIG off | MIG on |
+|---|---|---|
+| Mode of the GPU | Disabled | Enabled |
+| What a worker runs on | The NVIDIA GB300, 256703 MiB. A sensor sees 152 multiprocessors | Two instances of `3g.126gb`, each 126976 MiB and 72 multiprocessors |
+| Receiver | The full device | Device 0 of `nvidia-smi -L`: GPU instance 1, compute instance 0 |
+| Sensor | The full device | Device 1: GPU instance 2, compute instance 0 |
+| Where the instances were read | No instance | `nvidia-smi -q`. The two tables of `nvidia-smi mig` ended with `Insufficient Permissions` for the user of the session |
+| The probe | The CUDA runtime names the GPU by the digits of the UUID that `nvidia-smi` prints | The driver lists the probe of each role under the GPU instance and the compute instance of that role: the binding is proven. The CUDA runtime gives the UUID of the parent GPU, which names no instance |
+| The launches, read again from their records | None named an instance, and each cell read the state MIG off before its launches | In each the launcher held the UUID of the instance of the receiver, every arm with a sensor gave the UUID of the instance of the sensor to the sensor alone, and the sensor reported the instance it was told. It saw 72 multiprocessors in 9 of 9 cells |
+
+The receiver of the pin prints no identifier of its device. Its binding is the environment it was started with, which the probe in that same environment showed to be the instance of the receiver.
+
+**The receiver beside the sensor.** The PUSCH service time in microseconds as median, 99th percentile and largest, at the boundary of each receiver, in one launch per arm. A slowdown is the ratio of the concurrent arm to the DSP-only control of the same cell, of the medians and of the 99th percentiles. The overlap is the share of the submissions of the sensor that meet a decode, as measured: a cell is a contention cell where it is not zero, 13 of the 24.
+
+*The gNB of record at `demo_20mhz`.*
+
+| Placement | Setting | Alone, the DSP-only control | n | Beside the sensor | n | Slowdown, median | Slowdown, 99th | Overlap |
+|---|---|---|---|---|---|---|---|---|
+| `mps_default`, full device | `third-x1` | 274 / 703 / 738 | 2146 | 276 / 711 / 734 | 2124 | 1.008 | 1.011 | 0.000 |
+| `mps_default`, full device | `first-x1` | 274 / 705 / 728 | 2197 | 280 / 717 / 748 | 2125 | 1.020 | 1.017 | 0.150 |
+| `mps_default`, full device | `first-x4` | 275 / 702 / 723 | 2152 | 284 / 718 / 774 | 2125 | 1.033 | 1.023 | 0.610 |
+| `time_slicing`, full device | `third-x1` | 274 / 704 / 729 | 2236 | 280 / 712 / 748 | 2203 | 1.024 | 1.012 | 0.000 |
+| `time_slicing`, full device | `first-x4` | 273 / 701 / 733 | 2125 | 284 / 865 / 1111 | 2129 | 1.040 | 1.234 | 0.856 |
+| `mig`, two instances | `third-x1` | 260 / 674 / 704 | 2125 | 268 / 682 / 711 | 2125 | 1.030 | 1.012 | 0.000 |
+| `mig`, two instances | `first-x1` | 261 / 678 / 701 | 2237 | 268 / 679 / 722 | 2195 | 1.029 | 1.002 | 0.142 |
+| `mig`, two instances | `first-x4` | 258 / 674 / 705 | 2218 | 267 / 686 / 717 | 2128 | 1.036 | 1.018 | 0.683 |
+
+*The gNB of record at `ota_100mhz`.*
+
+| Placement | Setting | Alone, the DSP-only control | n | Beside the sensor | n | Slowdown, median | Slowdown, 99th | Overlap |
+|---|---|---|---|---|---|---|---|---|
+| `mps_default`, full device | `third-x1` | 366 / 1242 / 1302 | 2125 | 370 / 1248 / 1317 | 2244 | 1.012 | 1.005 | 0.000 |
+| `mps_default`, full device | `first-x1` | 369 / 1253 / 1390 | 2125 | 375 / 1254 / 1289 | 2139 | 1.015 | 1.001 | 0.305 |
+| `mps_default`, full device | `first-x4` | 366 / 1241 / 1531 | 2231 | 379 / 1261 / 1650 | 2242 | 1.034 | 1.016 | 0.663 |
+| `time_slicing`, full device | `third-x1` | 370 / 1248 / 1480 | 2124 | 368 / 1248 / 1384 | 2238 | 0.995 | 1.000 | 0.000 |
+| `time_slicing`, full device | `first-x4` | 366 / 1241 / 1299 | 2249 | 373 / 1617 / 1831 | 2131 | 1.020 | 1.302 | 0.869 |
+| `mig`, two instances | `third-x1` | 356 / 1208 / 1502 | 2124 | 364 / 1212 / 1259 | 2125 | 1.024 | 1.003 | 0.000 |
+| `mig`, two instances | `first-x1` | 356 / 1218 / 1286 | 2125 | 366 / 1212 / 1380 | 2231 | 1.026 | 0.995 | 0.238 |
+| `mig`, two instances | `first-x4` | 356 / 1212 / 1244 | 2125 | 363 / 1218 / 1475 | 2125 | 1.020 | 1.005 | 0.681 |
+
+*The staged harness at `demo_20mhz`.*
+
+| Placement | Setting | Alone, the DSP-only control | n | Beside the sensor | n | Slowdown, median | Slowdown, 99th | Overlap |
+|---|---|---|---|---|---|---|---|---|
+| `mps_default`, full device | `third-x1` | 209 / 215 / 218 | 384 | 210 / 227 / 228 | 384 | 1.007 | 1.058 | 0.000 |
+| `mps_default`, full device | `first-x1` | 208 / 240 / 254 | 384 | 210 / 227 / 231 | 384 | 1.008 | 0.946 | 0.000 |
+| `mps_default`, full device | `first-x4` | 210 / 217 / 221 | 384 | 211 / 230 / 231 | 384 | 1.003 | 1.061 | 0.500 |
+| `time_slicing`, full device | `third-x1` | 206 / 216 / 218 | 384 | 210 / 318 / 324 | 384 | 1.019 | 1.469 | 0.000 |
+| `time_slicing`, full device | `first-x4` | 207 / 219 / 220 | 384 | 401 / 651 / 652 | 384 | 1.936 | 2.971 | 0.766 |
+| `mig`, two instances | `third-x1` | 200 / 212 / 214 | 384 | 207 / 215 / 224 | 384 | 1.039 | 1.017 | 0.000 |
+| `mig`, two instances | `first-x1` | 198 / 208 / 214 | 384 | 204 / 214 / 215 | 384 | 1.030 | 1.031 | 0.000 |
+| `mig`, two instances | `first-x4` | 200 / 212 / 217 | 384 | 213 / 225 / 249 | 384 | 1.065 | 1.062 | 0.723 |
+
+**The sensor beside the gNB of record at `ota_100mhz`.** In microseconds as median, 99th percentile and largest, for the six cells whose lines were read at the acceptance. `station_matrix.json` holds every cell, the two cells of `mps_default` that are missing here among them.
+
+| Placement | Setting | Receiver, capture only | n | Receiver, concurrent | n | Sensor latency of a window | n | One submission | n |
+|---|---|---|---|---|---|---|---|---|---|
+| `mps_default`, full device | `first-x4` | 373 / 1253 / 1302 | 2249 | 379 / 1261 / 1650 | 2242 | 206 / 238 / 295 | 249 | 162 / 334 / 343 | 996 |
+| `time_slicing`, full device | `third-x1` | 371 / 1251 / 1332 | 2238 | 368 / 1248 / 1384 | 2238 | 294 / 311 / 374 | 247 | 254 / 263 / 319 | 247 |
+| `time_slicing`, full device | `first-x4` | 374 / 1247 / 1288 | 2127 | 373 / 1617 / 1831 | 2131 | 291 / 464 / 551 | 240 | 358 / 764 / 958 | 960 |
+| `mig`, two instances | `third-x1` | 362 / 1208 / 1252 | 2232 | 364 / 1212 / 1259 | 2125 | 207 / 220 / 256 | 249 | 161 / 172 / 200 | 249 |
+| `mig`, two instances | `first-x1` | 364 / 1216 / 1279 | 2203 | 366 / 1212 / 1380 | 2231 | 205 / 218 / 250 | 239 | 160 / 170 / 196 | 239 |
+| `mig`, two instances | `first-x4` | 364 / 1214 / 1251 | 2124 | 363 / 1218 / 1475 | 2125 | 204 / 219 / 260 | 249 | 160 / 170 / 204 | 996 |
+
+**What the rows show, each to be confirmed on held-out entries.**
+
+1. **On the gNB of record the receiver keeps its service time beside the sensor under MPS and in two instances, and loses its tail under time slicing.** At both cells the median of the concurrent arm is at most 4 percent above the DSP-only control in all sixteen cells. The 99th percentile is within 2.3 percent of the control under MPS and within 1.8 percent in two instances. Under time slicing at `first-x4` it is 1.234 times the control at `demo_20mhz` and 1.302 times at `ota_100mhz`.
+2. **On the staged harness the order is the same, and time slicing costs more.** At `first-x4` the median is 1.936 times the control and the 99th percentile 2.971 times under time slicing, against 1.003 and 1.061 under MPS and 1.065 and 1.062 in two instances. Under time slicing the 99th percentile is 1.469 times the control at `third-x1` as well, where no submission meets a decode. The row measures the overlap of a submission with a decode, and it does not explain a tail without one.
+3. **Two instances do not serve the receiver better than MPS does in these cells.** Both hold the tail. The slowdown of the median is 1.020 to 1.065 in two instances and 1.003 to 1.034 under MPS. Where the arm `capture_only` was read, the gNB at `ota_100mhz`, that shift is in it already: its median is 362 to 374 microseconds and that of the concurrent arm 363 to 379, so the 2 to 3 percent against the control are the cost of the tap and of its rings, and not of the sensor. The tail under time slicing is the sensor's: at `first-x4` the 99th percentile is 1247 with capture only and 1617 concurrent.
+4. **What two instances change is the sensor.** Beside the gNB at `ota_100mhz` one submission takes 160 to 161 microseconds in the median and 170 to 172 at the 99th percentile in the instance of the sensor, at all three settings. On the full device at `first-x4` it takes 162 and 334 under MPS and 358 and 764 under time slicing, and under time slicing 254 and 263 at `third-x1`, where no submission meets a decode.
+5. **An instance of this layout holds 72 of the 152 multiprocessors and 126976 of the 256703 MiB, and neither worker was slower in it at this workload.** The DSP-only control of the gNB at `ota_100mhz` has a median of 356 microseconds in the instance of the receiver and of 366 to 370 on the full device. That comparison crosses the change of state, two sessions with the mode of the GPU changed between them, and the rule of the family reads nothing from it.
+
+No row here is a row of the paper. The timed sessions of I-16 run on held-out entries under the frozen protocol, and the rehearsal of I-15 launches both lists once before it.
+
+**The stop.** One, and its cause was read from the record of the call before a correction.
+
+| Stop | Cause | Correction |
+|---|---|---|
+| `python scripts/run_m3.py bind` with MIG on, at `8aafd9f`: refused before a probe ran | The inventory named no GPU instance for either device. The reader took a device of `nvidia-smi -q` only under a line `MIG devices`, and the driver 595.58.03 prints each device as a block `MIG Device` under its GPU; the two tables that stand in for the listing are answered to the administrator alone. A fault of the step, reproduced on a development host on the bytes of the record, with the hash of the refused inventory | `eac36c2`: both forms are read, the record says what the tables answered, a process is read in the box `Processes` alone, and the answers of the station are a vector of the unit module |
+
+**The state of the station behind the acceptance.** MIG is enabled, with the two instances of the declared layout. A step that needs the full device returns it first, with the commands that `python scripts/run_m3.py layout` prints: the chain of I-12, a session with MIG off, and the Framework's container among them. `python scripts/run_m3.py inventory` says in seconds which state the station is in.
+
+**Not shown.** The bridge under a slow consumer, a load at which a cell fails, another layout than two instances of `3g.126gb`, the staged harness at `ota_100mhz`, whether an engine of the full device loads in an instance, either suite on the station, and anything of the Framework there.
+
 ## State
 
-Built on 2026-12-12 on a development host without a GPU, and corrected on the same day by a second patch for the reader of the inventory: [what the hosts answered](#what-the-hosts-answered). Run on the development host for the second patch: the four unit modules of the gate file with the plan documents, 155 cases; `scripts/demo_guard.py static`; the driver with `--plan` on both configurations; and `git apply --check` of the patch. The new cases were run against the readers of the first patch as well, where they fail. Run on the hosts: `make check-i13` and the quick session on the Spark and on the station, and the session with MIG off on the station. Not run: either suite, the session with MIG on and the gate. Owed on the station: `python scripts/run_m3.py bind`, the quick session and the session with MIG on, and `make accept-i13`.
+**Accepted on 2026-12-12 on the station, as a build acceptance.** [The accepted run](#accepted-run) holds what was shown. Built on the same day and shown before delivery on a development host without a GPU: the unit modules of the gate file with the plan documents, the static check of the guard, the driver with `--plan` on both configurations and the validator of the protocol draft. One patch followed the first, for a cause that was read from the record of a refused call on the station: [what the hosts answered](#what-the-hosts-answered). Neither suite was run on either host. Next: I-14 on the Spark, and the rehearsal of I-15, which launches the lists of both hosts once.

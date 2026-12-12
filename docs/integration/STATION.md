@@ -51,7 +51,7 @@ Not run there on that day: either suite, a GPU instance, and the cells of I-13. 
 
 ## The two states of the station
 
-Written on 2026-12-12 with the build of [I-13](../dev/DEVELOPMENT_INFOCOM_WS.md#i-13), from the preflight of that day and from the tree. Nothing of this part was run on the station yet.
+Written on 2026-12-12 with the build of [I-13](../dev/DEVELOPMENT_INFOCOM_WS.md#i-13), from the preflight of that day and from the tree, and run on the station on the same day: [what the station showed](#what-the-station-showed-of-its-two-states).
 
 The cells of family F11 need the GPU in two states. With MIG off the receiver and the sensor share the full device, under MPS and outside every daemon. With MIG on each runs in a GPU instance of its own. The preflight read the GPU as MIG capable and disabled, and the profile `3g.126gb` with two instances: the study of I-13 declares those two, the receiver in device 0 and the sensor in device 1 of `nvidia-smi -L`.
 
@@ -64,7 +64,25 @@ The cells of family F11 need the GPU in two states. With MIG off the receiver an
 
 It is a host change under rule G7. Its record is what the sessions of I-13 keep: the inventory of every call, as `nvidia-smi` answered, and the host state where `scripts/host_state.py` reads it. Each state is one session with the DSP-only control of each of its cells, and nothing is compared across the change without those controls. A mode that is pending, enabled and not yet in force, is a problem of the inventory, and a session refuses it.
 
-**What the station answers first.** `python scripts/run_m3.py inventory` shows in seconds what `nvidia-smi` of this driver prints for the instances and from where each fact was read, and `python scripts/run_m3.py bind` what the CUDA runtime names as the device of a process that is bound to an instance. Neither was read here: [the page of the step](../interfaces/MIG_BRIDGE.md#what-a-development-host-could-not-show) lists what a development host could not show.
+<a id="what-the-station-showed-of-its-two-states"></a>
+
+**What the station showed of its two states (2026-12-12).** Read on the day of the acceptance of I-13, by the owner as the administrator and by the tools of that step as a user. [The page of the step](../interfaces/MIG_BRIDGE.md#accepted-run) holds the run.
+
+| Asked | Answer of the station |
+|---|---|
+| `sudo nvidia-smi -i 0 -mig 1`, with no client on the GPU | `Enabled MIG Mode for GPU 00000009:06:00.0`, at once and with no pending state |
+| `sudo nvidia-smi mig -i 0 -cgi 3g.126gb,3g.126gb -C` | Two GPU instances of the profile 9, with the identifiers 2 and 1 in the order of their creation, each with the compute instance 0. `nvidia-smi -L` lists the GPU instance 1 as device 0 and the GPU instance 2 as device 1 |
+| The size of an instance | 126976 MiB and 72 multiprocessors each, at the placements 0:4 and 4:4. The full device holds 256703 MiB, and a process on it sees 152 multiprocessors |
+| `nvidia-smi -q` as a user | Each device as a block `MIG Device` under its GPU, with its GPU instance, its compute instance, its multiprocessors and its memory |
+| `nvidia-smi mig -lgi` and `-lci` as a user | `Insufficient Permissions`, status 4. The administrator reads both tables |
+| The identifier of the device of a process in an instance, from the CUDA runtime | The UUID of the parent GPU. It names no instance |
+| The process table of the driver, as a user | A process under the GPU instance and the compute instance it runs in |
+| TensorRT of the sensing core in an instance | The engine of each of two artifacts builds and loads there |
+| The cells of family F11 | 15 with MIG off and 9 with MIG on, each executed |
+
+`python scripts/run_m3.py inventory` shows in seconds which state the station is in and from where each fact was read. The MIG User Guide of NVIDIA says of the GPUs from the Hopper generation on that neither the mode nor an instance outlasts a restart of the system, which was not tried here.
+
+**The station was left with MIG enabled at that acceptance**, with the two instances of the declared layout. What needs the full device runs behind the commands that return the station to MIG off, in the first table of this part: the short chain of I-12, a session of I-13 with MIG off, and the Framework's container.
 
 <a id="the-framework-on-the-station"></a>
 
