@@ -31,6 +31,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
@@ -858,6 +859,17 @@ class ToolTests(unittest.TestCase):
             self.assertEqual(failed, "environment")
             self.assertIn("tensorrt-cu13 11.6.0 here and 11.5.0.63 there",
                           chain.state["gates"]["environment"]["attempts"][0]["reason"])
+
+    def test_a_step_runs_in_the_environment_of_the_checkout_without_a_source_path(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            tree, out = self.ready(scratch)
+            chain, _ = tree.chain([CARRIED])
+            with mock.patch.dict(os.environ, {"PYTHONPATH": "src"}):
+                env = chain.environment({"MARK": "1"})
+            self.assertNotIn("PYTHONPATH", env)
+            self.assertEqual(env["MARK"], "1")
+            self.assertEqual(env["VIRTUAL_ENV"], str(chain.root / "isac"))
+            self.assertTrue(env["PATH"].startswith(str(chain.root / "isac" / "bin") + os.pathsep))
 
     def test_the_command_line_reads_the_profile_of_this_host_and_refuses_another(self):
         with tempfile.TemporaryDirectory() as scratch:

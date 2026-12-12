@@ -572,10 +572,12 @@ class Chain:
         return value
 
     def environment(self, extra=None):
+        # No PYTHONPATH: scripts/verify_environment.py reads the receipt of pip, and a source tree ahead of the
+        # environment shadows it. The drivers and the tools put src on their own path, as under scripts/ws_gate.sh.
         env = dict(os.environ)
+        env.pop("PYTHONPATH", None)
         venv = self.root / "isac"
-        env.update(PYTHONPATH=str(self.root / "src"), VIRTUAL_ENV=str(venv),
-                   PATH=str(venv / "bin") + os.pathsep + env.get("PATH", ""))
+        env.update(VIRTUAL_ENV=str(venv), PATH=str(venv / "bin") + os.pathsep + env.get("PATH", ""))
         env.update(extra or {})
         return env
 
