@@ -17,14 +17,24 @@ from pathlib import Path
 import sys
 import unittest
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:  # pragma: no cover - the unit gate of a step skips nothing on the host that accepts it
+    np = None
+
+NEEDS = "the tool is NumPy where it is imported, and its filters and its channel are formed with it"
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-import framework_filter_reading as reading  # noqa: E402
+
+# The hosted workflow runs the twin suite on two interpreters without NumPy, where this module loads, the
+# cases that import the tool skip and the case that reads its text runs.
+if np is not None:
+    import framework_filter_reading as reading  # noqa: E402
 
 
 class Reading(unittest.TestCase):
+    @unittest.skipIf(np is None, NEEDS)
     def test_the_configurations_are_those_that_the_study_hands_the_receiver(self):
         tree = ast.parse((ROOT / "adapters/aerial_framework/tap.py").read_text())
         configs = next(ast.literal_eval(node.value) for node in tree.body if isinstance(node, ast.Assign)
@@ -33,6 +43,7 @@ class Reading(unittest.TestCase):
             self.assertEqual(config, configs[name], name)
         self.assertEqual((reading.PILOTS, reading.SPACING_HZ), (273 * 6, 60e3))
 
+    @unittest.skipIf(np is None, NEEDS)
     def test_a_filter_that_keeps_every_delay_returns_the_least_squares(self):
         generator = np.random.default_rng(3)
         estimate = reading.channel(4, generator) + 0.1 * generator.standard_normal((4, reading.PILOTS))
@@ -44,6 +55,7 @@ class Reading(unittest.TestCase):
         back = reading.delay_compensate(reading.delay_compensate(estimate, 50.0), 50.0, forward=False)
         self.assertLess(reading.error_db(back, estimate), -200)
 
+    @unittest.skipIf(np is None, NEEDS)
     def test_the_filters_lie_under_the_least_squares_at_low_snr_and_above_it_at_30_db(self):
         rows = {row["snr_db"]: row for row in reading.reading([10.0, 20.0, 30.0])}
         for level, row in rows.items():

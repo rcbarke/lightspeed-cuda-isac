@@ -21,6 +21,13 @@ import types
 import unittest
 from unittest import mock
 
+try:
+    import numpy as np
+except ImportError:  # pragma: no cover - the unit gate of a step skips nothing on the host that accepts it
+    np = None
+
+NEEDS = "the soft bits of a grant and their padding to the layout of the module are formed with NumPy"
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "adapters" / "aerial_framework"))
@@ -64,9 +71,8 @@ class ModuleLayout(unittest.TestCase):
     """The engine of a grant returns what the module of the pin declares, and the kernel reads the soft bits of
     the receiver out of it."""
 
+    @unittest.skipIf(np is None, NEEDS)
     def test_the_soft_bits_of_the_grant_of_the_study_are_read_by_the_kernel_where_the_receiver_put_them(self):
-        import numpy as np
-
         symbols, subcarriers, qm = 12, 3276, 4    # the grant of the study: 2 DM-RS symbols, 16QAM, 273 blocks
         llr = np.arange(1, symbols * subcarriers * qm + 1, dtype=np.float32).reshape(symbols, subcarriers, 1, qm)
         padded = np.pad(llr, tap.module_padding(llr.shape, LAYOUT))
