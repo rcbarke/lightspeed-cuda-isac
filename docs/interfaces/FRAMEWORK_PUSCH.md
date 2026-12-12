@@ -1,6 +1,6 @@
 # The Framework's receiver on the same grids (I-10)
 
-Implementation index I-10 of [the plan of the workshop paper](../dev/DEVELOPMENT_INFOCOM_WS.md#i-10), selector `framework_pusch`: of [S10.2](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s10-2) the stimulus and the mapping of the estimate to the observation record, with the pipeline fed at its input, and [S10.3](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s10-3) on those records. **Built on 2026-12-11, not yet accepted.** The step is accepted by `make accept-i10` on the Spark, as a build acceptance with the label `functional`.
+Implementation index I-10 of [the plan of the workshop paper](../dev/DEVELOPMENT_INFOCOM_WS.md#i-10), selector `framework_pusch`: of [S10.2](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s10-2) the stimulus and the mapping of the estimate to the observation record, with the pipeline fed at its input, and [S10.3](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s10-3) on those records. **Accepted on 2026-12-12 on the Spark, as a build acceptance with the label `functional`:** [the accepted run](#accepted-run), [what the paper can state](#what-the-paper-can-state), [what is open](#open-after-the-acceptance) and [the readings of the card to confirm](#readings-of-the-card-to-confirm).
 
 Its claim is narrow. An observation and a finding are tested on a second receiver from one stimulus: the receiver of the pinned Aerial Framework (v0.1.0, `ec862e6dc4a8`) is handed the grids that DeepSig-OCUDU was handed, and its estimates are compared with those of DeepSig-OCUDU on the pilot support that both hold. Nothing of a real-time pipeline is proven, the replay is untimed, and a run supports no latency statement. The rows of the timed runner, for the cells of I-13, carry `call_timed` beside `tv_direct` and are a part of their own.
 
@@ -132,6 +132,23 @@ Two workloads. (a) The reference vector of the pin, read by the helper of its be
 
 The run of workload (a) beside the sensor under MPS is not made by this gate: the compose file of the pin shares neither the IPC namespace of the host nor a pipe directory of MPS, and the launcher of I-13 starts the container with both. The gate records it as not run.
 
+<a id="the-run-of-the-timed-runner"></a>
+
+**The run of the timed runner (2026-12-12).** `make framework-timed` on `spark-ecf8` at commit `c992e65`, run `i10-timed-spark-ecf8-20261212T025252Z`, in under four minutes: 3 of 3 cases, 11 of 11 checks. It accepts nothing of the step. Its schedule is the smallest of a gate, twenty releases at the slot indices 7, 8, 9, 17, 18 and 19, and no figure of it is a row of the study: I-13 runs the cells.
+
+| Part | What the run showed |
+|---|---|
+| The tests of the pin | ctest ran `ran_build_setup`, `ran_sync_env_python`, `py_ran_test_pusch_inner_receiver_fixture` and `pusch_tests`, and each passed |
+| The engine of workload (a) | `receiver-free_energy_filter-tvnr_7204_cuphymax-l5`: the inner receiver of the pin, unchanged, with the static arguments of the vector of its fixture, lowered at builder level 5 in 69.5 s |
+| Workload (a), `Stream` | 20 calls in the order of 20 releases, 20 samples, no failed CRC, and the payload of the first and of the last call equal to the 39,973 bytes of the vector. The service time of a call was 294 to 333 us, 298.5 us in the median. Every call started 21 to 61 ns after its release |
+| Workload (a), `Graph` | The same counts. The service time was 228 to 253 us, 228.1 us in the median. The first two calls started 249 us and 42 us after their release, the others 31 to 61 ns |
+| Workload (a) beside the sensor under MPS | Not run, as this section says of the gate: the launcher of I-13 binds the pipe directory and the IPC namespace that it needs |
+| Workload (b), the grant of the study | The engine `receiver-free_energy_filter-s07-l5` was lowered at level 5 in 70.9 s, and 20 of 20 calls ended with a failed CRC on the slot index 7, after which no further slot index was tried. The log of the runner names no fault of a call. The module of the pin declares the soft bits of 13 data symbols of 8 bits and the engine of this grant returns 12 of 4: the two counts on which the card had left (b) open |
+
+**What follows from it.** The runner and workload (a) run on the Spark, so the cells of I-13 on the Framework's pipeline wait for nothing else of this step, and the station makes the same run after its own `make framework-env`. The cells of (b) stay planned cells until the freeze of I-15 strikes them with the reason above, the rows of the Framework in F11 are those of (a), and the paper names their vector. No file of the pinned tree is edited to obtain (b).
+
+**The count `late` is no count of late calls yet.** The runner counts every call whose start lies after its release, by any time, and a call that waits for its release starts some tens of nanoseconds after it: 20 of 20 in each of the three runs. `calls.jsonl` holds the lateness of each call in nanoseconds, and a cell of I-13 reads that field against a declared threshold. The counter is given the same threshold when the runner is next built, which changes a file of the copy and so needs `make framework-env` again.
+
 ## Records
 
 | Record | Schema | Holds |
@@ -152,6 +169,107 @@ python scripts/framework_replay.py research --capture results/runs/<job of I-06>
 ```
 
 `research.json` holds the pairs of the capture, with the fidelity of the Framework's estimates, and the rows of F9 of the frozen models on the windows of both receivers. The mirror rows of F13 and F14 on the Framework's estimates, the heads of the delay-Doppler chain and the templates, are planned cells and are not formed by this command.
+
+<a id="accepted-run"></a>
+
+## Accepted run
+
+`make accept-i10` passed on `spark-ecf8` on 2026-12-12 (UTC) at commit `c992e65`, run `i10-spark-ecf8-20261212T024328Z`, as a build acceptance with the label `functional`: 32 PASS, 18 NOTE and no FAIL, 105 unit cases of four modules with none skipped, 6 of 6 cases and 20 of 20 checks, hardware gate closed. `framework_run.json` is `9655b320ace7b32f` and `receiver_parity.json` is `5017592f63d3dcad`, both in the run directory. The Framework is v0.1.0 at `ec862e6dc4a8` with the recorded patch `c8fb329e57336678`, DeepSig-OCUDU is at `27e84cb3da65`, and its records are those of the kept run `i02-spark-ecf8-20261210T004933Z`. The host is a DGX Spark with one NVIDIA GB10, compute capability 12.1, driver 580.178.04; the container holds jax 0.5.3, MLIR-TensorRT 0.4.2.dev20251112 for CUDA 12, and TensorRT 10.12.0.36. The replay is untimed and supports no latency statement, nothing is graded between the receivers, and no figure of the comparison is a result.
+
+| Run | What it did | Time |
+|---|---|---|
+| `make framework-env`, first start | The copy of the tree, the image and the configure step passed. The build stopped at a re-run of CMake: one container for each command had lost the source cache of the configure step | Not kept |
+| `make framework-env`, second start | The environment in full: configure, the untimed build, the C++ pipeline and the runner, each with status 0 | Not kept |
+| `framework_replay.py verify`, first start | Status 1 for two test targets that the pin does not define: the study named them without `_fixture` | Not kept |
+| `framework_replay.py verify`, second start | The environment proven by the tests of the pin, `verify.json` of 2026-12-12T01:11:10Z: both Python tests passed, and ctest ran the fixture of the inner receiver and `pusch_tests` | Not kept |
+| `i10-check-spark-ecf8-20261212T011127Z` | Quick check: the unity stimulus held six slot indices where the study named three, and the first lowering stopped in `_get_focc_cfg` on a Python integer | 53 s |
+| `i10-check-spark-ecf8-20261212T014244Z` | Quick check: six tap engines lowered, 68.9 s for the first and 19.4 to 19.9 s for each of the others. The replay stopped at `ImportError: libtvm_ffi.so` | 3 min 5 s |
+| `i10-check-spark-ecf8-20261212T020132Z` | Quick check: the replay stopped at `Executable.from_bytes`, which the bindings do not hold | 16 s |
+| `i10-check-spark-ecf8-20261212T022516Z` | Quick check with every case of the gate on 12 opportunities, on the tree of `f1b8fce` with the six patches applied and not committed: twelve more engines lowered, 6 of 6 cases, 19 of 19 checks | 13 min 14 s |
+| `i10-spark-ecf8-20261212T024328Z` | Gate at commit `c992e65`: build accepted | 9 min 14 s |
+| `i10-timed-spark-ecf8-20261212T025252Z` | [The timed runner](#the-run-of-the-timed-runner), a run of its own at the same commit: 3 of 3 cases, 11 of 11 checks | Under 4 min |
+
+A time is from the start of a run to the manifest of its driver. The commit holds 30 files with 7,322 insertions and 3 deletions, the counts of the six delivered patches applied in order to `f1b8fce`.
+
+**The environment.** 836 of 836 files of the pin are in the copy byte for byte, 38 of them large-file objects held to the hash of their pointer, 141 MB; one `add_subdirectory` line is added and the directory of the runner has the bytes of the commit. The configure step fetched twenty dependencies, among them `aerial_sdk`, the source of cuPHY for the LDPC decoder. The image is `isac-ws-aerial-framework:ec862e6dc4a8`, from the Dockerfile of the pin. The runtime bindings hold the 12 names that the adapter takes of them. The tests of the pin are read by `verify.json`, which names the plugin library `50212ba85d9706bd` that the container holds now: `py_ran_test_channel_estimation_fixture` and `py_ran_test_pusch_inner_receiver_fixture`, one test passed in each, and `pusch_tests` under ctest.
+
+**The engines.** 18, each the tap at builder level 0, for six slot indices under three channel filters, lowered on the GB10 and named in the record by the hash of their executable and of their TensorRT engine. An engine took 18.5 to 19.9 s, with the run of the same function without lowering in it, and the first of a process 66.3 to 69.1 s.
+
+**The unity vector.** `unity-ota-100mhz` (`f85f1113efc193ee`) without noise and `unity-floor-ota-100mhz` (`b7bc99cbd5bd9be1`) with independent noise on every antenna at 30 dB, seed 20261211. Each holds one grid for each of the slot indices 7, 8, 9, 17, 18 and 19, cast to half precision with 0 inexact parts of 2,201,472 for the first.
+
+| Receiver | Without noise | With the noise floor |
+|---|---|---|
+| The NumPy reference receiver of the pin | 6 of 6 transport blocks | 6 of 6 |
+| The engines, each grid through the engine of its slot | 0 of 6, with 141,072 of 157,248 soft bits of every grid that are no numbers. The CRC flag of the outer receiver was set on all six, which is why a decode is held to the payload. Stated and not graded | 6 of 6, CRC passed, the payload equal to the transport block of the grant. Graded |
+
+Each engine against the same function without lowering, on the six grids with the noise floor:
+
+| Output | Largest difference | Where the reference reaches | The declared bound there |
+|---|---|---|---|
+| Matched filter | 0.00098, one step of half precision at magnitude one | 1.07 | 0.0235 |
+| Filtered estimate | 0.0176, 18 steps | 1.06 | 0.0232 |
+| Interpolated estimate | 0.0098, 10 steps | 1.06 | 0.0231 |
+| Noise variance after equalization | 0.0071 dB | 35.7 dB | 1.21 dB |
+| SINR after equalization | 0.0071 dB | 35.7 dB | 1.21 dB |
+| Soft bits | 1,204 | 8,136 | Not held: their proof is the decode |
+
+No output held a value that is no number. The tolerance was declared before any engine ran and is no tighter on this vector than that of the pin's own tests; the filtered estimate uses three quarters of it.
+
+**The control.** On `i02-reference-pair-100` (`5900de6aff42105f`), the 48 opportunities of the reference pair of I-02, with `free_energy_filter`: 48 of 48 O2 records of DeepSig-OCUDU are paired with the 48 imported records and compared on their whole pilot support, none under another grant key, none without common support, and the best shift along the comb is zero for all 48. After the declared factor 0.998814876, 0 of 628,992 elements lie beyond the tolerance of the control, an absolute part of 1e-06 and a relative part of 0.004 of complex magnitude, 220,333 are bit identical, the largest relative difference is 9.5e-4 and the largest absolute one 9.8e-4, no validity bit differs, the error lies 70.7 dB under the power of O2, and the best complex factor that remains is 0.99999 at a phase of zero. The factor that the two stacks differ by is the one that was read at the pin. The Framework decoded 48 of 48 grids of the pair.
+
+**The comparison, which grades nothing.** All figures in dB under the power of the second estimate, on 628,992 elements of the pair and 786,240 of the smoke set, `i02-smoke-set-100-first60` (`fe297bbc460431cc`). The one noise level of both stimuli is 30 dB.
+
+| Channel filter of the Framework | Its matched filter against O2 of DeepSig-OCUDU | Its filtered estimate against the executed estimate of DeepSig-OCUDU on the comb | Its filtered estimate against the stored channel, pair | The same, smoke set |
+|---|---|---|---|---|
+| `free_energy_filter`, the default of the pin | 70.7, within the tolerance | 31.5, best factor 0.99841 | 31.4 | 32.5 |
+| `weighted_threshold_filter` | 70.7, within | 29.1, best factor 0.99751 | 29.2 | 30.3 |
+| `identity_filter` | 70.7, within | 34.0, best factor 0.99974 | 33.0 | 33.1 |
+
+Beside them, against the stored channel: the least squares of either receiver lies 33.0 dB under the power of the channel on the pair and 33.1 dB on the smoke set, and the executed estimate of DeepSig-OCUDU 40.4 dB on the pair. On the smoke set the matched filter of the Framework equals the least squares of the same grid under each filter, 0 of 786,240 elements beyond the tolerance of the control and an error 70.9 dB under it, and the Framework decoded 60 of 60 grids under each filter and 48 of 48 of the pair. `receiver_parity.json` holds nine pairs of rows, six of the pair and three of the smoke set, each with its coverage, its error, its best factor and its fidelity, and the revision of each stack.
+
+**What the run establishes.**
+
+1. **The pinned Framework builds, lowers and runs on a DGX Spark, unmodified.** Its documents ask for a compute capability of 8.0 or more and name no platform; the GB10 reports 12.1. Its own Python tests lower its estimator and its inner receiver there, and its C++ pipeline passes `pusch_tests`.
+2. **A tap that returns the estimates lowers by the route of the pin.** The inner receiver of the pin returns no channel estimate. A function that calls its channel estimator and its inner receiver, with the three estimates as outputs, lowers as the receiver does, and a session of the runtime runs an engine that a new process read from its file.
+3. **One engine for each slot number of a frame.** A schedule with the uplink slots 7, 8 and 9 of a period of ten has six engines, and each decoded its own grid.
+4. **The two receivers form one least squares from one grid.** After one real factor that is read at the pin, their estimates on the comb agree to 70.7 dB, on every element, with no shift and no antenna out of order. A difference between the two receivers above that is of their processing, and of no axis, stimulus or scale.
+5. **The executed estimates of the two receivers differ, and in opposite directions from the least squares.** On the pair at 30 dB the executed estimate of DeepSig-OCUDU lies 7.4 dB under its least squares against the stored channel, where [I-06.5](DOMAIN_MATRIX.md#the-half-step) had measured about 7.5 dB on the research set. The filtered estimate of the Framework lies 1.5 dB above its own with `free_energy_filter` and 3.8 dB above with `weighted_threshold_filter`, and 0.6 and 2.9 dB above on the smoke set. `identity_filter` returns the least squares. The filters ran with the configurations of the fixtures of the pin.
+6. **Without noise the engines of the inner receiver return no numbers.** It is read in the arithmetic of the pin and is not taken for a fault of a lowering: the same source without lowering, on a CPU with a stand-in for the Cholesky plugin, returned values that are no numbers on these grids before an engine ran on the device. The function without lowering was not run on the device for this vector. The reason is in [the gate](#the-gate).
+
+<a id="open-after-the-acceptance"></a>
+
+**Open after the acceptance, each recorded and none a failed check.**
+
+1. **Finding 5 is one pair and sixty grids at one noise level.** It is read at the pilots of the comb, on a scene of I-02, with filter configurations that nobody chose for this channel. No check reads it, and it is not explained here. Before a sentence of the paper rests on it: the rows of the frozen chain on the research set, at each of its noise levels, and a reading at the pin of what each filter assumes of the delay spread.
+2. **The run by hand on a kept capture of I-06 is owed.** The card asks for it once I-06 is accepted, so that the rehearsal of I-15 is not the first run of the Framework at that size: `make check-i10 DRIVER="--capture <capture>"`. It was not made, and `python scripts/framework_replay.py research` was run by nobody: it needs PyTorch in `isac` and the registry of that job.
+3. **Workload (b) of the timed runner does not decode,** and its cells wait for the freeze of I-15 to be struck. The cause is stated from the two counts of the card and from no log line.
+4. **The count `late` of the runner** counts a start some tens of nanoseconds after a release: [the run of the timed runner](#the-run-of-the-timed-runner).
+5. **The filtered estimate uses three quarters of the tolerance of an engine against its reference** on the unity vector, 0.0176 of 0.0232. The check is made on that vector alone. A stimulus with a larger spread may exceed the bound, and it would then be read against the pin's own rule, an absolute and a relative part of 1e-2 on every element, before it is called a fault.
+6. **The commit against the patches.** Its counts are those of the six patches in order. The patch identity was not compared: `git diff f1b8fce c992e65 | git patch-id --stable` against the same identity of the six patches on a clean copy of `f1b8fce`.
+7. **The station.** The four station rows of F9 are planned cells. The station needs a copy of `data/aerial_stimulus/` of the Spark, which no commit holds, its own `make framework-env` and `verify`, and its own engines; the gate there compares its estimates with the imports that the Spark left under `platforms/spark-ecf8/` of the stimulus of the pair.
+8. **Both suites are owed.** The gate named `scripts/run_tests.py` and 36 files with other bytes than at the last pass of the demonstration suite on the host, on 2026-12-09, and ran neither. The plan runs the suites when a stage ends, and W3 ends with I-11.
+
+<a id="what-the-paper-can-state"></a>
+
+## What the paper can state
+
+- **As method, now.** A second receiver is tested from one stimulus: the grid that DeepSig-OCUDU received for an opportunity, in half precision, is handed to the receiver of the pinned Aerial Framework, v0.1.0, built unmodified in its own container, with the receiver parameters of the same grant. Its channel estimator and inner receiver are called by a tap that is lowered by the Framework's own route into one TensorRT engine for each uplink slot number of a frame, and its matched filter and filtered estimate are imported as the observation record that the sensing core reads. The port is controlled before anything is compared: for a unity channel with a declared noise floor the Framework returns the original transport block through every engine, and on a replayed pair its matched filter equals the pilot least squares of DeepSig-OCUDU, after one declared real factor, to 70.7 dB. The replay is untimed.
+- **As a fact of the two stacks, now.** They differ in amplitude by one real factor, the DM-RS boost of the grant over the normalization of the Framework's matched filter, 0.99881. The Framework's inner receiver returns no estimate, takes the slot number as a constant of an engine, and forms the regularizer of its noise covariance in half precision.
+- **On the research set, once its rows are formed and the protocol is frozen.** What the frozen chain detects on the estimates of each receiver, and under each channel filter of the Framework. How far each executed estimate lies from the stored channel by noise level, and whether the direction of finding 5 holds there.
+- **Not stated.** That one receiver or one filter is better: nothing is graded between them, and two receivers are not expected to decide alike. A latency, a deadline or a slot timing of the Framework from the replay. A service time from the run of the timed runner, which is twenty calls of a gate and no cell. Anything of the Framework's real-time pipeline, of its driver, of its task scheduler, of a fronthaul or of an emulator, none of which executes. That the Framework's C++ pipeline decodes the grant of this study: it does not. Anything on the station, or over the air.
+
+## Readings of the card, to confirm
+
+**Not confirmed with the acceptance of 2026-12-12.** The step was accepted on its gate. The agent asked for a word on the first of these with the third patch and on the second with the fifth, the owner ran the gate and then the timed runner, and a request for an acceptance is no confirmation: they stay open until the freeze of I-15.
+
+1. **The proof of a vector through the engines is taken with a noise floor.** The card says that for the unity channel the Framework's receiver returns the original transport block. Without noise it does not, through its engines, on the device: 0 of 6, and 846,432 of 943,488 soft bits that are no numbers. The NumPy reference receiver of the pin decodes those grids. The gate grades the unity channel with independent noise on every antenna at 30 dB, from a declared seed, and states the result without noise in a note. The other way to keep the card to its letter is a regularizer above the smallest half-precision value in the receiver parameters of the stimulus, which departs from the fixture of the pin.
+2. **The gate of the timed runner is a run of its own.** The card lists it under the step, in an order, and accepts the untimed part without it. `make accept-i10` records the runner as not launched, and `make framework-timed` is made before I-13 is given out and again on the station.
+3. **The gate reads the tests of the pin by the record of `verify`** and does not run them: the record is held to the build by the hash of the plugin library.
+4. **The quick check runs the cases of the gate and keeps going,** where the lean gate says that a quick check closes the smallest launch of a step.
+5. **The counterpart of the smoke set is the least squares of the same grids,** formed offline by the arithmetic of the observer: the smoke set of I-02 was traced and never replayed through DeepSig-OCUDU.
+6. **The channel filters run with the configurations of the fixtures of the pin,** and the fourth filter of the pin, which needs a trained configuration, is no entry.
+7. **The amplitude factor is declared and divided out by the importer,** and the control reports what it measures after it.
+8. **Four station cells were added to the draft of the cell list,** which holds 211 cells, and family F9 varies `placement` beside `host`.
 
 ## What a development host could not show
 
