@@ -844,13 +844,16 @@ class Chain:
                         def logs(names, numbers):
                             return {window: math.log(max(float(value), 1e-300)) for window, value in zip(names, numbers)}
                         entry = kind("cusense_like", arm)
+                        # A statistic may declare a tolerance of its own for the windows of this host's receiver.
+                        own = (item.get("statistics") or {}).get(name) or {}
+                        bound = own.get(entry, tolerance[entry])
                         rows.append({"id": f"{cell}/templates/{arm}/{name}", "cell": cell, "chain": "template_control",
                                      "artifact_sha256": found["templates_sha256"], "tested_on": arm, "input": entry,
-                                     "tolerance": entry,
+                                     "tolerance": f"{name}.{entry}" if entry in own else entry,
                                      "compared": "the natural logarithm of the statistic, so the tolerance is relative",
                                      "nearest_agree": {"windows": len(kept["nearest"]), "agree": agree},
                                      "comparison": hc.compare_scores(logs(kept["windows"], kept["statistics"][name]),
-                                                                     logs(windows, scores[name]), tolerance[entry])})
+                                                                     logs(windows, scores[name]), bound)})
                 continue
             if item["job"] == "matrix":
                 reference, host, record = reference_matrix / cell, host_matrix / cell, "fits.json"
@@ -887,6 +890,11 @@ class Chain:
         item = dict(step["with"])
         item["tolerance"] = item.get("tolerance") or self.listing["tolerance"]
         hc.check_tolerance(item["tolerance"], f"the gate {gate['id']}")
+        for name, own in (item.get("statistics") or {}).items():
+            if not isinstance(own, dict) or set(own) != {"other_input"} or type(own["other_input"]) not in (int, float) \
+                    or not own["other_input"] >= item["tolerance"]["other_input"]:
+                raise HostChainError(f"the gate {gate['id']} declares for the statistic {name} one tolerance, other_input, "
+                                     "no smaller than that of the list")
         rows = self.score_rows(item, values)
         record = hc.scores_record(self.profile["host"], self.manifest()["host"], rows, item["tolerance"])
         write_new(Path(directory) / f"{step['log']}-{SCORES_FILE}", record)

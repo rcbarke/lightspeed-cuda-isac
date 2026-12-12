@@ -830,6 +830,43 @@ class ToolTests(unittest.TestCase):
             self.assertAlmostEqual(row["comparison"]["largest"]["difference"], 1e-4, places=6)
             self.assertEqual(set(record["scores"]), {"controls", "templates"})
 
+    def test_a_statistic_of_the_templates_may_declare_its_own_tolerance_on_the_windows_of_this_receiver(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            tree, out = self.ready(scratch)
+            job = tree.station / f"results/runs/i06-matrix-{PLAN16}/demo_20mhz"
+            reference = tree.station / "results/runs" / out.name / "reference" / f"i06-matrix-{PLAN16}/demo_20mhz"
+            replay = json.loads((reference / "replay.json").read_text())
+            # The receiver of this host formed the stage o3 with other bytes.
+            replay["samples"]["cusense_like"]["o3"]["validation"]["files"] = {"other": SHA["e"]}
+            write(job / "replay.json", replay)
+            site = Double("ai-ran-foundry", 72)
+            # The first run on the station: 6396.883 there and 5846.684 here, 0.090 by the logarithm.
+            site.template_scores = lambda samples, templates, sha256: (
+                ["e/0", "e/1"], {"template_delay": [10.0 * 5846.684 / 6396.883, 20.0]}, ["s0", "s1"])
+
+            def steps(declared):
+                return [{"label": "templates", "log": "templates", "action": "scores",
+                         "with": dict({"job": "templates"}, **declared)}]
+            chain, _ = tree.chain([CARRIED, gate("controls", ["carried"], steps=steps({}))], site)
+            failed, _ = chain.run()
+            self.assertEqual(failed, "controls")
+            shutil.rmtree(tree.station / "results/runs/i12-chain-ai-ran-foundry")
+            own = {"statistics": {"template_delay": {"other_input": 0.2}}}
+            chain, _ = tree.chain([CARRIED, gate("controls", ["carried"], steps=steps(own))], site)
+            failed, _ = chain.run()
+            self.assertIsNone(failed)
+            directory = tree.station / "results/runs/i12-chain-ai-ran-foundry/gates/controls.1"
+            row = json.loads((directory / "templates-host_scores.json").read_text())["rows"][0]
+            self.assertEqual((row["input"], row["tolerance"], row["comparison"]["tolerance"]),
+                             ("other_input", "template_delay.other_input", 0.2))
+            self.assertAlmostEqual(row["comparison"]["largest"]["difference"], 0.0899, places=3)
+            shutil.rmtree(tree.station / "results/runs/i12-chain-ai-ran-foundry")
+            tight = {"statistics": {"template_delay": {"other_input": 0.01}}}
+            chain, _ = tree.chain([CARRIED, gate("controls", ["carried"], steps=steps(tight))], site)
+            failed, _ = chain.run()
+            self.assertEqual(failed, "controls")
+            self.assertIn("no smaller than that of the list", chain.state["gates"]["controls"]["attempts"][0]["reason"])
+
     def test_the_engines_of_a_host_are_written_into_the_draft_and_no_other_byte_changes(self):
         with tempfile.TemporaryDirectory() as scratch:
             tree, _ = self.ready(scratch)

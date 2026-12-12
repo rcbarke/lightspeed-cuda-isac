@@ -737,7 +737,13 @@
           "log": "templates",
           "action": "scores",
           "with": {
-            "job": "templates"
+            "job": "templates",
+            "statistics": {
+              "template_delay": {
+                "other_input": 0.2
+              }
+            },
+            "statistics_basis": "template_delay is the energy inside the delay bound alone, and it moves with the estimate of a receiver about a hundred times as far as the two energy statistics. Declared on 2026-12-12 after the first run of the chain on the station: on the windows of its receiver the logarithm of template_delay lay within 0.090 of the reference (5 of 9,216 windows beyond 0.05, the nearest template the same on every window), that of template_energy within 1.1e-4 and that of template_energy_nearest within 8.1e-4. 0.2 is that largest difference with about its own size as room, and it is no measured bound."
           }
         }
       ]
