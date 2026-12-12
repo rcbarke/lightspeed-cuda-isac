@@ -10,9 +10,14 @@ This module stands in for them, and each stand-in says here what it is and what 
                           of NVIDIA shows for nvidia-smi -L, nvidia-smi mig -lgi and -lci and for
                           the process table, and in the form of nvidia-smi -q as the tools of this
                           tree read it. The names are those of the station. No line of them was
-                          printed by the station: the first command of the step on the station,
-                          python scripts/run_m3.py inventory, shows whether its driver prints
-                          these forms, and the record of that command replaces this file then.
+                          printed by the station.
+  the answers of the      mig_bridge_station.json: what nvidia-smi of the driver 595.58.03 printed
+  station                 on the station on 2026-12-12 with MIG enabled, as scripts/run_m3.py
+                          received it, with the identifiers of the board replaced. Its listing
+                          nvidia-smi -q has another form than the saved inventories, its two
+                          tables are answered to the administrator alone, and its answer without
+                          an option holds a box of the devices above the box of the processes.
+                          Both forms are read, and the saved inventories keep the first.
   Machine                 nvidia-smi and the probe. It answers the questions of an inventory from
                           a saved one, prints for a probe what the CUDA runtime would say of the
                           device that its environment names, and lists a probe that holds its
@@ -43,6 +48,7 @@ import run_m3 as tool  # noqa: E402
 import run_sharing  # noqa: E402
 
 SAVED = Path(__file__).with_name("mig_bridge_inventories.json")
+STATION_ANSWERS = Path(__file__).with_name("mig_bridge_station.json")
 GPU = "GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b"
 OTHER_GPU = "GPU-8c7d6e5f-4a3b-4c2d-8e1f-0a9b8c7d6e5f"
 RECEIVER = "MIG-41ccc4b6-f1a1-5c2c-9e5e-6a3e1b5b0c1e"
@@ -143,18 +149,39 @@ def ci_table(devices):
     return "\n".join(lines) + "\n"
 
 
-def process_table(rows):
-    """The process table of nvidia-smi. Form: MIG User Guide, '|    0    1    0      58866      C   ./BlackScholes ...'."""
-    lines = ["+-----------------------------------------------------------------------------+",
-             "| Processes:                                                                  |",
-             "|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |",
-             "|        ID   ID                                                   Usage      |",
-             "|=============================================================================|"]
+def process_table(rows, devices=()):
+    """nvidia-smi without an option, behind the box of the GPUs: the box of the devices and the box of the processes.
+
+    The two boxes, their header lines and the row of a device are those that the driver 595.58.03
+    printed on the station. The station listed no process then: the row of a process stands
+    under the columns of its header, as the MIG User Guide shows one.
+    """
+    edge = "+-----------------------------------------------------------------------------------------+"
+    lines = []
+    if devices:
+        inner = "+------------------+----------------------------------+-----------+-----------------------+"
+        lines += [edge, "| MIG devices:                                                                            |", inner,
+                  "| GPU  GI  CI  MIG |              Shared Memory-Usage |        Vol|        Shared         |",
+                  "|      ID  ID  Dev |                Shared BAR1-Usage | SM     Unc| CE ENC  DEC  OFA  JPG |",
+                  "|                  |                                  |        ECC|                       |",
+                  "|==================+==================================+===========+=======================|"]
+        for item in devices:
+            usage = f"46MiB / {item['memory']}MiB"
+            lines += [f"|  {item['gpu']}  {item['gi']:>3}  {item['ci']:>2}  {item['device']:>2}  | {usage:>30s}   "
+                      f"| {item['sm']:>2}      0 |  6   0    3    0    3 |",
+                      "|                  |               0MiB / 134143MiB   |           |                       |", inner]
+        lines.append("")
+    lines += [edge, "| Processes:                                                                              |",
+              "|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |",
+              "|        ID   ID                                                               Usage      |",
+              "|=========================================================================================|"]
+    if not rows:
+        lines.append("|  No running processes found                                                             |")
     for item in rows:
         gi, ci = ("N/A" if item[name] is None else item[name] for name in ("gi", "ci"))
-        lines.append(f"|    {item.get('gpu', 0)}  {gi:>3}  {ci:>3}      {item['pid']}      C   "
-                     f"{item.get('name', './sense_probe'):<28s}    302MiB |")
-    return "\n".join(lines + ["+-----------------------------------------------------------------------------+"]) + "\n"
+        row = f"|    {item.get('gpu', 0)}  {gi:>3}  {ci:>3}  {item['pid']:>15}      C   {item.get('name', './sense_probe')}"
+        lines.append(row.ljust(len(edge) - 11) + "   302MiB |")
+    return "\n".join(lines + [edge]) + "\n"
 
 
 def answers(devices=(), mode=("Enabled", "Enabled"), gpus=((0, NAME, GPU),), memory="256703", with_query=True,
@@ -356,6 +383,16 @@ class Process:
         return self.ended
 
 
+def load_station():
+    """The answers of the station: (the file as it is, the devices of its listing as the builders above take them)."""
+    held = json.loads(STATION_ANSWERS.read_text(encoding="ascii"))
+    inventory = mb.inventory_of(held["answers"], held["host"], held["read_utc"])
+    devices = [device(item["device"], item["uuid"], item["name"], item["gpu"], item["gpu_instance"],
+                      item["compute_instance"], item["multiprocessors"], item["memory_mib"])
+               for item in inventory["devices"]]
+    return held, devices
+
+
 class Machine:
     """nvidia-smi and the probe of the core, as scripts/run_m3.py reaches them.
 
@@ -368,9 +405,12 @@ class Machine:
     or turns it against the binding.
     """
 
-    def __init__(self, saved, devices=(), cuda="instance", table="listed", form="before", seen=1, in_table_only=False):
+    def __init__(self, saved, devices=(), cuda="instance", table="listed", form="before", seen=1, in_table_only=False,
+                 status=0):
         self.saved, self.devices = saved, list(devices)
         self.cuda, self.table, self.form, self.seen, self.in_table_only = cuda, table, form, seen, in_table_only
+        # The status with which a probe ends. A probe that printed its report and then failed a round ends with another.
+        self.status = status
         self.held, self.asked, self.probes, self.started = {}, [], [], []
         self._pid, self._clock = 7000, 0.0
 
@@ -394,7 +434,7 @@ class Machine:
         words = tuple(words)
         self.asked.append(words)
         if not words:
-            return 0, process_table(self._rows())
+            return 0, process_table(self._rows(), self.devices)
         name = next((key for key, question in mb.QUESTIONS.items() if tuple(question) == words), None)
         item = self.saved.get(name)
         if item is None:
@@ -419,7 +459,7 @@ class Machine:
     def run(self, command, env=None, timeout=120):
         self.probes.append({"command": [str(word) for word in command], mb.VARIABLE: (env or {}).get(mb.VARIABLE),
                             "mps": sorted(name for name in (env or {}) if name.startswith("CUDA_MPS"))})
-        return 0, "sense_probe: a double\n" + json.dumps(self.report(env)) + "\n"
+        return self.status, "sense_probe: a double\n" + json.dumps(self.report(env)) + "\n"
 
     def start(self, command, env, log):
         Path(log).write_text("a probe that holds its context, of a double\n", encoding="ascii")

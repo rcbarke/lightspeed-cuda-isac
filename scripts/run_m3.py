@@ -259,8 +259,8 @@ def prove(machine, binding, inventory, probe, directory, base_env=None, wait_s=H
                 table = None
                 if not any(row["pid"] == pid for row in found):
                     # The listing did not name it: the table of nvidia-smi without an option is read as well.
-                    status, table = machine.smi(())
-                    more, other = mb.processes_of(None, table if status == 0 else None)
+                    listed, table = machine.smi(())
+                    more, other = mb.processes_of(None, table if listed == 0 else None)
                     if any(row["pid"] == pid for row in more) or not found:
                         found, source = more, other
                 read += 1

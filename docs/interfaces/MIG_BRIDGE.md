@@ -52,9 +52,9 @@ and back: `sudo nvidia-smi mig -i 0 -dci`, `sudo nvidia-smi mig -i 0 -dgi`, `sud
 | `--query-gpu=index,mig.mode.current,mig.mode.pending --format=csv,noheader` | Always | The state. `Disabled` is MIG off, `Enabled` is MIG on, no value is a host without the capability, and a pending mode that differs from the current one is a problem of the record |
 | `-L` | Always | Every instance with the UUID that a process is bound by |
 | `-q` | Where MIG is enabled | Per instance its GPU instance, its compute instance, its multiprocessors and its memory; and the processes with the instance each runs in |
-| `mig -lgi`, `mig -lci` | Where MIG is enabled | The GPU instances and the compute instances, by table |
+| `mig -lgi`, `mig -lci` | Where MIG is enabled | The GPU instances and the compute instances, by table. On the station they are answered to the administrator alone. The tool asks as a user and never as the administrator: the record keeps what they said, and needs neither where `-q` names the instance of every device |
 
-The first three are the questions that the accepted launcher and the preflight of the hosts ask, so their forms were read on both hosts on 2026-12-12. The forms of `-L` with instances, of the two tables and of the process table are those that the [MIG User Guide](https://docs.nvidia.com/datacenter/tesla/mig-user-guide/) shows. The form of `-q` for an instance is read as a tree of `key : value` lines by indentation, by the names `MIG device`, `Index`, `GPU Instance ID`, `Compute Instance ID`, `Multiprocessor count` and `FB Memory Usage`, `Total`: **no line of it was read on the station**, and the reader therefore depends on none of it. Where `-q` names no instance, the tables say whether every GPU instance holds one compute instance, the memory of an instance is the nominal one of its profile, and the record says from where each fact was read. What could not be read is a problem of the record, and a session refuses an inventory with a problem.
+The first three are the questions that the accepted launcher and the preflight of the hosts ask. **What the driver 595.58.03 of the station prints with MIG enabled was read on 2026-12-12**, and `tests/unit/mig_bridge_station.json` holds it as it was printed, with the identifiers of the board replaced. `-L` has the form of the [MIG User Guide](https://docs.nvidia.com/datacenter/tesla/mig-user-guide/). `-q` is a tree of `key : value` lines by indentation, in which each device is a block `MIG Device` directly under its GPU: `Index`, `GPU Instance ID`, `Compute Instance ID`, the `Multiprocessor count` under `Device Attributes` and `Shared`, and the memory as `Total` under `Shared FB Memory Usage`. The reader also takes the form with one line `MIG devices` above the blocks and the memory under `FB Memory Usage`, which the saved inventories of the unit module keep. The two tables have the form of the guide for the administrator, and for any other user they end with `Insufficient Permissions` and the status 4: the record says under `read.tables` what they answered. `nvidia-smi` without an option prints a box `MIG devices` above the box `Processes`, and a row of a device begins as a row of a process does: a process is read in the second box alone. Where `-q` names no instance and the tables were read, they say whether every GPU instance holds one compute instance, the memory of an instance is the nominal one of its profile, and the record says from where each fact was read. What could not be read is a problem of the record, and a session refuses an inventory with a problem. Nothing is assumed from the name of a device: an inventory that shows no two GPU instances binds nothing.
 
 ## The layout and the binding
 
@@ -180,7 +180,7 @@ None is launched, no container is bound to a GPU instance, and the compose file 
 | Record | Schema | Where | Holds |
 |---|---|---|---|
 | The study | `ws-station/v1` | `experiments/infocom_ws/station/station.json` | The states, the entries, the layout, the receivers, the launches, the blocked cells and the rules. **A session keeps its hash: it is not edited behind a session** (rule 17) |
-| An inventory | `mig-inventory/v1` | `calls/<n>/inventory.json` of a session | What `nvidia-smi` answered, read, with every answer as it was printed and a hash of what the inventory is |
+| An inventory | `mig-inventory/v1` | `calls/<n>/inventory.json` of a session | What `nvidia-smi` answered, read, with every answer as it was printed, from where each fact was read, what the two tables answered, and a hash of what the inventory is |
 | A binding and its proof | `mig-binding/v1`, `mig-binding-proof/v1` | `calls/<n>/binding.json`, `proof.json`, with the logs of the probes | The instance of each role, and what each probe and the process table showed |
 | A session | `station-session/v1` | `session.json` of a session | Its host, state and kind, every call, and every attempt of every part |
 | A part | `station-part/v1` | `parts/<part>.<n>/part.json` | The rows of the cells of one receiver at one cell, with the binding, the engine and the checks that were made. `lines.txt` beside it holds its lines, and the directories of the accepted drivers lie under it |
@@ -191,16 +191,16 @@ A row of a cell names the entry of the family and, beside it, the mode it was la
 
 ## Unit
 
-`tests/unit/test_mig_bridge.py` and `tests/unit/test_mig_bridge_driver.py`, 81 cases, without a GPU. The vectors of the card:
+`tests/unit/test_mig_bridge.py` and `tests/unit/test_mig_bridge_driver.py`, 85 cases, without a GPU. The vectors of the card:
 
 - A saved inventory with two compute instances on one GPU instance, with reversed roles, with a wrong parent GPU, with a duplicate UUID and with too little memory is refused with its own reason, and a session that meets one starts no worker and no probe.
 - A valid inventory of two instances launches exactly two workers with disjoint bindings: real processes, started by `scripts/run_sharing.py` through `scripts/run_m1.py` and through `scripts/run_du.py`, each of which writes the device it was given.
 - The checker refuses an isolated run on an instance of another size, and a measurement of the Spark offered as the control of a cell of the station.
 - A service time of 4 ms alone and 6 ms concurrent is a slowdown of 1.5 at the stated boundary, and is refused across two boundaries.
 
-Beside them: the readers on the forms of the guide, the proof under every switch of the double, the daemon of a cell in both states, a session with its resume, and the gate and the quick check on sessions that the tool made on doubles. Every record that a case reads is its own (rule 43): the study, the profiles, the cell list and the protocol are those of the double. The frozen configurations of I-05 and of I-11 and the list of the short chain are read from the tree, as the accepted steps left them.
+Beside them: the readers on the forms of the guide and on the answers of the station, the proof under every switch of the double, the daemon of a cell in both states, a session with its resume, and the gate and the quick check on sessions that the tool made on doubles. Every record that a case reads is its own (rule 43): the study, the profiles, the cell list and the protocol are those of the double. The frozen configurations of I-05 and of I-11 and the list of the short chain are read from the tree, as the accepted steps left them.
 
-**One case of I-11 is amended.** `test_the_planned_cells_of_f6_f7_and_f8_on_the_gnb_are_in_the_draft_at_both_cells` of `tests/unit/test_split_profiles.py` counted every cell of the draft whose axis `split` is `monolithic` and expected the 14 of F6, F7 and F8. This step plans eight cells of the gNB of record in F11, so the case failed on a draft in which no cell of I-11 had changed: a test that pins a count of the tree fails on the next tree (rule 15 of [the testing page](../dev/TESTING.md#the-rules)). The case now counts the cells of the families of its step, still 14, and asserts of them what it asserted. The module is of the twin suite and is named in the gate file of this step beside the protocol module, 140 cases in the four modules.
+**One case of I-11 is amended.** `test_the_planned_cells_of_f6_f7_and_f8_on_the_gnb_are_in_the_draft_at_both_cells` of `tests/unit/test_split_profiles.py` counted every cell of the draft whose axis `split` is `monolithic` and expected the 14 of F6, F7 and F8. This step plans eight cells of the gNB of record in F11, so the case failed on a draft in which no cell of I-11 had changed: a test that pins a count of the tree fails on the next tree (rule 15 of [the testing page](../dev/TESTING.md#the-rules)). The case now counts the cells of the families of its step, still 14, and asserts of them what it asserted. The module is of the twin suite and is named in the gate file of this step beside the protocol module, 144 cases in the four modules.
 
 ## The sessions and the gate
 
@@ -238,7 +238,7 @@ A cell that a session blocked with an answer of the station is listed and its pa
 
 ## What a development host could not show
 
-Nothing of the step was run on a GPU. The doubles of the unit modules switch off what follows, so it is run by nobody before the station, and each line names what shows it there.
+Nothing of the step was run on a GPU when it was built. The doubles of the unit modules switch off what follows, so it was run by nobody before the hosts, and each line names what shows it there. [What the hosts answered](#what-the-hosts-answered) holds what was read since.
 
 | Switched off by a double | First shown on the station by |
 |---|---|
@@ -251,6 +251,22 @@ Nothing of the step was run on a GPU. The doubles of the unit modules switch off
 | The lock of rule G5 with no MPS daemon | The first line of a session with MIG on |
 
 A case of a part that raises fails that case with its traceback in `driver-error-<case>.txt`, and the cases and the parts behind it still run.
+
+## What the hosts answered
+
+Read on 2026-12-12, on the tree of the first patch at commit `8aafd9f`. Nothing here is an acceptance: the gate has not run.
+
+| Host | Run | What it showed |
+|---|---|---|
+| The Spark | `make check-i13`, and `python scripts/run_m3.py session --quick` as a rehearsal on the full device | The quick check passed and every part was executed, 6 cells in 52 s, 49 s and 71 s. The two functions that call the accepted drivers of I-05 and of I-11 run on real builds, in both launch modes. The CUDA runtime names the GB10 by the digits of the UUID that `nvidia-smi` prints |
+| The station, MIG off | `make check-i13`, the quick session, the session | The quick check passed. Every part of the quick session was executed, in 53 s, 44 s and 71 s, and every part of the session, of which the gNB of record at `ota_100mhz` took 211 s for its five cells. The overlays of the chain resolve, with the attempt `sense-core.1` as the run of Sprint 3.6, and the driver of I-05 runs on the GB300. The CUDA runtime names the GB300 by the digits of its UUID, and a sensor on the full device sees 152 multiprocessors |
+| The station, MIG on | The commands of the layout, `inventory`, `bind` | The layout was created as declared: the GPU instances 1 and 2, each with the compute instance 0, 126976 MiB and 72 multiprocessors. The first `bind` was refused before a probe ran |
+
+**The refused binding was a fault of the reader of this step, and its cause was read from the record of that call.** The inventory named both devices with their UUIDs and no GPU instance for either, so nothing showed that they are two GPU instances, and the binding was refused as the rule says. Two things gave that inventory. The driver prints each device of `nvidia-smi -q` as a block `MIG Device` under its GPU, and the reader took a device only under a line `MIG devices`, which the form it was written from has and this driver does not print. And the two tables that stand in for the listing ended with `Insufficient Permissions` for the user who ran the tool. The configuration of the station was as declared. The reader now takes both forms, the record says what the tables answered, and the answers of the station are a vector of the unit module: on them the declared layout binds the receiver to the GPU instance 1 and the sensor to the GPU instance 2.
+
+**Two more faults were found on the same answers and corrected with it, before either could act.** The reader of `nvidia-smi` without an option took the two rows of the box `MIG devices` for processes with the identifiers 0 and 1; it reads the box `Processes` alone now. And the record of a proof kept, as the status of a probe, the status of the last question to `nvidia-smi` behind it.
+
+Not answered yet: what the CUDA runtime names as the device of a process in a GPU instance, whether the driver lists such a process for a user, and the build of an engine in an instance. `python scripts/run_m3.py bind` and the quick session with MIG on show them.
 
 ## Decided with the step, to confirm
 
@@ -283,4 +299,4 @@ The bridge under a slow consumer until its credits exhaust, the load at which a 
 
 ## State
 
-Built on 2026-12-12 on a development host without a GPU. Run there: the four unit modules of the gate file with the plan documents, 151 cases; the thirteen further unit modules of the twin suite that read the records of the workshop, the modules of I-05, of I-11 and of I-12 among them, 347 cases, of which every case that ran passed and 45 were skipped for want of PyTorch on that host; `scripts/demo_guard.py static`; the driver with `--plan` on both configurations; the validator of the protocol draft, which holds 235 cells with 3 blocked; and `git apply --check` of the patch. Not run: either suite, a quick check, a session and the gate. `make check-i13` is owed on the Spark and on the station, and the two sessions and `make accept-i13` on the station.
+Built on 2026-12-12 on a development host without a GPU, and corrected on the same day by a second patch for the reader of the inventory: [what the hosts answered](#what-the-hosts-answered). Run on the development host for the second patch: the four unit modules of the gate file with the plan documents, 155 cases; `scripts/demo_guard.py static`; the driver with `--plan` on both configurations; and `git apply --check` of the patch. The new cases were run against the readers of the first patch as well, where they fail. Run on the hosts: `make check-i13` and the quick session on the Spark and on the station, and the session with MIG off on the station. Not run: either suite, the session with MIG on and the gate. Owed on the station: `python scripts/run_m3.py bind`, the quick session and the session with MIG on, and `make accept-i13`.

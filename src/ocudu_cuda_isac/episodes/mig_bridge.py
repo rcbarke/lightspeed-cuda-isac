@@ -89,7 +89,10 @@ GPU_LINE = re.compile(r"^GPU (\d+):\s*(.*?)\s*\(UUID:\s*([^)\s]+)\)")
 MIG_LINE = re.compile(r"^MIG\s+(\S+)\s+Device\s+(\d+):\s*\(UUID:\s*([^)\s]+)\)")
 GI_ROW = re.compile(r"^\|\s+(\d+)\s+MIG\s+(\S+)\s+(\d+)\s+(\d+)\s+(\d+):(\d+)\s+\|")
 CI_ROW = re.compile(r"^\|\s+(\d+)\s+(\d+)\s+MIG\s+(\S+)\s+(\d+)\s+(\d+)(?:\s+(\d+):(\d+))?\s+\|")
-PROCESS_ROW = re.compile(r"^\|\s+(\d+)\s+(\d+|N/A)\s+(\d+|N/A)\s+(\d+)\s+(\S+)\s+(.+?)\s+(\d+)\s*MiB\s+\|")
+# A row of the box "Processes" of nvidia-smi. The box "MIG devices" above it holds rows of numbers too, with
+# further cells: a row of a process is one cell, and it is read behind the line that names its box.
+PROCESS_HEAD = re.compile(r"^\|\s*Processes:")
+PROCESS_ROW = re.compile(r"^\|\s+(\d+)\s+(\d+|N/A)\s+(\d+|N/A)\s+(\d+)\s+([A-Za-z+]+)\s+([^|]+?)\s+(\d+\s*MiB|N/A)\s+\|$")
 # The questions that an inventory asks of nvidia-smi, by name. The first three are the ones that the accepted
 # launcher and the preflight of the hosts ask; the others are asked where a GPU reports MIG as enabled.
 QUESTIONS = {
@@ -208,6 +211,11 @@ def parse_query(text):
     its GPU instance and its compute instance, the multiprocessors it holds and its memory. A
     process names the GPU instance and the compute instance it runs in. A release that prints
     another form gives fewer fields here, and the inventory says which.
+
+    Two forms of a device are read. The driver 595.58.03 of the station prints each device as a
+    block "MIG Device" directly under its GPU, with its memory under "Shared FB Memory Usage" and
+    its multiprocessors under "Device Attributes", "Shared". The other form has one line
+    "MIG devices" above the blocks and the memory under "FB Memory Usage".
     """
     gpus, current, section, level, device, memory = [], None, None, 0, None, False
     pending, order = {}, None
@@ -236,6 +244,12 @@ def parse_query(text):
                 section, level = "mode", indent
             elif key == "mig devices" and value is None:
                 section, level = "devices", indent
+            elif key == "mig device" and value is None:
+                # No line stands above the devices: the block of a device ends where the next key of the GPU begins.
+                section, level, memory = "devices", indent, False
+                device = {"device": None, "gpu_instance": None, "compute_instance": None, "multiprocessors": None,
+                          "memory_mib": None}
+                current["devices"].append(device)
             elif key == "processes" and value is None:
                 section, level, pending, order = "processes", indent, {}, None
             continue
@@ -260,7 +274,7 @@ def parse_query(text):
                 device["compute_instance"] = number(value)
             elif key == "multiprocessor count":
                 device["multiprocessors"] = number(value)
-            elif key == "fb memory usage" and value is None:
+            elif key in ("fb memory usage", "shared fb memory usage") and value is None:
                 memory = True
             elif memory and key == "total":
                 device["memory_mib"], memory = number(value), False
@@ -315,14 +329,23 @@ def parse_compute_instances(text):
 
 
 def parse_process_table(text):
-    """The process table of nvidia-smi without an option: GPU, GI, CI, PID, type, name and memory per row."""
-    made = []
+    """The process table of nvidia-smi without an option: GPU, GI, CI, PID, type, name and memory per row.
+
+    Only the box "Processes" is read. With MIG enabled the driver prints a box "MIG devices"
+    above it, whose rows begin with a GPU, a GPU instance, a compute instance and the index of a
+    device: read as a process, such a row would name the index of a device as a process.
+    """
+    made, inside = [], False
     for line in (text or "").splitlines():
-        found = PROCESS_ROW.match(line.strip())
+        line = line.strip()
+        if PROCESS_HEAD.match(line):
+            inside = True
+            continue
+        found = PROCESS_ROW.match(line) if inside else None
         if found:
             gpu, parent, instance, pid, kind, name, memory = found.groups()
             made.append({"gpu": int(gpu), "gpu_instance": number(parent), "compute_instance": number(instance),
-                         "pid": int(pid), "type": kind, "name": name.strip(), "memory_mib": int(memory)})
+                         "pid": int(pid), "type": kind, "name": name.strip(), "memory_mib": number(memory)})
     return made
 
 
@@ -388,7 +411,7 @@ def inventory_of(answers, host=None, read_utc=None):
     queried = parse_query(said("query"))
     modes = parse_modes(said("modes"))
     read = {"modes": "query-gpu" if modes else None, "devices": "nvidia-smi -L" if devices else None,
-            "instances": None, "memory": None}
+            "instances": None, "memory": None, "tables": None}
     if not modes and queried and any(gpu["mode"] is not None or gpu["pending"] is not None for gpu in queried):
         modes = [{"gpu": place, "current": gpu["mode"], "pending": gpu["pending"]} for place, gpu in enumerate(queried)]
         read["modes"] = "nvidia-smi -q"
@@ -426,6 +449,19 @@ def inventory_of(answers, host=None, read_utc=None):
     compute_instances = parse_compute_instances(said("compute_instances"))
     if made and read["instances"] is None and gpu_instances and compute_instances:
         read["instances"] = "nvidia-smi mig -lgi and -lci, without the UUID of an instance"
+    # The two tables are answered to the administrator alone on some hosts. What they said is kept, and
+    # an inventory whose listing names the instance of every device needs neither.
+    refused = []
+    for name in ("gpu_instances", "compute_instances"):
+        item = answers.get(name)
+        if item is not None and item.get("status") != 0:
+            lines = (item.get("text") or "").strip().splitlines()
+            refused.append(f"nvidia-smi {' '.join(QUESTIONS[name])} ended with status {item.get('status')}: "
+                           + printable(lines[0] if lines else "no output")[:120])
+    if gpu_instances and compute_instances:
+        read["tables"] = "nvidia-smi mig -lgi and -lci"
+    elif refused:
+        read["tables"] = "not answered: " + "; ".join(refused)
     if state == "mig_on" and not made:
         problems.append("MIG is enabled and nvidia-smi -L lists no instance: none was created, or the listing has "
                         "another form than 'MIG <profile> Device <n>: (UUID: MIG-...)'")
@@ -667,9 +703,11 @@ def isolation_basis(inventory, first, second):
             and {item["gpu_instance"] for item in children} == {item["gpu_instance"] for item in parents}:
         return (f"GPU {gpu} holds {len(parents)} GPU instances with one compute instance each and {len(devices)} "
                 "devices, as nvidia-smi mig -lgi and -lci list them: two devices are two GPU instances")
+    tables = str((inventory.get("read") or {}).get("tables") or "")
     raise MigError("the inventory does not show that the two instances are compute instances of two GPU instances: "
                    "nvidia-smi -q named no GPU instance for them, and nvidia-smi mig -lgi and -lci list "
-                   f"{len(parents)} GPU instance(s) and {len(children)} compute instance(s) for {len(devices)} device(s)")
+                   f"{len(parents)} GPU instance(s) and {len(children)} compute instance(s) for {len(devices)} device(s)"
+                   + (f" ({tables})" if tables.startswith("not answered") else ""))
 
 
 def bind(inventory, layout):

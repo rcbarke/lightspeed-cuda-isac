@@ -97,7 +97,7 @@ class Readers(unittest.TestCase):
                            item["multiprocessors"], item["memory_mib"]) for item in found["devices"]],
                          [(0, "3g.126gb", double.RECEIVER, 1, 0, 60, 124416), (1, "3g.126gb", double.SENSOR, 2, 0, 60, 124416)])
         self.assertEqual(found["read"], {"modes": "query-gpu", "devices": "nvidia-smi -L", "instances": "nvidia-smi -q",
-                                         "memory": "nvidia-smi -q"})
+                                         "memory": "nvidia-smi -q", "tables": "nvidia-smi mig -lgi and -lci"})
         self.assertEqual([(item["gpu_instance"], item["name"], item["placement"]) for item in found["gpu_instances"]],
                          [(1, "3g.126gb", {"start": 0, "size": 3}), (2, "3g.126gb", {"start": 4, "size": 3})])
         self.assertEqual([(item["gpu_instance"], item["compute_instance"]) for item in found["compute_instances"]],
@@ -155,10 +155,16 @@ class Readers(unittest.TestCase):
             self.assertEqual(where, "nvidia-smi -q", form)
             self.assertEqual([(row["pid"], row["gpu_instance"], row["compute_instance"], row["name"]) for row in found],
                              [(58866, 2, 0, "sense_probe"), (58867, None, None, "python")], form)
-        # The table of the guide: "|    0    1    0      58866      C   ./BlackScholes                   253MiB |".
-        guide = "|    0    1    0      58866      C   ./BlackScholes                   253MiB |"
+        # The table of the guide: a row of a process is read in the box that is named "Processes", and nowhere else.
+        row = "|    0    1    0      58866      C   ./BlackScholes                   253MiB |"
+        guide = "\n".join(["+-----------------------------------------------------------------------------+",
+                           "| Processes:                                                                  |",
+                           "|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |",
+                           "|        ID   ID                                                   Usage      |",
+                           "|=============================================================================|", row])
         self.assertEqual(mb.parse_process_table(guide), [{"gpu": 0, "gpu_instance": 1, "compute_instance": 0, "pid": 58866,
                                                           "type": "C", "name": "./BlackScholes", "memory_mib": 253}])
+        self.assertEqual(mb.parse_process_table(row), [])
         found, where = mb.processes_of(double.query(double.TWO), double.process_table(rows))
         self.assertEqual((where, [row["pid"] for row in found]), ("nvidia-smi", [58866, 58867]))
         self.assertEqual(mb.processes_of(None, None), ([], None))
@@ -177,6 +183,64 @@ class Readers(unittest.TestCase):
         self.assertEqual(mb.uuid_hex("MIG-c7384736-a75d-5afc-978f-d2f1294409fd"), "c7384736a75d5afc978fd2f1294409fd")
         self.assertEqual(mb.uuid_hex("C7384736A75D5AFC978FD2F1294409FD"), "c7384736a75d5afc978fd2f1294409fd")
         self.assertIsNone(mb.uuid_hex("MIG-GPU-e86cb44c/1/0"))
+
+    def test_the_listing_of_the_station_names_the_instance_of_every_device_where_its_tables_are_not_answered(self):
+        held, _ = double.load_station()
+        found = mb.inventory_of(held["answers"], double.STATION, held["read_utc"])
+        self.assertEqual((found["state"], found["problems"]), ("mig_on", []))
+        self.assertEqual([(item["device"], item["gpu_instance"], item["compute_instance"], item["multiprocessors"],
+                           item["memory_mib"]) for item in found["devices"]],
+                         [(0, 1, 0, 72, 126976), (1, 2, 0, 72, 126976)])
+        self.assertEqual((found["read"]["instances"], found["read"]["memory"]), ("nvidia-smi -q", "nvidia-smi -q"))
+        self.assertIn("GPU instance 2 compute instance 0, 126976 MiB, 72 multiprocessors", mb.inventory_said(found))
+        # The driver of the station prints the block of a device under its GPU, with no line above the blocks, and
+        # its memory under another name than the listing of the saved inventories.
+        text = held["answers"]["query"]["text"]
+        self.assertEqual((text.count("\n    MIG Device\n"), "MIG devices" in text), (2, False))
+        self.assertIn("        Shared FB Memory Usage\n            Total                                      : 126976 MiB",
+                      text)
+        # A user of the station is not answered by the two tables. The record keeps their words and needs neither.
+        self.assertEqual([held["answers"][name]["status"] for name in ("gpu_instances", "compute_instances")], [4, 4])
+        self.assertEqual((found["gpu_instances"], found["compute_instances"]), ([], []))
+        self.assertTrue(found["read"]["tables"].startswith("not answered: nvidia-smi mig -lgi ended with status 4: "
+                                                           "Failed to display GPU instances: Insufficient Permissions"))
+        made = mb.bind(found, layout("two_instances"))
+        self.assertEqual([(made[role]["device"], made[role]["gpu_instance"], made[role]["compute_instance"],
+                           made[role]["memory_mib"], made[role]["memory_read_from"]) for role in mb.ROLES],
+                         [(0, 1, 0, 126976, "nvidia-smi -q"), (1, 2, 0, 126976, "nvidia-smi -q")])
+        self.assertIn("as nvidia-smi -q names them", made["isolation"])
+        # Without that listing nothing shows two GPU instances: the binding is refused, and the refusal says what the
+        # tables answered. Nothing is assumed from the names of the devices.
+        blind = mb.inventory_of(dict(held["answers"], query={"status": 0, "text": ""}), double.STATION)
+        refused(self, lambda: mb.bind(blind, layout("two_instances")), "does not show that the two instances",
+                "not answered", "Insufficient Permissions")
+        # The saved inventories keep the other form of the listing, and both are read alike.
+        other = inventory("two_instances")
+        self.assertIn("    MIG devices\n        MIG device\n", SAVED["two_instances"]["answers"]["query"]["text"])
+        self.assertEqual((other["read"]["instances"], other["read"]["tables"]),
+                         ("nvidia-smi -q", "nvidia-smi mig -lgi and -lci"))
+
+    def test_the_tables_of_the_station_are_read_and_the_row_of_a_device_is_no_process(self):
+        held, devices = double.load_station()
+        self.assertEqual([(item["gpu_instance"], item["name"], item["placement"])
+                          for item in mb.parse_gpu_instances(held["administrator"]["gpu_instances"])],
+                         [(1, "3g.126gb", {"start": 0, "size": 4}), (2, "3g.126gb", {"start": 4, "size": 4})])
+        self.assertEqual([(item["gpu_instance"], item["compute_instance"], item["name"])
+                          for item in mb.parse_compute_instances(held["administrator"]["compute_instances"])],
+                         [(1, 0, "3g.126gb"), (2, 0, "3g.126gb")])
+        # nvidia-smi without an option prints a box of the devices above the box of the processes. A row of a device
+        # begins as a row of a process does, with a GPU, a GPU instance, a compute instance and a number.
+        self.assertIn("|  0    1   0   0  |              46MiB / 126976MiB   | 72      0 |", held["table"])
+        self.assertIn("|  No running processes found  ", held["table"])
+        self.assertEqual(mb.parse_process_table(held["table"]), [])
+        self.assertEqual(mb.processes_of(held["answers"]["query"]["text"], held["table"]), ([], None))
+        # The double prints both boxes with the lines of the station, and a process under the header of its box.
+        self.assertTrue(held["table"].endswith(double.process_table([], devices)))
+        listed = double.process_table([{"pid": 4242, "gpu": 0, "gi": 2, "ci": 0},
+                                       {"pid": 4243, "gpu": 0, "gi": None, "ci": None}], devices)
+        self.assertEqual([(row["pid"], row["gpu_instance"], row["compute_instance"], row["type"], row["name"])
+                          for row in mb.parse_process_table(listed)],
+                         [(4242, 2, 0, "C", "./sense_probe"), (4243, None, None, "C", "./sense_probe")])
 
     def test_an_inventory_that_was_changed_after_it_was_read_is_refused(self):
         found = json.loads(json.dumps(inventory("two_instances")))
@@ -354,6 +418,33 @@ class Proof(unittest.TestCase):
                 self.assertEqual(machine.held, {}, "a probe that held its context is ended")
                 self.assertTrue((Path(temporary) / "probe-sensor.log").is_file())
                 self.assertTrue((Path(temporary) / "process-table-receiver.txt").is_file())
+
+    def test_the_binding_of_the_station_is_proven_by_either_reading_in_the_forms_that_its_driver_prints(self):
+        held, devices = double.load_station()
+        found = mb.inventory_of(held["answers"], double.STATION, held["read_utc"])
+        binding = mb.bind(found, layout("two_instances"))
+        # in_table_only: the listing is the one of the station, which named no process, and the probe is in the table.
+        for switches, proven, words in (
+                ({}, True, "gave the UUID of the instance"),
+                ({"cuda": "parent", "in_table_only": True}, True, "the driver lists the probe"),
+                ({"cuda": "parent", "in_table_only": True, "status": 3}, True, "the driver lists the probe"),
+                ({"cuda": "parent", "in_table_only": True, "table": "absent"}, False, "no reading names the instance"),
+                ({"cuda": "parent", "in_table_only": True, "table": "wrong"}, False, "in the GPU instance")):
+            with self.subTest(switches), tempfile.TemporaryDirectory() as temporary:
+                machine = double.Machine(held["answers"], devices, **switches)
+                proof = tool.prove(machine, binding, found, "sense_probe", Path(temporary), {"PATH": "/usr/bin"},
+                                   wait_s=6.0)
+                self.assertEqual(proof["proven"], proven, proof["reason"])
+                self.assertIn(words, mb.proof_said(proof))
+                # The record keeps the status of the probe, whatever was asked of nvidia-smi behind it.
+                self.assertEqual([proof["roles"][role]["probe_status"] for role in mb.ROLES],
+                                 [switches.get("status", 0)] * 2)
+                # Where the table was read, the box of the devices stood above it, and no row of that box is a
+                # process: the rows that a reading keeps are those of the probe that held its context, or none.
+                if switches.get("in_table_only"):
+                    self.assertIn("| MIG devices:", (Path(temporary) / "process-table-sensor.txt").read_text())
+                self.assertEqual([row["pid"] for role in mb.ROLES for row in proof["roles"][role]["process_table"]["rows"]],
+                                 [item["pid"] for item in machine.started] if switches.get("table") != "absent" else [])
 
     def test_the_full_device_is_read_once_so_that_the_two_forms_of_a_uuid_are_known_before_the_state_changes(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -881,10 +972,12 @@ class Sessions(unittest.TestCase):
         self.said, self.calls = [], []
 
     def context(self, name="two_instances", kind="quick", host=double.STATION, site=None, runner=None, probe=True,
-                **switches):
+                answers=None, devices=None, **switches):
         profile = double.own_profile(host)
-        devices = double.TWO if mb.inventory_of(SAVED[name]["answers"])["state"] == "mig_on" else ()
-        machine = double.Machine(SAVED[name]["answers"], devices, **switches)
+        answers = SAVED[name]["answers"] if answers is None else answers
+        if devices is None:
+            devices = double.TWO if mb.inventory_of(answers)["state"] == "mig_on" else ()
+        machine = double.Machine(answers, devices, **switches)
         inner = runner or double.runner(Control)
 
         def counted(ctx, part, attempt, lines):
@@ -926,6 +1019,33 @@ class Sessions(unittest.TestCase):
                          / row["launches"]["concurrent"] / "launch.json").is_file())
         self.assertNotIn(mb.VARIABLE, os.environ)
         self.assertEqual(record["study"]["sha256"], tool.hc.digest(self.home / mb.STUDY_FILE))
+
+    def test_a_session_on_the_answers_of_the_station_binds_its_two_instances_and_reads_them_again_at_every_cell(self):
+        held, devices = double.load_station()
+        receiver, sensor = (item["uuid"] for item in devices)
+        # The listing of the station names no process, so the probe is read in the table: both readings are asked.
+        ctx = self.context(answers=held["answers"], devices=devices, cuda="parent", in_table_only=True)
+        record, call = tool.run_session(ctx)
+        self.assertEqual((record["state"], tool.whole(record, self.study)), ("mig_on", (True, [])))
+        self.assertTrue(call["proof"]["proven"], call["refusal"])
+        self.assertEqual([(call["binding"][role]["uuid"], call["binding"][role]["gpu_instance"]) for role in mb.ROLES],
+                         [(receiver, 1), (sensor, 2)])
+        directory = self.home / "results/runs" / record["session"]
+        kept = json.loads((directory / "calls/1/inventory.json").read_text())
+        self.assertEqual((kept["read"]["instances"], kept["problems"]), ("nvidia-smi -q", []))
+        self.assertIn("Insufficient Permissions", kept["read"]["tables"])
+        for name in ("staged_harness-demo_20mhz", "du_gnb-ota_100mhz"):
+            part = json.loads((directory / f"parts/{name}.1/part.json").read_text())
+            row = part["rows"][0]
+            self.assertEqual((row["gpu_sharing"], row["launched_as"], row["status"]), ("mig", "time_slicing", "executed"))
+            self.assertEqual(mb.stated_binding(row), {"receiver": receiver, "sensor": sensor})
+            self.assertEqual(row["control"]["instance"], {"kind": "gpu_instance", "profile": "3g.126gb",
+                                                          "memory_mib": 126976})
+            self.assertEqual(part["engine"]["built_in_instance"], sensor)
+        # Every cell read the listing again, and none asked the administrator for a table.
+        asked = [words for words in ctx.machine.asked if words == tuple(mb.QUESTIONS["query"])]
+        self.assertGreaterEqual(len(asked), 1 + len(self.calls))
+        self.assertFalse([words for words in ctx.machine.asked if "sudo" in words])
 
     def test_a_session_with_mig_on_proves_the_binding_and_launches_two_workers_bound_apart_in_every_arm(self):
         ctx = self.context("two_instances")
