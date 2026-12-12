@@ -11,3 +11,5 @@ __pycache__/
 /results/environment.*/
 /data/episodes/
 /data/external/
+# The stimuli of the Framework's receiver (workshop step I-10) are exported on a host and read there by hash.
+/data/aerial_stimulus/

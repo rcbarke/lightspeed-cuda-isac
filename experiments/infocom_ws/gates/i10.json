@@ -1,0 +1,28 @@
+{
+  "schema": "ws-gate/v1",
+  "index": "I-10",
+  "selector": "framework_pusch",
+  "tickets": [
+    "S10.2",
+    "S10.3"
+  ],
+  "title": "The receiver of the pinned Aerial Framework on the grids of the study, untimed and under the label functional: the stimulus aerial-stimulus/v1 of each opportunity at ota_100mhz in the layout of the Framework's input, a tap on its own channel estimator and inner receiver lowered by its own route into one engine for each uplink slot index, the import of its matched filter and of its filtered estimate as observation records under the key host, and their comparison with DeepSig-OCUDU on common pilot support; with the timed runner on the Framework's PUSCH pipeline for the cells of I-13",
+  "unit": [
+    "tests/unit/test_framework_pusch.py",
+    "tests/unit/test_framework_runner.py",
+    "tests/unit/test_framework_pusch_driver.py"
+  ],
+  "documents": true,
+  "build": [],
+  "driver": {
+    "script": "tests/integration/framework_pusch.py",
+    "config": "configs/integration/framework_pusch.json",
+    "check_config": "configs/integration/framework_pusch_check.json",
+    "output": "framework_pusch",
+    "holds_host": true
+  },
+  "built": false,
+  "deployed": false,
+  "accepts": "BUILD ACCEPTED",
+  "closes": "The receiver of the pinned Aerial Framework runs on the grids of the study in its own container, on a copy of the pinned tree in which no file of the pin is edited: every file of the checkout is in the copy byte for byte but one add_subdirectory line, and the tests of the pin passed there. The unity vector of every uplink slot index of a frame of ws_pusch_100, 7, 8, 9, 17, 18 and 19, decodes through the NumPy reference receiver of the pin, without noise and with a declared noise floor; with the noise floor it decodes through the engine of its slot, and each engine agrees with the same function without lowering within the declared tolerance. Without noise the result of the engines is stated and not graded: the inner receiver of the pin forms the regularizer of its noise covariance in half precision. On the reference pair of I-02 the matched filter of the Framework equals O2 of DeepSig-OCUDU on the comb within the declared tolerance after the declared amplitude factor, under each of the three channel filters, and on the smoke set it equals the least squares of the same grids. framework_run.json holds the revision of the Framework, the patch by hash, what was fetched, the engines by hash with the GPU that lowered them, the decode on every slot index and the control, under the label functional; receiver_parity.json holds the paired identifiers, the coverage with its denominators, the error between the estimates of each pair of rows, the fidelity of each receiver against the stored channel, and the revision of each stack. The tests of the pin are read by the record of their run on this build, which names the plugin library they ran with. The timed runner is built and is recorded as not launched: its pipeline tests, its reference vector in both execution modes and the decode of the grant of the study are a run of its own, make framework-timed, before I-13 is given out, and accept nothing of this step. A run of this step supports no latency statement about the replay, nothing is graded between the receivers, and the rows of F9 on the research set are planned cells. Next: I-11, the scheduled gNB of record."
+}

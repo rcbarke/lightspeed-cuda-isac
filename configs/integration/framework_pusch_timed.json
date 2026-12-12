@@ -1,0 +1,7 @@
+{
+  "base": "framework_pusch.json",
+  "mode": "timed",
+  "limit": 12,
+  "smoke_limit": 12,
+  "timed": true
+}

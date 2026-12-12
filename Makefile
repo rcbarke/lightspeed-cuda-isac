@@ -1,5 +1,5 @@
 PYTHON ?= python3
-.PHONY: help env relink pins hydrate test test-demo test-all smoke check env-full accept-s0 accept-s1 accept-s1.1 accept-s1.2 accept-s2 accept-s2.1 accept-s2.2 accept-s2.3 accept-s2.4 accept-s3.1 accept-s3.2 accept-s3.3 accept-s3.4 accept-s3.5 accept-s3.6 accept-s4.1 accept-s4.2 accept-s4.3 accept-s4.4 accept-s4.5 accept-s4.7 accept-s5.1 accept-s5.2 demo-guard demo demo-test demo-page demo-show demo-kpi gui gui-replay gui-fixture gui-screens mps-start mps-status mps-stop native-deps native-build native-build-o3 adapter-build adapter-build-o3 du-build du-check baseline-env core-env core-env-tensorrt core-probe core-build core-build-host episode-pair episode-set paper-baseline spark-baseline
+.PHONY: help env relink pins hydrate test test-demo test-all smoke check env-full accept-s0 accept-s1 accept-s1.1 accept-s1.2 accept-s2 accept-s2.1 accept-s2.2 accept-s2.3 accept-s2.4 accept-s3.1 accept-s3.2 accept-s3.3 accept-s3.4 accept-s3.5 accept-s3.6 accept-s4.1 accept-s4.2 accept-s4.3 accept-s4.4 accept-s4.5 accept-s4.7 accept-s5.1 accept-s5.2 demo-guard demo demo-test demo-page demo-show demo-kpi gui gui-replay gui-fixture gui-screens mps-start mps-status mps-stop native-deps native-build native-build-o3 adapter-build adapter-build-o3 du-build du-check baseline-env framework-env framework-timed core-env core-env-tensorrt core-probe core-build core-build-host episode-pair episode-set paper-baseline spark-baseline
 
 help:
 	@echo "make env             Create the local isac virtual environment"
@@ -60,6 +60,8 @@ help:
 	@echo "make accept-i<NN>-d  The same gate with the demonstration suite: where the static guard says that the suite is owed for a file that a deployment runs or that its tests are, the gate runs it, about 25 minutes without a GPU, and fails where it fails. make accept-i<NN> never runs the suite: it says in a NOTE line that it is owed (make accept-i05-d)"
 	@echo "make check-i<NN>     Check one step of the workshop paper beside its gate, without an acceptance: the static guard, the unit modules of the step, its build and its driver, first with --plan and then on its smallest launch (make check-i01)"
 	@echo "make baseline-env    Make isac-sdk, the environment of the released SRS chain of workshop step I-08: an export of the pinned Aerial ISAC SDK under build/, installed as its README says at its own pins, beside isac and never in it (BASE= another base interpreter, PIP= further arguments of pip install). Prove it with: python scripts/run_srs_baseline.py verify"
+	@echo "make framework-env   Make the environment of the Framework's receiver of workshop step I-10: a copy of the pinned Aerial Framework under build/ with its large-file objects and the recorded patch, the image of the pin's own Dockerfile, the configure step and the build, in its own container and never in isac (UNTIMED=1 leaves the C++ pipeline out). Prove it with: python scripts/framework_replay.py verify"
+	@echo "make framework-timed Run the timed runner of workshop step I-10 on the PUSCH pipeline of the pin, for the cells of I-13: the pipeline tests of the pin, its reference vector in both execution modes and the decode of the grant of the study, with its evidence in a new directory under results/runs. A run of its own beside the gate: it accepts nothing of I-10"
 	@echo "make episode-pair    Trace the reference pair alone into a new directory under data/episodes (CONFIG=, OUT=)"
 	@echo "make episode-set     Trace an episode set into a new directory under data/episodes (CONFIG=, OUT=, VARIANT=)"
 	@echo "make paper-baseline  Execute the DeepSig one-layer comparison alone on Spark"
@@ -402,6 +404,23 @@ check-i%:
 # whose unit modules launch it, and it is proven by: python scripts/run_srs_baseline.py verify
 baseline-env:
 	$(PYTHON) scripts/run_srs_baseline.py env $(if $(BASE),--python $(BASE)) $(foreach arg,$(PIP),--pip-arg=$(arg))
+
+# The environment of the Framework's receiver, implementation index I-10 (docs/interfaces/FRAMEWORK_PUSCH.md).
+# The pinned Aerial Framework is built in a copy of its tree under build/, in the container of its own
+# Dockerfile. Nothing of it is installed in isac and no package of the host changes (rule G7); the two stacks
+# exchange files. It needs docker with the NVIDIA runtime and, once, the network: the image, the dependencies
+# that the configure step fetches and the large-file objects of the pin. It is made before make check-i10 and
+# proven by: python scripts/framework_replay.py verify
+framework-env:
+	$(PYTHON) scripts/framework_replay.py env $(if $(UNTIMED),--untimed)
+
+# The timed runner of implementation index I-10 on the PUSCH pipeline of the pin, for the cells of I-13: the
+# pipeline tests of the pin, its reference vector in both execution modes, and the decode of the grant of the
+# study. It is a run of its own beside the gate of the step, takes the host by rule G5, and accepts nothing of
+# I-10: the untimed part of the step is accepted without it. Its evidence is a new directory under results/runs.
+framework-timed:
+	$(PYTHON) tests/integration/framework_pusch.py --config configs/integration/framework_pusch_timed.json --host-free \
+		--output-dir results/runs/i10-timed-$$(hostname -s)-$$(date -u +%Y%m%dT%H%M%SZ)/framework_pusch
 
 # Offline channel generation. The output directory must be new. VARIANT selects the Mitsuba variant.
 VARIANT ?= llvm_ad_mono_polarized

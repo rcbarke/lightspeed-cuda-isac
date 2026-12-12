@@ -1,0 +1,85 @@
+{
+  "schema": "ws-framework/v1",
+  "study": "framework_pusch",
+  "step": "I-10",
+  "cell": "ota_100mhz",
+  "set": "ws_pusch_100",
+  "slots": [7, 8, 9, 17, 18, 19],
+  "filters": ["free_energy_filter", "weighted_threshold_filter", "identity_filter"],
+  "default_filter": "free_energy_filter",
+  "levels": {"tap": 0, "timed": 5},
+  "tolerance": {
+    "control": {"absolute": 1e-06, "relative": 0.004},
+    "engine": {
+      "estimates": {"absolute": 0.002, "relative": 0.02},
+      "receiver": {"absolute": 0.5, "relative": 0.02}
+    },
+    "platforms": {"absolute": 0.002, "relative": 0.02}
+  },
+  "framework": {
+    "pin": "aerial-framework",
+    "build_area": "build/aerial-framework",
+    "image": "isac-ws-aerial-framework",
+    "dockerfile": "container/Dockerfile",
+    "context": "container",
+    "mount": "/opt/nvidia/aerial-framework",
+    "adapter_mount": "/opt/isac-ws/adapter",
+    "persist": {"cache": "/home/aerial/.cache", "share": "/home/aerial/.local/share"},
+    "preset": "clang-release",
+    "build_dir": "out/build/clang-release",
+    "configure_arguments": [],
+    "gpu_arguments": ["--gpus", "all"],
+    "python": "ran/py/.venv/bin/python",
+    "env_file": "out/build/clang-release/ran/py/.env.python",
+    "targets": {
+      "untimed": ["py_ran_setup", "sync_env_python"],
+      "timed": ["pusch_all"],
+      "runner": ["ws_pusch_runner", "ws_schedule_test"]
+    },
+    "own_tests": {
+      "untimed": ["py_ran_test_channel_estimation_fixture", "py_ran_test_pusch_inner_receiver_fixture"],
+      "timed": "pusch_tests"
+    },
+    "patch": {
+      "source": "adapters/aerial_framework/runner",
+      "directory": "ran/runtime/isac_ws",
+      "cmake": "ran/runtime/CMakeLists.txt",
+      "line": "add_subdirectory(isac_ws)"
+    },
+    "runner": "out/build/clang-release/ran/runtime/isac_ws/ws_pusch_runner",
+    "timeouts_s": {"image": 7200, "configure": 3600, "build": 7200, "tests": 3600, "lower": 2400, "replay": 7200,
+                   "timed": 1800}
+  },
+  "stimuli": {
+    "root": "data/aerial_stimulus",
+    "unity": {"kind": "unity", "id": "unity-ota-100mhz", "grant": "configs/grants/ota_273prb_4rx.json"},
+    "unity_floor": {"kind": "unity", "id": "unity-floor-ota-100mhz", "grant": "configs/grants/ota_273prb_4rx.json",
+                    "noise": {"snr_db": 30.0, "seed": 20261211}},
+    "reference_pair": {"kind": "capture", "id": "i02-reference-pair-100",
+                       "run": "i02-*", "below": "cell_profiles/stages/native_estimate/timed/run"},
+    "smoke_set": {"kind": "set", "id": "i02-smoke-set-100",
+                  "run": "i02-*", "below": "cell_profiles/stages/episode_pair/episode_set/store",
+                  "grants": "cell_profiles/stages/grant_fixture", "limit": 60}
+  },
+  "timed": {
+    "workloads": ["vector", "grant"],
+    "modes": ["stream", "graph"],
+    "labels": ["tv_direct", "call_timed"],
+    "warmup_calls": 10,
+    "releases": 20,
+    "vector": "TVnr_7204_PUSCH_gNB_CUPHY_s0p0.h5",
+    "tdd": {"frame_slots": 20, "slot_ns": 500000},
+    "beside_sensor": {"enabled": false,
+                      "states": "the run of workload (a) beside the sensor under MPS needs the daemon of the host profile and a container that shares its pipe directory and the IPC namespace of the host: the launcher of I-13 binds both, and this step records the run as not made unless the profile is given"}
+  },
+  "frozen": {
+    "job": "i06-matrix-*",
+    "cell": "ota_100mhz",
+    "chain": "cusense_like",
+    "trained_on": "o2_pilot_ls",
+    "operating_point": {"alerts": 5, "of": 144},
+    "states": "the cuSense-like model that I-06 fitted on the pilot least squares of DeepSig-OCUDU at ota_100mhz, by the hash of its registry. It is not fitted again"
+  },
+  "labels": ["functional", "tv_direct"],
+  "states": "The Framework's receiver on the grids of the study, untimed: a run of this study supports no latency statement. The rows of the timed runner carry call_timed beside tv_direct and belong to the cells of I-13."
+}

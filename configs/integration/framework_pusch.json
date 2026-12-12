@@ -1,0 +1,9 @@
+{
+  "study": "experiments/infocom_ws/framework/framework.json",
+  "records": "experiments/infocom_ws",
+  "mode": "gate",
+  "own_tests": false,
+  "limit": 0,
+  "smoke_limit": 60,
+  "timed": false
+}

@@ -1,0 +1,6 @@
+{
+  "base": "framework_pusch.json",
+  "mode": "check",
+  "limit": 12,
+  "smoke_limit": 12
+}
