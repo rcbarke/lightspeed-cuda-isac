@@ -1,0 +1,13 @@
+{
+  "schema": "integration-config/mig_bridge/v1",
+  "selector": "mig_bridge",
+  "index": "I-13",
+  "mode": "check",
+  "study": "experiments/infocom_ws/station/station.json",
+  "profiles": "configs/hosts",
+  "runs": "results/runs",
+  "expect": {
+    "parts": 3,
+    "framework_cells": 3
+  }
+}

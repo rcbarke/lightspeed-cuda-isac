@@ -40,4 +40,4 @@ python tests/unit/test_memory_paths.py -v
 python tests/integration/memory_paths.py --config configs/integration/memory_paths.json --plan
 ```
 
-The reader of the record is `src/ocudu_cuda_isac/episodes/gpu_sharing.py`. A step that adds an entry adds it there, to the axis `gpu_sharing` of [the registry](../../../docs/architecture/ABLATIONS.md) and to this record, and I-13 does so for `mig`.
+The reader of the record is `src/ocudu_cuda_isac/episodes/gpu_sharing.py`. A step that adds an entry of the MPS control interface adds it there, to the axis `gpu_sharing` of [the registry](../../../docs/architecture/ABLATIONS.md) and to this record. The entry `mig` of I-13 is none: it is a state of the host and no setting of a client, the registry holds it since I-01, and it is declared in [the study of the station](../station/README.md), which launches it in the mode of `time_slicing` with each worker bound to its GPU instance. This record and its reader are as I-05 left them.

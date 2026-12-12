@@ -1,0 +1,370 @@
+{
+ "inventories": {
+  "another_profile": {
+   "answers": {
+    "compute_instances": {
+     "status": 0,
+     "text": "+--------------------------------------------------------------------+\n| Compute instances:                                                 |\n| GPU     GPU       Name             Profile   Instance   Placement  |\n|       Instance                       ID        ID       Start:Size |\n|         ID                                                         |\n|====================================================================|\n|   0      1       MIG 2g.63gb          2         0          0:2     |\n+--------------------------------------------------------------------+\n|   0      2       MIG 2g.63gb          2         0          0:2     |\n+--------------------------------------------------------------------+\n"
+    },
+    "gpu_instances": {
+     "status": 0,
+     "text": "+-------------------------------------------------------+\n| GPU instances:                                        |\n| GPU   Name             Profile  Instance   Placement  |\n|                          ID       ID       Start:Size |\n|=======================================================|\n|   0  MIG 2g.63gb         14        1          0:2     |\n+-------------------------------------------------------+\n|   0  MIG 2g.63gb         14        2          4:2     |\n+-------------------------------------------------------+\n"
+    },
+    "gpus": {
+     "status": 0,
+     "text": "0, GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b, NVIDIA GB300, 256703\n"
+    },
+    "listing": {
+     "status": 0,
+     "text": "GPU 0: NVIDIA GB300 (UUID: GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b)\n  MIG 2g.63gb    Device  0: (UUID: MIG-41ccc4b6-f1a1-5c2c-9e5e-6a3e1b5b0c1e)\n  MIG 2g.63gb    Device  1: (UUID: MIG-9d2f7a10-3b4c-5d6e-8f90-a1b2c3d4e5f6)\n"
+    },
+    "modes": {
+     "status": 0,
+     "text": "0, Enabled, Enabled\n"
+    },
+    "query": {
+     "status": 0,
+     "text": "\n==============NVSMI LOG==============\n\nTimestamp                                 : Sat Dec 12 20:00:00 2026\nDriver Version                            : 595.58.03\nCUDA Version                              : 13.2\n\nAttached GPUs                             : 1\nGPU 00000000:01:00.0\n    Product Name                          : NVIDIA GB300\n    GPU UUID                              : GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b\n    MIG Mode\n        Current                           : Enabled\n        Pending                           : Enabled\n    MIG devices\n        MIG device\n            Index                         : 0\n            GPU Instance ID               : 1\n            Compute Instance ID           : 0\n            Device Attributes\n                Shared\n                    Multiprocessor count  : 40\n                    Copy Engine count     : 3\n            ECC Error Count\n                Volatile Count\n                    SRAM Uncorrectable    : 0\n            FB Memory Usage\n                Total                     : 62208 MiB\n                Used                      : 13 MiB\n            BAR1 Memory Usage\n                Total                     : 131072 MiB\n        MIG device\n            Index                         : 1\n            GPU Instance ID               : 2\n            Compute Instance ID           : 0\n            Device Attributes\n                Shared\n                    Multiprocessor count  : 40\n                    Copy Engine count     : 3\n            ECC Error Count\n                Volatile Count\n                    SRAM Uncorrectable    : 0\n            FB Memory Usage\n                Total                     : 62208 MiB\n                Used                      : 13 MiB\n            BAR1 Memory Usage\n                Total                     : 131072 MiB\n    Accounting Mode                       : Disabled\n    Processes                             : None\n"
+    }
+   },
+   "expect": "the layout declares 3g.126gb",
+   "layout": null,
+   "what": "two instances of another profile than the declared one"
+  },
+  "duplicate_uuid": {
+   "answers": {
+    "compute_instances": {
+     "status": 0,
+     "text": "+--------------------------------------------------------------------+\n| Compute instances:                                                 |\n| GPU     GPU       Name             Profile   Instance   Placement  |\n|       Instance                       ID        ID       Start:Size |\n|         ID                                                         |\n|====================================================================|\n|   0      1       MIG 3g.126gb         2         0          0:3     |\n+--------------------------------------------------------------------+\n|   0      2       MIG 3g.126gb         2         0          0:3     |\n+--------------------------------------------------------------------+\n"
+    },
+    "gpu_instances": {
+     "status": 0,
+     "text": "+-------------------------------------------------------+\n| GPU instances:                                        |\n| GPU   Name             Profile  Instance   Placement  |\n|                          ID       ID       Start:Size |\n|=======================================================|\n|   0  MIG 3g.126gb         9        1          0:3     |\n+-------------------------------------------------------+\n|   0  MIG 3g.126gb         9        2          4:3     |\n+-------------------------------------------------------+\n"
+    },
+    "gpus": {
+     "status": 0,
+     "text": "0, GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b, NVIDIA GB300, 256703\n"
+    },
+    "listing": {
+     "status": 0,
+     "text": "GPU 0: NVIDIA GB300 (UUID: GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b)\n  MIG 3g.126gb    Device  0: (UUID: MIG-41ccc4b6-f1a1-5c2c-9e5e-6a3e1b5b0c1e)\n  MIG 3g.126gb    Device  1: (UUID: MIG-41ccc4b6-f1a1-5c2c-9e5e-6a3e1b5b0c1e)\n"
+    },
+    "modes": {
+     "status": 0,
+     "text": "0, Enabled, Enabled\n"
+    },
+    "query": {
+     "status": 0,
+     "text": "\n==============NVSMI LOG==============\n\nTimestamp                                 : Sat Dec 12 20:00:00 2026\nDriver Version                            : 595.58.03\nCUDA Version                              : 13.2\n\nAttached GPUs                             : 1\nGPU 00000000:01:00.0\n    Product Name                          : NVIDIA GB300\n    GPU UUID                              : GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b\n    MIG Mode\n        Current                           : Enabled\n        Pending                           : Enabled\n    MIG devices\n        MIG device\n            Index                         : 0\n            GPU Instance ID               : 1\n            Compute Instance ID           : 0\n            Device Attributes\n                Shared\n                    Multiprocessor count  : 60\n                    Copy Engine count     : 3\n            ECC Error Count\n                Volatile Count\n                    SRAM Uncorrectable    : 0\n            FB Memory Usage\n                Total                     : 124416 MiB\n                Used                      : 13 MiB\n            BAR1 Memory Usage\n                Total                     : 131072 MiB\n        MIG device\n            Index                         : 1\n            GPU Instance ID               : 2\n            Compute Instance ID           : 0\n            Device Attributes\n                Shared\n                    Multiprocessor count  : 60\n                    Copy Engine count     : 3\n            ECC Error Count\n                Volatile Count\n                    SRAM Uncorrectable    : 0\n            FB Memory Usage\n                Total                     : 124416 MiB\n                Used                      : 13 MiB\n            BAR1 Memory Usage\n                Total                     : 131072 MiB\n    Accounting Mode                       : Disabled\n    Processes                             : None\n"
+    }
+   },
+   "expect": "for two instances",
+   "layout": null,
+   "what": "a listing that names one UUID for both instances"
+  },
+  "enabled_without_an_instance": {
+   "answers": {
+    "compute_instances": {
+     "status": 0,
+     "text": "+--------------------------------------------------------------------+\n| Compute instances:                                                 |\n| GPU     GPU       Name             Profile   Instance   Placement  |\n|       Instance                       ID        ID       Start:Size |\n|         ID                                                         |\n|====================================================================|\n"
+    },
+    "gpu_instances": {
+     "status": 0,
+     "text": "+-------------------------------------------------------+\n| GPU instances:                                        |\n| GPU   Name             Profile  Instance   Placement  |\n|                          ID       ID       Start:Size |\n|=======================================================|\n"
+    },
+    "gpus": {
+     "status": 0,
+     "text": "0, GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b, NVIDIA GB300, 256703\n"
+    },
+    "listing": {
+     "status": 0,
+     "text": "GPU 0: NVIDIA GB300 (UUID: GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b)\n"
+    },
+    "modes": {
+     "status": 0,
+     "text": "0, Enabled, Enabled\n"
+    },
+    "query": {
+     "status": 0,
+     "text": "\n==============NVSMI LOG==============\n\nTimestamp                                 : Sat Dec 12 20:00:00 2026\nDriver Version                            : 595.58.03\nCUDA Version                              : 13.2\n\nAttached GPUs                             : 1\nGPU 00000000:01:00.0\n    Product Name                          : NVIDIA GB300\n    GPU UUID                              : GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b\n    MIG Mode\n        Current                           : Enabled\n        Pending                           : Enabled\n    Accounting Mode                       : Disabled\n    Processes                             : None\n"
+    }
+   },
+   "expect": "lists no instance",
+   "layout": null,
+   "what": "MIG is enabled and no instance was created"
+  },
+  "mig_off": {
+   "answers": {
+    "gpus": {
+     "status": 0,
+     "text": "0, GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b, NVIDIA GB300, 256703\n"
+    },
+    "listing": {
+     "status": 0,
+     "text": "GPU 0: NVIDIA GB300 (UUID: GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b)\n"
+    },
+    "modes": {
+     "status": 0,
+     "text": "0, Disabled, Disabled\n"
+    }
+   },
+   "expect": "MIG off",
+   "layout": null,
+   "what": "the station as the preflight of 2026-12-12 read it: MIG capable and disabled, no instance"
+  },
+  "not_capable": {
+   "answers": {
+    "gpus": {
+     "status": 0,
+     "text": "0, GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b, NVIDIA GB10, [N/A]\n"
+    },
+    "listing": {
+     "status": 0,
+     "text": "GPU 0: NVIDIA GB10 (UUID: GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b)\n"
+    },
+    "modes": {
+     "status": 0,
+     "text": "0, [N/A], [N/A]\n"
+    }
+   },
+   "expect": "no MIG capability",
+   "layout": null,
+   "what": "the reference host: the driver reports no MIG mode and no memory of the device"
+  },
+  "pending_change": {
+   "answers": {
+    "gpus": {
+     "status": 0,
+     "text": "0, GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b, NVIDIA GB300, 256703\n"
+    },
+    "listing": {
+     "status": 0,
+     "text": "GPU 0: NVIDIA GB300 (UUID: GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b)\n"
+    },
+    "modes": {
+     "status": 0,
+     "text": "0, Disabled, Enabled\n"
+    }
+   },
+   "expect": "a change of state is pending",
+   "layout": null,
+   "what": "MIG was enabled and the GPU was not reset: the mode is pending"
+  },
+  "reversed_roles": {
+   "answers": {
+    "compute_instances": {
+     "status": 0,
+     "text": "+--------------------------------------------------------------------+\n| Compute instances:                                                 |\n| GPU     GPU       Name             Profile   Instance   Placement  |\n|       Instance                       ID        ID       Start:Size |\n|         ID                                                         |\n|====================================================================|\n|   0      1       MIG 3g.126gb         2         0          0:3     |\n+--------------------------------------------------------------------+\n|   0      2       MIG 4g.126gb         2         0          0:4     |\n+--------------------------------------------------------------------+\n"
+    },
+    "gpu_instances": {
+     "status": 0,
+     "text": "+-------------------------------------------------------+\n| GPU instances:                                        |\n| GPU   Name             Profile  Instance   Placement  |\n|                          ID       ID       Start:Size |\n|=======================================================|\n|   0  MIG 3g.126gb         9        1          0:3     |\n+-------------------------------------------------------+\n|   0  MIG 4g.126gb         5        2          4:4     |\n+-------------------------------------------------------+\n"
+    },
+    "gpus": {
+     "status": 0,
+     "text": "0, GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b, NVIDIA GB300, 256703\n"
+    },
+    "listing": {
+     "status": 0,
+     "text": "GPU 0: NVIDIA GB300 (UUID: GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b)\n  MIG 3g.126gb    Device  0: (UUID: MIG-41ccc4b6-f1a1-5c2c-9e5e-6a3e1b5b0c1e)\n  MIG 4g.126gb    Device  1: (UUID: MIG-9d2f7a10-3b4c-5d6e-8f90-a1b2c3d4e5f6)\n"
+    },
+    "modes": {
+     "status": 0,
+     "text": "0, Enabled, Enabled\n"
+    },
+    "query": {
+     "status": 0,
+     "text": "\n==============NVSMI LOG==============\n\nTimestamp                                 : Sat Dec 12 20:00:00 2026\nDriver Version                            : 595.58.03\nCUDA Version                              : 13.2\n\nAttached GPUs                             : 1\nGPU 00000000:01:00.0\n    Product Name                          : NVIDIA GB300\n    GPU UUID                              : GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b\n    MIG Mode\n        Current                           : Enabled\n        Pending                           : Enabled\n    MIG devices\n        MIG device\n            Index                         : 0\n            GPU Instance ID               : 1\n            Compute Instance ID           : 0\n            Device Attributes\n                Shared\n                    Multiprocessor count  : 60\n                    Copy Engine count     : 3\n            ECC Error Count\n                Volatile Count\n                    SRAM Uncorrectable    : 0\n            FB Memory Usage\n                Total                     : 124416 MiB\n                Used                      : 13 MiB\n            BAR1 Memory Usage\n                Total                     : 131072 MiB\n        MIG device\n            Index                         : 1\n            GPU Instance ID               : 2\n            Compute Instance ID           : 0\n            Device Attributes\n                Shared\n                    Multiprocessor count  : 60\n                    Copy Engine count     : 3\n            ECC Error Count\n                Volatile Count\n                    SRAM Uncorrectable    : 0\n            FB Memory Usage\n                Total                     : 124416 MiB\n                Used                      : 13 MiB\n            BAR1 Memory Usage\n                Total                     : 131072 MiB\n    Accounting Mode                       : Disabled\n    Processes                             : None\n"
+    }
+   },
+   "expect": "the roles are reversed",
+   "layout": {
+    "receiver": "4g.126gb",
+    "sensor": "3g.126gb"
+   },
+   "what": "the layout with four slices for the receiver and three for the sensor, created the other way round"
+  },
+  "too_little_memory": {
+   "answers": {
+    "compute_instances": {
+     "status": 0,
+     "text": "+--------------------------------------------------------------------+\n| Compute instances:                                                 |\n| GPU     GPU       Name             Profile   Instance   Placement  |\n|       Instance                       ID        ID       Start:Size |\n|         ID                                                         |\n|====================================================================|\n|   0      1       MIG 1g.10gb          2         0          0:1     |\n+--------------------------------------------------------------------+\n|   0      2       MIG 1g.10gb          2         0          0:1     |\n+--------------------------------------------------------------------+\n"
+    },
+    "gpu_instances": {
+     "status": 0,
+     "text": "+-------------------------------------------------------+\n| GPU instances:                                        |\n| GPU   Name             Profile  Instance   Placement  |\n|                          ID       ID       Start:Size |\n|=======================================================|\n|   0  MIG 1g.10gb         19        1          0:1     |\n+-------------------------------------------------------+\n|   0  MIG 1g.10gb         19        2          4:1     |\n+-------------------------------------------------------+\n"
+    },
+    "gpus": {
+     "status": 0,
+     "text": "0, GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b, NVIDIA GB300, 256703\n"
+    },
+    "listing": {
+     "status": 0,
+     "text": "GPU 0: NVIDIA GB300 (UUID: GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b)\n  MIG 1g.10gb    Device  0: (UUID: MIG-41ccc4b6-f1a1-5c2c-9e5e-6a3e1b5b0c1e)\n  MIG 1g.10gb    Device  1: (UUID: MIG-9d2f7a10-3b4c-5d6e-8f90-a1b2c3d4e5f6)\n"
+    },
+    "modes": {
+     "status": 0,
+     "text": "0, Enabled, Enabled\n"
+    },
+    "query": {
+     "status": 0,
+     "text": "\n==============NVSMI LOG==============\n\nTimestamp                                 : Sat Dec 12 20:00:00 2026\nDriver Version                            : 595.58.03\nCUDA Version                              : 13.2\n\nAttached GPUs                             : 1\nGPU 00000000:01:00.0\n    Product Name                          : NVIDIA GB300\n    GPU UUID                              : GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b\n    MIG Mode\n        Current                           : Enabled\n        Pending                           : Enabled\n    MIG devices\n        MIG device\n            Index                         : 0\n            GPU Instance ID               : 1\n            Compute Instance ID           : 0\n            Device Attributes\n                Shared\n                    Multiprocessor count  : 14\n                    Copy Engine count     : 3\n            ECC Error Count\n                Volatile Count\n                    SRAM Uncorrectable    : 0\n            FB Memory Usage\n                Total                     : 9856 MiB\n                Used                      : 13 MiB\n            BAR1 Memory Usage\n                Total                     : 131072 MiB\n        MIG device\n            Index                         : 1\n            GPU Instance ID               : 2\n            Compute Instance ID           : 0\n            Device Attributes\n                Shared\n                    Multiprocessor count  : 14\n                    Copy Engine count     : 3\n            ECC Error Count\n                Volatile Count\n                    SRAM Uncorrectable    : 0\n            FB Memory Usage\n                Total                     : 9856 MiB\n                Used                      : 13 MiB\n            BAR1 Memory Usage\n                Total                     : 131072 MiB\n    Accounting Mode                       : Disabled\n    Processes                             : None\n"
+    }
+   },
+   "expect": "too little memory",
+   "layout": {
+    "receiver": "1g.10gb",
+    "sensor": "1g.10gb"
+   },
+   "what": "two instances of the smallest kind, as the guide shows them for another GPU: 1g.10gb with 9856 MiB"
+  },
+  "two_compute_instances_on_one_gpu_instance": {
+   "answers": {
+    "compute_instances": {
+     "status": 0,
+     "text": "+--------------------------------------------------------------------+\n| Compute instances:                                                 |\n| GPU     GPU       Name             Profile   Instance   Placement  |\n|       Instance                       ID        ID       Start:Size |\n|         ID                                                         |\n|====================================================================|\n|   0      1       MIG 1c.3g.126gb      2         0          0:3     |\n+--------------------------------------------------------------------+\n|   0      1       MIG 2c.3g.126gb      2         1          0:3     |\n+--------------------------------------------------------------------+\n"
+    },
+    "gpu_instances": {
+     "status": 0,
+     "text": "+-------------------------------------------------------+\n| GPU instances:                                        |\n| GPU   Name             Profile  Instance   Placement  |\n|                          ID       ID       Start:Size |\n|=======================================================|\n|   0  MIG 3g.126gb         9        1          0:3     |\n+-------------------------------------------------------+\n"
+    },
+    "gpus": {
+     "status": 0,
+     "text": "0, GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b, NVIDIA GB300, 256703\n"
+    },
+    "listing": {
+     "status": 0,
+     "text": "GPU 0: NVIDIA GB300 (UUID: GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b)\n  MIG 1c.3g.126gb    Device  0: (UUID: MIG-41ccc4b6-f1a1-5c2c-9e5e-6a3e1b5b0c1e)\n  MIG 2c.3g.126gb    Device  1: (UUID: MIG-9d2f7a10-3b4c-5d6e-8f90-a1b2c3d4e5f6)\n"
+    },
+    "modes": {
+     "status": 0,
+     "text": "0, Enabled, Enabled\n"
+    },
+    "query": {
+     "status": 0,
+     "text": "\n==============NVSMI LOG==============\n\nTimestamp                                 : Sat Dec 12 20:00:00 2026\nDriver Version                            : 595.58.03\nCUDA Version                              : 13.2\n\nAttached GPUs                             : 1\nGPU 00000000:01:00.0\n    Product Name                          : NVIDIA GB300\n    GPU UUID                              : GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b\n    MIG Mode\n        Current                           : Enabled\n        Pending                           : Enabled\n    MIG devices\n        MIG device\n            Index                         : 0\n            GPU Instance ID               : 1\n            Compute Instance ID           : 0\n            Device Attributes\n                Shared\n                    Multiprocessor count  : 20\n                    Copy Engine count     : 3\n            ECC Error Count\n                Volatile Count\n                    SRAM Uncorrectable    : 0\n            FB Memory Usage\n                Total                     : 124416 MiB\n                Used                      : 13 MiB\n            BAR1 Memory Usage\n                Total                     : 131072 MiB\n        MIG device\n            Index                         : 1\n            GPU Instance ID               : 1\n            Compute Instance ID           : 1\n            Device Attributes\n                Shared\n                    Multiprocessor count  : 40\n                    Copy Engine count     : 3\n            ECC Error Count\n                Volatile Count\n                    SRAM Uncorrectable    : 0\n            FB Memory Usage\n                Total                     : 124416 MiB\n                Used                      : 13 MiB\n            BAR1 Memory Usage\n                Total                     : 131072 MiB\n    Accounting Mode                       : Disabled\n    Processes                             : None\n"
+    }
+   },
+   "expect": "two compute instances on one GPU instance",
+   "layout": null,
+   "what": "one GPU instance that was cut into two compute instances: both UUIDs share its memory"
+  },
+  "two_compute_instances_on_one_gpu_instance_in_the_tables": {
+   "answers": {
+    "compute_instances": {
+     "status": 0,
+     "text": "+--------------------------------------------------------------------+\n| Compute instances:                                                 |\n| GPU     GPU       Name             Profile   Instance   Placement  |\n|       Instance                       ID        ID       Start:Size |\n|         ID                                                         |\n|====================================================================|\n|   0      1       MIG 1c.3g.126gb      2         0          0:3     |\n+--------------------------------------------------------------------+\n|   0      1       MIG 2c.3g.126gb      2         1          0:3     |\n+--------------------------------------------------------------------+\n"
+    },
+    "gpu_instances": {
+     "status": 0,
+     "text": "+-------------------------------------------------------+\n| GPU instances:                                        |\n| GPU   Name             Profile  Instance   Placement  |\n|                          ID       ID       Start:Size |\n|=======================================================|\n|   0  MIG 3g.126gb         9        1          0:3     |\n+-------------------------------------------------------+\n"
+    },
+    "gpus": {
+     "status": 0,
+     "text": "0, GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b, NVIDIA GB300, 256703\n"
+    },
+    "listing": {
+     "status": 0,
+     "text": "GPU 0: NVIDIA GB300 (UUID: GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b)\n  MIG 1c.3g.126gb    Device  0: (UUID: MIG-41ccc4b6-f1a1-5c2c-9e5e-6a3e1b5b0c1e)\n  MIG 2c.3g.126gb    Device  1: (UUID: MIG-9d2f7a10-3b4c-5d6e-8f90-a1b2c3d4e5f6)\n"
+    },
+    "modes": {
+     "status": 0,
+     "text": "0, Enabled, Enabled\n"
+    }
+   },
+   "expect": "holds two compute instances",
+   "layout": null,
+   "what": "the same where nvidia-smi -q is not asked: the table of compute instances shows two on one GPU instance"
+  },
+  "two_instances": {
+   "answers": {
+    "compute_instances": {
+     "status": 0,
+     "text": "+--------------------------------------------------------------------+\n| Compute instances:                                                 |\n| GPU     GPU       Name             Profile   Instance   Placement  |\n|       Instance                       ID        ID       Start:Size |\n|         ID                                                         |\n|====================================================================|\n|   0      1       MIG 3g.126gb         2         0          0:3     |\n+--------------------------------------------------------------------+\n|   0      2       MIG 3g.126gb         2         0          0:3     |\n+--------------------------------------------------------------------+\n"
+    },
+    "gpu_instances": {
+     "status": 0,
+     "text": "+-------------------------------------------------------+\n| GPU instances:                                        |\n| GPU   Name             Profile  Instance   Placement  |\n|                          ID       ID       Start:Size |\n|=======================================================|\n|   0  MIG 3g.126gb         9        1          0:3     |\n+-------------------------------------------------------+\n|   0  MIG 3g.126gb         9        2          4:3     |\n+-------------------------------------------------------+\n"
+    },
+    "gpus": {
+     "status": 0,
+     "text": "0, GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b, NVIDIA GB300, 256703\n"
+    },
+    "listing": {
+     "status": 0,
+     "text": "GPU 0: NVIDIA GB300 (UUID: GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b)\n  MIG 3g.126gb    Device  0: (UUID: MIG-41ccc4b6-f1a1-5c2c-9e5e-6a3e1b5b0c1e)\n  MIG 3g.126gb    Device  1: (UUID: MIG-9d2f7a10-3b4c-5d6e-8f90-a1b2c3d4e5f6)\n"
+    },
+    "modes": {
+     "status": 0,
+     "text": "0, Enabled, Enabled\n"
+    },
+    "query": {
+     "status": 0,
+     "text": "\n==============NVSMI LOG==============\n\nTimestamp                                 : Sat Dec 12 20:00:00 2026\nDriver Version                            : 595.58.03\nCUDA Version                              : 13.2\n\nAttached GPUs                             : 1\nGPU 00000000:01:00.0\n    Product Name                          : NVIDIA GB300\n    GPU UUID                              : GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b\n    MIG Mode\n        Current                           : Enabled\n        Pending                           : Enabled\n    MIG devices\n        MIG device\n            Index                         : 0\n            GPU Instance ID               : 1\n            Compute Instance ID           : 0\n            Device Attributes\n                Shared\n                    Multiprocessor count  : 60\n                    Copy Engine count     : 3\n            ECC Error Count\n                Volatile Count\n                    SRAM Uncorrectable    : 0\n            FB Memory Usage\n                Total                     : 124416 MiB\n                Used                      : 13 MiB\n            BAR1 Memory Usage\n                Total                     : 131072 MiB\n        MIG device\n            Index                         : 1\n            GPU Instance ID               : 2\n            Compute Instance ID           : 0\n            Device Attributes\n                Shared\n                    Multiprocessor count  : 60\n                    Copy Engine count     : 3\n            ECC Error Count\n                Volatile Count\n                    SRAM Uncorrectable    : 0\n            FB Memory Usage\n                Total                     : 124416 MiB\n                Used                      : 13 MiB\n            BAR1 Memory Usage\n                Total                     : 131072 MiB\n    Accounting Mode                       : Disabled\n    Processes                             : None\n"
+    }
+   },
+   "expect": "bound",
+   "layout": null,
+   "what": "two GPU instances of the declared profile on the one GPU, each with the compute instance that spans it"
+  },
+  "two_instances_without_the_listing_of_instances": {
+   "answers": {
+    "compute_instances": {
+     "status": 0,
+     "text": "+--------------------------------------------------------------------+\n| Compute instances:                                                 |\n| GPU     GPU       Name             Profile   Instance   Placement  |\n|       Instance                       ID        ID       Start:Size |\n|         ID                                                         |\n|====================================================================|\n|   0      1       MIG 3g.126gb         2         0          0:3     |\n+--------------------------------------------------------------------+\n|   0      2       MIG 3g.126gb         2         0          0:3     |\n+--------------------------------------------------------------------+\n"
+    },
+    "gpu_instances": {
+     "status": 0,
+     "text": "+-------------------------------------------------------+\n| GPU instances:                                        |\n| GPU   Name             Profile  Instance   Placement  |\n|                          ID       ID       Start:Size |\n|=======================================================|\n|   0  MIG 3g.126gb         9        1          0:3     |\n+-------------------------------------------------------+\n|   0  MIG 3g.126gb         9        2          4:3     |\n+-------------------------------------------------------+\n"
+    },
+    "gpus": {
+     "status": 0,
+     "text": "0, GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b, NVIDIA GB300, 256703\n"
+    },
+    "listing": {
+     "status": 0,
+     "text": "GPU 0: NVIDIA GB300 (UUID: GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b)\n  MIG 3g.126gb    Device  0: (UUID: MIG-41ccc4b6-f1a1-5c2c-9e5e-6a3e1b5b0c1e)\n  MIG 3g.126gb    Device  1: (UUID: MIG-9d2f7a10-3b4c-5d6e-8f90-a1b2c3d4e5f6)\n"
+    },
+    "modes": {
+     "status": 0,
+     "text": "0, Enabled, Enabled\n"
+    }
+   },
+   "expect": "bound",
+   "layout": null,
+   "what": "the same layout where nvidia-smi -q is not asked: the two tables of nvidia-smi mig show one compute instance on each of two GPU instances"
+  },
+  "wrong_parent_gpu": {
+   "answers": {
+    "compute_instances": {
+     "status": 0,
+     "text": "+--------------------------------------------------------------------+\n| Compute instances:                                                 |\n| GPU     GPU       Name             Profile   Instance   Placement  |\n|       Instance                       ID        ID       Start:Size |\n|         ID                                                         |\n|====================================================================|\n|   0      1       MIG 3g.126gb         2         0          0:3     |\n+--------------------------------------------------------------------+\n|   1      1       MIG 3g.126gb         2         0          0:3     |\n+--------------------------------------------------------------------+\n|   1      2       MIG 3g.126gb         2         0          0:3     |\n+--------------------------------------------------------------------+\n"
+    },
+    "gpu_instances": {
+     "status": 0,
+     "text": "+-------------------------------------------------------+\n| GPU instances:                                        |\n| GPU   Name             Profile  Instance   Placement  |\n|                          ID       ID       Start:Size |\n|=======================================================|\n|   0  MIG 3g.126gb         9        1          0:3     |\n+-------------------------------------------------------+\n|   1  MIG 3g.126gb         9        1          0:3     |\n+-------------------------------------------------------+\n|   1  MIG 3g.126gb         9        2          4:3     |\n+-------------------------------------------------------+\n"
+    },
+    "gpus": {
+     "status": 0,
+     "text": "0, GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b, NVIDIA GB300, 256703\n1, GPU-8c7d6e5f-4a3b-4c2d-8e1f-0a9b8c7d6e5f, NVIDIA GB300, 256703\n"
+    },
+    "listing": {
+     "status": 0,
+     "text": "GPU 0: NVIDIA GB300 (UUID: GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b)\n  MIG 3g.126gb    Device  0: (UUID: MIG-41ccc4b6-f1a1-5c2c-9e5e-6a3e1b5b0c1e)\nGPU 1: NVIDIA GB300 (UUID: GPU-8c7d6e5f-4a3b-4c2d-8e1f-0a9b8c7d6e5f)\n  MIG 3g.126gb    Device  0: (UUID: MIG-0a1b2c3d-4e5f-5a6b-8c7d-9e0f1a2b3c4d)\n  MIG 3g.126gb    Device  1: (UUID: MIG-9d2f7a10-3b4c-5d6e-8f90-a1b2c3d4e5f6)\n"
+    },
+    "modes": {
+     "status": 0,
+     "text": "0, Enabled, Enabled\n1, Enabled, Enabled\n"
+    },
+    "query": {
+     "status": 0,
+     "text": "\n==============NVSMI LOG==============\n\nTimestamp                                 : Sat Dec 12 20:00:00 2026\nDriver Version                            : 595.58.03\nCUDA Version                              : 13.2\n\nAttached GPUs                             : 2\nGPU 00000000:01:00.0\n    Product Name                          : NVIDIA GB300\n    GPU UUID                              : GPU-5b1e2c64-7f3a-4d0e-9a11-0c2d3e4f5a6b\n    MIG Mode\n        Current                           : Enabled\n        Pending                           : Enabled\n    MIG devices\n        MIG device\n            Index                         : 0\n            GPU Instance ID               : 1\n            Compute Instance ID           : 0\n            Device Attributes\n                Shared\n                    Multiprocessor count  : 60\n                    Copy Engine count     : 3\n            ECC Error Count\n                Volatile Count\n                    SRAM Uncorrectable    : 0\n            FB Memory Usage\n                Total                     : 124416 MiB\n                Used                      : 13 MiB\n            BAR1 Memory Usage\n                Total                     : 131072 MiB\n    Accounting Mode                       : Disabled\n    Processes                             : None\nGPU 00000001:01:00.0\n    Product Name                          : NVIDIA GB300\n    GPU UUID                              : GPU-8c7d6e5f-4a3b-4c2d-8e1f-0a9b8c7d6e5f\n    MIG Mode\n        Current                           : Enabled\n        Pending                           : Enabled\n    MIG devices\n        MIG device\n            Index                         : 0\n            GPU Instance ID               : 1\n            Compute Instance ID           : 0\n            Device Attributes\n                Shared\n                    Multiprocessor count  : 60\n                    Copy Engine count     : 3\n            ECC Error Count\n                Volatile Count\n                    SRAM Uncorrectable    : 0\n            FB Memory Usage\n                Total                     : 124416 MiB\n                Used                      : 13 MiB\n            BAR1 Memory Usage\n                Total                     : 131072 MiB\n        MIG device\n            Index                         : 1\n            GPU Instance ID               : 2\n            Compute Instance ID           : 0\n            Device Attributes\n                Shared\n                    Multiprocessor count  : 60\n                    Copy Engine count     : 3\n            ECC Error Count\n                Volatile Count\n                    SRAM Uncorrectable    : 0\n            FB Memory Usage\n                Total                     : 124416 MiB\n                Used                      : 13 MiB\n            BAR1 Memory Usage\n                Total                     : 131072 MiB\n    Accounting Mode                       : Disabled\n    Processes                             : None\n"
+    }
+   },
+   "expect": "a wrong parent GPU",
+   "layout": null,
+   "what": "a host of two GPUs where the instance of the sensor was created on the other one"
+  }
+ },
+ "note": "The saved inventories of the unit vectors of workshop step I-13: for each layout what nvidia-smi answers to the questions of an inventory, by the name of the question. Written by tests/unit/mig_bridge_double.py write. The forms of nvidia-smi -L, of nvidia-smi mig -lgi and -lci and of the process table are those that the MIG User Guide of NVIDIA shows, and the form of nvidia-smi -q is the one that the tools of this tree read. The names are those of the station, and no line was printed by it: a fixture of a tool's output is copied from that tool (docs/dev/TESTING.md, rule 10), and the record of python scripts/run_m3.py inventory on the station replaces these texts once that command has run there."
+}

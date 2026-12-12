@@ -45,7 +45,26 @@ Every gate of [the short chain](../interfaces/HOST_CHAIN.md) passed, and `make a
 - **The Python environment** holds the versions of the reference host, 80 packages in common with none that differs, and the check of Sionna and Sionna RT on the GPU passes. No channel was traced there.
 - **The frozen artifacts** of Sprint 3.5, of I-06 and of I-06.5 decide on the replay of the station as on the reference host: within 8e-6 on equal bytes, and within the declared tolerances on the windows that the receiver of the station formed.
 
-Not run there: either suite, a GPU instance, and the cells of I-13.
+Not run there on that day: either suite, a GPU instance, and the cells of I-13. [The two states of the station](#the-two-states-of-the-station) says how those cells are run.
+
+<a id="the-two-states-of-the-station"></a>
+
+## The two states of the station
+
+Written on 2026-12-12 with the build of [I-13](../dev/DEVELOPMENT_INFOCOM_WS.md#i-13), from the preflight of that day and from the tree. Nothing of this part was run on the station yet.
+
+The cells of family F11 need the GPU in two states. With MIG off the receiver and the sensor share the full device, under MPS and outside every daemon. With MIG on each runs in a GPU instance of its own. The preflight read the GPU as MIG capable and disabled, and the profile `3g.126gb` with two instances: the study of I-13 declares those two, the receiver in device 0 and the sensor in device 1 of `nvidia-smi -L`.
+
+**The state is changed by the administrator of the station**, with no client on the GPU, and no tool of the tree changes it. `python scripts/run_m3.py layout` prints the commands, which are those of the study record:
+
+| To | Commands |
+|---|---|
+| MIG on, with the declared layout | `make mps-stop`, `sudo nvidia-smi -i 0 -mig 1`, `sudo nvidia-smi mig -i 0 -cgi 3g.126gb,3g.126gb -C`, `nvidia-smi -L` |
+| MIG off | `sudo nvidia-smi mig -i 0 -dci`, `sudo nvidia-smi mig -i 0 -dgi`, `sudo nvidia-smi -i 0 -mig 0`, `nvidia-smi -L` |
+
+It is a host change under rule G7. Its record is what the sessions of I-13 keep: the inventory of every call, as `nvidia-smi` answered, and the host state where `scripts/host_state.py` reads it. Each state is one session with the DSP-only control of each of its cells, and nothing is compared across the change without those controls. A mode that is pending, enabled and not yet in force, is a problem of the inventory, and a session refuses it.
+
+**What the station answers first.** `python scripts/run_m3.py inventory` shows in seconds what `nvidia-smi` of this driver prints for the instances and from where each fact was read, and `python scripts/run_m3.py bind` what the CUDA runtime names as the device of a process that is bound to an instance. Neither was read here: [the page of the step](../interfaces/MIG_BRIDGE.md#what-a-development-host-could-not-show) lists what a development host could not show.
 
 <a id="the-framework-on-the-station"></a>
 

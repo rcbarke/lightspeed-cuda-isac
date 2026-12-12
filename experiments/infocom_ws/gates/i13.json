@@ -1,0 +1,29 @@
+{
+  "schema": "ws-gate/v1",
+  "index": "I-13",
+  "selector": "mig_bridge",
+  "tickets": [
+    "S8.1",
+    "S8.2"
+  ],
+  "title": "the GPU instances of the station and their controls: the inventory of both states, the launcher that binds the receiver and the sensor each to its own GPU instance by MIG UUID and proves it from a probe in each, and the cells MPS, time slicing and two instances on the staged harness and on the gNB of record, each read against the DSP-only control of its own session",
+  "unit": [
+    "tests/unit/test_mig_bridge.py",
+    "tests/unit/test_mig_bridge_driver.py",
+    "tests/unit/test_ws_protocol.py",
+    "tests/unit/test_split_profiles.py"
+  ],
+  "documents": true,
+  "build": [],
+  "driver": {
+    "script": "tests/integration/mig_bridge.py",
+    "config": "configs/integration/mig_bridge.json",
+    "check_config": "configs/integration/mig_bridge_check.json",
+    "output": "mig_bridge",
+    "holds_host": false
+  },
+  "built": false,
+  "deployed": false,
+  "accepts": "BUILD ACCEPTED",
+  "closes": "mig_inventory.json and station_matrix.json of this station hold the cells of family F11 in both states. With MIG off the receiver and the sensor shared the full device, under MPS and outside every daemon; with MIG on each ran in a GPU instance of its own, bound by the MIG UUID of its compute instance, with the binding proven from a probe in each instance before a launch and read again from the record of every launch. Each cell was launched on the staged harness at demo_20mhz and on the gNB of record at both cells, and is read against the DSP-only control of its own session, state, receiver and instance size: the service time alone and beside the sensor as distributions with their sample counts, the slowdown at the boundary of its receiver, the sensor beside it and the measured overlap. Every pair is on this station and none names the Spark. The cells of the Framework's pipeline are blocked cells with the message of TensorRT and were not launched. This gate launched nothing and read what the two sessions left. Every time is recorded as its distribution and none is graded. Next: I-14 on the Spark, and the rehearsal of I-15, which launches both lists once."
+}

@@ -1,0 +1,213 @@
+{
+  "schema": "ws-station/v1",
+  "index": "I-13",
+  "family": "F11",
+  "tickets": [
+    "S8.1",
+    "S8.2"
+  ],
+  "decided": "2026-12-12",
+  "protocol_host": "station",
+  "placement": "gb300_instances",
+  "states": {
+    "mig_off": {
+      "entries": [
+        "mps_default",
+        "time_slicing"
+      ],
+      "what": "MIG is disabled: the receiver and the sensor share the full device. One session, with the DSP-only control of each of its cells"
+    },
+    "mig_on": {
+      "entries": [
+        "mig"
+      ],
+      "what": "MIG is enabled and the declared layout exists: the receiver and the sensor each run in a GPU instance of their own. One session, with the DSP-only control of each of its cells, which runs in the instance of the receiver"
+    }
+  },
+  "entries": {
+    "mps_default": {
+      "launched_as": "mps_default",
+      "what": "the full device under MPS: both processes are clients of one MPS server with its defaults, as on the Spark"
+    },
+    "time_slicing": {
+      "launched_as": "time_slicing",
+      "what": "the full device outside every MPS daemon: the daemon of this checkout is stopped and none answers at the default location"
+    },
+    "mig": {
+      "launched_as": "time_slicing",
+      "what": "two GPU instances: each process is started outside every MPS daemon with the MIG UUID of the compute instance of its role in CUDA_VISIBLE_DEVICES, so it sees that instance as its one device. The launch mode of the accepted launcher is the one of time_slicing, and the binding is what makes it this entry"
+    }
+  },
+  "layout": {
+    "gpu": 0,
+    "roles": {
+      "receiver": {
+        "device": 0,
+        "profile": "3g.126gb",
+        "min_memory_mib": 16384
+      },
+      "sensor": {
+        "device": 1,
+        "profile": "3g.126gb",
+        "min_memory_mib": 16384
+      }
+    },
+    "create": [
+      "make mps-stop",
+      "sudo nvidia-smi -i 0 -mig 1",
+      "sudo nvidia-smi mig -i 0 -cgi 3g.126gb,3g.126gb -C",
+      "nvidia-smi -L"
+    ],
+    "remove": [
+      "sudo nvidia-smi mig -i 0 -dci",
+      "sudo nvidia-smi mig -i 0 -dgi",
+      "sudo nvidia-smi -i 0 -mig 0",
+      "nvidia-smi -L"
+    ],
+    "basis": "The preflight of the station of 2026-12-12 lists the profile 3g.126gb with two instances on the GB300 and names two of them as the symmetric pair of this step. Both workers then have a GPU instance of one size, so the DSP-only control of a cell and its concurrent arm run on one size by construction, and the roles are told apart by the index that nvidia-smi -L gives an instance: the receiver in device 0 and the sensor in device 1. The floor of 16384 MiB per role is far above what either worker holds on the Spark and far below an instance of this profile: it refuses a layout of the smallest profiles and is no measured need. To confirm by the owner: this layout, against the alternative of the card of S8.1 with four slices for the receiver and three for the sensor (4g.126gb and 3g.126gb), which is a change of the two profiles in this record"
+  },
+  "bridge": "The ring between the two instances is the ring of Sprint 3.2: a mapping of host memory with a socket beside it. The publisher copies a record from its device to the mapping and the consumer copies it from there to its own device, so no memory of a device is shared across the two instances and nothing of the ring is changed for this step",
+  "receivers": {
+    "staged_harness": {
+      "split": "staged_harness",
+      "cells": [
+        "demo_20mhz"
+      ],
+      "driver": "tests/integration/memory_paths.py",
+      "config": "configs/integration/memory_paths.json",
+      "quick_config": "configs/integration/memory_paths_check.json",
+      "overlay": {
+        "gate": "two-clients",
+        "name": "mps_pacing"
+      },
+      "arms": [
+        "tap_off",
+        "capture_only",
+        "sensor_only",
+        "concurrent"
+      ],
+      "control_arm": "tap_off",
+      "boundary": "the PUSCH service time of the staged harness: from the start of a decode on the resident CUDA path to its callback, without the first use of the processor (mps_pacing.service_times)"
+    },
+    "du_gnb": {
+      "split": "monolithic",
+      "cells": [
+        "demo_20mhz",
+        "ota_100mhz"
+      ],
+      "driver": "tests/integration/split_profiles.py",
+      "config": "configs/integration/split_profiles.json",
+      "quick_config": "configs/integration/split_profiles_check.json",
+      "overlay": {
+        "gate": "gnb-of-record",
+        "name": "split_profiles"
+      },
+      "arms": [
+        "tap_off",
+        "capture_only",
+        "concurrent"
+      ],
+      "control_arm": "tap_off",
+      "boundary": "the PUSCH service time of the gNB: from the grid of a slot, as the ingress wrote it, to the result of its decode, over the members of the declared set (t_complete_ns minus t_deliver_ns of radio.jsonl)"
+    }
+  },
+  "launch": {
+    "session": {
+      "mps_default": [
+        [
+          "third",
+          1
+        ],
+        [
+          "first",
+          1
+        ],
+        [
+          "first",
+          4
+        ]
+      ],
+      "time_slicing": [
+        [
+          "third",
+          1
+        ],
+        [
+          "first",
+          4
+        ]
+      ],
+      "mig": [
+        [
+          "third",
+          1
+        ],
+        [
+          "first",
+          1
+        ],
+        [
+          "first",
+          4
+        ]
+      ]
+    },
+    "quick": {
+      "mps_default": [
+        [
+          "first",
+          4
+        ]
+      ],
+      "time_slicing": [
+        [
+          "first",
+          4
+        ]
+      ],
+      "mig": [
+        [
+          "first",
+          4
+        ]
+      ]
+    }
+  },
+  "base": {
+    "gpu_sharing": "mps_default",
+    "window_phase": "third",
+    "sensor_load": 1
+  },
+  "chain": {
+    "list": "experiments/infocom_ws/hosts/chain.json",
+    "sense_core_gate": "sense-core"
+  },
+  "window_acquisition_ms": 1.35,
+  "framework": {
+    "status": "blocked",
+    "cells": [
+      "f11-100-station-framework-mps",
+      "f11-100-station-framework-time_slicing",
+      "f11-100-station-framework-mig"
+    ],
+    "reason": "the pinned Aerial Framework builds on the station and builds no engine on its GPU: its release fixes a TensorRT that refuses a device of compute capability 10.3, so its timed runner has no workload there. The owner decided on 2026-12-12 that no pin of the official distribution is changed for this paper. No cell of the Framework's pipeline is launched on the station and no container is bound to a GPU instance",
+    "message": "[TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.)",
+    "versions": {
+      "aerial_framework": "v0.1.0, ec862e6dc4a8",
+      "mlir_tensorrt": "0.4.2.dev20251112",
+      "cuda": "12.9",
+      "tensorrt": "10.12",
+      "gpu": "NVIDIA GB300, compute capability 10.3"
+    },
+    "page": "docs/integration/STATION.md#the-framework-on-the-station",
+    "decided": "2026-12-12"
+  },
+  "rules": {
+    "control": "a cell is read against the DSP-only control of its own launches: the receiver alone, in the same session, on the same host, in the same state, at the same cell and on an instance of the size of its receiver. A measurement of the Spark, of the other state, of another receiver or of an instance of another size is refused as a control",
+    "pair": "a cell of time_slicing or of mig is compared with the cell of mps_default on the same station under its own overlap setting, and a cell of mps_default under a load with the cell of its window phase with one submission per window: a pair differs in gpu_sharing or in factor.sensor_load alone, through the pair checker of protocol W. The pair of the placement is the planned cell on the Spark, and it is no control: the two machines differ in capacity",
+    "slowdown": "the slowdown of a cell is the service time of its receiver in the arm concurrent over the service time in its DSP-only control, as the ratio of the two medians and of the two 99th percentiles, at the boundary that the receiver of the cell names. It is recorded with both sample counts and never graded",
+    "blocked": "a cell whose state, inventory or binding does not read back as declared, or whose engine is not built in the instance of its sensor, is a blocked cell with what the station answered, and no worker of it is started. A launch that did not run clean is a failed cell and no blocked one",
+    "binding": "the binding of a worker is proven before a launch from a probe that runs in the environment of that worker and names its own device: it saw exactly one device, and the CUDA runtime gave the UUID of the instance or the driver lists the process in its GPU instance and its compute instance. A reading that names another instance is a contradiction, and a session whose binding is not proven launches nothing. Every launch records the environment it gave each worker, and the sensor reports its own"
+  },
+  "note": "The launch mode of an entry belongs to the entry and is no factor of a pair. The overlap settings are those of the sharing record of I-05: third with one submission is the workload of the baseline of the Spark, and first with four submissions is the setting under which a submission meets a decode, which I-05 measured. Family F11 varies sensor_load and not window_phase, so no pair crosses a phase. The staged harness is launched at demo_20mhz, as I-05 accepted it; the gNB of record at both cells, as I-11 accepted it. The engine of a sensor in a GPU instance is built in that instance from the frozen artifact of its cell and is named in station_matrix.json: it fills no slot of the protocol draft, which the rehearsal of I-15 settles"
+}

@@ -862,7 +862,10 @@ class Tree(unittest.TestCase):
         for name in sp.FAMILIES:
             self.assertIn(sp.INDEX, families[name]["built_in"], name)
             self.assertEqual(families[name]["at"], ["demo_20mhz", "ota_100mhz"], name)
-        gnb = [cell for cell in records.cells if cell["run"]["axes"]["split"] == sp.SPLIT]
+        # The cells of this step are those of its families. A later step may launch the gNB of record in a family
+        # of its own, as I-13 does in F11, and this case does not count such a cell (rule 15 of docs/dev/TESTING.md).
+        gnb = [cell for cell in records.cells
+               if cell["run"]["axes"]["split"] == sp.SPLIT and cell["family"] in sp.FAMILIES]
         self.assertEqual(len(gnb), 14)
         for cell in gnb:
             self.assertIn(cell["family"], sp.FAMILIES, cell["id"])
