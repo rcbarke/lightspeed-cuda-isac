@@ -1,0 +1,29 @@
+{
+  "schema": "ws-gate/v1",
+  "index": "I-11",
+  "selector": "split_profiles",
+  "tickets": [
+    "S5.4"
+  ],
+  "title": "the scheduled gNB of record: the monolithic profile of the accepted gNB stated a second time at ota_100mhz, and at both cells the arms of I-04, the sharing cells of I-05 launched on du_gnb, and the census of the sources that its scheduler places",
+  "unit": [
+    "tests/unit/test_split_profiles.py",
+    "tests/unit/test_split_profiles_driver.py",
+    "tests/unit/test_ws_protocol.py",
+    "tests/unit/test_framework_runner.py",
+    "tests/unit/test_framework_filter_reading.py"
+  ],
+  "documents": true,
+  "build": [],
+  "driver": {
+    "script": "tests/integration/split_profiles.py",
+    "config": "configs/integration/split_profiles.json",
+    "check_config": "configs/integration/split_profiles_check.json",
+    "output": "split_profiles",
+    "holds_host": true
+  },
+  "built": false,
+  "deployed": false,
+  "accepts": "BUILD ACCEPTED",
+  "closes": "The gNB of record is stated at both cells: split_matrix.json holds the monolithic row at demo_20mhz and at ota_100mhz, each executed or blocked with what the run showed; du_sensing.json and sharing_matrix.json hold their rows on the gNB at both cells, every sharing entry read back on the sensor's client or blocked with what the control interface answered; scheduled_sources.json holds the occasions per second that the scheduler of the pin issues for each of the eight sources. Every line of a sensor beside the gNB carries the label load_only, the timing label is wall_clock_du_pacing, every time is recorded as its distribution and none is graded. No native file was added, so no adapter was rebuilt. Next: the acceptance adds the scheduled gNB and this gate to the chain of I-12, I-13 launches its cells on the gNB of record on the station, and I-14 follows on the Spark."
+}

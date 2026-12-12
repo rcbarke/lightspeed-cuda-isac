@@ -124,6 +124,28 @@ class Calls(unittest.TestCase):
         found = records.read_calls(self.write([call(0), call(1, start=700), call(2)]), 3)
         self.assertEqual((found["calls"], found["samples"], found["late"], found["largest_lateness_ns"]), (3, 3, 1, 700))
 
+    def test_a_call_is_late_beyond_a_declared_threshold_and_a_start_behind_a_wake_is_not(self):
+        # The run of the timed runner on the Spark: every call starts 21 to 61 ns behind its release, which is the
+        # wake of a thread that waited, and the count of the runner calls all twenty late.
+        waited = [call(index, start=21 + 2 * index) for index in range(20)]
+        runner = records.read_calls(self.write(waited), 20)
+        self.assertEqual((runner["late"], runner["largest_lateness_ns"]), (20, 59))
+        self.assertNotIn("late_beyond_threshold", runner)    # without a threshold: the reduction that I-10 accepted
+        found = records.read_calls(self.write(waited), 20, late_ns=1000)
+        self.assertEqual((found["late"], found["late_threshold_ns"], found["late_beyond_threshold"],
+                          found["first_late_call"]), (20, 1000, 0, None))
+        self.assertEqual(found["lateness_ns"], {"p50": 39, "p99": 57, "max": 59})
+        self.assertEqual({key: found[key] for key in runner}, runner)
+        # A call that was held back by the call before it, by 17.9 us, is late under the same threshold.
+        held = waited[:7] + [call(7, start=17900)] + waited[8:]
+        found = records.read_calls(self.write(held), 20, late_ns=1000)
+        self.assertEqual((found["late"], found["late_beyond_threshold"], found["first_late_call"], found["samples"]),
+                         (20, 1, 7, 20))
+        self.assertEqual(records.read_calls(self.write(held), 20, late_ns=0)["late_beyond_threshold"], 20)
+        for wrong in (-1, 1.5, "1000", True):
+            with self.assertRaises(records.FrameworkRecordError):
+                records.read_calls(self.write(waited), 20, late_ns=wrong)
+
     def test_a_failed_crc_is_counted_and_excluded(self):
         found = records.read_calls(self.write([call(0), call(1, crc=False), call(2)]), 3)
         self.assertEqual((found["calls"], found["samples"], found["crc_failed"]), (3, 2, 1))

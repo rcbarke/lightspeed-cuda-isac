@@ -214,12 +214,22 @@ def offered(slots, frame_slots, slot_ns, count, grids=None):
     return made
 
 
-def read_calls(path, releases=None):
+def read_calls(path, releases=None, late_ns=None):
     """The lines of one run of the runner, reduced: every call in the order of release, counts with denominators.
 
     Service time is stated for the samples alone: a call whose CRC failed is counted and
     excluded. A call that started late is a sample with its lateness, and is never dropped.
+
+    The count late is the count of the runner: every call that started after its release, by
+    any time. A call that waits for its release starts some tens of nanoseconds after it, so that
+    count says nothing of a call that was held back. A reader that states lateness names a
+    threshold in nanoseconds as late_ns: the reduction then holds, beside the count of the
+    runner, the calls whose start lies more than that behind their release, the threshold, and
+    the lateness of every call as a distribution. Without a threshold the reduction is the one
+    that step I-10 accepted, key for key.
     """
+    if late_ns is not None and (type(late_ns) is not int or late_ns < 0):
+        raise FrameworkRecordError("a lateness threshold is a count of nanoseconds, zero or more")
     try:
         lines = [json.loads(text) for text in Path(path).read_text(encoding="ascii").splitlines() if text.strip()]
     except (OSError, ValueError) as error:
@@ -237,11 +247,20 @@ def read_calls(path, releases=None):
 
     def at(share):
         return service[min(int(share * (len(service) - 1)), len(service) - 1)] if service else None
-    return {"calls": len(lines), "samples": len(service), "crc_failed": sum(not line["crc_ok"] for line in lines),
+    made = {"calls": len(lines), "samples": len(service), "crc_failed": sum(not line["crc_ok"] for line in lines),
             "late": sum(line["lateness_ns"] > 0 for line in lines),
             "largest_lateness_ns": max((line["lateness_ns"] for line in lines), default=0),
             "service_ns": {"p50": at(0.5), "p99": at(0.99), "max": service[-1] if service else None,
                            "min": service[0] if service else None}}
+    if late_ns is not None:
+        behind = sorted(line["lateness_ns"] for line in lines)
+
+        def of(share):
+            return behind[min(int(share * (len(behind) - 1)), len(behind) - 1)] if behind else None
+        made.update(late_threshold_ns=late_ns, late_beyond_threshold=sum(value > late_ns for value in behind),
+                    first_late_call=next((line["index"] for line in lines if line["lateness_ns"] > late_ns), None),
+                    lateness_ns={"p50": of(0.5), "p99": of(0.99), "max": behind[-1] if behind else None})
+    return made
 
 
 # ---------------------------------------------------------------- the records of a run

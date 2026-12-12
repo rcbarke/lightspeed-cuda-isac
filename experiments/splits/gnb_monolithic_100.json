@@ -1,0 +1,110 @@
+{
+  "schema": "split-profile/v1",
+  "profile_id": "gnb_monolithic_100",
+  "cell": "ota_100mhz",
+  "split": "monolithic",
+  "binary": {
+    "name": "du_gnb",
+    "application": "gnb",
+    "build": "build/ocudu-du-o3"
+  },
+  "ingress": {
+    "adapter": "upper_phy_grid",
+    "seam": "ru_uplink_symbols",
+    "store": "o1-grid/v1"
+  },
+  "build_options": {
+    "ENABLE_CUDA": true,
+    "ISAC_O3_ROUTE": true,
+    "receiver_patch": true
+  },
+  "timing_label": "wall_clock_du_pacing",
+  "carrier": {
+    "scs_khz": 30,
+    "grid_size_rb": 273,
+    "bandwidth_mhz": 100,
+    "rx_ports": 4,
+    "uplink_slots": [
+      7,
+      8,
+      9,
+      17,
+      18,
+      19
+    ],
+    "slots_per_frame": 20
+  },
+  "grant_set": {
+    "base_grant": "experiments/splits/grants/du_base_273prb_4rx.json",
+    "slots": [
+      7,
+      8,
+      9,
+      17,
+      18,
+      19
+    ],
+    "allocations": [
+      {
+        "name": "inner",
+        "prb_start": 10,
+        "prb_count": 128
+      },
+      {
+        "name": "wide",
+        "prb_start": 10,
+        "prb_count": 248
+      }
+    ],
+    "mcs": [
+      {
+        "table": "qam64",
+        "index": 10
+      }
+    ],
+    "rv": [
+      0
+    ]
+  },
+  "configuration": {
+    "cu_cp": {
+      "amf": {
+        "no_core": true
+      }
+    },
+    "cell_cfg": {
+      "dl_arfcn": 637212,
+      "band": 78,
+      "channel_bandwidth_MHz": 100,
+      "common_scs": 30,
+      "plmn": "00101",
+      "tac": 7,
+      "pci": 1,
+      "nof_antennas_dl": 1,
+      "nof_antennas_ul": 4,
+      "pusch": {
+        "dmrs_additional_position": 1,
+        "max_rank": 1
+      }
+    },
+    "test_mode": {
+      "test_ue": {
+        "rnti": 4660,
+        "nof_ues": 1,
+        "pusch_active": true,
+        "pdsch_active": false,
+        "cqi": 15,
+        "ri": 1
+      }
+    },
+    "expert_phy": {
+      "pusch_acceleration_mode": "enabled",
+      "ul_cuda_visible_grid_mode": "auto"
+    },
+    "log": {
+      "all_level": "warning",
+      "du_level": "info"
+    }
+  },
+  "note": "The monolithic profile of the accepted gNB, stated a second time at the cell ota_100mhz: the same binary, split, ingress adapter, seam, build options, test UE and timing label as experiments/splits/gnb_monolithic.json, which is not edited. The carrier is 273 blocks at 30 kHz in band 78, at the downlink ARFCN of the 100 MHz configuration that the pin ships for this band. The TDD pattern is the default of the pin, so the uplink slots of a frame are 7, 8, 9, 17, 18 and 19. The scheduler is held to the region of one allocation in each launch, by start_rb and end_rb alone, and a UE with a full buffer is given all of it: min_rb_size and max_rb_size stay at the defaults of the pin, as the rule of the reader asks. The allocation inner is blocks 10 to 137 and carries 3,072 bytes at index 10 of the table qam64. The allocation wide is blocks 10 to 257 and carries 5,889 bytes: it covers 248 of 273 blocks, above the valid share of 0.9 that the model of the sensor asks of a window, so a window of it is scored by the engine. Read at the pin and shown by no run before the first launch of step I-11: the PUCCH resources lie at the two edges of the band by block offsets that do not depend on its width, which leaves blocks 8 to 264 to a PUSCH, and the PRACH of the default configuration takes blocks 8 to 25 of slot 19 with its guard, so the two members of slot 19 are declared and are not issued, as at demo_20mhz. Where the scheduler issues other blocks, the account of a launch lists them by slot and shape, and the allocations of this profile follow what it lists."
+}

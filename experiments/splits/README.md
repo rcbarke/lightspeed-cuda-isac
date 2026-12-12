@@ -6,8 +6,10 @@ A launch profile is a `split-profile/v1` file. It names one deployment of the pi
 |---|---|---|---|---|---|
 | `gnb_monolithic.json` | `monolithic`: CU and DU in one process | `du_gnb` of `build/ocudu-du-o3` | `upper_phy_grid` at `ru_uplink_symbols` | `demo_20mhz` | Sprint 5.1, DT-02 |
 | `grants/du_base_51prb_4rx.json` | | | | | The base grant of the declared set. It is a record of the study: the grant records of the demonstration in `configs/grants/` are frozen and are not read here |
+| `gnb_monolithic_100.json` | `monolithic`, as above | `du_gnb` of `build/ocudu-du-o3`, the same binary | `upper_phy_grid` at `ru_uplink_symbols` | `ota_100mhz` | Workshop step I-11, a pass of Sprint 5.4: [the scheduled gNB of record](../../docs/interfaces/SPLIT_PROFILES.md) |
+| `grants/du_base_273prb_4rx.json` | | | | | The base grant of the declared set at `ota_100mhz` |
 
-Split 8 and split 7.2x are added by DT-04, and each profile is stated at the second cell by DT-07.
+Split 8 and split 7.2x are added by DT-04, and each of those profiles is stated at the second cell by DT-07. The monolithic profile is stated at the second cell by step I-11 of the workshop paper, in a file of its own: the accepted profile is not edited.
 
 ## What a profile must say
 
@@ -27,3 +29,9 @@ The two allocations are blocks 10 to 33 and blocks 10 to 41. Both lie inside the
 The PRACH of the pin's default configuration takes blocks 8 to 25 of slot 19 in every frame, with its guard. A PUSCH of slot 19 is given the blocks of its region above them, or blocks above the region `inner`, where the pin searches beyond `pusch.end_rb`, and is a grant outside the set, so the members of slot 19 are declared and not issued, and five uplink slots of a frame carry members. The log of the DU is kept at the level info, `log.du_level`, for the few lines the test mode writes about its UE; every other log stays at warning.
 
 Timing label: `wall_clock_du_pacing`. The dummy radio unit of the pin supplies timing and load only, and cannot close a parity cell by itself: the stored grids come from the ingress adapter.
+
+## The monolithic profile at the second cell
+
+`gnb_monolithic_100.json` is the accepted gNB at `ota_100mhz`: 100 MHz at 30 kHz, 273 resource blocks, at the downlink ARFCN 637212 of the 100 MHz configuration that the pin ships for band 78. The binary, the split, the ingress adapter, the build options, the test UE and the timing label are those of the profile above, and `src/ocudu_cuda_isac/episodes/split_profiles.py` refuses a profile of another cell that names another.
+
+The two allocations are blocks 10 to 137, 3,072 bytes, and blocks 10 to 257, 5,889 bytes. The second covers 248 of 273 blocks, above the valid share of 0.9 that the model of the sensor asks of a window. Both were chosen by a reading of the pin and by no run: the PUCCH resources lie at the two edges of the band by block offsets that do not depend on its width, which leaves blocks 8 to 264 to a PUSCH, and the PRACH takes blocks 8 to 25 of slot 19 as at the first cell. If the scheduler issues other blocks, the case `s51` of the step lists them by slot and shape, and the allocations here are changed to it: this file is not frozen.

@@ -249,6 +249,33 @@ Beside them, against the stored channel: the least squares of either receiver li
 7. **The station.** The four station rows of F9 are planned cells. The station needs a copy of `data/aerial_stimulus/` of the Spark, which no commit holds, its own `make framework-env` and `verify`, and its own engines; the gate there compares its estimates with the imports that the Spark left under `platforms/spark-ecf8/` of the stimulus of the pair.
 8. **Both suites are owed.** The gate named `scripts/run_tests.py` and 36 files with other bytes than at the last pass of the demonstration suite on the host, on 2026-12-09, and ran neither. The plan runs the suites when a stage ends, and W3 ends with I-11.
 
+<a id="followed-up-with-i-11"></a>
+
+**Followed up with the patch of I-11 (2026-12-12), on a development host: nothing below is a run of the Framework.** The owner asked that the open items which would trouble the collection be addressed with that step, and said of the rest: the items he had not commented on are open to him, provided they work and the results are comparable with those of DeepSig-OCUDU where the two overlap. That sentence is recorded here as it was given. It is taken as the confirmation of the readings of the card that the acceptance had left as "decided with the step, to confirm", the noise floor of the unity proof and the separate run of the timed runner among them, on that condition, and of nothing beyond them.
+
+- **Item 1, the reading of the filters at the pin.** `scripts/framework_filter_reading.py` writes the arithmetic of `free_energy_filter` and of `weighted_threshold_filter` again in NumPy, from their source at the pin and with the configurations of its fixtures, and applies it to the least squares of a synthetic channel on the comb of `ota_100mhz`: 1,638 pilots at 60 kHz, a direct path and six scatterers within 60 ns. Both filters transform the comb, padded to 2,048 points, to the delay domain and keep what they take for the channel. A comb of 1,638 pilots in a transform of 2,048 is a truncated spectrum, so a path is no single delay there, and what a filter removes of its leakage is an error that does not fall with the noise: about 31 dB under the channel for `free_energy_filter` and about 29 dB for `weighted_threshold_filter`. The least squares of a pilot lies 3 dB under the noise of a data element, so at 30 dB it lies 33.0 dB under the channel, below both floors.
+
+  | Noise level | Least squares | `free_energy_filter` | `weighted_threshold_filter` |
+  |---|---|---|---|
+  | 10 dB | 13.0 | 24.1, 11.0 dB under the least squares | 23.2, 10.1 dB under |
+  | 20 dB | 23.0 | 29.1, 6.1 dB under | 27.5, 4.5 dB under |
+  | 25 dB | 28.0 | 30.5, 2.5 dB under | 28.4, 0.4 dB under |
+  | 30 dB | 33.0 | 31.1, 1.9 dB above | 28.7, 4.3 dB above |
+  | Recorded by I-10 at 30 dB, pair | 33.0 | 31.4, 1.6 dB above | 29.2, 3.8 dB above |
+
+  All figures in dB under the power of the channel. **This is a reading on a synthetic channel and no measurement**, and it grades nothing. It gives the figures of finding 5 at 30 dB within half a decibel, which says that the port runs the filters as the pin wrote them and that finding 5 is the floor of a delay-domain filter at high SNR, with fixture configurations, and no fault of a lowering. It predicts that the direction of finding 5 turns below about 25 dB: at the lower noise levels of the research set the filtered estimate of the Framework should lie under its least squares, by more than the executed estimate of DeepSig-OCUDU does. The run that measures it is the one of item 2.
+- **Item 2, the owed run, as a command.** On the Spark, in `isac`, with the kept job of I-06 on disk, first on the first 96 opportunities of one validation capture and then on the whole of it:
+
+  ```
+  python scripts/framework_replay.py research --limit 96 \
+      --capture results/runs/i06-matrix-dc4bc8fc82e64f67/ota_100mhz/records/validation-00 \
+      --output results/runs/i10-research-check
+  ```
+
+  It accepts nothing and holds the host under rule G5. The command `research` has no unit case and was run by nobody, so its first run may end in a fault of its own code: its log is what is sent back then, and no cause is guessed. It is made before the rehearsal of I-15, so that the rows of F9 are formed by noise level before the protocol is frozen.
+- **Item 4, the count `late`.** `framework_pusch.read_calls` takes a lateness threshold in nanoseconds, `late_ns`. With it the reduction holds, beside the count of the runner, the calls whose start lies more than the threshold behind their release, the first of them, and the lateness of every call as a distribution. Without it the reduction is the one that this step accepted, key for key, and the runner is not rebuilt: no file of the copy changes and `make framework-env` is not needed again. The unit vectors use 1,000 ns: the twenty calls of the Spark, 21 to 61 ns behind their release, are not late under it, and a call that was held back by 17.9 us, the largest lateness that the paced plan of the staged harness saw, is. **The value that a cell reads is declared by I-13** and is recorded with the row.
+- **Not changed.** Workload (b) stays planned until I-15 strikes it. To decode the grant of the study through the C++ pipeline, a file of the pinned tree would be edited, which is the owner's decision and was not asked for. Items 5 to 8 stand as they are.
+
 <a id="what-the-paper-can-state"></a>
 
 ## What the paper can state

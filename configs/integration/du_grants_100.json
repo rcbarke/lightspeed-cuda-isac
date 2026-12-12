@@ -1,0 +1,71 @@
+{
+  "schema": "integration-config/du_grants/v1",
+  "selector": "du_grants",
+  "profile": "experiments/splits/gnb_monolithic_100.json",
+  "du_build": "build/ocudu-du-o3",
+  "parity": "configs/integration/cell_profiles.json",
+  "stimuli": [
+    "flat",
+    "varying",
+    "noisy",
+    "crc_failure"
+  ],
+  "order": [
+    "flat",
+    "varying",
+    "noisy",
+    "flat",
+    "crc_failure",
+    "varying",
+    "noisy"
+  ],
+  "limits": {
+    "max_grants": 8192,
+    "window_slots": 256,
+    "completion_slots": 64,
+    "keep_blocks": 40
+  },
+  "tap": {
+    "copy_stream": "producer",
+    "timeout_us": 2000,
+    "keep": 40
+  },
+  "time_scaling": 1.0,
+  "launch_timeout_s": 120,
+  "tail_grants": 64,
+  "arms": [
+    {
+      "arm": "inner_off",
+      "allocation": "inner",
+      "tap": "none",
+      "stop_after_grants": 600,
+      "sfn_wrap": false
+    },
+    {
+      "arm": "wide_off",
+      "allocation": "wide",
+      "tap": "none",
+      "stop_after_grants": 6600,
+      "sfn_wrap": true
+    },
+    {
+      "arm": "inner_on",
+      "allocation": "inner",
+      "tap": "o3",
+      "stop_after_grants": 600,
+      "sfn_wrap": false
+    },
+    {
+      "arm": "wide_on",
+      "allocation": "wide",
+      "tap": "o3",
+      "stop_after_grants": 600,
+      "sfn_wrap": false
+    }
+  ],
+  "expect": {
+    "members": 12,
+    "min_admitted": 300,
+    "min_estimates_per_class": 4
+  }
+}

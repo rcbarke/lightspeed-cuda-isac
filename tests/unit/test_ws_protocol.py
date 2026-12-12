@@ -394,11 +394,14 @@ class RecordTests(unittest.TestCase):
         moved[paired]["set"] = next(name for name, entry in protocol["sets"].items()
                                     if entry["cell_profile"] != moved[paired]["cell_profile"])
         self.assertIn("a set names its cell and is refused on another", refusal(self, lambda: ws.check_cells(moved, protocol)))
+        # F9 is planned at one cell: the rows of the Framework are at ota_100mhz alone. F8 was planned at one cell
+        # until I-11 stated the scheduled gNB at both.
         elsewhere = copy.deepcopy(cells)
-        place = next(index for index, item in enumerate(elsewhere) if item["family"] == "F8" and item["set"])
-        elsewhere[place].update(cell_profile="ota_100mhz", set="ws_pusch_100")
-        elsewhere[place]["run"]["axes"]["cell"] = "ota_100mhz"
-        self.assertIn("and its family F8 is planned at demo_20mhz", refusal(self, lambda: ws.check_cells(elsewhere, protocol)))
+        place = next(index for index, item in enumerate(elsewhere) if item["family"] == "F9" and item["set"])
+        elsewhere[place].update(cell_profile="demo_20mhz", set="ws_pusch_20")
+        elsewhere[place]["run"]["axes"]["cell"] = "demo_20mhz"
+        self.assertIn("and its family F9 is planned at ota_100mhz", refusal(self, lambda: ws.check_cells(elsewhere, protocol)))
+        self.assertEqual(ws.families_of(protocol)["F8"]["at"], ["demo_20mhz", "ota_100mhz"])
         without = [item for item in cells if item["family"] != "F9"]
         self.assertIn("the family F9 has no cell", refusal(self, lambda: ws.check_cells(without, protocol)))
         shared = next(index for index, item in enumerate(cells) if item.get("shares_run_with"))

@@ -1,0 +1,135 @@
+{
+  "schema": "integration-config/split_profiles/v1",
+  "selector": "split_profiles",
+  "index": "I-11",
+  "grants_driver": "tests/integration/du_grants.py",
+  "soak_driver": "tests/integration/du_soak.py",
+  "sharing_driver": "tests/integration/memory_paths.py",
+  "accepted_profile": "experiments/splits/gnb_monolithic.json",
+  "du_build": "build/ocudu-du-o3",
+  "adapter_build": "build/ocudu-adapter-o3",
+  "core_build": "build/sense-core",
+  "sharing": "experiments/infocom_ws/sharing/sharing.json",
+  "matrix_study": "experiments/infocom_ws/matrix/controls.json",
+  "cells": [
+    {
+      "cell": "demo_20mhz",
+      "grants_config": "configs/integration/du_grants.json",
+      "allocation": "wide",
+      "base_cell": "f7-20-monolithic-mps_default",
+      "s51": false,
+      "sensor": {
+        "of": "s36",
+        "run": null
+      },
+      "expect": {
+        "min_admitted": 1500,
+        "min_complete_windows": 100
+      }
+    },
+    {
+      "cell": "ota_100mhz",
+      "grants_config": "configs/integration/du_grants_100.json",
+      "allocation": "wide",
+      "base_cell": "f7-100-monolithic-mps_default",
+      "s51": true,
+      "sensor": {
+        "of": "matrix_job",
+        "run": null
+      },
+      "expect": {
+        "min_admitted": 1500,
+        "min_complete_windows": 100
+      }
+    }
+  ],
+  "accept_blocked": [],
+  "stop_after_grants": 3000,
+  "ring": {
+    "credits": 8,
+    "attach_ms": 120000,
+    "drain_ms": 5000,
+    "timeout_us": 2000,
+    "expire_slots": 64,
+    "service_us": 5000
+  },
+  "window": {
+    "period_slots": 10,
+    "slots": [
+      7,
+      8,
+      9
+    ]
+  },
+  "sensor": {
+    "sense_core": "sense_core",
+    "cusense_frontend": "cusense_frontend",
+    "wait": "spin",
+    "budget_us": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "record_bytes": 131072,
+    "engines_of": "spark"
+  },
+  "mps": {
+    "pipe_dir": "build/mps/pipe",
+    "log_dir": "build/mps/log",
+    "inventory_period_ms": 100
+  },
+  "timeouts": {
+    "ready_s": 180,
+    "run_s": 120,
+    "stop_s": 30,
+    "grace_s": 60
+  },
+  "launch": {
+    "mps_default": [
+      [
+        "third",
+        1
+      ],
+      [
+        "first",
+        1
+      ],
+      [
+        "first",
+        4
+      ]
+    ],
+    "mps_priority": [
+      [
+        "first",
+        4
+      ]
+    ],
+    "mps_thread_pct": [
+      [
+        "first",
+        4
+      ]
+    ],
+    "mps_static_sm": [
+      [
+        "first",
+        4
+      ]
+    ],
+    "time_slicing": [
+      [
+        "first",
+        4
+      ]
+    ]
+  },
+  "warmup": 0,
+  "census": {
+    "grants": 6000
+  },
+  "expect": {
+    "min_window_share": 0.9
+  }
+}
