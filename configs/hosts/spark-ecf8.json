@@ -1,0 +1,31 @@
+{
+  "schema": "host-profile/v1",
+  "host": "spark-ecf8",
+  "role": "reference",
+  "protocol_host": "spark",
+  "model": "DGX Spark",
+  "cpus": {
+    "online": 20,
+    "phy": "5-9,15-19",
+    "sensor": "4",
+    "observer": "3",
+    "tools": "0-2,10-14"
+  },
+  "gpu": {
+    "name": "NVIDIA GB10",
+    "compute_capability": "12.1",
+    "cuda_architecture": 121
+  },
+  "receiver": {
+    "machine": "spark",
+    "mcpu": null,
+    "build": "build/ocudu-spark",
+    "patched_build": "build/ocudu-spark-o3"
+  },
+  "mps": {
+    "pipe_dir": "build/mps/pipe",
+    "log_dir": "build/mps/log"
+  },
+  "recorded": "2026-12-12",
+  "basis": "The reference host of every build acceptance. Its values are those of the frozen configurations: the CPU sets, the MPS directories and the expected CUDA architecture of configs/integration/mps_pacing.json and of configs/integration/sense_core.json, and the build directories that the tools of the tree name as their defaults. An overlay of this profile changes no key, and tests/unit/test_host_chain.py holds that."
+}

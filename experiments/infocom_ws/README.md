@@ -58,7 +58,7 @@ A step of the workshop paper is a lean pass of tickets whose cards stay in the [
 |---|---|---|
 | S9.1 `study_protocol` | `src/ocudu_cuda_isac/evaluation/workshop.py`, with the records `ws-protocol/v1`, `ws-cell/v1` and `ws-levels/v1` in this directory, as a draft | Protocol A: its record with a slot per placement, its calibrated levels and its freeze behind the tuning stage |
 | S9.3 `release_evidence` | The claim map `ws-claims/v1`, the check of a table number in the same module, and `scripts/ws_tables.py` | The release manifest, the recipes from raw records to figures and the independent rerun |
-| S0.4 `host_chain` | `scripts/host_preflight.py`, with the record `host-preflight/v1` and its comparison | The NIC of a unit with its firmware, ports and link state, the chain of gates, the bundle, the session and the roles |
+| S0.4 `host_chain` | `scripts/host_preflight.py`, with the record `host-preflight/v1` and its comparison. I-12: `scripts/host_chain.py` with `src/ocudu_cuda_isac/evaluation/host_chain.py`, the profiles `host-profile/v1` under `configs/hosts/`, the list `hosts/chain.json` in this directory, and the records `host-carry/v1`, `host-scores/v1` and `host-chain/v1` | The NIC of a unit with its firmware, ports and link state, the whole chain of gates with the gate scripts, the bundle, the session and the roles, and the amendment that lets a gate script close on a host that is no DGX Spark |
 
 ## The gate of a step
 

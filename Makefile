@@ -1,5 +1,5 @@
 PYTHON ?= python3
-.PHONY: help env relink pins hydrate test test-demo test-all smoke check env-full accept-s0 accept-s1 accept-s1.1 accept-s1.2 accept-s2 accept-s2.1 accept-s2.2 accept-s2.3 accept-s2.4 accept-s3.1 accept-s3.2 accept-s3.3 accept-s3.4 accept-s3.5 accept-s3.6 accept-s4.1 accept-s4.2 accept-s4.3 accept-s4.4 accept-s4.5 accept-s4.7 accept-s5.1 accept-s5.2 demo-guard demo demo-test demo-page demo-show demo-kpi gui gui-replay gui-fixture gui-screens mps-start mps-status mps-stop native-deps native-build native-build-o3 adapter-build adapter-build-o3 du-build du-check baseline-env framework-env framework-timed core-env core-env-tensorrt core-probe core-build core-build-host episode-pair episode-set paper-baseline spark-baseline
+.PHONY: help env relink pins hydrate test test-demo test-all smoke check env-full accept-s0 accept-s1 accept-s1.1 accept-s1.2 accept-s2 accept-s2.1 accept-s2.2 accept-s2.3 accept-s2.4 accept-s3.1 accept-s3.2 accept-s3.3 accept-s3.4 accept-s3.5 accept-s3.6 accept-s4.1 accept-s4.2 accept-s4.3 accept-s4.4 accept-s4.5 accept-s4.7 accept-s5.1 accept-s5.2 demo-guard demo demo-test demo-page demo-show demo-kpi gui gui-replay gui-fixture gui-screens mps-start mps-status mps-stop native-deps native-build native-build-o3 adapter-build adapter-build-o3 du-build du-check host-carry host-chain host-chain-status baseline-env framework-env framework-timed core-env core-env-tensorrt core-probe core-build core-build-host episode-pair episode-set paper-baseline spark-baseline
 
 help:
 	@echo "make env             Create the local isac virtual environment"
@@ -62,6 +62,9 @@ help:
 	@echo "make baseline-env    Make isac-sdk, the environment of the released SRS chain of workshop step I-08: an export of the pinned Aerial ISAC SDK under build/, installed as its README says at its own pins, beside isac and never in it (BASE= another base interpreter, PIP= further arguments of pip install). Prove it with: python scripts/run_srs_baseline.py verify"
 	@echo "make framework-env   Make the environment of the Framework's receiver of workshop step I-10: a copy of the pinned Aerial Framework under build/ with its large-file objects and the recorded patch, the image of the pin's own Dockerfile, the configure step and the build, in its own container and never in isac (UNTIMED=1 leaves the C++ pipeline out). Prove it with: python scripts/framework_replay.py verify"
 	@echo "make framework-timed Run the timed runner of workshop step I-10 on the PUSCH pipeline of the pin, for the cells of I-13: the pipeline tests of the pin, its reference vector in both execution modes and the decode of the grant of the study, with its evidence in a new directory under results/runs. A run of its own beside the gate: it accepts nothing of I-10"
+	@echo "make host-carry      On the reference host, workshop step I-12: stage what a further host cannot build for itself, by hash, in a new directory under results/runs, and print the one command that sends it: the frozen artifacts of Sprint 3.5, of I-06 and of I-06.5 with the scores of this host, and the runs that they name (CARRY= further arguments, for example CARRY=--dry-run)"
+	@echo "make host-chain      On a further host, workshop step I-12: run the short chain of experiments/infocom_ws/hosts/chain.json from its first gate that has not passed, stop at the first that fails, and write host_chain.json. A host is the profile configs/hosts/<hostname>.json (CHAIN= further arguments, for example CHAIN=\"--through adapters\"). make accept-i12 then reads what it left"
+	@echo "make host-chain-status  The verdict of every gate of the chain of this host so far, with every overlay of a frozen configuration; launches nothing"
 	@echo "make episode-pair    Trace the reference pair alone into a new directory under data/episodes (CONFIG=, OUT=)"
 	@echo "make episode-set     Trace an episode set into a new directory under data/episodes (CONFIG=, OUT=, VARIANT=)"
 	@echo "make paper-baseline  Execute the DeepSig one-layer comparison alone on Spark"
@@ -423,6 +426,21 @@ framework-env:
 framework-timed:
 	$(PYTHON) tests/integration/framework_timed.py --config configs/integration/framework_timed.json --host-free \
 		--output-dir results/runs/i10-timed-$$(hostname -s)-$$(date -u +%Y%m%dT%H%M%SZ)/framework_pusch
+
+# The short chain of a further host, implementation index I-12 (docs/interfaces/HOST_CHAIN.md). A host is a
+# profile, configs/hosts/<hostname>.json, and the chain is a list, experiments/infocom_ws/hosts/chain.json: no
+# target here names a host. host-carry runs on the reference host and stages what is copied by hash. host-chain
+# runs on the further host: it is a job beside the gate of the step, resumes at the first gate that has not
+# passed, holds the host by rule G5 while a gate launches, and fits no model. Its evidence is
+# results/runs/i12-chain-<host>, and make accept-i12 reads it and launches nothing.
+host-carry:
+	isac/bin/python scripts/host_chain.py carry $(CARRY)
+
+host-chain:
+	isac/bin/python scripts/host_chain.py run $(if $(JOBS),--jobs $(JOBS)) $(CHAIN)
+
+host-chain-status:
+	isac/bin/python scripts/host_chain.py status $(CHAIN)
 
 # Offline channel generation. The output directory must be new. VARIANT selects the Mitsuba variant.
 VARIANT ?= llvm_ad_mono_polarized

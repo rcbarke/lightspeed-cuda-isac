@@ -1,0 +1,28 @@
+{
+  "approved_by": "Ryan Barker",
+  "binding_sha256": "ccc20e36891edab7a05c35086cb246a33eee94012ef9ffc6d96d449754900061",
+  "cost": {
+    "bytes": 21802847723,
+    "cells": {
+      "demo_20mhz": {
+        "bytes": 6080929747,
+        "hours": 2.4646042569476028
+      },
+      "ota_100mhz": {
+        "bytes": 15721917976,
+        "hours": 3.7264744879327676
+      }
+    },
+    "hours": 6.19107874488037,
+    "measured_on": "spark-ecf8",
+    "rule": "what grows is scaled, and what a process or a run costs once is added once (rule 16 of the testing page). two_sizes: the runs of the quick job differ in size, so a run of the receiver costs a start and a time per opportunity, by least squares. loop: a fit costs the time that its loop reports, scaled by the windows and the epochs of the job, and the rest of its process once. proportional_upper: no such separation was measured, the whole is scaled, and the figure is an upper estimate. The export of one engine per cell is paid once and is not in the hours"
+  },
+  "index": "I-06",
+  "note": null,
+  "schema": "ws-stage-job-approval/v1",
+  "study": {
+    "path": "experiments/infocom_ws/matrix/matrix.json",
+    "sha256": "5c624e35fa6e6a653dd71f6d0656654afd76dcb86281d8103fe4273e4737fba0"
+  },
+  "utc": "2026-12-12T15:49:10Z"
+}

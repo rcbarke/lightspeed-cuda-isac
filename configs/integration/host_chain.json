@@ -1,0 +1,12 @@
+{
+  "schema": "integration-config/host_chain/v1",
+  "selector": "host_chain",
+  "index": "I-12",
+  "mode": "chain",
+  "list": "experiments/infocom_ws/hosts/chain.json",
+  "profiles": "configs/hosts",
+  "runs": "results/runs",
+  "expect": {
+    "gates": 16
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "host-profile/v1",
+  "host": "ai-ran-foundry",
+  "role": "station",
+  "protocol_host": "station",
+  "model": "GB300 station",
+  "cpus": {
+    "online": 72,
+    "phy": "5-9,15-19",
+    "sensor": "4",
+    "observer": "3",
+    "tools": "0-2,10-14"
+  },
+  "gpu": {
+    "name": "NVIDIA GB300",
+    "compute_capability": "10.3",
+    "cuda_architecture": 103
+  },
+  "receiver": {
+    "machine": "local",
+    "mcpu": "neoverse-v2",
+    "build": "build/ocudu-local",
+    "patched_build": "build/ocudu-spark-o3"
+  },
+  "mps": {
+    "pipe_dir": "build/mps/pipe",
+    "log_dir": "build/mps/log"
+  },
+  "recorded": "2026-12-12",
+  "basis": "Read from the preflight that the owner ran on the station on 2026-12-12: 72 CPUs, one NVIDIA GB300 of compute capability 10.3, driver 595.58.03 with the CUDA toolkit 13.2. That preflight did not read the model of the CPU: the gate environment of the chain writes what lscpu says into its log, and the receiver build asks the compiler whether it accepts the CPU target before it configures. To confirm by the owner, each a one-line change of this file: (1) the CPU sets are those of the frozen configuration, kept on purpose. With ten PHY CPUs on both hosts the count of PHY CPUs is no second factor beside the platform, and the 72 CPUs are taken as one kind of core, so no set is drawn to a faster kind as on the reference host. (2) The CPU target is neoverse-v2, the one that the recipe of the pinned receiver names for the reference host as well, so the host code of the two receivers is generated for one target. (3) The patched receiver is built into the directory that the adapter and the DU tools of the tree name as their default: the name of that directory says nothing of the host, and the receipt in it names the machine profile local, the CPU target and the CUDA architecture of this GPU."
+}

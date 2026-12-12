@@ -1,0 +1,26 @@
+{
+  "schema": "ws-gate/v1",
+  "index": "I-12",
+  "selector": "host_chain",
+  "tickets": [
+    "S0.4"
+  ],
+  "title": "the short chain on the station: the profile of a host and its overlay of the frozen configurations, the ordered list of gates that stops at the first failure and resumes there, what the reference host hands on by hash, and the copied artifacts scored on the replay of the further host beside the scores of the reference host",
+  "unit": [
+    "tests/unit/test_host_chain.py",
+    "tests/unit/test_host_chain_driver.py"
+  ],
+  "documents": true,
+  "build": [],
+  "driver": {
+    "script": "tests/integration/host_chain.py",
+    "config": "configs/integration/host_chain.json",
+    "check_config": "configs/integration/host_chain_check.json",
+    "output": "host_chain",
+    "holds_host": false
+  },
+  "built": false,
+  "deployed": false,
+  "accepts": "BUILD ACCEPTED",
+  "closes": "host_chain.json of this host holds the verdict of every gate of experiments/infocom_ws/hosts/chain.json, each passed as the list defines it: the receiver, the patched receiver, both adapters, the sensing core, the DU and every engine were rebuilt here for the CPU target and the GPU of this host; the frozen artifacts of Sprint 3.5, of I-06 and of I-06.5 were copied, verified against the record of the carry and against the hashes of the protocol draft, and scored on the replay of this host beside the scores of the reference host within the declared tolerances, with nothing fitted; the decode of Sprint 2.4, the parity of Sprint 5.2, the core of Sprint 3.6, the two clients of Sprint 4.1, the scheduled gNB of Sprint 5.1 and the gate of I-11 passed on overlays of their frozen configurations; and every difference from the reference host is listed. This gate launched nothing and read what the chain left. The rows that the chain produced carry the labels of the drivers of the reference host and are the proof that the builds function here: no row of them is a row of family F11. Next: I-13, the GPU instances and their controls, which launches the cells of F11 on this host."
+}

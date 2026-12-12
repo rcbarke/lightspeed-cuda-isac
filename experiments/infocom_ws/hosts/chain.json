@@ -1,0 +1,854 @@
+{
+  "schema": "host-chain-list/v1",
+  "index": "I-12",
+  "selector": "host_chain",
+  "tickets": [
+    "S0.4"
+  ],
+  "title": "the short chain of a further host of the workshop paper: the gates that the cells of family F11 execute, each the accepted tool or driver of its sprint, run as it is",
+  "note": "A lean pass of Sprint 0.4. A gate is a list of steps; a step is a command of the tree or an action of scripts/host_chain.py. A driver that reads a frozen configuration is given an overlay of it with the values of the host profile, configs/hosts/<hostname>.json: the frozen file and the driver are not edited. The chain fits no model and traces no channel. The gates gnb and gnb-of-record were added with the acceptance of I-11, as its card asks. Not in this list, and the twin's: Sprint 1.2, the gates of Sprint 2.1 and 2.2, Sprints 3.2 to 3.5, 4.2 to 4.5 and 4.7, the bundle, the session and the roles. The Framework's receiver is made on a host by its own make framework-env and is no gate of this chain.",
+  "tolerance": {
+    "equal_input": 0.001,
+    "other_input": 0.05
+  },
+  "tolerance_basis": "equal_input holds for a stage whose validation sample file has the same hash on both hosts: the scores then differ by the arithmetic of two CPUs alone, and 0.001 is the tolerance of the unit vector of the card. other_input holds for a stage that the receiver of this host formed with other bytes: 0.05 is the tolerance that Sprint 4.1 declared for one model on two decodes that differ (configs/integration/mps_pacing.json, expect.logit_tolerance). A statistic of the template control is compared by its natural logarithm, so the same two values are relative there. A flip of a decision at the frozen threshold is listed with its margin and fails nothing.",
+  "gates": [
+    {
+      "id": "carried",
+      "ticket": "S0.4",
+      "holds_host": false,
+      "title": "what the reference host handed on, verified by hash before anything is replayed",
+      "copies": [
+        "the frozen artifacts of I-06: 30 fits of the cuSense-like chain and the heads of its delay-Doppler branch, with their thresholds",
+        "the frozen artifacts of I-06.5: the 30 heads of the windows of F13 and the 6 template sets of F14",
+        "the frozen artifact of Sprint 3.5 with the held-out records and the scores of its reference sensor",
+        "the reference pairs of both cells with the grant stores that they bind",
+        "the scores of the reference host for every copied artifact"
+      ],
+      "steps": [
+        {
+          "label": "the carry against its record and against the hashes of the protocol draft",
+          "log": "carried",
+          "action": "carried"
+        },
+        {
+          "label": "this host beside the record of the reference host",
+          "log": "facts",
+          "action": "facts"
+        }
+      ]
+    },
+    {
+      "id": "environment",
+      "ticket": "S0",
+      "holds_host": false,
+      "needs": [
+        "carried"
+      ],
+      "title": "the environment of Sprint 0 on this host: the sources at their pins, the core profile, and the packages beside those of the reference host",
+      "steps": [
+        {
+          "label": "the CPUs of this host, as lscpu names them",
+          "log": "lscpu",
+          "command": [
+            "lscpu"
+          ],
+          "optional": true
+        },
+        {
+          "label": "the sources at the locked revisions",
+          "log": "pins",
+          "command": [
+            "{python}",
+            "scripts/check_pins.py",
+            "--worktrees"
+          ]
+        },
+        {
+          "label": "the development libraries that the receiver links are installed",
+          "log": "native-deps",
+          "command": [
+            "bash",
+            "scripts/install_native_deps.sh",
+            "--check"
+          ]
+        },
+        {
+          "label": "the core profile of the environment",
+          "log": "core-env",
+          "command": [
+            "{python}",
+            "scripts/verify_environment.py",
+            "--profile",
+            "core",
+            "--report",
+            "{gate}/core-env.json"
+          ]
+        },
+        {
+          "label": "Sionna and Sionna RT on this GPU, recorded: no gate of this chain traces a channel",
+          "log": "simulation-cuda",
+          "command": [
+            "{python}",
+            "scripts/verify_environment.py",
+            "--profile",
+            "simulation",
+            "--backend",
+            "cuda",
+            "--report",
+            "{gate}/simulation-cuda.json"
+          ],
+          "optional": true
+        },
+        {
+          "label": "the packages of both environments",
+          "log": "packages",
+          "action": "packages",
+          "with": {
+            "same": [
+              "torch",
+              "numpy",
+              "scipy",
+              "onnx",
+              "onnxruntime",
+              "tensorrt-cu13",
+              "tensorrt-cu13-libs",
+              "tensorrt-cu13-bindings",
+              "sionna",
+              "sionna-rt",
+              "mitsuba",
+              "drjit"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "receiver",
+      "ticket": "S1.1",
+      "holds_host": true,
+      "needs": [
+        "environment"
+      ],
+      "rebuilds": [
+        "the receiver of the pin, for the CPU target and the CUDA architecture of this host"
+      ],
+      "title": "the receiver build of Sprint 1.1 with the CPU target and the CUDA architecture of this host",
+      "steps": [
+        {
+          "label": "the locked receiver, configured and built",
+          "log": "native-build",
+          "command": [
+            "{python}",
+            "scripts/native_ocudu.py",
+            "build",
+            "--machine",
+            "{profile:receiver.machine}",
+            "--mcpu",
+            "{profile:receiver.mcpu}",
+            "--build-dir",
+            "{profile:receiver.build}",
+            "--jobs",
+            "{jobs}",
+            "--run-dir",
+            "{gate}/native-build"
+          ],
+          "timeout_s": 14400
+        },
+        {
+          "label": "the evidence of the build, graded by the builder",
+          "log": "native-grade",
+          "command": [
+            "{python}",
+            "scripts/native_ocudu.py",
+            "grade",
+            "{gate}/native-build"
+          ]
+        },
+        {
+          "label": "the receiver from the environment",
+          "log": "native-env",
+          "command": [
+            "{python}",
+            "scripts/verify_environment.py",
+            "--profile",
+            "core",
+            "--with-native",
+            "--report",
+            "{gate}/native-env.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "receiver-o3",
+      "ticket": "S5.2",
+      "holds_host": true,
+      "needs": [
+        "receiver"
+      ],
+      "rebuilds": [
+        "the patched receiver, with the export of its own channel estimate"
+      ],
+      "title": "the patched receiver of Sprint 5.2, from a tree of its own",
+      "steps": [
+        {
+          "label": "the patch series on the pinned commit",
+          "log": "patch-series",
+          "command": [
+            "{python}",
+            "scripts/receiver_patch.py",
+            "check"
+          ]
+        },
+        {
+          "label": "the patched receiver, configured and built",
+          "log": "patched-build",
+          "command": [
+            "{python}",
+            "scripts/native_ocudu.py",
+            "build",
+            "--patched",
+            "--machine",
+            "{profile:receiver.machine}",
+            "--mcpu",
+            "{profile:receiver.mcpu}",
+            "--build-dir",
+            "{profile:receiver.patched_build}",
+            "--jobs",
+            "{jobs}",
+            "--run-dir",
+            "{gate}/patched-build"
+          ],
+          "timeout_s": 14400
+        },
+        {
+          "label": "the evidence of the build, graded by the builder",
+          "log": "patched-grade",
+          "command": [
+            "{python}",
+            "scripts/native_ocudu.py",
+            "grade",
+            "{gate}/patched-build"
+          ]
+        },
+        {
+          "label": "the patched tree is the pin with exactly the series applied",
+          "log": "patched-tree",
+          "command": [
+            "{python}",
+            "scripts/receiver_patch.py",
+            "verify",
+            "build/ocudu-src-o3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "adapters",
+      "ticket": "S2.3",
+      "holds_host": true,
+      "needs": [
+        "receiver",
+        "receiver-o3"
+      ],
+      "rebuilds": [
+        "the adapter against the receiver",
+        "the adapter against the patched receiver, with the route to its estimate and the pacing core"
+      ],
+      "title": "the two adapters, each built against its receiver with the unit cases of its cores",
+      "steps": [
+        {
+          "label": "the adapter against the receiver",
+          "log": "adapter-build",
+          "command": [
+            "{python}",
+            "scripts/native_adapter.py",
+            "build",
+            "--ocudu-build-dir",
+            "{profile:receiver.build}",
+            "--run-dir",
+            "{gate}/adapter-build"
+          ],
+          "timeout_s": 3600
+        },
+        {
+          "label": "its receipt against the tree",
+          "log": "adapter-verify",
+          "command": [
+            "{python}",
+            "scripts/native_adapter.py",
+            "verify"
+          ]
+        },
+        {
+          "label": "the adapter against the patched receiver",
+          "log": "o3-adapter-build",
+          "command": [
+            "{python}",
+            "scripts/native_adapter.py",
+            "build",
+            "--o3",
+            "--ocudu-build-dir",
+            "{profile:receiver.patched_build}",
+            "--run-dir",
+            "{gate}/o3-adapter-build"
+          ],
+          "timeout_s": 3600
+        },
+        {
+          "label": "its receipt against the tree, with the route",
+          "log": "o3-adapter-verify",
+          "command": [
+            "{python}",
+            "scripts/native_adapter.py",
+            "verify",
+            "--o3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core",
+      "ticket": "S3.6",
+      "holds_host": true,
+      "needs": [
+        "environment"
+      ],
+      "rebuilds": [
+        "the sensing core with its CUDA device and its TensorRT backend"
+      ],
+      "title": "checkpoint D0 and the sensing core of Sprint 3.6, built for this GPU",
+      "steps": [
+        {
+          "label": "checkpoint D0: a one-layer TensorRT engine built and run on this GPU",
+          "log": "probe",
+          "command": [
+            "{python}",
+            "scripts/native_core.py",
+            "probe",
+            "--output",
+            "{gate}/sense-probe.json"
+          ]
+        },
+        {
+          "label": "the core with its unit cases, the kernels on the device",
+          "log": "core-build",
+          "command": [
+            "{python}",
+            "scripts/native_core.py",
+            "build",
+            "--tensorrt",
+            "on",
+            "--run-dir",
+            "{gate}/core-build",
+            "--jobs",
+            "{jobs}"
+          ],
+          "timeout_s": 3600
+        },
+        {
+          "label": "its receipt against the tree",
+          "log": "core-verify",
+          "command": [
+            "{python}",
+            "scripts/native_core.py",
+            "verify"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "du",
+      "ticket": "S5.1",
+      "holds_host": true,
+      "needs": [
+        "receiver-o3"
+      ],
+      "rebuilds": [
+        "the DU of the pin with the grant binding and the upper-PHY grid ingress"
+      ],
+      "title": "the DU of Sprint 5.1, linked against the patched receiver",
+      "steps": [
+        {
+          "label": "the DU, configured, built and tested",
+          "log": "du-build",
+          "command": [
+            "{python}",
+            "scripts/native_du.py",
+            "build",
+            "--ocudu-build-dir",
+            "{profile:receiver.patched_build}",
+            "--run-dir",
+            "{gate}/du-build",
+            "--jobs",
+            "{jobs}"
+          ],
+          "timeout_s": 7200
+        },
+        {
+          "label": "its receipt against the tree",
+          "log": "du-verify",
+          "command": [
+            "{python}",
+            "scripts/native_du.py",
+            "verify"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "decode",
+      "ticket": "S2.4",
+      "holds_host": true,
+      "needs": [
+        "carried",
+        "adapters"
+      ],
+      "title": "the decode of Sprint 2.4 on the copied reference pair: the channel application of Sprint 2.3, then every grid on the host path and on the resident CUDA path",
+      "steps": [
+        {
+          "label": "the channel application on the stimulus of the copied pair",
+          "log": "grid-apply",
+          "command": [
+            "{python}",
+            "tests/integration/grid_apply.py",
+            "--config",
+            "configs/integration/grid_apply.json",
+            "--s22-run",
+            "{carried:reference_run.demo_20mhz}",
+            "--output-dir",
+            "{gate}/grid_apply"
+          ],
+          "grade": "{gate}/grid_apply/grade.json",
+          "hardware_gate": "any",
+          "timeout_s": 3600
+        },
+        {
+          "label": "every grid decoded on both paths",
+          "log": "replay-pusch",
+          "command": [
+            "{python}",
+            "tests/integration/replay_pusch.py",
+            "--config",
+            "configs/integration/replay_pusch.json",
+            "--s22-run",
+            "{carried:reference_run.demo_20mhz}",
+            "--s23-run",
+            "{gate}",
+            "--output-dir",
+            "{gate}/replay_pusch"
+          ],
+          "grade": "{gate}/replay_pusch/grade.json",
+          "timeout_s": 3600
+        }
+      ]
+    },
+    {
+      "id": "parity",
+      "ticket": "S5.2",
+      "holds_host": true,
+      "needs": [
+        "decode",
+        "adapters"
+      ],
+      "title": "the parity of Sprint 5.2: the pilot least squares of Sprint 3.1 and the receiver's own estimate, on the plans of the decode",
+      "steps": [
+        {
+          "label": "the stage O2 beside the untapped decodes",
+          "log": "pilot-ls",
+          "command": [
+            "{python}",
+            "tests/integration/pilot_ls.py",
+            "--config",
+            "configs/integration/pilot_ls.json",
+            "--s24-run",
+            "{passed:decode}",
+            "--output-dir",
+            "{gate}/pilot_ls"
+          ],
+          "grade": "{gate}/pilot_ls/grade.json",
+          "timeout_s": 3600
+        },
+        {
+          "label": "the stage O3 and the three parity classes",
+          "log": "native-estimate",
+          "command": [
+            "{python}",
+            "tests/integration/native_estimate.py",
+            "--config",
+            "configs/integration/native_estimate.json",
+            "--s31-run",
+            "{gate}",
+            "--output-dir",
+            "{gate}/native_estimate"
+          ],
+          "grade": "{gate}/native_estimate/grade.json",
+          "timeout_s": 3600
+        }
+      ]
+    },
+    {
+      "id": "sense-core",
+      "ticket": "S3.6",
+      "holds_host": true,
+      "needs": [
+        "carried",
+        "core"
+      ],
+      "rebuilds": [
+        "the engine of the frozen artifact of Sprint 3.5, on this GPU"
+      ],
+      "title": "the core of Sprint 3.6 on the held-out records of the copied Sprint 3.5 run, with the engine built on this GPU, beside the scores of the reference sensor",
+      "steps": [
+        {
+          "label": "the accepted driver of Sprint 3.6 on the overlay of its configuration",
+          "log": "sense-core",
+          "command": [
+            "{python}",
+            "tests/integration/sense_core.py",
+            "--config",
+            "{overlay:sense_core}",
+            "--s35-run",
+            "{carried:s35_run}",
+            "--output-dir",
+            "{gate}/sense_core"
+          ],
+          "overlay": {
+            "of": "configs/integration/sense_core.json",
+            "name": "sense_core",
+            "set": {
+              "expect.cuda_architecture": "@gpu.cuda_architecture"
+            }
+          },
+          "grade": "{gate}/sense_core/grade.json",
+          "timeout_s": 7200
+        },
+        {
+          "label": "the verdict line that later drivers read, written here and said so",
+          "log": "verdict",
+          "action": "verdict",
+          "with": {
+            "sprint": "3.6",
+            "reads": "tests/integration/mps_pacing.py, and through it the drivers of I-05 and of the cells of I-13 on the staged harness",
+            "reason": "the gate scripts/accept_s3_6.sh runs its driver on configs/integration/sense_core.json, which expects the CUDA architecture 121 of the reference host, so that gate closes on no other GPU; and the accepted driver of Sprint 4.1 finds the run of Sprint 3.6 by this line alone."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-clients",
+      "ticket": "S4.1",
+      "holds_host": true,
+      "needs": [
+        "sense-core",
+        "adapters",
+        "carried"
+      ],
+      "title": "the two clients of Sprint 4.1: the receiver and the sensor as two processes under MPS, on the CPU sets of this host",
+      "steps": [
+        {
+          "label": "the accepted driver of Sprint 4.1 on the overlay of its configuration",
+          "log": "mps-pacing",
+          "command": [
+            "{python}",
+            "tests/integration/mps_pacing.py",
+            "--config",
+            "{overlay:mps_pacing}",
+            "--s36-run",
+            "{passed:sense-core}",
+            "--s35-run",
+            "{carried:s35_run}",
+            "--output-dir",
+            "{gate}/mps_pacing"
+          ],
+          "overlay": {
+            "of": "configs/integration/mps_pacing.json",
+            "name": "mps_pacing",
+            "set": {
+              "cpus.receiver": "@cpus.phy",
+              "cpus.sensor": "@cpus.sensor",
+              "cpus.o2": "@cpus.observer",
+              "cpus.tools": "@cpus.tools",
+              "mps.pipe_dir": "@mps.pipe_dir",
+              "mps.log_dir": "@mps.log_dir",
+              "expect.cuda_architecture": "@gpu.cuda_architecture"
+            }
+          },
+          "grade": "{gate}/mps_pacing/grade.json",
+          "timeout_s": 14400
+        },
+        {
+          "label": "the MPS control daemon of the gate is ended",
+          "log": "mps-stop",
+          "command": [
+            "{python}",
+            "scripts/run_m1.py",
+            "mps",
+            "stop",
+            "--pipe-dir",
+            "{profile:mps.pipe_dir}",
+            "--log-dir",
+            "{profile:mps.log_dir}"
+          ],
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "matrix",
+      "ticket": "S6.7",
+      "holds_host": true,
+      "needs": [
+        "carried",
+        "adapters",
+        "core"
+      ],
+      "rebuilds": [
+        "the engine of the deployed chain of I-06 at each cell, on this GPU"
+      ],
+      "copies": [
+        "the fits of the job of I-06, placed where the job of this host reads them"
+      ],
+      "title": "the frozen artifacts of I-06 on the replay of this host: the validation entries through the patched receiver, the engines, and every artifact scored beside the scores of the reference host",
+      "steps": [
+        {
+          "label": "the copied fits in the job of this host, each frozen record whole",
+          "log": "place",
+          "action": "place",
+          "with": {
+            "job": "matrix",
+            "trees": [
+              "fits"
+            ],
+            "files": [
+              "fits.json"
+            ]
+          }
+        },
+        {
+          "label": "the job of I-06 without its fits: replay, export and score",
+          "log": "job",
+          "command": [
+            "{python}",
+            "scripts/stage_matrix.py",
+            "run",
+            "--host-held",
+            "--job",
+            "{carried:matrix_job}",
+            "--stage",
+            "replay",
+            "--stage",
+            "export",
+            "--stage",
+            "score",
+            "--reference-entry",
+            "demo_20mhz={carried:reference_entry.demo_20mhz}",
+            "--reference-entry",
+            "ota_100mhz={carried:reference_entry.ota_100mhz}"
+          ],
+          "timeout_s": 28800
+        },
+        {
+          "label": "every artifact on the windows of this host, beside the scores of the reference host",
+          "log": "matrix",
+          "action": "scores",
+          "with": {
+            "job": "matrix"
+          }
+        }
+      ]
+    },
+    {
+      "id": "controls",
+      "ticket": "S6.2",
+      "holds_host": false,
+      "needs": [
+        "matrix"
+      ],
+      "copies": [
+        "the heads and the template sets of the job of I-06.5"
+      ],
+      "title": "the frozen artifacts of I-06.5 on the replay of this host: the heads of every window of F13 and the templates of F14, on the CPU, beside the scores of the reference host",
+      "steps": [
+        {
+          "label": "the windows of F13 from the captures of this host",
+          "log": "scan",
+          "command": [
+            "{python}",
+            "scripts/stage_controls.py",
+            "run",
+            "--job",
+            "{chain}/jobs/i06-controls",
+            "--stage",
+            "scan"
+          ],
+          "accept_status": [
+            0,
+            1
+          ],
+          "timeout_s": 7200
+        },
+        {
+          "label": "the copied heads in the job of this host, each frozen record whole",
+          "log": "place",
+          "action": "place",
+          "with": {
+            "job": "controls",
+            "into": "{chain}/jobs/i06-controls",
+            "trees": [
+              "fits"
+            ],
+            "files": []
+          }
+        },
+        {
+          "label": "every head on the validation windows of this host: nothing is fitted",
+          "log": "score",
+          "command": [
+            "{python}",
+            "scripts/stage_controls.py",
+            "run",
+            "--job",
+            "{chain}/jobs/i06-controls",
+            "--stage",
+            "fit",
+            "--stage",
+            "score"
+          ],
+          "accept_status": [
+            0,
+            1
+          ],
+          "timeout_s": 7200
+        },
+        {
+          "label": "every head beside the scores of the reference host",
+          "log": "heads",
+          "action": "scores",
+          "with": {
+            "job": "controls",
+            "host_job": "{chain}/jobs/i06-controls"
+          }
+        },
+        {
+          "label": "the statistics of the copied templates beside those of the reference host",
+          "log": "templates",
+          "action": "scores",
+          "with": {
+            "job": "templates"
+          }
+        }
+      ]
+    },
+    {
+      "id": "engines",
+      "ticket": "S9.1",
+      "holds_host": false,
+      "needs": [
+        "matrix"
+      ],
+      "title": "the engines that this host built are those that the protocol draft holds for it",
+      "steps": [
+        {
+          "label": "the engines of this host in the protocol draft",
+          "log": "engines",
+          "action": "engines"
+        }
+      ]
+    },
+    {
+      "id": "gnb",
+      "ticket": "S5.1",
+      "holds_host": true,
+      "needs": [
+        "du",
+        "adapters",
+        "parity"
+      ],
+      "title": "the scheduled gNB of Sprint 5.1: the DU of the pin schedules, decodes and exports with no UE attached",
+      "steps": [
+        {
+          "label": "the state of the host, recorded as it is",
+          "log": "host-state",
+          "command": [
+            "{python}",
+            "scripts/host_state.py",
+            "record",
+            "--output",
+            "{gate}/host_state.json",
+            "--phy-cpus",
+            "{profile:cpus.phy}"
+          ]
+        },
+        {
+          "label": "the accepted driver of Sprint 5.1",
+          "log": "du-grants",
+          "command": [
+            "{python}",
+            "tests/integration/du_grants.py",
+            "--config",
+            "configs/integration/du_grants.json",
+            "--output-dir",
+            "{gate}/du_grants"
+          ],
+          "grade": "{gate}/du_grants/grade.json",
+          "timeout_s": 7200
+        }
+      ]
+    },
+    {
+      "id": "gnb-of-record",
+      "ticket": "S5.4",
+      "holds_host": true,
+      "needs": [
+        "gnb",
+        "sense-core",
+        "matrix",
+        "engines"
+      ],
+      "title": "the gate of I-11: the gNB of record at both cells, with the arms of I-04 and the sharing cells of I-05 on it, and the engines of this host beside it",
+      "steps": [
+        {
+          "label": "the accepted driver of I-11 on the overlay of its configuration",
+          "log": "split-profiles",
+          "command": [
+            "{python}",
+            "tests/integration/split_profiles.py",
+            "--config",
+            "{overlay:split_profiles}",
+            "--output-dir",
+            "{gate}/split_profiles"
+          ],
+          "overlay": {
+            "of": "configs/integration/split_profiles.json",
+            "name": "split_profiles",
+            "set": {
+              "sensor.engines_of": "@protocol_host",
+              "cells.0.sensor.run": "{passed:sense-core}",
+              "mps.pipe_dir": "@mps.pipe_dir",
+              "mps.log_dir": "@mps.log_dir"
+            }
+          },
+          "grade": "{gate}/split_profiles/grade.json",
+          "timeout_s": 14400
+        },
+        {
+          "label": "the MPS control daemon of the gate is ended",
+          "log": "mps-stop",
+          "command": [
+            "{python}",
+            "scripts/run_m1.py",
+            "mps",
+            "stop",
+            "--pipe-dir",
+            "{profile:mps.pipe_dir}",
+            "--log-dir",
+            "{profile:mps.log_dir}"
+          ],
+          "optional": true
+        }
+      ]
+    }
+  ]
+}
