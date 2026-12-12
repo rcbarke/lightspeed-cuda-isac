@@ -85,10 +85,10 @@ def utc_now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def write_json(path, value):
+def write_json(path, value, sort_keys=True):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="ascii")
+    path.write_text(json.dumps(value, indent=2, sort_keys=sort_keys) + "\n", encoding="ascii")
     return path
 
 
@@ -656,7 +656,12 @@ class Chain:
         source = self.root / item["of"]
         frozen = read_json(source, "the frozen configuration")
         made, changes = hc.overlay(frozen, item["set"], self.profile, lambda word: hc.fill(word, values))
-        path = write_new(directory / "overlays" / f"{item['name']}.json", made)
+        # In the order of the keys of the frozen file: a driver may read an order as part of what is declared, as
+        # the driver of I-11 reads its launches in the order of the registry.
+        path = directory / "overlays" / f"{item['name']}.json"
+        if path.exists():
+            raise HostChainError(f"{path} already exists. Evidence is never overwritten.")
+        write_json(path, made, sort_keys=False)
         return hc.overlay_record(item["name"], item["of"], hc.digest(source), hc.digest(path), changes)
 
     def action_verdict(self, gate, step, directory, values):

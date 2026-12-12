@@ -398,7 +398,11 @@ class Tree:
         artifacts = [{"id": "ws-20-cnn-o3-s1", "built_in": "I-06", "sha256": SHA["a"]},
                      {"id": "ws-20-dd-p8-o3", "built_in": "I-06.5", "sha256": SHA["b"]},
                      {"id": "ws-20-templates-o3", "built_in": "I-06.5", "sha256": SHA["c"]}]
-        return text[:start] + '  "artifacts": [\n' + ",\n".join("    " + json.dumps(item) for item in artifacts) + "\n" + text[end:]
+        text = text[:start] + '  "artifacts": [\n' + ",\n".join("    " + json.dumps(item) for item in artifacts) + "\n" + text[end:]
+        # The draft of a test tree holds no engines of the station, whatever the draft of this tree holds by now.
+        slot = text.index('    "station": [', text.index('"engines": {'))
+        none = '    "station": []'
+        return text[:slot] + none + text[slot + len(none) if text.startswith(none, slot) else text.index("\n    ]", slot) + 6:]
 
     def fill_reference(self):
         root = self.reference
@@ -624,6 +628,10 @@ class ToolTests(unittest.TestCase):
             overlay = json.loads(Path(command[command.index("--config") + 1]).read_text())
             frozen = json.loads((ROOT / "configs/integration/sense_core.json").read_text())
             self.assertEqual((overlay["expect"]["cuda_architecture"], frozen["expect"]["cuda_architecture"]), (103, 121))
+            # The keys stand in the order of the frozen file, at every depth: a driver may read an order as declared.
+            def order(value):
+                return [(key, order(item)) for key, item in value.items()] if isinstance(value, dict) else None
+            self.assertEqual(order(overlay), order(frozen))
             self.assertEqual(json.loads((tree.station / "configs/integration/sense_core.json").read_text()), frozen)
             self.assertEqual(record["overlays"][0]["changes"],
                              [{"key": "expect.cuda_architecture", "frozen": 121, "host": 103}])
