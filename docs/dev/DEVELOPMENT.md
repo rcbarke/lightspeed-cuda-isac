@@ -133,7 +133,7 @@ The quick check before it took 1 min 21 s: `static` and the 32 tests of the unit
 | S5.1 | [Bind live allocations to received grids, `du_grants`](DEVELOPMENT_DIGITAL_TWIN.md#s5-1) | Twin | T1 | DT-02, OTA-08 | Accepted 2026-12-09 |
 | S5.2 | [Export the executed estimator, `native_estimate`](DEVELOPMENT_DEMO.md#phase-s5) | Demonstration | D | | Built in the demonstration |
 | S5.3 | [Sustain the paced DU and recover from observer loss, `du_soak`](DEVELOPMENT_DIGITAL_TWIN.md#s5-3) | Twin | T1 | I-04, DT-03 | |
-| S5.4 | [Run the same adapter as monolithic, split 8 and split 7.2x, `split_profiles`](DEVELOPMENT_DIGITAL_TWIN.md#s5-4) | Twin | T1 | I-11, DT-02, DT-04, DT-07, OTA-13 | Its ingress and its monolithic profile accepted with S5.1 on 2026-12-09. Second pass in T2, at the second cell |
+| S5.4 | [Run the same adapter as monolithic, split 8 and split 7.2x, `split_profiles`](DEVELOPMENT_DIGITAL_TWIN.md#s5-4) | Twin | T1 | I-11, DT-02, DT-04, DT-07, OTA-13 | Its ingress and its monolithic profile accepted with S5.1 on 2026-12-09. The monolithic profile at the second cell accepted with I-11 on 2026-12-12. Second pass in T2, at the second cell, for split 8 and split 7.2x |
 | S5.5 | [Ablate memory paths and GPU-sharing controls, `memory_paths`](DEVELOPMENT_DIGITAL_TWIN.md#s5-5) | Twin | T4 | I-05, DT-19 | |
 | S5.6 | [Tune the host and recalibrate service levels, `host_tuning_slo`](DEVELOPMENT_DIGITAL_TWIN.md#s5-6) | Twin | T8 | DT-02, DT-37, DT-40, DT-47, OTA-14 | First pass with S5.1, in T1, closed with it on 2026-12-09. Again in H4 of the over-the-air document |
 | S6.1 | [Generate paired research episodes, `paired_episodes`](DEVELOPMENT_DIGITAL_TWIN.md#s6-1) | Twin | T2 | I-03, DT-08, OTA-12 | |

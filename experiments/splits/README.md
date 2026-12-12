@@ -6,7 +6,7 @@ A launch profile is a `split-profile/v1` file. It names one deployment of the pi
 |---|---|---|---|---|---|
 | `gnb_monolithic.json` | `monolithic`: CU and DU in one process | `du_gnb` of `build/ocudu-du-o3` | `upper_phy_grid` at `ru_uplink_symbols` | `demo_20mhz` | Sprint 5.1, DT-02 |
 | `grants/du_base_51prb_4rx.json` | | | | | The base grant of the declared set. It is a record of the study: the grant records of the demonstration in `configs/grants/` are frozen and are not read here |
-| `gnb_monolithic_100.json` | `monolithic`, as above | `du_gnb` of `build/ocudu-du-o3`, the same binary | `upper_phy_grid` at `ru_uplink_symbols` | `ota_100mhz` | Workshop step I-11, a pass of Sprint 5.4: [the scheduled gNB of record](../../docs/interfaces/SPLIT_PROFILES.md) |
+| `gnb_monolithic_100.json` | `monolithic`, as above | `du_gnb` of `build/ocudu-du-o3`, the same binary | `upper_phy_grid` at `ru_uplink_symbols` | `ota_100mhz` | Workshop step I-11, a pass of Sprint 5.4, accepted on 2026-12-12: [the scheduled gNB of record](../../docs/interfaces/SPLIT_PROFILES.md) |
 | `grants/du_base_273prb_4rx.json` | | | | | The base grant of the declared set at `ota_100mhz` |
 
 Split 8 and split 7.2x are added by DT-04, and each of those profiles is stated at the second cell by DT-07. The monolithic profile is stated at the second cell by step I-11 of the workshop paper, in a file of its own: the accepted profile is not edited.

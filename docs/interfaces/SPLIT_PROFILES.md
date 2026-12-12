@@ -89,17 +89,30 @@ The counters of the ledger of the DU are said with every event and decide nothin
 
 The accepted drivers of Sprint 5.1 and of I-04 fail an arm for one such grant. They are loaded as they are: their check `outcomes` is held while they run and said by this reading when the arm has returned, with the other conditions of that check, a decoded payload, a failed CRC of the fixture and the least count of members. The check `no stale read` of Sprint 5.1 is held alike: one stale result may stand for each grant without a result that the launch records, and a stale read, a duplicate result, an offer beyond the ledger, or a stale result without such a grant fails as accepted. A share of zero in the configuration is the accepted check.
 
-**One limit.** A result that the pin itself marks as discarded behind the dispatch is a completed result of the DU. It is counted as an event here, and the comparisons of the accepted drivers between two arms, `tap` and `payloads`, still ask one outcome of every class of member and stimulus among the completed results: such a result fails them. The first acceptance held none. Where a run holds one, `scripts/du_real_time.py` names it, and the comparison is then read with it.
+**One limit.** A result that the pin itself marks as discarded behind the dispatch is a completed result of the DU. It is counted as an event here, and the comparisons of the accepted drivers between two arms, `tap` and `payloads`, still ask one outcome of every class of member and stimulus among the completed results: such a result fails them. No run held one: the grant of the first acceptance was discarded before its dispatch. Where a run holds one, `scripts/du_real_time.py` names it, and the comparison is then read with it.
 
 **Why.** The first acceptance on the Spark, run `i11-spark-ecf8-20261212T043326Z` at commit `cbfe98e`, ended with 29 of 31 cases: one admitted grant of one launch at `ota_100mhz`, grant 666 of the member `wide-s17` in `sharing/mps_default/third-x1/capture_only`, ended as `missing`, of about 63,000 admitted grants at that cell in that run and of about 25,000 in the quick check before it, which held none. The card asks the step to record whether the gNB kept real time, and the gate had failed on the first launch that did not. At that rate a gate of this size meets such a grant more often than not.
 
-**The cause of that grant is not known.** The summary of a gate holds its outcome, and its cause is in what the launch kept on the Spark. `scripts/du_real_time.py` reads a kept run and prints every event with its neighbours, the counters of the ledger and the lines of the pin around its slot:
+**The cause, read from the kept launch (2026-12-12).** `scripts/du_real_time.py` reads a kept run and launches nothing:
 
 ```
 python scripts/du_real_time.py results/runs/i11-spark-ecf8-20261212T043326Z
 ```
 
-The upper PHY of the pin refuses a PUSCH in four places, each with a warning under the slot of the PDU: a HARQ buffer that is still in use or a pool of code block buffers that is exhausted (`rx_buffer_pool_impl.cpp`), a discarded uplink slot (`uplink_processor_impl.cpp`), and a full PUSCH queue (`pusch_processor_pool.h`). Which of them it was, or none, is what the tool shows, and this page gains the answer with it.
+It read 48 launches with 105,872 admitted grants, and found this one grant without a result and no decode against its class: 9.45e-06 of the admitted grants of that run.
+
+| What the launch kept | Value |
+|---|---|
+| The grant | 666, of the member `wide-s17` with the class `varying`, at frame 467 slot 17, on HARQ process 0 |
+| Its end | `missing` with the reason `not_dispatched`, at the stage `offered`: no mark of a grid, of a dispatch or of a result |
+| The ledger of the DU | 3,000 lines, 2,175 admitted, 2,999 delivered, 2,999 dispatched, 2,999 results, 1 stale result, 143 results of PDUs outside the ledger, no duplicate, no stale read, no slot overrun |
+| The log of the pin under that slot | `[467.17] PHY W: Discarded uplink slot. Ignoring processing.` |
+| The admitted grants around it | Three before it and three behind it ended as their class says, in 310 to 419 us from the grid to the result, and the CRC failure fixture among them in 1,011 us. The grant before it on its HARQ process had decoded |
+| The other warnings of that launch, each once | `RU W: Real-time failure in RU: detected late UL request from slot N.N in sector N`; `FAPI W: Sector#N: Real-time failure in FAPI: Received late DL_TTI.request from slot N.N`; `SCHED W: rnti=NxN h_id=N: Discarding CRC. Cause: UL HARQ process is not expecting CRC for PUSCH slot N.N`; and two that name no slot, `GNB W: Could not check DRM KMS polling` and `PHY W: PUSCH GPU grid path selected: host grid copy; CUDA-visible reader prepare failed` |
+
+So the grid of slot 467.17 never reached the ingress of the DU: of 3,000 offered grants 2,999 were delivered a grid, and this one was not. The upper PHY of the pin discards an uplink slot in two places, and in both the grid of the slot did not reach it in time: `handle_late_uplink_message` of `lib/phy/upper/upper_phy_error_handler_impl.cpp`, on the report of its radio unit that the uplink request of a slot came late (`lib/ru/dummy/ru_dummy_sector.h`, which then hands over no grid for that slot), and `get_pdu_slot_repository` of `uplink_processor_impl.cpp`, where a processor is given a new slot while the grid of its last one has not come. It then reports every PDU of the slot as discarded. That report reached the ledger as a result for a grant that was not waiting for one: the one stale result. The summary of the first acceptance had named 2,174 records of the observer in that launch, and they are one for each dispatched member, of 2,175 admitted grants: the grant was never dispatched, and no part of its PUSCH ran.
+
+**What it is.** One slot whose uplink request left the upper layers of the gNB too late for its radio unit, in an arm in which no sensor computes: real time that the control path of the gNB did not keep on the host, once in that run. It is no fault of a decode, of the GPU path or of the ledger, and it is what the card asks the step to record. The tool prints the lines of the pin from one slot before to four behind the grant, and printed the discard alone, so the slots of the three warnings of a real-time failure are not shown here. Each stands once in the launch, beside one discard: that they are one incident is likely, and is in `gnb.log` of that launch. Whether the line on the host grid copy stands in every launch is in `real_time.log` of the rows, and was not read.
 
 ### The census
 
@@ -151,6 +164,43 @@ make accept-i11                                 # the acceptance, on a committed
 
 `--only` launches at one cell. Such a run says `PARTIAL` in a NOTE line, holds one row, and closes no step: the acceptance is made without it. Neither gate runs the demonstration suite.
 
+<a id="accepted-run"></a>
+## Accepted run
+
+`make accept-i11` passed on `spark-ecf8` at commit `4e7fdc3`, run `i11-spark-ecf8-20261212T054455Z`, as a build acceptance, in under twelve minutes: 64 PASS, 11 NOTE and no FAIL in the summary of the gate, 130 unit cases of seven modules with none skipped, 31 of 31 cases and 147 of 147 checks of the driver, hardware gate closed. It launched `du_gnb` 48 times, 21 launches of record and a census at each cell and the four arms of Sprint 5.1 at `ota_100mhz`, rebuilt nothing, and ran neither suite. Before it: the quick check of the first patch, which passed; the first acceptance at `cbfe98e`, which did not, on [one grant without a result](#the-grants-without-a-result); the fix; and the quick check `i11-check-spark-ecf8-20261212T053556Z`, 31 of 31 cases and 147 of 147 checks. **In the accepted run the gNB kept real time in every one of the 21 launches at each cell**: no grant came too late, and none is without a result. Every time below is recorded as its distribution and none is graded.
+
+| What ran | `demo_20mhz` | `ota_100mhz` |
+|---|---|---|
+| Profile and binary | `gnb_monolithic` `3dd25eef80eeb87e`, the accepted profile | `gnb_monolithic_100` `6b904cf11c8b2e4b`. One binary at both cells, `du_gnb` `e38fdfa37e58`; no native file was written or rebuilt |
+| The declared set | 12 members: slots 7, 8, 9, 17, 18, 19 by `inner` blocks 10 to 33 and `wide` blocks 10 to 41, of 51 | 12 members: the same slots by `inner` blocks 10 to 137 and `wide` blocks 10 to 257, of 273 |
+| Sprint 5.1 on live allocations | Accepted in Sprint 5.1, and not repeated | 40 of 40 checks: the arms, the tap, the parity and the fallbacks. Outside the set in the arm `inner_off`: 100 grants in slot 19 at blocks 139 to 266, and 56 with UCI in the slots 8, 7 and 18 |
+| The sensor beside the gNB | The engine `fd836c2d5333b525` of Sprint 3.6, as in I-04 and I-05 | The deployed chain `ws-100-cnn-o3-deployed-s20261213` of I-06, engine `b0238a7aab6d603f`, by the hashes of the protocol draft |
+| PUSCH service of the arms of I-04, us median / p99 / max | 252 / 701 / 1,006 tap off; 256 / 712 / 820 capture only; 255 / 721 / 906 concurrent | 338 / 1,494 / 1,951 tap off; 350 / 1,492 / 1,659 capture only; 348 / 1,497 / 1,734 concurrent |
+| Median PUSCH service of `tap_off` over the six sharing cells | 242.3 to 254.7 us | 338.5 to 344.6 us |
+| Sharing cells | 6 executed, 1 blocked | 6 executed, 1 blocked |
+| Census, occasions per second | `pusch_dmrs` 600.2, `pdcch_dmrs` 631.0, `csi_rs` 250.0, `ssb` 100.0, `pdsch_dmrs` 31.05; `pucch_dmrs`, `srs` and `prs` not placed | 600.1, 631.0, 250.0, 100.0 and 31.05, in that order; the same three not placed |
+
+The sharing cells, each with its measured overlap and what was recorded beside it. PUSCH service is that of the arm `concurrent`, and the sensor latency is at the boundary of the cuSense comparison, both in us as median / p99 / max:
+
+| Cell | Entry and setting | Submissions that meet a decode | PUSCH service | Sensor latency |
+|---|---|---|---|---|
+| `demo_20mhz` | `mps_default`, third x1 | 0 of 221, no contention cell | 257 / 724 / 948 | 142 / 261 / 404 |
+| | `mps_default`, first x1 | 37 of 243, 0.152 | 258 / 716 / 836 | 142 / 293 / 317 |
+| | `mps_default`, first x4 | 597 of 996, 0.599 | 257 / 713 / 960 | 141 / 286 / 343 |
+| | `mps_priority`, first x4 | 456 of 756, 0.603 | 262 / 715 / 1,170 | 142 / 301 / 309 |
+| | `mps_thread_pct`, first x4 | 596 of 956, 0.623 | 255 / 719 / 965 | 155 / 287 / 325 |
+| | `time_slicing`, first x4 | 766 of 1,000, 0.766 | 265 / 783 / 1,104 | 205 / 339 / 436 |
+| `ota_100mhz` | `mps_default`, third x1 | 0 of 236, no contention cell | 351 / 1,499 / 1,863 | 318 / 413 / 637 |
+| | `mps_default`, first x1 | 196 of 221, 0.887 | 355 / 1,506 / 1,737 | 338 / 715 / 754 |
+| | `mps_default`, first x4 | 718 of 844, 0.851 | 350 / 1,505 / 1,749 | 340 / 503 / 653 |
+| | `mps_priority`, first x4 | 748 of 872, 0.858 | 351 / 1,513 / 1,658 | 334 / 407 / 434 |
+| | `mps_thread_pct`, first x4 | 610 of 792, 0.770 | 354 / 1,507 / 1,695 | 357 / 442 / 452 |
+| | `time_slicing`, first x4 | 693 of 840, 0.825 | 350 / 1,517 / 2,585 | 416 / 657 / 838 |
+
+Ten of the twelve executed cells are contention cells. `mps_static_sm` is blocked at both cells with what the control interface answered: `nvidia-cuda-mps-control -d -S` printed `Unrecognized option` and started no daemon, so the entry is no run on this release and no default stands in its place. Every submitted window was complete, every line of a sensor carries `load_only` and is refused by a detection count, and the known payloads decode alike with the tap off and in both arms with a ring, in every cell.
+
+**What the run does not say.** These are single launches of about 2,100 admitted grants each, at one overlap setting each, on a host whose state the gate does not record as quiet: no row of the paper is taken from them, and a difference between two entries here states no cost. The median of `tap_off` alone moves by 12 us at `demo_20mhz` and by 6 us at `ota_100mhz` between launches. The 99th percentile at `ota_100mhz`, near 1.5 ms in every launch, lies beside a median near 0.35 ms: one class of seven is the CRC failure fixture, and the one such grant that the tool printed took 1,011 us. That the fixture is what the percentile reads is a reading of that one line and of no reduction. The rows are formed by the rehearsal of I-15 and the collection of I-16, with their repetitions and their controls.
+
 ## What a development host could not show
 
 Everything below ran for the first time on the DGX Spark, in the first quick check.
@@ -161,6 +211,8 @@ Everything below ran for the first time on the DGX Spark, in the first quick che
 4. **The log of the pin at the MAC level debug.** The reader of the census was written to the format strings of `lib/scheduler/logging/scheduler_result_logger.cpp` and of the text formatter of the pin, and to no log of a run.
 5. **The kept job of I-06 on disk**: the sensor of `ota_100mhz` is found under `results/runs/i06-matrix-<plan>/ota_100mhz/`, by the record of its export stage.
 
+**Each of the five held on the Spark, from the first quick check on.** The pin starts the cell at 273 blocks and its scheduler issues the declared regions: the checks of Sprint 5.1 pass at `ota_100mhz`, and what it issues outside the set is the region of slot 19 and grants with UCI, as read at the pin. No file was added under `native/ocudu_adapter/du/`. `sense_overlap` submitted every complete window of both phases beside the DU. The sharing entries read back with `du_gnb` as the second client, but the one that this release does not start. The reader of the census read every one of 13,915 lines of slot decisions with their 18,069 allocations at `ota_100mhz`, and 13,927 with 18,071 at `demo_20mhz`. The job `i06-matrix-dc4bc8fc82e64f67` was found with the hashes of the protocol draft.
+
 ## Decided with the step, to confirm
 
 1. The allocations at `ota_100mhz`: `inner` blocks 10 to 137 and `wide` blocks 10 to 257.
@@ -169,11 +221,13 @@ Everything below ran for the first time on the DGX Spark, in the first quick che
 4. The sharing cells of the gate are the smallest configuration of I-05, seven per cell, with no warm-up launch.
 5. `accept_blocked` as the way a blocked row at the second cell is accepted.
 6. The decode interval of the overlap begins at the dispatch of a slot, `t_dispatch_ns`, and the service time at its grid, `t_deliver_ns`.
-7. **A grant without a result is recorded and held to a share, and fails no launch under it** (2026-12-12, with the fix of the first acceptance). `expect.max_unanswered_share` is 0.001 in both configurations: one grant in a launch of the quick check and three in a launch of the gate, by its ceiling. Zero is the accepted check. The value is a decision of the owner, and so is whether a launch with such a grant may stand in a row of the paper: the row says that real time was not kept there, with the count.
+7. **A grant without a result is recorded and held to a share, and fails no launch under it** (2026-12-12, with the fix of the first acceptance). `expect.max_unanswered_share` is 0.001 in both configurations: one grant in a launch of the quick check and three in a launch of the gate, by its ceiling. Zero is the accepted check. The value is a decision of the owner, and so is whether a launch with such a grant may stand in a row of the paper: the row says that real time was not kept there, with the count. The one such grant that any run held was a slot that the pin discarded, 9.45e-06 of the admitted grants of its run, and the accepted run held none.
 
 <a id="state"></a>
 ## State
 
-Built on 2026-12-12 on a development host. On the DGX Spark at commit `e68607e` with the patch applied, the quick check `i11-check-spark-ecf8-20261212T042421Z` passed: 31 of 31 cases, 147 of 147 checks, both rows executed, 12 sharing cells executed and 2 blocked (`mps_static_sm`, which this release does not start). The acceptance `i11-spark-ecf8-20261212T043326Z` at commit `cbfe98e` did not: 29 of 31 cases, on [one grant without a result](#the-grants-without-a-result). Everything else of that run held, at both cells.
+**Accepted on 2026-12-12 (UTC)**, as a build acceptance, on the DGX Spark at commit `4e7fdc3`: [the accepted run](#accepted-run). The scheduled gNB of record is stated at both cells, and the gNB of record runs at 273 blocks. With this step stage W3 has ended.
 
-The fix of 2026-12-12 was made on a development host: the unit modules pass, the plan of the driver resolves, and nothing was launched. Owed on the Spark, in this order: `python scripts/du_real_time.py` on the kept run, whose output names the cause; `make check-i11`; a commit; `make accept-i11`. This page gains its accepted run with them.
+Open, each recorded and none a failed check: the seven readings [to confirm](#decided-with-the-step-to-confirm), the share among them; the three warnings of a real-time failure in the launch of the first acceptance, whose slots are in its `gnb.log` and were not printed; and the line of the pin on the host grid copy, which was not read across the launches. Both suites are owed, as the plan runs them when a stage ends: `make test`, and `make test-demo` or `make accept-i11-d`. They are the owner's to run, and neither accepts a step.
+
+Next: the scheduled gNB of Sprint 5.1 and this gate are added to the chain file of I-12, which is built for the station, and I-14 follows on the Spark.
