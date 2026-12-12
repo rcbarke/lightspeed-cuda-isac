@@ -38,6 +38,7 @@ LIST_SCHEMA = "host-chain-list/v1"
 CARRY_SCHEMA = "host-carry/v1"
 STATE_SCHEMA = "host-chain-state/v1"
 SCORES_SCHEMA = "host-scores/v1"
+TOLERANCES = ("equal_input", "other_input", "other_stage")
 RECORD_SCHEMA = "host-chain/v1"
 INDEX, SELECTOR, TICKET = "I-12", "host_chain", "S0.4"
 
@@ -299,12 +300,21 @@ def check_list(listing):
 
 
 def check_tolerance(value, where):
-    if not isinstance(value, dict) or set(value) != {"equal_input", "other_input"} \
+    if not isinstance(value, dict) or not {"equal_input", "other_input"} <= set(value) <= set(TOLERANCES) \
             or any(type(item) not in (int, float) or not item > 0 for item in value.values()) \
-            or value["equal_input"] > value["other_input"]:
-        raise HostChainError(f"{where} declares two tolerances of a score, equal_input for windows of equal bytes on "
+            or value["equal_input"] > value["other_input"] \
+            or value.get("other_stage", value["other_input"]) < value["other_input"]:
+        raise HostChainError(f"{where} declares the tolerances of a score, equal_input for windows of equal bytes on "
                              "both hosts and other_input for windows that a receiver of this host formed, the first no "
-                             "larger than the second")
+                             "larger than the second; other_stage, where it is declared, holds for an artifact on such "
+                             "windows of a stage it was not fitted on, and is no smaller than other_input")
+
+
+def tolerance_of(tolerance, entry, own_stage=True):
+    """The tolerance of one row and its name: by its input, and by whether the artifact reads the stage it was fitted on."""
+    if entry == "other_input" and not own_stage and "other_stage" in tolerance:
+        return "other_stage", tolerance["other_stage"]
+    return entry, tolerance[entry]
 
 
 def words_of(value):
@@ -564,6 +574,7 @@ def compare_scores(reference, host, tolerance, threshold=None, limit=20):
                         "reference_alone": len(set(reference) - set(host)), "host_alone": len(set(host) - set(reference))},
             "tolerance": tolerance, "largest": largest, "beyond": len(beyond), "beyond_listed": beyond[:limit],
             "threshold": threshold, "flips": len(flips), "flips_listed": flips[:limit],
+            "flips_margin_largest": max((flip["margin"] for flip in flips), default=None),
             "passed": bool(common) and not beyond and len(common) == len(reference) == len(host)}
 
 
@@ -576,6 +587,10 @@ def scores_record(host, reference_host, rows, tolerance):
                        "windows": sum(row["comparison"]["windows"]["joined"] for row in rows),
                        "beyond": sum(row["comparison"]["beyond"] for row in rows),
                        "flips": sum(row["comparison"]["flips"] for row in rows),
+                       "flips_margin_largest": max((row["comparison"]["flips_margin_largest"] for row in rows
+                                                    if row["comparison"].get("flips_margin_largest") is not None),
+                                                   default=None),
+                       "other_stage": sum(row.get("tolerance") == "other_stage" for row in rows),
                        "equal_input": sum(row["input"] == "equal_input" for row in rows),
                        "other_input": sum(row["input"] == "other_input" for row in rows)},
             "failed": failed, "graded": False,

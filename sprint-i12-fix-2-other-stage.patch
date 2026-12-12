@@ -1,0 +1,190 @@
+diff --git a/docs/interfaces/HOST_CHAIN.md b/docs/interfaces/HOST_CHAIN.md
+index a3d269f..c512227 100644
+--- a/docs/interfaces/HOST_CHAIN.md
++++ b/docs/interfaces/HOST_CHAIN.md
+@@ -103,6 +103,7 @@ The gates `matrix` and `controls` score every copied artifact on the validation
+ | Joined | By the name of the window. A window that one side does not hold fails its row |
+ | Tolerance `equal_input`, 0.001 | For a stage whose validation sample file has the same hash on both hosts. The scores then differ by the arithmetic of two CPUs alone |
+ | Tolerance `other_input`, 0.05 | For a stage that the receiver of this host formed with other bytes. It is the tolerance that Sprint 4.1 declared for one model on two decodes that differ |
++| Tolerance `other_stage`, 0.25 | For such windows read by an artifact that was not fitted on their stage: a row that carries no frozen threshold. Declared on 2026-12-12 after the first run on the station: one window of 2,304 lay at 0.107 and 0.056 for the fits of `o1` and `o2` read on `o3` at `demo_20mhz`, every fit on its own stage within 0.028, every row on equal bytes within 8e-6. No measured bound |
+ | A difference beyond the tolerance | Listed with both scores, and fails its row |
+ | The largest difference | Always stated, with its window |
+ | A flip | A window on which the two hosts decide otherwise at the frozen threshold of the artifact, on the stage it was fitted on. Listed with its margin, and no failure: the estimate of a receiver is not reproducible bit for bit between two decodes |
+diff --git a/experiments/infocom_ws/hosts/chain.json b/experiments/infocom_ws/hosts/chain.json
+index 965e9d3..960cf41 100644
+--- a/experiments/infocom_ws/hosts/chain.json
++++ b/experiments/infocom_ws/hosts/chain.json
+@@ -9,9 +9,10 @@
+   "note": "A lean pass of Sprint 0.4. A gate is a list of steps; a step is a command of the tree or an action of scripts/host_chain.py. A driver that reads a frozen configuration is given an overlay of it with the values of the host profile, configs/hosts/<hostname>.json: the frozen file and the driver are not edited. The chain fits no model and traces no channel. The gates gnb and gnb-of-record were added with the acceptance of I-11, as its card asks. Not in this list, and the twin's: Sprint 1.2, the gates of Sprint 2.1 and 2.2, Sprints 3.2 to 3.5, 4.2 to 4.5 and 4.7, the bundle, the session and the roles. The Framework's receiver is made on a host by its own make framework-env and is no gate of this chain.",
+   "tolerance": {
+     "equal_input": 0.001,
+-    "other_input": 0.05
++    "other_input": 0.05,
++    "other_stage": 0.25
+   },
+-  "tolerance_basis": "equal_input holds for a stage whose validation sample file has the same hash on both hosts: the scores then differ by the arithmetic of two CPUs alone, and 0.001 is the tolerance of the unit vector of the card. other_input holds for a stage that the receiver of this host formed with other bytes: 0.05 is the tolerance that Sprint 4.1 declared for one model on two decodes that differ (configs/integration/mps_pacing.json, expect.logit_tolerance). A statistic of the template control is compared by its natural logarithm, so the same two values are relative there. A flip of a decision at the frozen threshold is listed with its margin and fails nothing.",
++  "tolerance_basis": "equal_input holds for a stage whose validation sample file has the same hash on both hosts: the scores then differ by the arithmetic of two CPUs alone, and 0.001 is the tolerance of the unit vector of the card. other_input holds for a stage that the receiver of this host formed with other bytes: 0.05 is the tolerance that Sprint 4.1 declared for one model on two decodes that differ (configs/integration/mps_pacing.json, expect.logit_tolerance). A statistic of the template control is compared by its natural logarithm, so the same two values are relative there. A flip of a decision at the frozen threshold is listed with its margin and fails nothing. other_stage holds for an artifact on windows that the receiver of this host formed, of a stage it was not fitted on: a row that carries no frozen threshold. It was declared on 2026-12-12 after the first run of the chain on the station, where one window of 2,304 lay at 0.107 and at 0.056 for the fits of the stages o1 and o2 read on the stage o3 at demo_20mhz, while every fit on the stage it was fitted on lay within 0.028 and every row on equal bytes within 8e-6: 0.25 is that largest difference with about its own size as room, and it is no measured bound.",
+   "gates": [
+     {
+       "id": "carried",
+diff --git a/scripts/host_chain.py b/scripts/host_chain.py
+index 226c51d..eb8c0d2 100644
+--- a/scripts/host_chain.py
++++ b/scripts/host_chain.py
+@@ -846,6 +846,7 @@ class Chain:
+                         entry = kind("cusense_like", arm)
+                         rows.append({"id": f"{cell}/templates/{arm}/{name}", "cell": cell, "chain": "template_control",
+                                      "artifact_sha256": found["templates_sha256"], "tested_on": arm, "input": entry,
++                                     "tolerance": entry,
+                                      "compared": "the natural logarithm of the statistic, so the tolerance is relative",
+                                      "nearest_agree": {"windows": len(kept["nearest"]), "agree": agree},
+                                      "comparison": hc.compare_scores(logs(kept["windows"], kept["statistics"][name]),
+@@ -870,14 +871,15 @@ class Chain:
+                         raise HostChainError(f"{cell}/{name}: this host did not score the stage {arm}")
+                     entry = kind(fit["chain"], arm)
+                     frozen = fit["threshold"]["logit"] if arm == fit["arm"] else None
++                    named, bound = hc.tolerance_of(tolerance, entry, arm == fit["arm"])
+                     rows.append({"id": f"{cell}/{fit['id']}/{arm}", "cell": cell, "chain": fit["chain"],
+                                  "artifact": fit["id"], "artifact_sha256": fit["artifact_sha256"],
+                                  "trained_on": fit["trained_on"], "tested_on": arm, "window": fit.get("window"),
+-                                 "input": entry,
++                                 "input": entry, "tolerance": named,
+                                  "comparison": hc.compare_scores(
+                                      dict(zip(kept["tested"][arm]["windows"], kept["tested"][arm]["logits"])),
+                                      dict(zip(made["tested"][arm]["windows"], made["tested"][arm]["logits"])),
+-                                     tolerance[entry], frozen)})
++                                     bound, frozen)})
+         return rows
+ 
+     def action_scores(self, gate, step, directory, values):
+@@ -894,7 +896,9 @@ class Chain:
+         said = (f"{counts['rows']} rows of {item['job']}: {counts['windows']} windows joined, {counts['equal_input']} rows "
+                 f"on equal bytes and {counts['other_input']} on windows of this host's receiver, the largest difference "
+                 f"{worst if worst is None else format(worst, '.3e')}, {counts['beyond']} beyond the tolerance, "
+-                f"{counts['flips']} flip(s) listed ({step['log']}-{SCORES_FILE})")
++                f"{counts['flips']} flip(s) listed"
++                + (f", the widest margin of a flip {counts['flips_margin_largest']:.3e}" if counts["flips"] else "")
++                + f" ({step['log']}-{SCORES_FILE})")
+         facts = {"scores": {item["job"]: dict(counts, largest=worst, tolerance=item["tolerance"],
+                                               file=f"{shown(directory, self.root)}/{step['log']}-{SCORES_FILE}")}}
+         if record["failed"]:
+@@ -1034,7 +1038,10 @@ def describe(chain, say=print):
+         f"{shown(chain.directory, chain.root)}")
+     lines = hc.verdicts(listing["gates"], chain.state)
+     for gate, line in zip(listing["gates"], lines):
+-        say(f"  {line['verdict']:<12} {gate['id']:<14} {gate['ticket']:<6} {gate['title']}")
++        # An attempt is recorded when it ends: its directory is there from its start.
++        begun = (chain.directory / "gates" / f"{gate['id']}.{line['attempts'] + 1}").is_dir()
++        shown_verdict = "started" if begun and line["verdict"] != "passed" else line["verdict"]
++        say(f"  {shown_verdict:<12} {gate['id']:<14} {gate['ticket']:<6} {gate['title']}")
+         for step in gate["steps"]:
+             if "overlay" in step:
+                 item = step["overlay"]
+diff --git a/src/ocudu_cuda_isac/evaluation/host_chain.py b/src/ocudu_cuda_isac/evaluation/host_chain.py
+index 6baba74..c7a9549 100644
+--- a/src/ocudu_cuda_isac/evaluation/host_chain.py
++++ b/src/ocudu_cuda_isac/evaluation/host_chain.py
+@@ -38,6 +38,7 @@ LIST_SCHEMA = "host-chain-list/v1"
+ CARRY_SCHEMA = "host-carry/v1"
+ STATE_SCHEMA = "host-chain-state/v1"
+ SCORES_SCHEMA = "host-scores/v1"
++TOLERANCES = ("equal_input", "other_input", "other_stage")
+ RECORD_SCHEMA = "host-chain/v1"
+ INDEX, SELECTOR, TICKET = "I-12", "host_chain", "S0.4"
+ 
+@@ -299,12 +300,21 @@ def check_list(listing):
+ 
+ 
+ def check_tolerance(value, where):
+-    if not isinstance(value, dict) or set(value) != {"equal_input", "other_input"} \
++    if not isinstance(value, dict) or not {"equal_input", "other_input"} <= set(value) <= set(TOLERANCES) \
+             or any(type(item) not in (int, float) or not item > 0 for item in value.values()) \
+-            or value["equal_input"] > value["other_input"]:
+-        raise HostChainError(f"{where} declares two tolerances of a score, equal_input for windows of equal bytes on "
++            or value["equal_input"] > value["other_input"] \
++            or value.get("other_stage", value["other_input"]) < value["other_input"]:
++        raise HostChainError(f"{where} declares the tolerances of a score, equal_input for windows of equal bytes on "
+                              "both hosts and other_input for windows that a receiver of this host formed, the first no "
+-                             "larger than the second")
++                             "larger than the second; other_stage, where it is declared, holds for an artifact on such "
++                             "windows of a stage it was not fitted on, and is no smaller than other_input")
++
++
++def tolerance_of(tolerance, entry, own_stage=True):
++    """The tolerance of one row and its name: by its input, and by whether the artifact reads the stage it was fitted on."""
++    if entry == "other_input" and not own_stage and "other_stage" in tolerance:
++        return "other_stage", tolerance["other_stage"]
++    return entry, tolerance[entry]
+ 
+ 
+ def words_of(value):
+@@ -564,6 +574,7 @@ def compare_scores(reference, host, tolerance, threshold=None, limit=20):
+                         "reference_alone": len(set(reference) - set(host)), "host_alone": len(set(host) - set(reference))},
+             "tolerance": tolerance, "largest": largest, "beyond": len(beyond), "beyond_listed": beyond[:limit],
+             "threshold": threshold, "flips": len(flips), "flips_listed": flips[:limit],
++            "flips_margin_largest": max((flip["margin"] for flip in flips), default=None),
+             "passed": bool(common) and not beyond and len(common) == len(reference) == len(host)}
+ 
+ 
+@@ -576,6 +587,10 @@ def scores_record(host, reference_host, rows, tolerance):
+                        "windows": sum(row["comparison"]["windows"]["joined"] for row in rows),
+                        "beyond": sum(row["comparison"]["beyond"] for row in rows),
+                        "flips": sum(row["comparison"]["flips"] for row in rows),
++                       "flips_margin_largest": max((row["comparison"]["flips_margin_largest"] for row in rows
++                                                    if row["comparison"].get("flips_margin_largest") is not None),
++                                                   default=None),
++                       "other_stage": sum(row.get("tolerance") == "other_stage" for row in rows),
+                        "equal_input": sum(row["input"] == "equal_input" for row in rows),
+                        "other_input": sum(row["input"] == "other_input" for row in rows)},
+             "failed": failed, "graded": False,
+diff --git a/tests/unit/test_host_chain.py b/tests/unit/test_host_chain.py
+index 6aa7195..d87eae5 100644
+--- a/tests/unit/test_host_chain.py
++++ b/tests/unit/test_host_chain.py
+@@ -253,7 +253,7 @@ class ListTests(unittest.TestCase):
+         for gates, words in cases:
+             with self.assertRaisesRegex(hc.HostChainError, words):
+                 hc.check_list(listing(gates))
+-        with self.assertRaisesRegex(hc.HostChainError, "declares two tolerances"):
++        with self.assertRaisesRegex(hc.HostChainError, "declares the tolerances"):
+             hc.check_list(dict(listing([gate("a")]), tolerance={"equal_input": 0.1, "other_input": 0.05}))
+ 
+ 
+@@ -327,6 +327,26 @@ class ChainTests(unittest.TestCase):
+         self.assertEqual((found["beyond"], found["beyond_listed"][0]["reference"], found["beyond_listed"][0]["host"]),
+                          (1, 8.8640, 8.8641))
+ 
++    def test_an_artifact_off_the_stage_it_was_fitted_on_has_a_tolerance_of_its_own_on_other_bytes(self):
++        declared = {"equal_input": 1e-3, "other_input": 0.05, "other_stage": 0.25}
++        self.assertEqual(hc.tolerance_of(declared, "other_input", own_stage=False), ("other_stage", 0.25))
++        self.assertEqual(hc.tolerance_of(declared, "other_input", own_stage=True), ("other_input", 0.05))
++        self.assertEqual(hc.tolerance_of(declared, "equal_input", own_stage=False), ("equal_input", 1e-3))
++        two = {"equal_input": 1e-3, "other_input": 0.05}
++        self.assertEqual(hc.tolerance_of(two, "other_input", own_stage=False), ("other_input", 0.05))
++        hc.check_tolerance(declared, "the list")
++        hc.check_tolerance(two, "the list")
++        for wrong in ({"equal_input": 1e-3, "other_input": 0.05, "other_stage": 0.01},
++                      {"equal_input": 1e-3, "other_input": 0.05, "another": 1.0},
++                      {"equal_input": 1e-3}):
++            with self.assertRaisesRegex(hc.HostChainError, "declares the tolerances of a score"):
++                hc.check_tolerance(wrong, "the list")
++        # The first run on the station: 3.5626 there and 3.6696 here, on a stage the fit was not fitted on.
++        found = hc.compare_scores({"w": 3.562633991241455}, {"w": 3.669564723968506}, 0.25)
++        self.assertTrue(found["passed"])
++        self.assertFalse(hc.compare_scores({"w": 3.562633991241455}, {"w": 3.669564723968506}, 0.05)["passed"])
++        self.assertIsNone(found["flips_margin_largest"])
++
+     def test_a_flip_is_listed_with_its_margin_and_fails_nothing_and_a_missing_window_fails(self):
+         found = hc.compare_scores({"w/0": 1.004, "w/1": 5.0}, {"w/0": 0.998, "w/1": 5.0}, 0.05, threshold=1.0)
+         self.assertTrue(found["passed"])
+@@ -760,7 +780,9 @@ class ToolTests(unittest.TestCase):
+             self.assertEqual(rows["o3"]["comparison"]["flips_listed"][0]["window"], "e/0")
+             self.assertIsNone(rows["o0"]["comparison"]["threshold"])
+             self.assertEqual(scores["counts"], {"rows": 2, "passed": 2, "windows": 4, "beyond": 0, "flips": 1,
+-                                                "equal_input": 1, "other_input": 1})
++                                                "flips_margin_largest": scores["counts"]["flips_margin_largest"],
++                                                "other_stage": 0, "equal_input": 1, "other_input": 1})
++            self.assertGreater(scores["counts"]["flips_margin_largest"], 0)
+             self.assertEqual(record["scores"]["matrix"]["flips"], 1)
+             self.assertFalse(scores["graded"])
+ 

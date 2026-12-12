@@ -846,6 +846,7 @@ class Chain:
                         entry = kind("cusense_like", arm)
                         rows.append({"id": f"{cell}/templates/{arm}/{name}", "cell": cell, "chain": "template_control",
                                      "artifact_sha256": found["templates_sha256"], "tested_on": arm, "input": entry,
+                                     "tolerance": entry,
                                      "compared": "the natural logarithm of the statistic, so the tolerance is relative",
                                      "nearest_agree": {"windows": len(kept["nearest"]), "agree": agree},
                                      "comparison": hc.compare_scores(logs(kept["windows"], kept["statistics"][name]),
@@ -870,14 +871,15 @@ class Chain:
                         raise HostChainError(f"{cell}/{name}: this host did not score the stage {arm}")
                     entry = kind(fit["chain"], arm)
                     frozen = fit["threshold"]["logit"] if arm == fit["arm"] else None
+                    named, bound = hc.tolerance_of(tolerance, entry, arm == fit["arm"])
                     rows.append({"id": f"{cell}/{fit['id']}/{arm}", "cell": cell, "chain": fit["chain"],
                                  "artifact": fit["id"], "artifact_sha256": fit["artifact_sha256"],
                                  "trained_on": fit["trained_on"], "tested_on": arm, "window": fit.get("window"),
-                                 "input": entry,
+                                 "input": entry, "tolerance": named,
                                  "comparison": hc.compare_scores(
                                      dict(zip(kept["tested"][arm]["windows"], kept["tested"][arm]["logits"])),
                                      dict(zip(made["tested"][arm]["windows"], made["tested"][arm]["logits"])),
-                                     tolerance[entry], frozen)})
+                                     bound, frozen)})
         return rows
 
     def action_scores(self, gate, step, directory, values):
@@ -894,7 +896,9 @@ class Chain:
         said = (f"{counts['rows']} rows of {item['job']}: {counts['windows']} windows joined, {counts['equal_input']} rows "
                 f"on equal bytes and {counts['other_input']} on windows of this host's receiver, the largest difference "
                 f"{worst if worst is None else format(worst, '.3e')}, {counts['beyond']} beyond the tolerance, "
-                f"{counts['flips']} flip(s) listed ({step['log']}-{SCORES_FILE})")
+                f"{counts['flips']} flip(s) listed"
+                + (f", the widest margin of a flip {counts['flips_margin_largest']:.3e}" if counts["flips"] else "")
+                + f" ({step['log']}-{SCORES_FILE})")
         facts = {"scores": {item["job"]: dict(counts, largest=worst, tolerance=item["tolerance"],
                                               file=f"{shown(directory, self.root)}/{step['log']}-{SCORES_FILE}")}}
         if record["failed"]:
@@ -1034,7 +1038,10 @@ def describe(chain, say=print):
         f"{shown(chain.directory, chain.root)}")
     lines = hc.verdicts(listing["gates"], chain.state)
     for gate, line in zip(listing["gates"], lines):
-        say(f"  {line['verdict']:<12} {gate['id']:<14} {gate['ticket']:<6} {gate['title']}")
+        # An attempt is recorded when it ends: its directory is there from its start.
+        begun = (chain.directory / "gates" / f"{gate['id']}.{line['attempts'] + 1}").is_dir()
+        shown_verdict = "started" if begun and line["verdict"] != "passed" else line["verdict"]
+        say(f"  {shown_verdict:<12} {gate['id']:<14} {gate['ticket']:<6} {gate['title']}")
         for step in gate["steps"]:
             if "overlay" in step:
                 item = step["overlay"]

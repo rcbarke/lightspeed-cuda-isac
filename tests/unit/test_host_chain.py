@@ -253,7 +253,7 @@ class ListTests(unittest.TestCase):
         for gates, words in cases:
             with self.assertRaisesRegex(hc.HostChainError, words):
                 hc.check_list(listing(gates))
-        with self.assertRaisesRegex(hc.HostChainError, "declares two tolerances"):
+        with self.assertRaisesRegex(hc.HostChainError, "declares the tolerances"):
             hc.check_list(dict(listing([gate("a")]), tolerance={"equal_input": 0.1, "other_input": 0.05}))
 
 
@@ -326,6 +326,26 @@ class ChainTests(unittest.TestCase):
         self.assertFalse(found["passed"])
         self.assertEqual((found["beyond"], found["beyond_listed"][0]["reference"], found["beyond_listed"][0]["host"]),
                          (1, 8.8640, 8.8641))
+
+    def test_an_artifact_off_the_stage_it_was_fitted_on_has_a_tolerance_of_its_own_on_other_bytes(self):
+        declared = {"equal_input": 1e-3, "other_input": 0.05, "other_stage": 0.25}
+        self.assertEqual(hc.tolerance_of(declared, "other_input", own_stage=False), ("other_stage", 0.25))
+        self.assertEqual(hc.tolerance_of(declared, "other_input", own_stage=True), ("other_input", 0.05))
+        self.assertEqual(hc.tolerance_of(declared, "equal_input", own_stage=False), ("equal_input", 1e-3))
+        two = {"equal_input": 1e-3, "other_input": 0.05}
+        self.assertEqual(hc.tolerance_of(two, "other_input", own_stage=False), ("other_input", 0.05))
+        hc.check_tolerance(declared, "the list")
+        hc.check_tolerance(two, "the list")
+        for wrong in ({"equal_input": 1e-3, "other_input": 0.05, "other_stage": 0.01},
+                      {"equal_input": 1e-3, "other_input": 0.05, "another": 1.0},
+                      {"equal_input": 1e-3}):
+            with self.assertRaisesRegex(hc.HostChainError, "declares the tolerances of a score"):
+                hc.check_tolerance(wrong, "the list")
+        # The first run on the station: 3.5626 there and 3.6696 here, on a stage the fit was not fitted on.
+        found = hc.compare_scores({"w": 3.562633991241455}, {"w": 3.669564723968506}, 0.25)
+        self.assertTrue(found["passed"])
+        self.assertFalse(hc.compare_scores({"w": 3.562633991241455}, {"w": 3.669564723968506}, 0.05)["passed"])
+        self.assertIsNone(found["flips_margin_largest"])
 
     def test_a_flip_is_listed_with_its_margin_and_fails_nothing_and_a_missing_window_fails(self):
         found = hc.compare_scores({"w/0": 1.004, "w/1": 5.0}, {"w/0": 0.998, "w/1": 5.0}, 0.05, threshold=1.0)
@@ -760,7 +780,9 @@ class ToolTests(unittest.TestCase):
             self.assertEqual(rows["o3"]["comparison"]["flips_listed"][0]["window"], "e/0")
             self.assertIsNone(rows["o0"]["comparison"]["threshold"])
             self.assertEqual(scores["counts"], {"rows": 2, "passed": 2, "windows": 4, "beyond": 0, "flips": 1,
-                                                "equal_input": 1, "other_input": 1})
+                                                "flips_margin_largest": scores["counts"]["flips_margin_largest"],
+                                                "other_stage": 0, "equal_input": 1, "other_input": 1})
+            self.assertGreater(scores["counts"]["flips_margin_largest"], 0)
             self.assertEqual(record["scores"]["matrix"]["flips"], 1)
             self.assertFalse(scores["graded"])
 

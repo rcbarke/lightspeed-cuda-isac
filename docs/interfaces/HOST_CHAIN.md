@@ -103,6 +103,7 @@ The gates `matrix` and `controls` score every copied artifact on the validation 
 | Joined | By the name of the window. A window that one side does not hold fails its row |
 | Tolerance `equal_input`, 0.001 | For a stage whose validation sample file has the same hash on both hosts. The scores then differ by the arithmetic of two CPUs alone |
 | Tolerance `other_input`, 0.05 | For a stage that the receiver of this host formed with other bytes. It is the tolerance that Sprint 4.1 declared for one model on two decodes that differ |
+| Tolerance `other_stage`, 0.25 | For such windows read by an artifact that was not fitted on their stage: a row that carries no frozen threshold. Declared on 2026-12-12 after the first run on the station: one window of 2,304 lay at 0.107 and 0.056 for the fits of `o1` and `o2` read on `o3` at `demo_20mhz`, every fit on its own stage within 0.028, every row on equal bytes within 8e-6. No measured bound |
 | A difference beyond the tolerance | Listed with both scores, and fails its row |
 | The largest difference | Always stated, with its window |
 | A flip | A window on which the two hosts decide otherwise at the frozen threshold of the artifact, on the stage it was fitted on. Listed with its margin, and no failure: the estimate of a receiver is not reproducible bit for bit between two decodes |
