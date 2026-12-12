@@ -70,7 +70,36 @@ Every line of a sensor beside the gNB carries the label `load_only`: the DU repl
 
 ### Service time and real time
 
-The PUSCH service time of the gNB is the time from the grid of a slot, as the ingress wrote it, to the result of its decode, over the members of the declared set: `t_complete_ns` minus `t_deliver_ns`, as I-04 recorded it. A launch kept real time where no offered grant came after the grid of its slot was handed over and no dispatched grant is without a result. Beside the two counts stands what the pin said in its own log, at the level of the profile: its warnings and its errors, counted, with the first distinct ones. They decide nothing. Every time is recorded as its distribution with its sample count and none is graded. The arm `tap_off` is launched once in every sharing cell, and the spread of its median over those launches is recorded: a difference between two arms inside that spread states no cost.
+The PUSCH service time of the gNB is the time from the grid of a slot, as the ingress wrote it, to the result of its decode, over the members of the declared set: `t_complete_ns` minus `t_deliver_ns`, as I-04 recorded it. A launch kept real time where no offered grant came after the grid of its slot was handed over and no admitted grant is without a result. A grant without a result is recorded with its row and held to a declared share, as [the section on them](#the-grants-without-a-result) says. Beside the counts stands what the pin said in its own log, at the level of the profile: its warnings and its errors, counted, with the first distinct ones. They decide nothing. Every time is recorded as its distribution with its sample count and none is graded. The arm `tap_off` is launched once in every sharing cell, and the spread of its median over those launches is recorded: a difference between two arms inside that spread states no cost.
+
+<a id="the-grants-without-a-result"></a>
+### The grants without a result
+
+An admitted grant that did not end as its stimulus class says is one of two things, and the reader tells them apart from what the launch kept (`grant_events`):
+
+| What the records show | It is | In the gate |
+|---|---|---|
+| A result came, and it is not the one that the stimulus gives: a known payload with a failed CRC, a CRC failure fixture that decoded, bytes that differ | A fault of a decode | Fails the launch, under every share |
+| No decode came before the close of the run was near: `missing` with `no_result` or `not_dispatched`, `canceled` before the tail, or a result that the pin itself marked as discarded | An event of real time | Recorded with the row. Fails the launch where more grants are without a result than `expect.max_unanswered_share` of the admitted grants of the launch allows, by its ceiling |
+| `missing` or `canceled` among the last `tail_grants` grants of the run | Open at the close, as Sprint 5.1 accepted it | Nothing |
+
+For each event the row keeps what the launch holds of it: its class and member, its frame, slot and HARQ process, its reason and the stage it reached, the time between its marks, the decodes that were in flight when its grid was handed over, the grant before it on its HARQ process with the time between that result and this grid, and every warning and error of the log of the pin that names a slot from one before to four behind its own. A launch with an event did not keep real time, and its row says so: `real_time.kept` is false, the row of the cell counts the event under `missing` and lists it under `real_time.events`, and the line of the grade says `REAL TIME NOT KEPT`.
+
+The counters of the ledger of the DU are said with every event and decide nothing: a stale result is one that came for a grant which was not waiting for it, too early, too late or of another grid, and which of those it was is read from the kept launch and assumed nowhere.
+
+The accepted drivers of Sprint 5.1 and of I-04 fail an arm for one such grant. They are loaded as they are: their check `outcomes` is held while they run and said by this reading when the arm has returned, with the other conditions of that check, a decoded payload, a failed CRC of the fixture and the least count of members. The check `no stale read` of Sprint 5.1 is held alike: one stale result may stand for each grant without a result that the launch records, and a stale read, a duplicate result, an offer beyond the ledger, or a stale result without such a grant fails as accepted. A share of zero in the configuration is the accepted check.
+
+**One limit.** A result that the pin itself marks as discarded behind the dispatch is a completed result of the DU. It is counted as an event here, and the comparisons of the accepted drivers between two arms, `tap` and `payloads`, still ask one outcome of every class of member and stimulus among the completed results: such a result fails them. The first acceptance held none. Where a run holds one, `scripts/du_real_time.py` names it, and the comparison is then read with it.
+
+**Why.** The first acceptance on the Spark, run `i11-spark-ecf8-20261212T043326Z` at commit `cbfe98e`, ended with 29 of 31 cases: one admitted grant of one launch at `ota_100mhz`, grant 666 of the member `wide-s17` in `sharing/mps_default/third-x1/capture_only`, ended as `missing`, of about 63,000 admitted grants at that cell in that run and of about 25,000 in the quick check before it, which held none. The card asks the step to record whether the gNB kept real time, and the gate had failed on the first launch that did not. At that rate a gate of this size meets such a grant more often than not.
+
+**The cause of that grant is not known.** The summary of a gate holds its outcome, and its cause is in what the launch kept on the Spark. `scripts/du_real_time.py` reads a kept run and prints every event with its neighbours, the counters of the ledger and the lines of the pin around its slot:
+
+```
+python scripts/du_real_time.py results/runs/i11-spark-ecf8-20261212T043326Z
+```
+
+The upper PHY of the pin refuses a PUSCH in four places, each with a warning under the slot of the PDU: a HARQ buffer that is still in use or a pool of code block buffers that is exhausted (`rx_buffer_pool_impl.cpp`), a discarded uplink slot (`uplink_processor_impl.cpp`), and a full PUSCH queue (`pusch_processor_pool.h`). Which of them it was, or none, is what the tool shows, and this page gains the answer with it.
 
 ### The census
 
@@ -106,9 +135,11 @@ All four are written into the run directory, with the label `load_only`, the tim
 
 ## Unit
 
-`tests/unit/test_split_profiles.py`, 25 cases, and `tests/unit/test_split_profiles_driver.py`, 18 cases. The four cases of the card: a profile of `ota_100mhz` offered to the grant set of `demo_20mhz` is refused with both names; a region under which the scheduler would issue no member is refused before a launch, by the rule of Sprint 5.1; a sharing entry that does not read back on the sensor's client beside the gNB is a blocked cell and no run, through the launcher of I-05 on a double of the control interface; and a decision with the label `load_only` that reaches a detection count is refused.
+`tests/unit/test_split_profiles.py`, 36 cases, and `tests/unit/test_split_profiles_driver.py`, 23 cases. The four cases of the card: a profile of `ota_100mhz` offered to the grant set of `demo_20mhz` is refused with both names; a region under which the scheduler would issue no member is refused before a launch, by the rule of Sprint 5.1; a sharing entry that does not read back on the sensor's client beside the gNB is a blocked cell and no run, through the launcher of I-05 on a double of the control interface; and a decision with the label `load_only` that reaches a detection count is refused.
 
 The driver is rehearsed without an OCUDU build and without a GPU. On the doubles of Sprint 5.1, on a cell of 12 blocks: the cases of that sprint run under the name of a cell and fold into one line; one arm of the gNB is launched by `scripts/run_sharing.py` through `scripts/run_du.py` as they are, and what it wrote is verified; the launch of a census is given its two options and its log is counted; an entry that the release does not offer blocks its cells. With every launch stood in for, the run of the driver is checked from its first case to its grade: the order of the cases, an executed row, a blocked row with and without the decision of the configuration, a run at one cell, and that the four records are records its own readers accept.
+
+The reading of the grants without a result has cases of its own: a grant without a result with everything the launch holds of it, a HARQ process that was still in use, the grants at the close, a decode against its class under every share, a result that the pin discarded, the ceiling of a share, and the counters of the ledger, which are said and decide nothing. `scripts/du_real_time.py` is run on kept records that the cases write. With every launch stood in for, a run in which one arm of I-04 or of Sprint 5.1 holds one such grant closes with an executed row that records it, and fails beyond the share, at a share of zero, and on a decode against its class; one stale result beside the one grant passes the held check of Sprint 5.1, and a second one, a stale read, or a stale result without such a grant fails it.
 
 ## The gate
 
@@ -138,8 +169,11 @@ Everything below ran for the first time on the DGX Spark, in the first quick che
 4. The sharing cells of the gate are the smallest configuration of I-05, seven per cell, with no warm-up launch.
 5. `accept_blocked` as the way a blocked row at the second cell is accepted.
 6. The decode interval of the overlap begins at the dispatch of a slot, `t_dispatch_ns`, and the service time at its grid, `t_deliver_ns`.
+7. **A grant without a result is recorded and held to a share, and fails no launch under it** (2026-12-12, with the fix of the first acceptance). `expect.max_unanswered_share` is 0.001 in both configurations: one grant in a launch of the quick check and three in a launch of the gate, by its ceiling. Zero is the accepted check. The value is a decision of the owner, and so is whether a launch with such a grant may stand in a row of the paper: the row says that real time was not kept there, with the count.
 
 <a id="state"></a>
 ## State
 
-Built on 2026-12-12 on a development host: the unit modules pass, the plan of the driver resolves, and nothing was launched. `make check-i11` and `make accept-i11` are owed on the DGX Spark, and this page gains its accepted run with them.
+Built on 2026-12-12 on a development host. On the DGX Spark at commit `e68607e` with the patch applied, the quick check `i11-check-spark-ecf8-20261212T042421Z` passed: 31 of 31 cases, 147 of 147 checks, both rows executed, 12 sharing cells executed and 2 blocked (`mps_static_sm`, which this release does not start). The acceptance `i11-spark-ecf8-20261212T043326Z` at commit `cbfe98e` did not: 29 of 31 cases, on [one grant without a result](#the-grants-without-a-result). Everything else of that run held, at both cells.
+
+The fix of 2026-12-12 was made on a development host: the unit modules pass, the plan of the driver resolves, and nothing was launched. Owed on the Spark, in this order: `python scripts/du_real_time.py` on the kept run, whose output names the cause; `make check-i11`; a commit; `make accept-i11`. This page gains its accepted run with them.

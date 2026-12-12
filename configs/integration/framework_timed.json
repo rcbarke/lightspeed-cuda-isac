@@ -1,0 +1,14 @@
+{
+  "schema": "integration-config/framework_timed/v1",
+  "accepted_driver": "tests/integration/framework_pusch.py",
+  "accepted_config": "configs/integration/framework_pusch_timed.json",
+  "late_ns": 10000,
+  "grant": {
+    "kind": "module",
+    "modes": [
+      "stream",
+      "graph"
+    ],
+    "proof_mode": "stream"
+  }
+}

@@ -415,11 +415,13 @@ framework-env:
 	$(PYTHON) scripts/framework_replay.py env $(if $(UNTIMED),--untimed)
 
 # The timed runner of implementation index I-10 on the PUSCH pipeline of the pin, for the cells of I-13: the
-# pipeline tests of the pin, its reference vector in both execution modes, and the decode of the grant of the
-# study. It is a run of its own beside the gate of the step, takes the host by rule G5, and accepts nothing of
-# I-10: the untimed part of the step is accepted without it. Its evidence is a new directory under results/runs.
+# pipeline tests of the pin, its reference vector in both execution modes, and the grant of the study in both
+# modes, with engines in the soft-bit layout that the module of the pin declares (tests/integration/
+# framework_timed.py: the accepted driver as it is, with its timed case replaced). It is a run of its own beside
+# the gate of the step, takes the host by rule G5, and accepts nothing of I-10: the untimed part of the step is
+# accepted without it. Its evidence is a new directory under results/runs. It needs no make framework-env again.
 framework-timed:
-	$(PYTHON) tests/integration/framework_pusch.py --config configs/integration/framework_pusch_timed.json --host-free \
+	$(PYTHON) tests/integration/framework_timed.py --config configs/integration/framework_timed.json --host-free \
 		--output-dir results/runs/i10-timed-$$(hostname -s)-$$(date -u +%Y%m%dT%H%M%SZ)/framework_pusch
 
 # Offline channel generation. The output directory must be new. VARIANT selects the Mitsuba variant.

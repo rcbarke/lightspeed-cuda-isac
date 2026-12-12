@@ -37,6 +37,7 @@ FILTERS = ("free_energy_filter", "weighted_threshold_filter", "identity_filter")
 TIMED_FILTER = "free_energy_filter"
 MODES = ("stream", "graph")
 WORKLOADS = ("vector", "grant")
+MODULE_KIND = "module"
 HOSTS = ("deepsig_ocudu", "aerial_framework")
 STUDY_FIELDS = ("schema", "study", "step", "cell", "set", "slots", "filters", "default_filter", "levels", "tolerance",
                 "framework", "stimuli", "timed", "frozen", "labels", "states")
@@ -125,8 +126,41 @@ def load_study(path):
 
 
 # ---------------------------------------------------------------- engines and timed rows
-def engine_refusal(engine, timed=False):
-    """Why an engine record cannot stand in a row, or None. A timed row needs TensorRT builder level 5."""
+def module_engine_refusal(engine):
+    """Why an engine of the kind module cannot stand in a timed row of a grant, or None.
+
+    Such an engine is the Framework's pusch_inner_rx with its soft bits filled up, with zeros, to
+    the layout that the inner-receiver module of the pin declares. Its record proves that on the
+    grid it was lowered on: it returned the declared shape, nothing that was added is other than
+    zero, and the soft bits of the grant inside it decode to the transport block of the grant by
+    the outer receiver of the pin. An engine without that proof is the receiver with something
+    else behind it.
+    """
+    layout = engine.get("soft_bit_layout")
+    if not isinstance(layout, dict) or not isinstance(layout.get("declared"), dict) \
+            or not isinstance(layout.get("of_grant"), dict):
+        return "an engine of the kind module names the layout that the module of the pin declares and that of its grant"
+    declared, grant = layout["declared"], layout["of_grant"]
+    wanted = [declared.get("data_symbols"), grant.get("subcarriers"), declared.get("layers"), declared.get("qam_bits")]
+    if layout.get("returned") != wanted:
+        return (f"the engine returned soft bits of the shape {layout.get('returned')} where the module of the pin "
+                f"declares {wanted}")
+    if layout.get("values_added_that_are_not_zero") != 0:
+        return "what the engine adds behind the soft bits of its grant is not zero: it is not the receiver, unchanged"
+    if not (layout.get("reference_decode") or {}).get("payload_equal"):
+        return ("the soft bits of the grant inside the layout did not decode to its transport block on the grid the "
+                "engine was lowered on")
+    return None
+
+
+def engine_refusal(engine, timed=False, workload=None):
+    """Why an engine record cannot stand in a row, or None. A timed row needs TensorRT builder level 5.
+
+    The engine of a timed row is the Framework's pusch_inner_rx, unchanged. On the workload grant
+    it may be that receiver in the layout of the module of the pin, the kind module, with the
+    proof that its record holds (module_engine_refusal): the module of the pin declares one shape
+    of soft bits for every grant, and the receiver returns the shape of its grant.
+    """
     if not isinstance(engine, dict) or engine.get("schema") != ENGINE_SCHEMA:
         return f"the engine is no {ENGINE_SCHEMA} record"
     files = engine.get("files")
@@ -142,10 +176,11 @@ def engine_refusal(engine, timed=False):
     if level < TIMED_LEVEL:
         return (f"the engine was lowered at builder level {level}, which the pin calls its debug level where it is 0: a "
                 f"timed row needs level {TIMED_LEVEL}")
-    if engine.get("kind") != "receiver" or engine.get("channel_filter") != TIMED_FILTER:
+    kinds = ("receiver", MODULE_KIND) if workload == "grant" else ("receiver",)
+    if engine.get("kind") not in kinds or engine.get("channel_filter") != TIMED_FILTER:
         return (f"a timed engine is the Framework's pusch_inner_rx, unchanged, with {TIMED_FILTER}: this one is the "
                 f"{engine.get('kind')} with {engine.get('channel_filter')}")
-    return None
+    return module_engine_refusal(engine) if engine.get("kind") == MODULE_KIND else None
 
 
 def timed_row_refusal(row):
@@ -170,7 +205,7 @@ def timed_row_refusal(row):
     if not isinstance(engines, list) or not engines:
         return "a row of the timed runner names its engine with the builder level"
     for engine in engines:
-        refusal = engine_refusal(engine, timed=True)
+        refusal = engine_refusal(engine, timed=True, workload=row.get("workload"))
         if refusal:
             return refusal
     return None

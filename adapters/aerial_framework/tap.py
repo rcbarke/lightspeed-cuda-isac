@@ -22,7 +22,18 @@ lowering is the reference arm of an engine. Under identity_filter the filtered e
 matched filter, which holds the tap's copy of the matched filter to the estimator's own.
 
 The timed engine of the workshop paper is not the tap: it is the Framework's pusch_inner_rx,
-unchanged, lowered by the same route at TensorRT builder level 5 (lower_receiver).
+unchanged, lowered by the same route at TensorRT builder level 5 (receiver_function).
+
+The engine of a grant of the study on the C++ pipeline of the pin is that receiver with its soft
+bits written in the layout that the inner-receiver module of the pin declares (module_receiver).
+The module declares its soft bits from constants of the runtime, 13 data symbols of 8 bits, and
+hands that layout to the derate matcher of cuPHY, which reads 8 soft bits for every resource
+element whatever the modulation (QAM_STRIDE of cuphy.h). The receiver of the pin returns the
+data symbols and the bits of its grant, 12 of 4 for the grant of the study. The runtime does not
+compare the two shapes: an engine that returns another one is read at the wrong places, and its
+block fails its CRC. module_receiver fills the shape of the grant up to the declared one with
+zeros, behind the receiver and inside the engine, so that the engine returns what the module
+declares. No file of the pin is edited, and no soft bit of the receiver is changed.
 
 ASCII only. Python 3.12, as the Framework pins it.
 """
@@ -56,6 +67,11 @@ PLUGIN_CALLS = ("tensorrt_dmrs_plugin", "tensorrt_fft_plugin", "tensorrt_cholesk
 ENGINE_SCHEMA = "framework-engine/v1"
 ENGINE_FILE = "tensorrt_cluster_engine_data.trtengine"
 DEBUG_LEVEL, RELEASE_LEVEL = 0, 5
+# What the inner-receiver module of the pinned runtime declares of its soft bits
+# (ran/runtime/pusch/lib/src/inner_rx_module.cpp, the tensor result2), by the constants of its header:
+# {OFDM_SYMBOLS_NORMAL_CYCLIC_PREFIX - MAX_DMRS_OFDM_SYMBOLS, 12 * blocks, MAX_UL_LAYERS, MAX_QAM_BITS}.
+MODULE_HEADER = "ran/runtime/common/ran_common.hpp"
+MODULE_CONSTANTS = ("OFDM_SYMBOLS_NORMAL_CYCLIC_PREFIX", "MAX_DMRS_OFDM_SYMBOLS", "MAX_UL_LAYERS", "MAX_QAM_BITS")
 
 
 class TapError(RuntimeError):
@@ -156,6 +172,122 @@ def receiver_function():
     """The inner receiver of the pin, unchanged: the function of a timed engine."""
     from ran.phy.jax.pusch.pusch_inner_receiver import pusch_inner_rx
     return pusch_inner_rx
+
+
+def module_layout(tree):
+    """The soft-bit layout that the inner-receiver module of the pin declares: {"data_symbols", "layers", "qam_bits"}.
+
+    Read from the header of the runtime in the tree that is given, so that an engine follows the
+    pin that it runs on and no value is carried here. A constant that the header does not hold as
+    one integer is refused by name.
+    """
+    import re
+
+    path = Path(tree) / MODULE_HEADER
+    try:
+        text = path.read_text(encoding="ascii", errors="replace")
+    except OSError as error:
+        raise TapError(f"the header of the runtime of the pin is not readable: {error}") from None
+    found = {}
+    for name in MODULE_CONSTANTS:
+        match = re.search(r"\b" + name + r"\s*=\s*(\d+)\s*;", text)
+        if not match:
+            raise TapError(f"{path} does not define {name} as one integer: the layout of the soft bits of the module "
+                           "is not read")
+        found[name] = int(match.group(1))
+    return {"data_symbols": found["OFDM_SYMBOLS_NORMAL_CYCLIC_PREFIX"] - found["MAX_DMRS_OFDM_SYMBOLS"],
+            "layers": found["MAX_UL_LAYERS"], "qam_bits": found["MAX_QAM_BITS"], "source": MODULE_HEADER,
+            "constants": found}
+
+
+def module_padding(shape, layout):
+    """How far the soft bits of a grant, (data symbols, subcarriers, layers, bits), lie under the declared layout:
+    the count of zero rows behind each axis, as numpy.pad takes it. A grant beyond the layout is refused."""
+    symbols, _, layers, bits = (int(value) for value in shape)
+    if symbols > layout["data_symbols"] or bits > layout["qam_bits"] or layers != layout["layers"]:
+        raise TapError(f"the receiver returns {symbols} data symbols of {bits} bits on {layers} layer(s), and the module "
+                       f"of the pin declares {layout['data_symbols']} of {layout['qam_bits']} on {layout['layers']}: "
+                       "the engine of this grant is not carried by the module")
+    return ((0, layout["data_symbols"] - symbols), (0, 0), (0, 0), (0, layout["qam_bits"] - bits))
+
+
+def module_receiver(layout):
+    """The inner receiver of the pin with its soft bits in the layout of its module: the function of an engine of
+    a grant on the C++ pipeline.
+
+    The soft bits of the receiver stand where they stood: the bits of a resource element first in
+    its row of the declared width, the data symbols in their order, and zeros behind both. The
+    derate matcher reads the first bits of every resource element and as many resource elements
+    as the rate matching length of the grant gives, so it reads no zero that was added.
+    """
+    from jax import numpy as jnp
+    from ran.phy.jax.pusch.pusch_inner_receiver import pusch_inner_rx
+
+    def pusch_inner_rx_module_layout(xtf__rxant_sym_sc_ri, *static):
+        llr, post_eq_noise_var_db, post_eq_sinr_db = pusch_inner_rx(xtf__rxant_sym_sc_ri, *static)
+        return jnp.pad(llr, module_padding(llr.shape, layout)), post_eq_noise_var_db, post_eq_sinr_db
+
+    return pusch_inner_rx_module_layout
+
+
+def module_soft_bits(llr, shape):
+    """The soft bits of a grant, of the shape that its receiver returns, out of the layout of the module, with the
+    count of values that are not zero in what was added: (soft bits, count)."""
+    import numpy as np
+
+    llr = np.asarray(llr)
+    symbols, _, _, bits = shape
+    kept = llr[:symbols, :, :, :bits]
+    return kept, int(np.count_nonzero(llr)) - int(np.count_nonzero(kept))
+
+
+# The names under which the inner-receiver module of the pin binds the tensors of its engine
+# (ran/runtime/pusch/lib/src/inner_rx_module.cpp): the grid, and the soft bits in half precision.
+MODULE_INPUT, MODULE_SOFT_BITS = "arg0", "result2"
+
+
+def engine_bindings(path):
+    """The tensors of a TensorRT engine file as its own API names them: [{"name", "mode", "shape", "dtype"}].
+
+    The module of the pin binds the tensors of its engine by name and hands each a buffer of the
+    size that it declares, and the runtime compares neither: this is where the names and the
+    shapes of an engine are read before the C++ pipeline is handed it. The plugins of the engine
+    are registered first, as for every engine that is read from its file.
+    """
+    import tensorrt as trt
+
+    plugin_configs()
+    logger = trt.Logger(trt.Logger.ERROR)
+    engine = trt.Runtime(logger).deserialize_cuda_engine(Path(path).read_bytes())
+    if engine is None:
+        raise TapError(f"TensorRT did not read the engine {path}")
+    made = []
+    for index in range(engine.num_io_tensors):
+        name = engine.get_tensor_name(index)
+        made.append({"name": name, "mode": str(engine.get_tensor_mode(name)).rsplit(".", 1)[-1].lower(),
+                     "shape": [int(value) for value in engine.get_tensor_shape(name)],
+                     "dtype": str(engine.get_tensor_dtype(name)).rsplit(".", 1)[-1].lower()})
+    return made
+
+
+def module_refusal(bindings, blocks, layout):
+    """Why the inner-receiver module of the pin cannot be handed an engine with these tensors, or None.
+
+    The module writes the soft bits to the tensor that it names result2, into a buffer of the
+    layout that it declares, in half precision. An engine whose tensor of that name has another
+    shape or type would be written past its buffer or read at the wrong places.
+    """
+    wanted = [layout["data_symbols"], 12 * blocks, layout["layers"], layout["qam_bits"]]
+    by_name = {item["name"]: item for item in bindings}
+    soft = by_name.get(MODULE_SOFT_BITS)
+    said = "; ".join(f"{item['name']} {item['mode']} {item['shape']} {item['dtype']}" for item in bindings)
+    if soft is None or soft["mode"] != "output" or MODULE_INPUT not in by_name:
+        return (f"the engine holds no output {MODULE_SOFT_BITS} beside an input {MODULE_INPUT}, the names under which the "
+                f"module of the pin binds its engine: {said}")
+    if soft["shape"] != wanted or soft["dtype"] not in ("half", "float16"):
+        return (f"the output {MODULE_SOFT_BITS} of the engine is {soft['shape']} {soft['dtype']}, and the module of the pin "
+                f"declares its soft bits as {wanted} in half precision: {said}")
+    return None
 
 
 def plugin_configs():

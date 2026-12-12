@@ -399,7 +399,8 @@ class Rehearsal(unittest.TestCase):
         self.assertEqual(row["service"]["samples"] + 0, len([1 for line, result in zip(item.run.grants, item.run.radio)
                                                             if line["admission"] == "admitted" and result["completed"]]))
         self.assertEqual((row["real_time"]["late"], row["real_time"]["missing"], row["real_time"]["kept"]), (0, 0, True))
-        self.assertEqual(driver.outcome_faults(item, self.grants_config)[0], [])
+        self.assertEqual((item.events["fault_count"], item.events["unanswered_count"], item.events["admitted"]),
+                         (0, 0, item.account["admissions"]["admitted"]))
         self.assertEqual(len(sp.decode_intervals(item.run.radio)), sum(bool(result["completed"]) for result in item.run.radio))
         # The same arm on a DU that reports the CRC failure fixture as decoded is no clean launch.
         with mock.patch.dict(os.environ, {"DU_DOUBLE_FAULT": "crc-forced"}):
@@ -487,11 +488,38 @@ class Rehearsal(unittest.TestCase):
 
 
 # ---------------------------------------------------------------- the run from its first case to its records
+ORDER = ["flat", "varying", "noisy", "flat", "crc_failure", "varying", "noisy"]
+NO_RESULT = {"outcome": "missing", "reason": "no_result", "completed": False, "t_complete_ns": 0}
+
+
+def records_of(count, special=None, ledger=None):
+    """The records of a launch of count admitted grants, each ended as its class says but those special names."""
+    grants, radio = [], []
+    for sequence in range(count):
+        slot = 2100 + 3 * sequence
+        base = 1000000 * (sequence + 1)
+        grants.append({"key": f"du.1.{slot}.0.4660", "sequence": sequence, "absolute_slot": slot, "sfn": slot // 20,
+                       "slot": slot % 20, "numerology": 1, "harq_id": 3, "admission": "admitted", "member_id": "wide-s17",
+                       "admitted_ordinal": sequence})
+        made = {"key": grants[-1]["key"], "sequence": sequence, "reason": "", "stage": "dispatched", "completed": True,
+                "resident": True, "t_offer_ns": base - 400000, "t_deliver_ns": base, "t_dispatch_ns": base + 100,
+                "t_complete_ns": base + 250000, "outcome": dg.STIMULI[ORDER[sequence % len(ORDER)]]["expect"]}
+        made.update((special or {}).get(sequence, {}))
+        radio.append(made)
+    return types.SimpleNamespace(grants=grants, radio=radio, report={"ledger": dict(ledger or {})})
+
+
+def account_of(run):
+    outcomes = {name: sum(line["outcome"] == name for line in run.radio) for name in dg.OUTCOMES}
+    return {"offered": len(run.grants), "admissions": {"admitted": len(run.grants), "late": 0}, "outcomes": outcomes}
+
+
 class FakeArm:
     """What the driver of I-04 returns of one arm, with the keys that this step reads."""
 
-    def __init__(self, name, late=0):
-        self.name, self.run, self.account = name, object(), {"offered": 1200}
+    def __init__(self, name, late=0, run=None, directory=None):
+        self.name, self.run, self.directory = name, run or records_of(700), Path(directory or "/nonexistent")
+        self.account = account_of(self.run)
         times = {"grid_to_result_members": gs.distribution([240.0, 250.0, 700.0]),
                  "grid_to_result_all": gs.distribution([240.0, 250.0, 700.0])}
         self.row = {"arm": name, "consumer": ds.CONSUMERS[name], "offered": 1200, "admitted": 860, "times": times,
@@ -512,7 +540,8 @@ class Run(unittest.TestCase):
         self.addCleanup(scratch.cleanup)
         self.scratch = Path(scratch.name)
         self.control = module("tests/unit/test_memory_paths.py", "memory_paths_unit_double").Control()
-        self.late_at = None
+        self.late_at = self.event_at = None
+        self.event, self.ledger = {5: NO_RESULT}, None
 
     def stand_ins(self, resolved):
         real_grants, real_soak, real_sharing, test = resolved["grants"], resolved["soak"], resolved["sharing"], self
@@ -533,8 +562,18 @@ class Run(unittest.TestCase):
 
         def s51_arm(grader, config, profile, facts, members, stores, stimuli, out, spec):
             grader.check(spec["arm"], "accounting", True, "every offered grant once in both record files")
-            return types.SimpleNamespace(name=spec["arm"], spec=spec, account={"offered": spec["stop_after_grants"]},
-                                         run=object())
+            here = (profile["cell"], spec["arm"]) == test.event_at
+            run = records_of(700, test.event if here else None, test.ledger if here else None)
+            run.report["scheduler"] = {"overflow": 0}
+            wrong = sum(line["outcome"] != dg.STIMULI[ORDER[line["sequence"] % len(ORDER)]]["expect"] for line in run.radio)
+            ledger = run.report["ledger"]
+            # The two accepted checks, as they are: no stale result at all, and every admitted grant as its class says.
+            grader.check(spec["arm"], "no stale read", not any(ledger.get(name) for name in
+                                                              ("stale_reads", "stale_completions", "duplicate_completions")),
+                         f"{ledger.get('stale_reads', 0)} stale reads, {ledger.get('stale_completions', 0)} stale results")
+            grader.check(spec["arm"], "outcomes", not wrong, f"{wrong} admitted grants did not end as their class says")
+            return types.SimpleNamespace(name=spec["arm"], spec=spec, account=account_of(run), run=run,
+                                         directory=test.scratch)
 
         def closing(case):
             def made(grader, *args):
@@ -546,8 +585,13 @@ class Run(unittest.TestCase):
             late = 7 if (config["cell"], name) == test.late_at else 0
             grader.check(name, "launch", True, "du_gnb closed at its declared grants")
             grader.check(name, "accounting", late == 0, f"{late} grants came too late")
+            run = records_of(700, test.event if (config["cell"], name) == test.event_at else None)
+            wrong = sum(line["outcome"] != dg.STIMULI[ORDER[line["sequence"] % len(ORDER)]]["expect"] for line in run.radio)
+            # The accepted check, as it is: one admitted grant that did not end as its class says fails it.
+            grader.check(name, "outcomes", not wrong, f"{wrong} admitted grants did not end as their class says, first: "
+                                                      "grant 5 of wide-s17 with the class varying ended as missing")
             grader.note(name, "recorded, not graded: a note of the accepted case")
-            return FakeArm(name, late)
+            return FakeArm(name, late, run, test.scratch)
 
         def payloads(grader, setup, members, arms):
             for name in ("capture_only", "concurrent"):
@@ -628,7 +672,8 @@ class Run(unittest.TestCase):
                           ("gnb_monolithic_100", ["arms", "fallbacks", "offered", "outside_the_set", "parity", "tap"])])
         for row in matrix["rows"]:
             self.assertEqual((row["sharing"]["cells"], row["sharing"]["executed"], row["sharing"]["blocked"]), (7, 6, 1))
-            self.assertEqual(row["real_time"], {"launches": 21, "late": 0, "missing": 0, "kept": True})
+            self.assertEqual(row["real_time"], {"launches": 21, "late": 0, "missing": 0, "kept": True,
+                                                "max_unanswered_share": 0.001, "events": []})
             self.assertEqual(sorted(row["arms"]), sorted(ds.ARMS))
         sensing, sharing = load(out / sp.SENSING_FILE), load(out / sp.SHARING_FILE)
         self.assertEqual((sensing["schema"], [item["cell"] for item in sensing["cells"]]), (ds.SENSING_SCHEMA, cells))
@@ -688,6 +733,76 @@ class Run(unittest.TestCase):
         status, said, grade, out = self.drive(dict(load(CHECK_CONFIG), accept_blocked=["ota_100mhz"]))
         self.assertEqual((status, grade["rows"]["demo_20mhz"]), (1, "blocked"))
 
+    def test_a_grant_without_a_result_is_recorded_with_its_row_and_fails_no_gate_under_the_declared_share(self):
+        # What the first acceptance of the step met: one admitted grant of one launch without a result.
+        self.event_at = ("ota_100mhz", "capture_only")
+        config = load(CHECK_CONFIG)
+        status, said, grade, out = self.drive(config)
+        self.assertEqual((status, grade["judgment"], grade["checks_failed"]), (0, "pass", 0), said)
+        self.assertEqual(grade["rows"], {"demo_20mhz": "executed", "ota_100mhz": "executed"})
+        held = [item for item in grade["results"] if item["case"] == "ota_100mhz capture_only" and item["check"] == "outcomes"]
+        self.assertEqual(len(held), 1)
+        self.assertTrue(held[0]["passed"])
+        self.assertIn("REAL TIME NOT KEPT: 1 of 700 admitted grants are without a result, within the 1 that the declared "
+                      "share 0.001 allows", held[0]["detail"])
+        self.assertIn("NOTE  I-11 ota_100mhz capture_only arm capture_only: REAL TIME NOT KEPT: 1 of 700 admitted grants",
+                      said)
+        self.assertIn("grant 5 of wide-s17 with the class varying at 105.15 on HARQ 3 ended as missing (no_result)", said)
+        row = load(out / sp.MATRIX_FILE)["rows"][1]
+        self.assertEqual((row["status"], row["real_time"]["kept"], row["real_time"]["missing"],
+                          [(event["launch"], event["sequence"], event["outcome"]) for event in row["real_time"]["events"]]),
+                         ("executed", False, 1, [("arm capture_only", 5, "missing")]))
+        self.assertIn("THE gNB DID NOT KEEP REAL TIME: 0 grants too late and 1 without a result over 21 launches", said)
+        arms = {arm["arm"]: arm["real_time"] for arm in load(out / sp.SENSING_FILE)["cells"][1]["arms"]}
+        self.assertEqual((arms["capture_only"]["unanswered"], arms["tap_off"]["unanswered"]), (1, 0))
+        # The same event in an arm of Sprint 5.1 at the second cell is read alike.
+        self.event_at = ("ota_100mhz", "wide_off")
+        status, said, grade, out = self.drive(config)
+        self.assertEqual((status, grade["rows"]["ota_100mhz"]), (0, "executed"), said)
+        self.assertIn("NOTE  I-11 ota_100mhz s51 arm wide_off: REAL TIME NOT KEPT: 1 of 700", said)
+        # One stale result beside the one grant without a result: the accepted check on stale results is read with
+        # the event, and a second stale result, a stale read or a duplicate fails it as accepted.
+        self.ledger = {"stale_completions": 1}
+        status, said, grade, out = self.drive(config)
+        self.assertEqual((status, grade["rows"]["ota_100mhz"]), (0, "executed"), said)
+        stale = [item for item in grade["results"] if item["check"] == "wide_off no stale read"]
+        self.assertEqual([item["passed"] for item in stale], [True])
+        self.assertIn("1 stale result(s) beside 1 grant(s) without a result that the launch records", stale[0]["detail"])
+        self.assertIn("the ledger of the DU counted 1 stale completions", said)
+        for ledger in ({"stale_completions": 2}, {"stale_completions": 1, "stale_reads": 1}):
+            self.ledger = ledger
+            status, said, grade, out = self.drive(config)
+            self.assertEqual((status, grade["rows"]["ota_100mhz"]), (1, "blocked"), said)
+            self.assertIn("FAIL  I-11 ota_100mhz s51 wide_off no stale read:", said)
+        # A stale result without a grant that lacks a result fails as accepted.
+        self.event, self.ledger = {}, {"stale_completions": 1}
+        status, said, grade, out = self.drive(config)
+        self.assertEqual((status, grade["rows"]["ota_100mhz"]), (1, "blocked"), said)
+
+    def test_a_grant_without_a_result_beyond_the_share_and_a_decode_against_its_class_fail_the_gate(self):
+        # Under the share of the configuration, 0.001, one grant of 700 is within its ceiling of one, and two are not.
+        self.event_at, self.event = ("ota_100mhz", "capture_only"), {5: NO_RESULT, 40: NO_RESULT}
+        status, said, grade, out = self.drive(load(CHECK_CONFIG))
+        self.assertEqual((status, grade["rows"]["ota_100mhz"]), (1, "blocked"), said)
+        failed = [(item["case"], item["check"]) for item in grade["results"] if not item["passed"]]
+        self.assertEqual(failed, [("ota_100mhz capture_only", "outcomes"), ("ota_100mhz row", "executed")])
+        self.assertIn("FAIL  I-11 ota_100mhz capture_only outcomes: 2 of 700 admitted grants did not end as their class "
+                      "says: they are without a result, more than the 1 that the declared share 0.001 allows", said)
+        # The note that the accepted case made behind the held check is printed with the failure.
+        self.assertIn("NOTE  I-11 ota_100mhz capture_only recorded, not graded: a note of the accepted case", said)
+        # A share of zero is the accepted check: one grant without a result fails the arm.
+        self.event = {5: NO_RESULT}
+        config = load(CHECK_CONFIG)
+        config["expect"]["max_unanswered_share"] = 0
+        status, said, grade, out = self.drive(config)
+        self.assertEqual((status, grade["rows"]["ota_100mhz"]), (1, "blocked"), said)
+        # A decode that contradicts its class fails under every share.
+        self.event = {7: {"outcome": "crc_fail"}}
+        config["expect"]["max_unanswered_share"] = 0.5
+        status, said, grade, out = self.drive(config)
+        self.assertEqual((status, grade["rows"]["ota_100mhz"]), (1, "blocked"), said)
+        self.assertIn("grant 7 of wide-s17 with the class flat ended as crc_fail, a decode that contradicts its class", said)
+
     def test_a_run_at_one_cell_says_that_it_is_partial(self):
         status, said, grade, out = self.drive(load(CHECK_CONFIG), "--only", "ota_100mhz")
         self.assertEqual((status, grade["partial"], grade["rows"]), (0, True, {"ota_100mhz": "executed"}))
@@ -695,6 +810,59 @@ class Run(unittest.TestCase):
                       "ota_100mhz. It is a quick check and closes no step", said)
         matrix = load(out / sp.MATRIX_FILE)
         self.assertEqual((matrix["complete"], matrix["cells_of_the_step"]), (False, ["demo_20mhz", "ota_100mhz"]))
+
+
+class Held(unittest.TestCase):
+    """A check of an accepted driver that is held while its case runs, and said when the launch was read."""
+
+    def view(self):
+        grader = driver.Grade()
+        return grader, driver.CellView(grader, "small", False)
+
+    def test_a_held_check_that_is_settled_as_passed_is_one_passed_check_of_its_case(self):
+        grader, view = self.view()
+        with contextlib.redirect_stdout(io.StringIO()):
+            with view.under("tap_off", "the arm tap_off of I-04", hold=("outcomes",)):
+                view.check("tap_off", "launch", True, "closed at its declared grants")
+                self.assertFalse(view.check("tap_off", "outcomes", False, "1 admitted grants did not end as their class says"))
+                self.assertEqual((len(grader.results), len(view.held)), (1, 1))
+                view.settle(view.held[0], [], "recorded with its row")
+        self.assertEqual([(item["case"], item["check"], item["passed"], item["detail"]) for item in grader.results],
+                         [("small tap_off", "launch", True, "closed at its declared grants"),
+                          ("small tap_off", "outcomes", True, "recorded with its row")])
+        self.assertEqual((view.held, view.failed()), ([], []))
+        self.assertEqual(len(grader.lines), 1)
+        self.assertIn("2 of 2 checks of the arm tap_off of I-04 passed, launch, outcomes", grader.lines[0])
+
+    def test_a_held_check_that_nobody_settles_is_said_as_it_was_made_and_another_check_is_never_held(self):
+        grader, view = self.view()
+        with contextlib.redirect_stdout(io.StringIO()):
+            with view.under("tap_off", "the arm tap_off of I-04", hold=("outcomes",)):
+                view.check("tap_off", "outcomes", False, "1 admitted grants did not end as their class says")
+                view.check("tap_off", "accounting", False, "a violation")
+                self.assertEqual([item["check"] for item in grader.results], ["accounting"])
+            view.check("census", "outcomes", False, "outside a case that holds it")
+        self.assertEqual([(item["check"], item["passed"], item["detail"]) for item in grader.results],
+                         [("accounting", False, "a violation"),
+                          ("outcomes", False, "1 admitted grants did not end as their class says"),
+                          ("outcomes", False, "outside a case that holds it")])
+        self.assertEqual(len(view.failed()), 3)
+
+    def test_the_configuration_declares_the_share_and_a_share_that_is_no_share_is_refused(self):
+        config = load(CHECK_CONFIG)
+        self.assertEqual((config["expect"]["max_unanswered_share"], load(CONFIG)["expect"]["max_unanswered_share"]),
+                         (0.001, 0.001))
+        for value in (1, -0.01, "0.001", None, True):
+            with tempfile.TemporaryDirectory() as work:
+                path = Path(work) / "config.json"
+                path.write_text(json.dumps(dict(config, expect=dict(config["expect"], max_unanswered_share=value))))
+                with self.assertRaises(driver.ConfigError):
+                    driver.load_config(path)
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / "config.json"
+            path.write_text(json.dumps(dict(config, expect={"min_window_share": 0.9})))
+            with self.assertRaises(driver.ConfigError):
+                driver.load_config(path)
 
 
 class Tree(unittest.TestCase):

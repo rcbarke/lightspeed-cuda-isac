@@ -188,6 +188,7 @@ class CellView:
     def __init__(self, grader, cell, tolerant):
         self.grader, self.cell, self.tolerant = grader, cell, tolerant
         self.withheld, self.made, self._case = [], 0, None
+        self._hold, self.held = (), []
 
     def named(self, case):
         return f"{self.cell} {self._case or case}"
@@ -195,6 +196,13 @@ class CellView:
     def check(self, case, name, passed, detail):
         label = name if self._case is None or self._case == case else f"{case} {name}"
         self.made += 1
+        if not passed and name in self._hold:
+            # A check that an accepted driver makes with no share of its own: it is held with its detail, and
+            # settle() says it, as it was made or as what the launch holds shows it.
+            self.held.append({"case": case, "check": name, "detail": gs.printable(str(detail)),
+                              "notes": len(self.grader.notes)})
+            self.made -= 1
+            return False
         if not passed and self.tolerant:
             self.withheld.append({"case": self.named(case), "check": label, "detail": gs.printable(str(detail))})
             self.grader.check(self.named(case), f"blocked ({label})", True,
@@ -206,15 +214,44 @@ class CellView:
     def note(self, case, text):
         self.grader.note(self.named(case), text)
 
+    def say(self, case, text):
+        """A note that is printed where it is made, inside an accepted case as well: an event of a launch."""
+        self.grader.notes.append({"case": self.named(case), "note": gs.printable(str(text))})
+        self.grader._line("NOTE", f"{INDEX} {self.named(case)} {text}")
+
     @contextlib.contextmanager
-    def under(self, case, what):
-        """Every check that an accepted driver makes inside is a check of one case of this step, folded."""
-        self._case = case
+    def under(self, case, what, hold=()):
+        """Every check that an accepted driver makes inside is a check of one case of this step, folded.
+
+        A check named in hold that does not pass is not said when it is made: settle() says it.
+        One that was held and never settled is said as it was made when the case ends.
+        """
+        self._case, self._hold = case, tuple(hold)
         try:
             with self.grader.accepted(f"{self.cell} {case}", what):
-                yield
+                try:
+                    yield
+                finally:
+                    self._hold = ()
+                    for item in list(self.held):
+                        self.settle(item, [item["detail"]], None)
         finally:
             self._case = None
+
+    def settle(self, item, problems, passed_detail):
+        """Say a held check: failed with its problems, or passed with what the launch holds."""
+        self.held.remove(item)
+        hold, self._hold = self._hold, ()
+        try:
+            if not problems:
+                return self.check(item["case"], item["check"], True, passed_detail)
+            made = self.check(item["case"], item["check"], False, "; ".join(problems))
+        finally:
+            self._hold = hold
+        for note in self.grader.notes[item["notes"]:]:
+            # What the accepted case noted behind the check while it was held: the end of a log among it.
+            self.grader._line("NOTE", f"{INDEX} {note['case']} {note['note']}")
+        return made
 
     def failed(self):
         """The checks of this cell that did not hold: those the grade failed, and those that were withheld."""
@@ -309,9 +346,13 @@ def load_config(path):
             or census["grants"] < 1:
         raise ConfigError("census requires exactly grants, the declared grants of its one launch")
     expect = config["expect"]
-    if not isinstance(expect, dict) or set(expect) != {"min_window_share"} \
+    if not isinstance(expect, dict) or set(expect) != {"min_window_share", "max_unanswered_share"} \
             or not isinstance(expect["min_window_share"], (int, float)) or not 0 < expect["min_window_share"] <= 1:
-        raise ConfigError("expect requires exactly min_window_share, a share up to 1")
+        raise ConfigError("expect requires exactly min_window_share, a share up to 1, and max_unanswered_share")
+    try:
+        sp.allowed_unanswered(1, expect["max_unanswered_share"])
+    except SplitProfilesError as error:
+        raise ConfigError(f"expect.max_unanswered_share: {error}") from None
     return config
 
 
@@ -513,7 +554,7 @@ class Launch:
         self.profile, self.graded = profile, graded
         self.name = arm    # the accepted payload comparison names a launch by its arm
         self.plan = self.record = self.run = self.account = self.said = self.observer = self.found = self.sensor = None
-        self.consumer_counts, self.log_text, self.problems = None, "", []
+        self.consumer_counts, self.log_text, self.problems, self.events = None, "", [], None
 
     def ok(self):
         return not self.problems and self.record is not None and self.record["status"] == "launched"
@@ -567,22 +608,22 @@ def build_spec(state, cell, item):
                                 item.setting if item.arm in gs.SENSOR_ARMS else None, inner)
 
 
-def outcome_faults(item, grants_config):
-    """The admitted grants of a launch that did not end as their stimulus class says, and those open at its close."""
-    order, account = grants_config["order"], item.account
-    tail_from = account["offered"] - grants_config["tail_grants"]
-    wrong, open_tail = [], 0
-    for line, result in zip(item.run.grants, item.run.radio):
-        if line["admission"] != "admitted":
-            continue
-        kind = order[line["admitted_ordinal"] % len(order)]
-        if result["outcome"] in ("canceled", "missing") and result["reason"] in ("run_ended", "no_result") \
-                and line["sequence"] >= tail_from:
-            open_tail += 1
-        elif result["outcome"] != dg.STIMULI[kind]["expect"]:
-            wrong.append(f"grant {line['sequence']} of {line['member_id']} with the class {kind} ended as "
-                         f"{result['outcome']}")
-    return wrong, open_tail
+def launch_events(state, grants_config, run, account, log_text):
+    """(events, problems) of one launch of the gNB: what did not end as its class says, held to the declared share."""
+    found = sp.grant_events(run.grants, run.radio, grants_config["order"], grants_config["tail_grants"], log_text)
+    problems = sp.judge_events(found, run.report.get("ledger"), state["config"]["expect"]["max_unanswered_share"])
+    if not account["outcomes"]["decoded"]:
+        problems.append("no known payload was decoded")
+    return found, problems
+
+
+def unanswered_said(found, share, ledger=None):
+    """The grants without a result of a launch that holds under the declared share, in one line."""
+    allowed = sp.allowed_unanswered(found["admitted"], share)
+    return (f"REAL TIME NOT KEPT: {found['unanswered_count']} of {found['admitted']} admitted grants are without a "
+            f"result, within the {allowed} that the declared share {share:g} allows; {sp.ledger_said(ledger)}. "
+            "Recorded with the row and not graded: "
+            + "; ".join(sp.event_said(item) for item in found["unanswered"][:2]))
 
 
 def read_launch(state, cell, item):
@@ -612,11 +653,9 @@ def read_launch(state, cell, item):
             item.problems.append(f"the account of the launch does not hold: {account['offered']} offered grants under "
                                  f"{account['keys']} keys, {len(account['violations'])} violation(s)"
                                  + (f", first: {account['violations'][0]}" if account["violations"] else ""))
+        item.events, faults = launch_events(state, setup["grants_config"], item.run, account, item.log_text)
         if item.graded:
-            wrong, _ = outcome_faults(item, setup["grants_config"])
-            if wrong or not account["outcomes"]["decoded"]:
-                item.problems.append(f"{len(wrong)} admitted grants did not end as their class says"
-                                     + (f", first: {wrong[0]}" if wrong else "; no known payload was decoded"))
+            item.problems += faults
             if account["admissions"]["admitted"] < cell["expect"]["min_admitted"] * item.grants \
                     / state["config"]["stop_after_grants"]:
                 item.problems.append(f"{account['admissions']['admitted']} grants are members of the allocation "
@@ -693,7 +732,8 @@ def radio_row(item):
     return {"offered": account["offered"], "admitted": account["admissions"]["admitted"],
             "outcomes": account["outcomes"], "decoded": account["outcomes"]["decoded"],
             "crc_fail": account["outcomes"]["crc_fail"], "service": times["grid_to_result_members"],
-            "service_all_results": times["grid_to_result_all"], "real_time": sp.real_time(account, item.log_text),
+            "service_all_results": times["grid_to_result_all"],
+            "real_time": sp.real_time(account, item.log_text, item.events),
             "directory": item.place}
 
 
@@ -712,8 +752,9 @@ class Quiet:
 
 
 def kept_real_time(rows):
-    late, missing = sum(row["real_time"]["late"] for row in rows), sum(row["real_time"]["missing"] for row in rows)
-    return late == 0 and missing == 0, f"{late} grants too late and {missing} without a result"
+    late = sum(row["real_time"]["late"] for row in rows)
+    unanswered = sum(max(row["real_time"]["missing"], row["real_time"].get("unanswered", 0)) for row in rows)
+    return late == 0 and unanswered == 0, f"{late} grants too late and {unanswered} without a result"
 
 
 def cell_said(row, brief):
@@ -850,20 +891,78 @@ def run_entry(view, state, cell, entry, rows):
                     f"launches, first {item.place}: {item.told()}")
         else:
             decoded = sum(item.account["outcomes"]["decoded"] for item in launches)
+            unanswered = sum(item.events["unanswered_count"] for item in launches if item.events)
             said = (f"each of {len(ran)} cell(s) from its own state of the daemon, {gs.DAEMON_MODES[entry]}; "
                     f"{len(launches)} launches of {sp.RECEIVER} by scripts/run_sharing.py through scripts/run_du.py ended "
                     "with status 0 and every output verifies: per cell tap_off, capture_only and concurrent. In each "
                     "all that was set read back from the MPS control interface before the sensor and before the gNB "
                     f"started: {state['sharing'].readback_said(ran[0]['beside'].record)[:200]}. Every offered grant is "
                     f"in both record files once, {decoded} known payloads were decoded to their bytes and every "
-                    "admitted grant ended as its stimulus class says; the observer published one record per "
-                    "dispatched member and every credit came back")
+                    "admitted grant that the gNB answered ended as its stimulus class says"
+                    + (f", with {unanswered} without a result under the declared share, each in a note"
+                       if unanswered else "")
+                    + "; the observer published one record per dispatched member and every credit came back")
         view.check(entry, "launches", not failed, said)
         for line in log_tail(failed[0][1]) if failed else ():
             view.note(entry, line)
+        share = config["expect"]["max_unanswered_share"]
+        for item in launches:
+            if item.events and item.events["unanswered_count"]:
+                view.note(entry, f"{item.place}: "
+                                 + unanswered_said(item.events, share, item.run.report.get("ledger")))
     for done in ran:
         view.check(entry, f"cell {done['name']}", not done["problems"],
                    cell_said(done["row"], brief) if not done["problems"] else "; ".join(done["problems"])[:520])
+
+
+def settle_outcomes(view, state, grants_config, arm, min_admitted=None):
+    """The check outcomes of an arm that an accepted driver ran, said by what the launch holds.
+
+    The accepted check fails an arm for one admitted grant that did not end as its class says. It
+    is held while its driver runs (CellView.under), and said here: failed, with the reading of
+    this step, where a decode contradicts its class, where a result was lost on this side of the
+    seam, where more grants are without a result than the declared share allows, or where one of
+    the other conditions of the accepted check does not hold; passed, with the event recorded,
+    where the grants without a result lie under that share. The events of the arm are kept on it
+    either way, for its row.
+    """
+    held = [item for item in view.held if item["check"] == "outcomes"]
+    if arm is None or getattr(arm, "run", None) is None or getattr(arm, "account", None) is None:
+        return None    # nothing to read: what was held is said as it was made when the case ends
+    log = arm.directory / "gnb.log"
+    found, problems = launch_events(state, grants_config, arm.run, arm.account,
+                                    log.read_text(errors="replace") if log.is_file() else "")
+    arm.events = found
+    account, share = arm.account, state["config"]["expect"]["max_unanswered_share"]
+    admitted, decoded, failed = account["admissions"]["admitted"], account["outcomes"]["decoded"], \
+        account["outcomes"]["crc_fail"]
+    if not failed:
+        problems.append("no grant of the CRC failure fixture failed its CRC")
+    if min_admitted is not None and admitted < min_admitted:
+        problems.append(f"{admitted} grants are members of the allocation, under the {min_admitted} that the "
+                        "configuration expects")
+    ledger, scheduler = arm.run.report.get("ledger") or {}, arm.run.report.get("scheduler") or {}
+    said = unanswered_said(found, share, ledger)
+    for item in held:
+        view.settle(item, problems, f"{decoded} known payloads were decoded to the bytes of their transport blocks and "
+                                    f"{failed} grants of the CRC failure fixture failed their CRC; {found['open_tail']} "
+                                    f"grants at the close have no result. {said}")
+    # The check of Sprint 5.1 on the stale results of a launch: a stale result is one that came for a grant which
+    # was not waiting for it, and one may stand for each grant without a result that the launch records. A stale
+    # read, a duplicate result or an overflow of the offers is no such thing and fails as accepted.
+    for item in [item for item in view.held if item["check"] == "no stale read"]:
+        beyond = [f"{ledger.get(name)} {name.replace('_', ' ')}" for name in ("stale_reads", "duplicate_completions")
+                  if ledger.get(name)] + ([f"{scheduler.get('overflow')} offers beyond the ledger"]
+                                          if scheduler.get("overflow") else [])
+        stale = ledger.get("stale_completions") or 0
+        if stale > found["unanswered_count"]:
+            beyond.append(f"{stale} stale results beside {found['unanswered_count']} grants without a result")
+        view.settle(item, ([item["detail"]] + beyond) if beyond or problems else [],
+                    f"{stale} stale result(s) beside {found['unanswered_count']} grant(s) without a result that the "
+                    f"launch records, no stale read, no duplicate result and no offer beyond the ledger. {said}")
+    if found["unanswered_count"] and not problems:
+        view.say(arm.name, f"arm {arm.name}: {said}")
+    return found
 
 
 # ---------------------------------------------------------------- the census
@@ -965,10 +1064,12 @@ def run_cell(grader, state, cell, receipt, guarded_in):
         def s51():
             daemon.quiet()
             arms = []
-            with view.under("s51", "the arms, the tap, the parity and the fallbacks of Sprint 5.1 on live allocations"):
+            with view.under("s51", "the arms, the tap, the parity and the fallbacks of Sprint 5.1 on live allocations",
+                            hold=("outcomes", "no stale read")):
                 for spec in grants_config["arms"]:
-                    arms.append(grants.run_arm(view, grants_config, profile, setup["facts"], members, stores, stimuli, out,
-                                               spec))
+                    arm = grants.run_arm(view, grants_config, profile, setup["facts"], members, stores, stimuli, out, spec)
+                    settle_outcomes(view, state, grants_config, arm)
+                    arms.append(arm)
                 tap = grants.run_tap(view, grants_config, members, arms)
                 parity = grants.run_parity(view, grants_config, profile, members, stimuli, arms, out)
                 fallbacks = grants.run_fallbacks(view, grants_config, arms, out)
@@ -1007,8 +1108,10 @@ def run_cell(grader, state, cell, receipt, guarded_in):
     # ---- The arms of I-04 at this cell, by the cases of that driver.
     for name in ds.ARMS:
         def one(name=name):
-            with view.under(name, f"the arm {name} of I-04"):
-                return soak.run_arm(view, cell["soak_config"], setup, members, stores, stimuli, out, name)
+            with view.under(name, f"the arm {name} of I-04", hold=("outcomes",)):
+                arm = soak.run_arm(view, cell["soak_config"], setup, members, stores, stimuli, out, name)
+                settle_outcomes(view, state, grants_config, arm, cell["soak_config"]["expect"]["min_admitted"])
+                return arm
         arm = guarded(name, one)
         if arm is not None:
             kept["arms"].append(arm)
@@ -1019,12 +1122,17 @@ def run_cell(grader, state, cell, receipt, guarded_in):
         kept["payloads"] = guarded("payloads", payloads)
     done = [arm for arm in kept["arms"] if arm.account is not None]
     if done:
+        for arm in done:
+            # The row of the accepted driver holds two counts: the events of the arm stand beside them.
+            found = getattr(arm, "events", None) or {"unanswered": [], "unanswered_count": 0}
+            arm.row["real_time"].update(unanswered=found["unanswered_count"], events=found["unanswered"])
         rows = [dict(arm.row["real_time"], arm=arm.name) for arm in done]
         view.note("arms", "recorded, not graded, us median/p99/max: PUSCH service "
                   + ", ".join(f"{state['sharing'].brief(arm.row['times']['grid_to_result_members'])} {arm.name}"
                               for arm in done)
-                  + "; real time: " + ", ".join(f"{row['arm']} {row['late']} too late and {row['missing']} without a "
-                                                "result" for row in rows)
+                  + "; real time: " + ", ".join(f"{row['arm']} {row['late']} too late and "
+                                                f"{max(row['missing'], row.get('unanswered', 0))} without a result"
+                                                for row in rows)
                   + ". The service time is from the grid of a slot to its result, over the members of the set")
 
     # ---- The sharing cells, entry by entry, and the census.
@@ -1183,7 +1291,12 @@ def main(argv=None):
                  for arm in arms if arm.account is not None}
         every = [row["radio"][arm]["real_time"] for row in executed for arm in ds.ARMS] \
             + [item["real_time"] for item in radio.values()]
-        late, missing = sum(item["late"] for item in every), sum(item["missing"] for item in every)
+        late = sum(item["late"] for item in every)
+        missing = sum(max(item["missing"], item.get("unanswered", 0)) for item in every)
+        events = [dict(event, launch=where) for where, item in
+                  [(f"sharing {row['id']} {arm}", row["radio"][arm]["real_time"]) for row in executed for arm in ds.ARMS]
+                  + [(f"arm {name}", item["real_time"]) for name, item in radio.items()]
+                  for event in item.get("events", ())]
         rows.append(sp.matrix_row(cell["profile"], cell["facts"], status, reason, run_id, {
             "profile_sha256": digest(ROOT / cell["setup"]["grants_config"]["profile"]),
             "binary_sha256": receipt["executables"]["du_gnb"]["sha256"], "allocation": cell["allocation"],
@@ -1191,7 +1304,8 @@ def main(argv=None):
             "s51": (mine or {}).get("s51") if cell["s51"] else "accepted in Sprint 5.1 at this cell, and not repeated",
             "arms": radio, "service_rule": SERVICE_RULE,
             "real_time": {"launches": len(every), "late": late, "missing": missing,
-                          "kept": bool(every) and late == 0 and missing == 0},
+                          "kept": bool(every) and late == 0 and missing == 0,
+                          "max_unanswered_share": config["expect"]["max_unanswered_share"], "events": events[:24]},
             "sharing": {"cells": len(shared), "executed": len(executed),
                         "blocked": sum(row["status"] == "blocked" for row in shared),
                         "failed": sum(row["status"] == "failed" for row in shared),

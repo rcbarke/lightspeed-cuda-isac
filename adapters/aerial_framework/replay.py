@@ -9,10 +9,13 @@ this repository is imported, and no file of the Framework is edited.
     python replay.py reference --stimulus DIR --output DIR
         every grid through the NumPy reference receiver of the pin, from the grid to the CRC: the
         decode that proves a vector, with no engine and no GPU
-    python replay.py lower --stimulus DIR --engines DIR --filter NAME [--kind tap|receiver] [--level N]
+    python replay.py lower --stimulus DIR --engines DIR --filter NAME [--kind tap|receiver|module] [--level N]
         one engine for each uplink slot index that the stimulus holds, by the route of the pin.
         An engine that exists is kept. --kind receiver lowers the Framework's own pusch_inner_rx,
-        unchanged: the engine of a timed row, at builder level 5
+        unchanged: the engine of a timed row, at builder level 5. --kind module lowers that
+        receiver with its soft bits in the layout that the inner-receiver module of the pin
+        declares, read from the header of the tree that --tree names: the engine of a grant of
+        the study on the C++ pipeline, at builder level 5
     python replay.py lower-vector --tree DIR --engines DIR [--level N]
         the same receiver lowered for the reference vector of the fixture of the pin: the engine of
         the first workload of the timed runner
@@ -42,7 +45,7 @@ STIMULUS_SCHEMA = "aerial-stimulus/v1"
 REPLAY_SCHEMA = "framework-replay/v1"
 LINE_SCHEMA = "framework-replay-line/v1"
 REFERENCE_SCHEMA = "framework-reference/v1"
-KINDS = ("tap", "receiver")
+KINDS = ("tap", "receiver", "module")
 VECTOR_CELL = "vector"
 
 
@@ -225,7 +228,13 @@ def command_lower(args):
     wanted = sorted(first) if not args.slot else [slot for slot in args.slot if slot in first]
     if args.slot and len(wanted) != len(args.slot):
         raise ReplayError(f"the stimulus holds the slot indices {sorted(first)}, and not every one of {args.slot}")
-    level = args.level if args.level is not None else (tap.RELEASE_LEVEL if args.kind == "receiver" else tap.DEBUG_LEVEL)
+    level = args.level if args.level is not None else (tap.DEBUG_LEVEL if args.kind == "tap" else tap.RELEASE_LEVEL)
+    layout = None
+    if args.kind == "module":
+        if args.tree is None:
+            raise ReplayError("--kind module reads the layout of the soft bits from the header of the pin: name its "
+                              "tree with --tree")
+        layout = tap.module_layout(args.tree)
     by_slot, made = slots_of(record), []
     for slot in wanted:
         name = engine_name(args.kind, args.filter, slot, level)
@@ -240,7 +249,8 @@ def command_lower(args):
             made.append(name)
             continue
         clear_interrupted(directory)
-        function = tap.pusch_tap if args.kind == "tap" else tap.receiver_function()
+        function = {"tap": lambda: tap.pusch_tap, "receiver": tap.receiver_function,
+                    "module": lambda: tap.module_receiver(layout)}[args.kind]()
         grid = read_grid(args.stimulus, record, first[slot])
         _, reference, engine = tap.lower(function, name, (np.ascontiguousarray(grid),),
                                          tap.static_inputs(grant["receiver"]["inner"], args.filter), directory, level,
@@ -249,11 +259,43 @@ def command_lower(args):
                       static_sha256=sha256_of(static), grant_record_sha256=grant["record_sha256"],
                       lowered_on={"stimulus_sha256": record["sha256"], "sequence": first[slot]["sequence"]},
                       output_names=list(tap.OUTPUTS if args.kind == "tap" else tap.RECEIVER_OUTPUTS))
+        if args.kind == "module":
+            engine["soft_bit_layout"] = module_proof(reference[0], grant, layout)
+            try:
+                engine["bindings"] = tap.engine_bindings(directory / tap.ENGINE_FILE)
+            except Exception as error:  # noqa: BLE001 - what the API of TensorRT raises here is the answer
+                engine["bindings"] = None
+                engine["bindings_problem"] = f"{type(error).__name__}: {error}"
+                print(f"lower: the tensors of {name} were not read back: {engine['bindings_problem']}")
+            refusal = engine["bindings"] and tap.module_refusal(engine["bindings"], grant["receiver"]["inner"]["n_prb"],
+                                                                layout)
+            if refusal:
+                raise ReplayError(f"{name} was lowered and is not handed to the C++ pipeline: {refusal}")
         tap.write_engine(directory, engine)
         print(f"lower: {name} at builder level {level} in {engine['seconds']} s on {engine['gpu'].get('name')}")
         made.append(name)
     print(json.dumps({"engines": made, "directory": str(engines)}))
     return 0
+
+
+def module_proof(llr, grant, layout):
+    """What the function of a module engine returned on the grid it was lowered on, without lowering.
+
+    The soft bits of the grant are taken out of the declared layout and decoded by the NumPy outer
+    receiver of the pin: the transport block of the grant returns where the function that the
+    engine lowers is the receiver with zeros behind it. The record of the engine holds this, so
+    that a block that fails its CRC on the C++ pipeline is read against it: the function was right
+    on that grid, or it was not.
+    """
+    inner = grant["receiver"]["inner"]
+    shape = (len(inner["data_sym_idxs"]), 12 * inner["n_prb"], len(inner["layer2ue"]), inner["qam_bits"])
+    kept, added = tap.module_soft_bits(llr, shape)
+    ok, payload, block_errors = decode(kept, grant["receiver"]["outer"], inner["qam_bits"])
+    return {"declared": {key: layout[key] for key in ("data_symbols", "layers", "qam_bits")},
+            "constants": layout["constants"], "source": layout["source"],
+            "of_grant": {"data_symbols": shape[0], "subcarriers": shape[1], "layers": shape[2], "qam_bits": shape[3]},
+            "returned": list(llr.shape), "values_added_that_are_not_zero": added, "soft_bits": soft_bits(kept),
+            "reference_decode": decode_record(ok, payload, block_errors, grant)}
 
 
 def command_lower_vector(args):
@@ -424,6 +466,7 @@ def main(argv=None):
         command.add_argument("--filter", required=True, choices=tap.FILTERS)
         command.add_argument("--jax-platform", default="cuda")
     lower.add_argument("--kind", default="tap", choices=KINDS)
+    lower.add_argument("--tree", type=Path, default=None, help="the copy of the pinned tree, for --kind module")
     lower.add_argument("--level", type=int, default=None, help="TensorRT builder level: 0 for the tap, 5 for a timed engine")
     lower.add_argument("--slot", type=int, action="append", help="lower this slot index alone (repeatable)")
     lower.add_argument("--compile-timeout", type=int, default=1800)

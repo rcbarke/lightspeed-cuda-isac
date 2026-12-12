@@ -22,6 +22,10 @@ accepted readers, which it calls and does not change:
                             detection count: the DU replays stimulus classes and no episode
   real time                 whether a launch kept real time, from its account and from what the
                             pin logged
+  the grants without a      an admitted grant that did not end as its class says is a fault where
+  result                    a decode contradicts its class, and an event of real time where the
+                            gNB returned no result for it: the event is recorded with what the
+                            launch holds of it, and a launch holds under a declared share
   the census                the occasions per second that the scheduler of the pin issues for each
                             of the eight sources, from the slot decisions that it logs
   the records               split_matrix.json and scheduled_sources.json
@@ -461,17 +465,183 @@ def log_levels(log_text, keep=3):
     return {"warnings": counts["W"], "errors": counts["E"], "first": first}
 
 
-def real_time(account, log_text):
+def real_time(account, log_text, events=None):
     """Whether a launch of the gNB kept real time: no grant came too late and none is without a result.
 
     Beside the two counts of the account stands what the pin said in its own log, at the level of
-    the profile: a warning or an error is counted and decides nothing.
+    the profile: a warning or an error is counted and decides nothing. events is grant_events() of
+    the launch: its grants without a result are counted beside the two, each with what the launch
+    holds of it.
     """
     late = account["admissions"].get("late", 0)
     missing = account["outcomes"].get("missing", 0)
-    return {"late": late, "missing": missing, "kept": late == 0 and missing == 0, "log": log_levels(log_text),
+    unanswered = list((events or {}).get("unanswered", ()))
+    return {"late": late, "missing": missing, "unanswered": len(unanswered),
+            "kept": late == 0 and missing == 0 and not unanswered, "events": unanswered[:EVENT_LIMIT],
+            "log": log_levels(log_text),
             "rule": "a launch kept real time where no offered grant came after the grid of its slot was handed over and "
-                    "no dispatched grant is without a result"}
+                    "no admitted grant is without a result"}
+
+
+# ---------------------------------------------------------------- the grants without a result
+# The terminal states of an admitted grant for which the gNB returned no decode: no result within the slots of
+# the ledger, a close of its epoch, or a result that the pin itself marked as discarded.
+UNANSWERED = ("missing", "canceled", "discarded")
+EVENT_LIMIT = 12
+PIN_SLOT = re.compile(r"^\[\s*(\d+)\.(\d+)\] (.*)$")
+# The slots around the slot of a grant in which a line of the pin is read as a line about it: the upper PHY
+# of the pin names a PDU that it refuses under the slot of that PDU, and a result arrives some slots later.
+NEAR_SLOTS = (-1, 4)
+LEDGER_BESIDE = ("stale_completions", "unknown_completions", "duplicate_completions", "stale_reads")
+
+
+def pin_said(log_text):
+    """The warnings and the errors of the log of the pin that name a slot: [(frame, slot, text)], in their order."""
+    found = []
+    for row in (log_text or "").splitlines():
+        match = LOG_LINE.match(row)
+        if not match or match.group(2) not in "WE":
+            continue
+        context = PIN_SLOT.match(match.group(3))
+        if context:
+            found.append((int(context.group(1)), int(context.group(2)),
+                          f"{match.group(1)} {match.group(2)}: {context.group(3)[:200]}"))
+    return found
+
+
+def grant_events(grants, radio, order, tail_grants, log_text="", limit=EVENT_LIMIT):
+    """The admitted grants of a launch that did not end as their stimulus class says, by what the launch holds.
+
+    grants and radio are the lines of grants.jsonl and radio.jsonl, order the stimulus classes in
+    the order of the plan, and tail_grants the count of grants at the close of a run that may
+    stand without a result, as Sprint 5.1 declares it. Returns
+
+      faults      the grants whose decode contradicts their class: a result came, and it is not the
+                  one that the stimulus gives. A fault of the receiver or of the stimulus
+      unanswered  the grants for which the gNB returned no decode before the close of the run came
+                  near: each with its reason, the stage it reached, its marks, the decodes that
+                  were in flight when it was handed over, the grant before it on its HARQ process
+                  and what the pin logged around its slot. An event of real time
+      open_tail   the count of grants at the close of the run without a result, as accepted
+      admitted    the count of admitted grants
+
+    Nothing is judged here: judge_events() holds a launch to the declared share.
+    """
+    tail_from = len(grants) - tail_grants
+    said = pin_said(log_text)
+    faults, unanswered, open_tail, admitted = [], [], 0, 0
+    intervals = [(result["t_dispatch_ns"], result["t_complete_ns"]) for line, result in zip(grants, radio)
+                 if line["admission"] == "admitted" and result["completed"] and result["t_dispatch_ns"]
+                 and result["t_complete_ns"]]
+    last_on_harq = {}
+    for line, result in zip(grants, radio):
+        if line["admission"] != "admitted":
+            continue
+        admitted += 1
+        kind = order[line["admitted_ordinal"] % len(order)]
+        expected, outcome = dg.STIMULI[kind]["expect"], result["outcome"]
+        before = last_on_harq.get(line.get("harq_id"))
+        last_on_harq[line.get("harq_id")] = (line, result)
+        if outcome in ("canceled", "missing") and result["reason"] in ("run_ended", "no_result") \
+                and line["sequence"] >= tail_from:
+            open_tail += 1
+            continue
+        if outcome == expected:
+            continue
+        item = {"sequence": line["sequence"], "key": line["key"], "member_id": line["member_id"], "class": kind,
+                "expected": expected, "outcome": outcome, "reason": result["reason"] or None, "stage": result["stage"],
+                "frame": line["sfn"], "slot": line["slot"], "harq_id": line.get("harq_id")}
+        if outcome not in UNANSWERED:
+            faults.append(item)
+            continue
+        handed = result["t_dispatch_ns"] or result["t_deliver_ns"] or 0
+        item["marks_us"] = {
+            "offer_to_grid": _us(result["t_deliver_ns"], result["t_offer_ns"]),
+            "grid_to_dispatch": _us(result["t_dispatch_ns"], result["t_deliver_ns"]),
+            "dispatch_to_result": _us(result["t_complete_ns"], result["t_dispatch_ns"])}
+        item["decodes_in_flight"] = sum(1 for first, last in intervals if first <= handed < last) if handed else None
+        if before is not None:
+            item["before_on_its_harq"] = {
+                "sequence": before[0]["sequence"], "outcome": before[1]["outcome"],
+                "result_before_this_grid_us": _us(result["t_deliver_ns"], before[1]["t_complete_ns"])}
+        period = SFN_PERIOD * dg.slots_per_frame(line["numerology"])
+        at = line["sfn"] * dg.slots_per_frame(line["numerology"]) + line["slot"]
+        near = []
+        for frame, slot, text in said:
+            distance = (frame * dg.slots_per_frame(line["numerology"]) + slot - at + period // 2) % period - period // 2
+            if NEAR_SLOTS[0] <= distance <= NEAR_SLOTS[1]:
+                near.append(f"[{frame}.{slot}] {text}")
+        item["pin_said"] = near[:4]
+        unanswered.append(item)
+    return {"faults": faults[:limit], "fault_count": len(faults), "unanswered": unanswered[:limit],
+            "unanswered_count": len(unanswered), "open_tail": open_tail, "admitted": admitted}
+
+
+def _us(later, earlier):
+    """later - earlier in microseconds, or None where one of the two marks was never set."""
+    return round((later - earlier) / 1000.0, 1) if later and earlier else None
+
+
+def allowed_unanswered(admitted, share):
+    """How many admitted grants of a launch may stand without a result under the declared share: its ceiling."""
+    if not isinstance(share, (int, float)) or isinstance(share, bool) or not 0 <= share < 1:
+        raise SplitProfilesError("the share of grants that may stand without a result is a number from 0 to under 1")
+    exact = share * admitted
+    return int(exact) + (1 if exact > int(exact) else 0)
+
+
+def judge_events(found, ledger, share):
+    """Why a launch does not hold with the events it has, as a list of problems: empty where it holds.
+
+    A decode that contradicts its class fails a launch, whatever the share. A grant without a
+    result fails it where more grants are without a result than the declared share of the
+    admitted grants allows. Under that share it is what the launch measured of real time: it is
+    recorded and fails nothing. The counters of the ledger of the DU are said with an event and
+    decide nothing here: a result that the ledger could not give to its grant, a stale one, is a
+    result that came for a grant which was not waiting for it, too early, too late or of another
+    grid, and which of those it was is read from the kept launch and not assumed.
+    """
+    problems = []
+    if found["fault_count"]:
+        first = found["faults"][0]
+        problems.append(f"{found['fault_count']} admitted grants did not end as their class says, first: grant "
+                        f"{first['sequence']} of {first['member_id']} with the class {first['class']} ended as "
+                        f"{first['outcome']}, a decode that contradicts its class")
+    count = found["unanswered_count"]
+    allowed = allowed_unanswered(found["admitted"], share)
+    if count > allowed:
+        problems.append(f"{count} of {found['admitted']} admitted grants did not end as their class says: they are "
+                        f"without a result, more than the {allowed} that the declared share {share:g} allows, first: "
+                        f"{event_said(found['unanswered'][0])}; {ledger_said(ledger)}")
+    return problems
+
+
+def ledger_said(ledger):
+    """The counters of the ledger of the DU that stand beside a grant without a result, in words."""
+    counts = {name: (ledger or {}).get(name) for name in LEDGER_BESIDE}
+    return "the ledger of the DU counted " + ", ".join(
+        f"{'no count of' if value is None else value} {name.replace('_', ' ')}" for name, value in counts.items())
+
+
+def event_said(item):
+    """One grant without a result in one line: what it is, how far it came and what the pin said around its slot."""
+    marks = item.get("marks_us") or {}
+    before = item.get("before_on_its_harq")
+    text = (f"grant {item['sequence']} of {item['member_id']} with the class {item['class']} at {item['frame']}."
+            f"{item['slot']} on HARQ {item['harq_id']} ended as {item['outcome']}"
+            + (f" ({item['reason']})" if item.get("reason") else "") + f" at the stage {item['stage']}")
+    if marks.get("grid_to_dispatch") is not None:
+        text += f", dispatched {marks['grid_to_dispatch']:g} us after its grid"
+    if item.get("decodes_in_flight") is not None:
+        text += f", {item['decodes_in_flight']} decode(s) in flight when it was handed over"
+    if before:
+        gap = before["result_before_this_grid_us"]
+        text += (f"; the grant {before['sequence']} before it on that HARQ process ended as {before['outcome']}"
+                 + ("" if gap is None else f", its result {gap:g} us before this grid" if gap >= 0 else
+                    f", its result {-gap:g} us AFTER this grid: that process was still in use"))
+    said = item.get("pin_said") or []
+    return text + ("; the pin logged around its slot: " + " | ".join(said) if said else
+                   "; the pin logged no warning and no error around its slot")
 
 
 # ---------------------------------------------------------------- the census

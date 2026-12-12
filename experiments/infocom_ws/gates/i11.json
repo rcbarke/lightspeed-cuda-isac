@@ -11,7 +11,8 @@
     "tests/unit/test_split_profiles_driver.py",
     "tests/unit/test_ws_protocol.py",
     "tests/unit/test_framework_runner.py",
-    "tests/unit/test_framework_filter_reading.py"
+    "tests/unit/test_framework_filter_reading.py",
+    "tests/unit/test_framework_timed.py"
   ],
   "documents": true,
   "build": [],

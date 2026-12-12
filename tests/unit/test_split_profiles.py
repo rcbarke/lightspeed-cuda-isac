@@ -18,8 +18,10 @@ pin, the two records of the step, and the planned cells of F6, F7 and F8 in the 
     python tests/unit/test_split_profiles.py -v
 """
 
+import contextlib
 import copy
 import importlib.util
+import io
 import json
 from pathlib import Path
 import sys
@@ -594,10 +596,224 @@ class Census(unittest.TestCase):
     def test_real_time_is_two_counts_of_the_account_and_the_log_decides_nothing(self):
         account = {"admissions": {"admitted": 2100, "late": 0}, "outcomes": {"decoded": 1800, "missing": 0}}
         kept = sp.real_time(account, LOG)
-        self.assertEqual((kept["late"], kept["missing"], kept["kept"]), (0, 0, True))
+        self.assertEqual((kept["late"], kept["missing"], kept["unanswered"], kept["kept"]), (0, 0, 0, True))
         self.assertEqual(kept["log"], {"warnings": 1, "errors": 0, "first": ["MAC W: ul sdu of N bytes discarded"]})
         late = sp.real_time({"admissions": {"late": 3}, "outcomes": {"missing": 1}}, "")
         self.assertEqual((late["late"], late["missing"], late["kept"], late["log"]["warnings"]), (3, 1, False, 0))
+
+
+# ---------------------------------------------------------------- the grants without a result
+ORDER = ["flat", "varying", "noisy", "flat", "crc_failure", "varying", "noisy"]
+PIN_LOG = """2026-12-12T04:40:01.000100 [PHY     ] [W] [   105.17] UL HARQ 3: failed to reserve buffer, HARQ already in use
+2026-12-12T04:40:01.000200 [PHY     ] [W] [   300.8] Discarded uplink slot. Ignoring processing.
+2026-12-12T04:40:01.000300 [SCHED   ] [D] [   105.17] Slot decisions pci=1 t=41us (0 PDSCHs, 1 PUSCHs, 0 PUCCHs)
+"""
+
+
+def answered(count, special=None):
+    """count admitted grants of the class order, each ended as its class says but those that special names.
+
+    special maps a sequence to the fields of its radio line. Grant 1 of a launch is three slots
+    behind grant 0, at the frames and slots that its absolute slot gives, on HARQ 3.
+    """
+    grants, radio = [], []
+    for sequence in range(count):
+        line = dict(grant(sequence, 2100 + 3 * sequence), numerology=1, harq_id=3)
+        made = dict(result(line), t_offer_ns=1000000 * (sequence + 1) - 400000,
+                    outcome=dg.STIMULI[ORDER[sequence % len(ORDER)]]["expect"])
+        made.update((special or {}).get(sequence, {}))
+        grants.append(line)
+        radio.append(made)
+    return grants, radio
+
+
+NO_RESULT = {"outcome": "missing", "reason": "no_result", "completed": False, "t_complete_ns": 0}
+
+
+class Events(unittest.TestCase):
+    """An admitted grant that did not end as its class says: a fault of a decode, or an event of real time."""
+
+    def test_a_launch_in_which_every_grant_ends_as_its_class_says_has_no_event(self):
+        grants, radio = answered(70)
+        found = sp.grant_events(grants, radio, ORDER, 8, PIN_LOG)
+        self.assertEqual((found["fault_count"], found["unanswered_count"], found["open_tail"], found["admitted"]),
+                         (0, 0, 0, 70))
+        self.assertEqual(sp.judge_events(found, {"stale_completions": 0}, 0.0), [])
+
+    def test_a_grant_without_a_result_is_an_event_with_what_the_launch_holds_of_it(self):
+        # Grant 5 is at the absolute slot 2115, frame 105 slot 15: the pin names frame 105 slot 17, two slots on.
+        grants, radio = answered(70, {5: NO_RESULT})
+        found = sp.grant_events(grants, radio, ORDER, 8, PIN_LOG)
+        self.assertEqual((found["fault_count"], found["unanswered_count"], found["open_tail"]), (0, 1, 0))
+        event = found["unanswered"][0]
+        self.assertEqual((event["sequence"], event["class"], event["expected"], event["outcome"], event["reason"],
+                          event["frame"], event["slot"], event["harq_id"], event["stage"]),
+                         (5, "varying", "decoded", "missing", "no_result", 105, 15, 3, "dispatched"))
+        self.assertEqual(event["pin_said"], ["[105.17] PHY W: UL HARQ 3: failed to reserve buffer, HARQ already in use"])
+        self.assertEqual(event["marks_us"], {"offer_to_grid": 400.0, "grid_to_dispatch": 0.1, "dispatch_to_result": None})
+        # The grant before it on its HARQ process had its result 750 us before this grid, and none was in flight.
+        self.assertEqual(event["before_on_its_harq"], {"sequence": 4, "outcome": "crc_fail",
+                                                       "result_before_this_grid_us": 750.0})
+        self.assertEqual(event["decodes_in_flight"], 0)
+        said = sp.event_said(event)
+        self.assertIn("grant 5 of wide with the class varying at 105.15 on HARQ 3 ended as missing (no_result)", said)
+        self.assertIn("the pin logged around its slot: [105.17] PHY W: UL HARQ 3", said)
+        # A debug line of the scheduler and a warning of another slot are no lines about it.
+        self.assertEqual(len(sp.pin_said(PIN_LOG)), 2)
+
+    def test_a_process_that_was_still_in_use_is_said_as_that(self):
+        grants, radio = answered(70, {4: {"t_complete_ns": 6300000}, 5: NO_RESULT})
+        event = sp.grant_events(grants, radio, ORDER, 8, "")["unanswered"][0]
+        self.assertEqual((event["before_on_its_harq"]["result_before_this_grid_us"], event["decodes_in_flight"]),
+                         (-300.0, 1))
+        said = sp.event_said(event)
+        self.assertIn("its result 300 us AFTER this grid: that process was still in use", said)
+        self.assertIn("1 decode(s) in flight when it was handed over", said)
+        self.assertTrue(said.endswith("the pin logged no warning and no error around its slot"))
+
+    def test_the_grants_at_the_close_of_a_run_are_open_and_no_event(self):
+        grants, radio = answered(70, {66: NO_RESULT, 69: {"outcome": "canceled", "reason": "run_ended",
+                                                          "completed": False}})
+        found = sp.grant_events(grants, radio, ORDER, 8, "")
+        self.assertEqual((found["unanswered_count"], found["open_tail"]), (0, 2))
+        # The same two states before the tail are events: the run was not near its close.
+        found = sp.grant_events(grants, radio, ORDER, 2, "")
+        self.assertEqual((found["unanswered_count"], found["open_tail"]), (1, 1))
+
+    def test_a_decode_that_contradicts_its_class_is_a_fault_under_every_share(self):
+        grants, radio = answered(70, {7: {"outcome": "crc_fail"}, 11: {"outcome": "decoded"},
+                                      12: {"outcome": "payload_mismatch"}})
+        found = sp.grant_events(grants, radio, ORDER, 8, "")
+        self.assertEqual((found["fault_count"], found["unanswered_count"]), (3, 0))
+        self.assertEqual([(item["sequence"], item["class"], item["outcome"]) for item in found["faults"]],
+                         [(7, "flat", "crc_fail"), (11, "crc_failure", "decoded"), (12, "varying", "payload_mismatch")])
+        problems = sp.judge_events(found, {}, 0.5)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("3 admitted grants did not end as their class says, first: grant 7 of wide with the class flat "
+                      "ended as crc_fail, a decode that contradicts its class", problems[0])
+
+    def test_a_result_that_the_pin_discarded_is_an_event_and_no_fault(self):
+        grants, radio = answered(70, {5: {"outcome": "discarded"}})
+        found = sp.grant_events(grants, radio, ORDER, 8, "")
+        self.assertEqual((found["fault_count"], found["unanswered_count"], found["unanswered"][0]["outcome"]),
+                         (0, 1, "discarded"))
+
+    def test_a_launch_holds_under_the_declared_share_and_not_beyond_it(self):
+        self.assertEqual([sp.allowed_unanswered(*item) for item in ((2174, 0.001), (870, 0.001), (2000, 0.001),
+                                                                    (2174, 0), (0, 0.001))], [3, 1, 2, 0, 0])
+        for share in (-0.1, 1, True, "0.001", None):
+            with self.assertRaises(sp.SplitProfilesError):
+                sp.allowed_unanswered(100, share)
+        grants, radio = answered(2000, {5: NO_RESULT})
+        found = sp.grant_events(grants, radio, ORDER, 8, PIN_LOG)
+        self.assertEqual(sp.judge_events(found, {"stale_completions": 0, "duplicate_completions": 0}, 0.001), [])
+        # Without a share one grant without a result fails the launch, as the accepted check does.
+        problems = sp.judge_events(found, {}, 0)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("1 of 2000 admitted grants did not end as their class says: they are without a result, more than "
+                      "the 0 that the declared share 0 allows, first: grant 5 of wide", problems[0])
+        # Three in a launch of 2000 are beyond the two that a share of 0.001 allows.
+        grants, radio = answered(2000, {5: NO_RESULT, 600: NO_RESULT, 1200: NO_RESULT})
+        found = sp.grant_events(grants, radio, ORDER, 8, "")
+        self.assertIn("3 of 2000 admitted grants", sp.judge_events(found, {}, 0.001)[0])
+
+    def test_the_counters_of_the_ledger_are_said_with_an_event_and_decide_nothing(self):
+        # A stale result is one that came for a grant which was not waiting for it: too early, too late or of
+        # another grid. Which it was is read from the kept launch, so the judgment does not rest on it.
+        grants, radio = answered(2000, {5: NO_RESULT})
+        found = sp.grant_events(grants, radio, ORDER, 8, "")
+        for ledger in ({"stale_completions": 1, "duplicate_completions": 0}, {"duplicate_completions": 2}, {}, None):
+            self.assertEqual(sp.judge_events(found, ledger, 0.001), [])
+        self.assertEqual(sp.ledger_said({"stale_completions": 1, "unknown_completions": 40, "stale_reads": 0}),
+                         "the ledger of the DU counted 1 stale completions, 40 unknown completions, no count of duplicate "
+                         "completions, 0 stale reads")
+        self.assertIn("the ledger of the DU counted 1 stale completions", sp.judge_events(found, {"stale_completions": 1}, 0)[0])
+
+    def test_real_time_counts_the_events_beside_the_two_counts_of_the_account(self):
+        account = {"admissions": {"admitted": 2000, "late": 0}, "outcomes": {"decoded": 1700, "missing": 0}}
+        grants, radio = answered(2000, {5: {"outcome": "discarded"}})
+        kept = sp.real_time(account, PIN_LOG, sp.grant_events(grants, radio, ORDER, 8, PIN_LOG))
+        self.assertEqual((kept["late"], kept["missing"], kept["unanswered"], kept["kept"], len(kept["events"])),
+                         (0, 0, 1, False, 1))
+        self.assertEqual(sp.real_time(account, PIN_LOG, sp.grant_events(*answered(70), ORDER, 8, ""))["kept"], True)
+
+
+class KeptLaunch(unittest.TestCase):
+    """scripts/du_real_time.py reads what a launch kept and launches nothing."""
+
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.scratch = Path(scratch.name)
+        self.tool = module("scripts/du_real_time.py", "du_real_time_unit")
+
+    def keep(self, name, special=None, ledger=None, log=PIN_LOG):
+        launch = self.scratch / "run" / "split_profiles" / "ota_100mhz" / "sharing" / "mps_default" / name
+        grants, radio = answered(700, special)
+        (launch / "du").mkdir(parents=True)
+        (launch / "du" / "grants.jsonl").write_text("".join(json.dumps(dict(line, schema=dg.GRANT_SCHEMA)) + "\n"
+                                                            for line in grants))
+        (launch / "du" / "radio.jsonl").write_text("".join(json.dumps(dict(line, schema=dg.RADIO_SCHEMA)) + "\n"
+                                                           for line in radio))
+        (launch / "du" / "du_run.json").write_text(json.dumps({
+            "schema": dg.RUN_SCHEMA, "run_id": name, "ledger": dict({"lines": 700, "admitted": 700, "completions": 699,
+                                                                     "stale_completions": 0}, **(ledger or {}))}))
+        (launch / "plan.json").write_text(json.dumps({"order": ORDER}))
+        if log is not None:
+            (launch / "gnb.log").write_text(log)
+        return launch
+
+    def run_tool(self, *argv):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            status = self.tool.main([str(item) for item in argv])
+        return status, out.getvalue() + err.getvalue()
+
+    def test_it_prints_the_event_of_a_kept_launch_with_its_neighbours_and_the_log_of_the_pin(self):
+        self.keep("third-x1/tap_off")
+        self.keep("third-x1/capture_only", {5: NO_RESULT})
+        self.keep("first-x4/concurrent", {7: {"outcome": "crc_fail"}}, log=None)
+        out = self.scratch / "events.json"
+        status, said = self.run_tool(self.scratch / "run", "--json", out, "--context", 1)
+        self.assertEqual(status, 0, said)
+        self.assertIn("sharing/mps_default/third-x1/capture_only\n  700 admitted grants, 0 with a decode against its "
+                      "class, 1 without a result, 0 open at the close", said)
+        self.assertIn("  EVENT: grant 5 of wide with the class varying at 105.15 on HARQ 3 ended as missing (no_result) "
+                      "at the stage dispatched", said)
+        self.assertIn("the pin logged around its slot: [105.17] PHY W: UL HARQ 3: failed to reserve buffer", said)
+        self.assertIn("  ledger of the DU: lines 700, admitted 700, delivered None, dispatched None, completions 699, "
+                      "stale_completions 0", said)
+        # One admitted grant before it and one behind it, and the grant itself marked.
+        event = said[said.index("  EVENT: "):]
+        marked = [line for line in event.splitlines() if line.startswith("    >") or line.startswith("      grant")]
+        self.assertEqual([line.split()[:3] for line in marked[:3]], [["grant", "4", "105.12"], [">", "grant", "5"],
+                                                                     ["grant", "6", "105.18"]])
+        self.assertIn("no result", marked[1])
+        self.assertIn("this launch holds, and its event is recorded with its row", said)
+        self.assertIn("  FAULT: grant 7 of wide with the class flat ended as crc_fail", said)
+        self.assertIn("THIS LAUNCH DOES NOT HOLD: 1 admitted grants did not end as their class says", said)
+        self.assertIn("(this launch kept no gnb.log)", said)
+        self.assertIn("du_real_time: 3 launch(es) read, 2100 admitted grants, 1 without a result (4.76e-04 of the admitted "
+                      "grants), 1 with a decode against its class, in 2 launch(es)", said)
+        kept = json.loads(out.read_text())
+        self.assertEqual((kept["schema"], kept["launches_read"], [len(item["unanswered"]) for item in kept["launches"]]),
+                         ("du-real-time/v1", 3, [0, 1]))
+        # Evidence is never overwritten, and a directory without a launch is said as that.
+        self.assertEqual(self.run_tool(self.scratch / "run", "--json", out)[0], 2)
+        status, said = self.run_tool(self.scratch / "nothing")
+        self.assertEqual(status, 2)
+        self.assertIn("no launch of the DU under", said)
+
+    def test_one_launch_directory_is_read_alone_and_its_stale_result_is_printed_with_it(self):
+        launch = self.keep("third-x1/capture_only", {5: NO_RESULT}, {"stale_completions": 1})
+        status, said = self.run_tool(launch)
+        self.assertEqual(status, 0, said)
+        self.assertIn("completions 699, stale_completions 1,", said)
+        self.assertIn("this launch holds, and its event is recorded with its row", said)
+        self.assertIn("du_real_time: 1 launch(es) read", said)
+        status, said = self.run_tool(launch, "--share", "0")
+        self.assertIn("THIS LAUNCH DOES NOT HOLD: 1 of 700 admitted grants did not end as their class says: they are "
+                      "without a result, more than the 0 that the declared share 0 allows", said)
 
 
 # ---------------------------------------------------------------- the records
