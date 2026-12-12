@@ -103,6 +103,15 @@ What the runs of 2026-12-11 and 2026-12-12 on `spark-ecf8` answered of the facts
 - **Amplitude.** The matched filter against the least squares of DeepSig-OCUDU measures a factor of 0.99999 after the declared 0.998815.
 - **The C++ pipeline.** `PuschPipeline`, composed as the benchmark of the pin composes it, decodes the reference vector of the pin on every call, in `Stream` and in `Graph`. With the engine of the grant of the study, two DM-RS symbols and 12 data symbols of four bits, each of 20 calls on the first slot index ended with a failed CRC; its inner-receiver module declares 13 data symbols of 8 bits, as read above, and the log of the runner names no fault of a call. Since 2026-12-12 the grant decodes on every call, on each of its six slot indices and in both execution modes, with an engine that returns the declared layout: the receiver of the pin, unchanged, with zeros behind its soft bits, and no file of the pin edited.
 
+### Shown on the station on 2026-12-12
+
+The same pin was built on the GB300 station on the day I-12 was accepted there, and [the page of the station](STATION.md#the-framework-on-the-station) holds what was read.
+
+- **The build.** The image of the pin's Dockerfile for Arm, its configure step and its builds pass on that host, under a kernel of 64 KiB pages.
+- **The engines.** None is built. The two Python tests of the pin that lower an engine, and `pusch_tests` with them, fail at `Target GPU SM 103 is not supported by this TensorRT release`: the pin fixes TensorRT 10.12 with CUDA 12.9 and MLIR-TensorRT `0.4.2.dev20251112`, and the GPU of the station is of compute capability 10.3.
+- **What exists beside it.** TensorRT 10.13 for CUDA 13 accepts that GPU, and the releases of MLIR-TensorRT up to 0.4.9 publish that one pair beside the pin's. It is another CUDA major than the pin is built for, and nothing of it was built.
+- **What follows.** The owner changes no pin for the workshop paper. The Framework's receiver is reported on the Spark, and the page of the station holds the questions for NVIDIA.
+
 ## Aerial-OCUDU over the air (S11)
 
 The Aerial-OCUDU FAPI integration was published recently in an OCUDU branch other than the WG1 branch pinned here. Going over the air swaps DeepSig-OCUDU for that branch. S11.1 adds it as a fourth dependency with its repository, branch and commit, and proves the host with no project code attached before anything is ported. This pairing is the aim of the over-the-air work (decided 2026-12-07). It is released and not yet documented, so its bring-up is recorded on this page as it is made: first against emulated UEs (S11.8), then on the radio (S11.1). The pairing that NVIDIA documents, with OAI's L2, is a labeled fallback.

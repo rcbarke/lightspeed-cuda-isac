@@ -173,6 +173,8 @@ One thing is known and concerns I-13: an engine of the sensing core names the GP
 
 ## Decided with the step, to confirm
 
+Each of the seven was run on the station on 2026-12-12, and [the accepted run](#accepted-run) says what the owner decided with it: 1 and 2 stay as built, 3 was changed twice, and 4 to 7 held.
+
 1. The verdict line of Sprint 3.6 is written by the chain, [as above](#the-verdict-line-that-later-drivers-read), and the amendment that removes it is a requirement of the next baseline.
 2. The three choices of the profile of the station: the CPU sets, the CPU target and the directory of the patched receiver.
 3. The two tolerances, 0.001 and 0.05, and the logarithm for the statistics of the templates.
@@ -189,12 +191,16 @@ One thing is known and concerns I-13: an engine of the sensing core names the GP
 | `carried`: a recorded path is not this checkout | The two `sudo` lines that the gate prints, one for each prefix |
 | `carried`: an artifact has another hash than the draft | The two hosts are not at one commit, or the kept job on the reference host is not the accepted one: compare `git rev-parse HEAD` and the name of the job |
 | `environment`: a package of a paired row differs | Install the pinned version with the constraint file of its profile. The gate names the package and both versions |
+| `receiver`: the configure stops at `Could NOT find PkgConfig` | `sudo apt-get install pkg-config`. `scripts/install_native_deps.sh` leaves the compiler, CMake and pkg-config to the host, and the image of the station does not ship it |
+| `core`: the configure stops at `Could NOT find Python (missing: Python_INCLUDE_DIRS Development.Module)` | `sudo apt-get install python3-dev`: the binding of the core needs the headers of the interpreter |
+| `environment`: the core profile says that the package must be installed from the local source, with `PYTHONPATH is set` | A source path stands ahead of the environment. The chain sets none since 2026-12-12; unset it in the shell that started the chain |
 | `receiver`: the configure stops on the CPU target | `gates/receiver.<n>/native-build/reference-environment.json` holds what the compiler said, and `lscpu.log` of the gate `environment` the CPU. Change `receiver.mcpu` of the profile |
 | `sense-core` or `two-clients`: a control is not accepted | The driver read the copied Sprint 3.5 run: its `summary.txt` must be in the carry. Then the recorded paths |
 | `two-clients`: an entry of the split names a directory that is absent | The episode set of the demonstration is not under `data/episodes` of this host, or a recorded path does not resolve |
 | `matrix`: the job asks for an approval | Step 1 of the order above was left out: approve on the reference host, commit, push, pull |
 | `matrix`: the job would fit | It cannot: the list names the stages `replay`, `export` and `score`. A message that the stage `export` needs the record of the stage `fit` says that the fits were not placed |
 | `matrix` or `controls`: a row is beyond its tolerance | Its input first: `equal_input` with a difference says that two CPUs score one tensor otherwise, and `other_input` that the estimates of the two receivers differ by more than two decodes on one host. `<step>-host_scores.json` lists the windows. A tolerance is changed in the list, with its reason, and the gate is then another gate |
+| A driver refuses its overlay and its frozen configuration passes | The overlay first, beside the frozen file: an overlay holds the keys of the frozen file in their order, since the driver of I-11 reads its launches in the order of the registry. A message of the driver about an order names the key |
 | `engines`: the draft holds other engines | `python scripts/host_chain.py engines --write`, commit, push |
 | `gnb-of-record`: the sensor of `ota_100mhz` is refused | The draft and the kept job of this host name two engines: the gate `engines` passed on an earlier job. Run the chain again |
 
@@ -202,6 +208,79 @@ One thing is known and concerns I-13: an engine of the sensing core names the GP
 
 The whole chain of gates with the gate scripts themselves, its first run in a second checkout on the reference host, the replay entries of the two training gates, Sprint 1.2 as a recorded row, the roles, the bundle with the wheels and the container images, the session and its return checklist (DT-29, DT-30, DT-46), and the amendment that lets a gate script close on a host that is no DGX Spark.
 
+## Accepted run
+
+`make accept-i12` passed on `ai-ran-foundry` on 2026-12-12 (UTC) at commit `1f2c7ab`, run `i12-ai-ran-foundry-20261212T191044Z`, as a build acceptance: no FAIL in the summary, 51 unit cases of three modules, 5 of 5 cases and 29 of 29 checks, hardware gate closed. It launched nothing. The chain is `results/runs/i12-chain-ai-ran-foundry`, list `2d1d18862fd8fb8c`, record written at 18:13 UTC; the carry is `i12-carry-spark-ecf8-20261212T154951Z`, 127,614 files and 3.97 GB, record `8a4e065f25132497`, staged at `d5799f1`. Nothing below is graded, and no row of the chain is a row of family F11.
+
+**The two hosts.**
+
+| | Reference host, `spark-ecf8` | Station, `ai-ran-foundry` |
+|---|---|---|
+| Model | `NVIDIA_DGX_Spark` | `XpertStation WS300 - Station GB300` |
+| GPU, compute capability | NVIDIA GB10, 12.1 | NVIDIA GB300, 10.3 |
+| CPUs online | 20 | 72 |
+| System, kernel | Ubuntu 24.04.5, `7.0.0-1025-nvidia` | Ubuntu 24.04.4, `6.17.0-1018-nvidia-64k`, pages of 64 KiB |
+| Driver, CUDA toolkit | 580.178.04, 13.5.37 | 595.58.03, 13.2.51 |
+| MIG | Not capable | Capable, disabled |
+| TensorRT of the sensing core | 11.5.0.63, system packages | 11.5.0.63, the wheel in `isac` |
+| Receiver | Machine profile `spark`, CUDA architecture 121 | Machine profile `local`, `-mcpu=neoverse-v2`, CUDA architecture 103 |
+| Packages | 81 | 81: none differs in version, one is on each host alone |
+
+**The gates.** The time is that of the attempt that passed.
+
+| Gate | Attempts | Time | Commit | What the attempt showed |
+|---|---|---|---|---|
+| `carried` | 4 | 6 s | `d5799f1` | The carry by its record, 66 artifacts by the hashes of the draft, two recorded paths resolved by links |
+| `environment` | 2 | 16 s | `eb5aa04` | Pins, libraries, the core profile, Sionna RT on the GPU recorded, the 12 packages of a paired row at one version |
+| `receiver` | 2 | 245 s | `eb5aa04` | The receiver of the pin, built and graded by its builder |
+| `receiver-o3` | 1 | 246 s | `eb5aa04` | The patched receiver from its own tree, the pin with exactly the series |
+| `adapters` | 1 | 101 s | `eb5aa04` | Both adapters with their receipts |
+| `core` | 2 | 9 s | `eb5aa04` | Checkpoint D0 and the core, its unit cases on the device |
+| `du` | 1 | 43 s | `eb5aa04` | The DU against the patched receiver |
+| `decode` | 1 | 61 s | `eb5aa04` | 5 of 5 cases and 25 of 25 checks, then 8 of 8 and 36 of 36: every grid on both paths |
+| `parity` | 1 | 105 s | `eb5aa04` | 9 of 9 and 23 of 23, then 10 of 10 and 44 of 44 |
+| `sense-core` | 1 | 23 s | `eb5aa04` | 8 of 8 and 34 of 34, and the verdict line written under its note |
+| `two-clients` | 1 | 160 s | `eb5aa04` | 12 of 12 and 44 of 44 under MPS, the daemon ended |
+| `matrix` | 2 | 3 s | `11e7415` | The job of I-06 without its fits, complete at both cells in the first attempt in about 26 minutes; 134 rows |
+| `controls` | 2 | 17 s | `31e9fde` | 42 rows of the heads and 18 of the templates |
+| `engines` | 2 | 1 s | `68a2ac8` | Two engines of TensorRT 11.5.0.63 on the GB300, `928960f15a88907d` at `demo_20mhz` and `127b5efae2efee28` at `ota_100mhz` |
+| `gnb` | 1 | 41 s | `68a2ac8` | 10 of 10 and 50 of 50 |
+| `gnb-of-record` | 2 | 607 s | `1f2c7ab` | The driver of I-11: 31 of 31 cases and 147 of 147 checks, the daemon ended |
+
+The job of I-06 replays every run of a cell, 15 of the training entries and 6 of the validation entries, since its stage `replay` is one stage: the title of the gate names the validation entries, which are the ones that are scored.
+
+**The stops.** Each cause was read from the log that the chain named, before a correction.
+
+| Stop | Cause | Correction |
+|---|---|---|
+| `carried`, planned | The records of the carry name the checkout of the reference host under two paths, its present name and the one before it was renamed | The two links that the gate prints |
+| `environment` | The chain set a source path ahead of the environment for every step, and `scripts/verify_environment.py` then cannot read the receipt of pip. A fault of the tool | `eb5aa04`: a step runs without it |
+| `receiver` | `pkg-config` is not installed on the station | The package of the system |
+| `core` | The headers of the interpreter are not installed on the station | `python3-dev` |
+| `matrix` | Two windows of 308,736 beyond 0.05, both of an artifact off the stage it was fitted on. A tolerance of the step, declared for a model on its own stage and applied to every row | `11e7415`: the tolerance `other_stage` |
+| `controls` | Five windows of 9,216 beyond 0.05 by the logarithm of `template_delay`, the largest at 0.090. The two energy statistics lie a hundred times nearer | `31e9fde`: a tolerance of that statistic |
+| `engines`, planned | The draft held no engine of the station | `68a2ac8`, written by `engines --write` and committed there |
+| `gnb-of-record` | The chain wrote an overlay with its keys sorted, and the driver of I-11 reads `launch` in the order of the registry. A fault of the tool, reproduced on a development host with the driver itself | `1f2c7ab`: an overlay keeps the order of the frozen file |
+| `make check-i12` on the reference host | Two unit cases built their tree from the draft of this tree and expected no engine of the station in it. A fault of the tests, shown by the commit of the engines | `1f2c7ab`: the tree of a test holds a draft of its own |
+
+**The scores beside those of the reference host.**
+
+| | Rows | Windows | On equal bytes | On windows of this host's receiver | Flips |
+|---|---|---|---|---|---|
+| `matrix`, the artifacts of I-06 | 134 | 308,736 | 96 rows within 8e-6 | 38 rows: on the stage of the fit within 0.028; off it every row within 0.047 but two, each for one window, at 0.107 and 0.056 | 781, the widest margin 1.7e-4 |
+| `controls`, the heads of F13 | 42 | 31,104 | 28 rows | 14 rows, the largest difference 0.019 | 4, the widest margin 4.8e-4 |
+| `controls`, the templates of F14 | 18 | 41,472 | 6 rows at exactly 0 | 12 rows: `template_energy` within 1.1e-4, `template_energy_nearest` within 8.1e-4, `template_delay` within 0.048 at `o3-deployed` and 0.090 at `o3`; the nearest template is the same on every window | None |
+
+One window of `demo_20mhz`, `1/b73a7249c9ffa817/5`, holds the largest difference of the matrix and of the templates: two statistics that share nothing but their input name the same estimate of the receiver. The estimates of the two hosts were not compared directly.
+
+**A flip is a tie.** Of the 781 flips of the matrix, 780 have a margin of exactly 0: the score of the reference host equals the frozen threshold, which was frozen at the score of a validation window, and a decision is a strict comparison, so a difference in the seventh digit turns it. Twelve rows hold one such window. Two rows hold 384 each, `ota_100mhz/ws-100-cnn-o0-s20261213/o0` and `ota_100mhz/ws-100-cnn-o0-s20261214/o0`, both on equal bytes, where the scores of the two hosts differ by less than 8e-6. One flip is no tie, a window 1.7e-4 from its threshold at `ota_100mhz/ws-100-cnn-o3-deployed-s20261213`. Which windows the 384 are was not read from their labels. It is a finding for the rows of I-06 and no fault of a host, and [I-15](../dev/DEVELOPMENT_INFOCOM_WS.md#i-15) settles the reading of a tie before the freeze.
+
+**The gNB of record on the station, recorded.** At `ota_100mhz`, in single launches of about 2,100 admitted grants, the PUSCH service time in microseconds as median, 99th percentile and largest: 367, 1,240 and 1,307 with the tap off, 372, 1,252 and 1,310 with capture only, 371, 1,249 and 1,290 concurrent, and no grant too late or without a result in any arm. The CPU sets are those of the reference host on a machine of 72 CPUs, and the rows carry the label `one_spark` of the driver: they show that the builds function there and are no measurement of the station.
+
+**Decided by the owner with the acceptance.** (1) The verdict line of Sprint 3.6 stays as the chain writes it, under its note, and the amendment that removes it stays a requirement of the next baseline. (2) The profile of the station stays as built: the CPU sets of the reference host, `neoverse-v2`, and the patched receiver in the directory of the tool. The sets are shown to function and are tuned by no step. (3) The two tolerances that were added are kept as declared, with their basis in the list. Neither is a measured bound: the spread of the scores of one host over two replays of one entry would be one, and it was not measured. (4) The Framework's receiver is not part of this chain and builds no engine on this GPU: [the page of the station](../integration/STATION.md) holds it.
+
+**Not shown.** The chain in a second checkout, the engines inside a GPU instance, either suite on the station, and anything of the Framework there.
+
 ## State
 
-**Built on 2026-12-12, and run on no host.** Owed on the reference host: `make check-i12`, the approval, and the carry. Owed on the station: the chain, then `make accept-i12`. Shown before delivery, on a development host without a GPU: the two unit modules, 37 cases; the static check of the guard, with no failed line; `tests/test_plan_documents.py`; and `python scripts/host_chain.py plan` for the profile of the station. Not shown: everything [above](#what-a-development-host-could-not-show).
+**Accepted on 2026-12-12 on the station, as a build acceptance.** [The accepted run](#accepted-run) holds what was shown. Built on the same day and shown before delivery on a development host without a GPU: the two unit modules, the static check of the guard, `tests/test_plan_documents.py`, and `python scripts/host_chain.py plan` for the profile of the station. Five patches followed the first, each for a cause read from a log of the station or of the reference host. Next: I-13, which launches the cells of F11 on this host.

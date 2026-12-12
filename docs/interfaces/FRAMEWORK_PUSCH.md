@@ -360,6 +360,10 @@ Beside them, against the stored channel: the least squares of either receiver li
 
 <a id="what-the-paper-can-state"></a>
 
+## On the station (2026-12-12)
+
+The card of the step places this receiver on both platforms. On the GB300 station `make framework-env` passed, and `python scripts/framework_replay.py verify` did not: the copy is the pin, the container reads the GPU, and the pin's own fixtures fail where they build an engine, because TensorRT 10.12 of the pin refuses a GPU of compute capability 10.3. The unity vector, the control against O2 and `make framework-timed` were therefore not run there, and no file of this step was changed for it. [The page of the station](../integration/STATION.md#the-framework-on-the-station) holds the logs, the versions and the notes for NVIDIA, and [the plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-10) the decision of the owner: this step is accepted on the Spark, the paper reports the Framework there, and its cells on the station are blocked cells.
+
 ## What the paper can state
 
 - **As method, now.** A second receiver is tested from one stimulus: the grid that DeepSig-OCUDU received for an opportunity, in half precision, is handed to the receiver of the pinned Aerial Framework, v0.1.0, built unmodified in its own container, with the receiver parameters of the same grant. Its channel estimator and inner receiver are called by a tap that is lowered by the Framework's own route into one TensorRT engine for each uplink slot number of a frame, and its matched filter and filtered estimate are imported as the observation record that the sensing core reads. The port is controlled before anything is compared: for a unity channel with a declared noise floor the Framework returns the original transport block through every engine, and on a replayed pair its matched filter equals the pilot least squares of DeepSig-OCUDU, after one declared real factor, to 70.7 dB. The replay is untimed.
