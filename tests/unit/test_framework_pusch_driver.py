@@ -43,17 +43,28 @@ import sys
 import tempfile
 import unittest
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:  # pragma: no cover - the unit gate of a step skips nothing on the host that accepts it
+    np = None
+
+NEEDS = "the stimulus of a rehearsal and the least squares of its double are formed with NumPy"
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from ocudu_cuda_isac.episodes import aerial_stimulus as stimuli  # noqa: E402
-from ocudu_cuda_isac.episodes import framework_pusch as importer  # noqa: E402
 from ocudu_cuda_isac.episodes import grant as grants  # noqa: E402
 from ocudu_cuda_isac.episodes import schedule as schedules  # noqa: E402
-from ocudu_cuda_isac.episodes import stage_views as views  # noqa: E402
 from ocudu_cuda_isac.evaluation import framework_pusch as records  # noqa: E402
+
+# The importer and the stage views import NumPy where they are imported. The hosted workflow runs the twin
+# suite on two interpreters without it, where this module loads and the cases that form an array skip. The
+# driver and the tool import both inside their functions, so the cases of the plan, the records, the tree,
+# the containers and the tests of the pin run on every host.
+if np is not None:
+    from ocudu_cuda_isac.episodes import framework_pusch as importer  # noqa: E402
+    from ocudu_cuda_isac.episodes import stage_views as views  # noqa: E402
 
 DRIVER = ROOT / "tests/integration/framework_pusch.py"
 GATE = ROOT / "experiments/infocom_ws/gates/i10.json"
@@ -427,6 +438,7 @@ class OwnTests(unittest.TestCase):
 
 
 class Helpers(unittest.TestCase):
+    @unittest.skipIf(np is None, NEEDS)
     def test_the_least_squares_of_a_unity_grid_is_one_at_every_pilot(self):
         work = Path(tempfile.mkdtemp(prefix="i10-ls-"))
         self.addCleanup(shutil.rmtree, work, True)
@@ -594,6 +606,7 @@ class Container:
         return ""
 
 
+@unittest.skipIf(np is None, NEEDS)
 class Rehearsal(unittest.TestCase):
     """The cases of the driver behind the double of the container, on a unity stimulus that stands for every set."""
 

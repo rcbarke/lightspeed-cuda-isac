@@ -134,7 +134,10 @@ class RecordTests(unittest.TestCase):
             self.assertEqual(srs.mask_sha256(elements), cells.mask_sha256(entry))
 
     def test_the_source_is_registered_beside_the_source_of_the_demonstration(self):
-        self.assertEqual(sources.names(), ["pusch_dmrs", "srs"])
+        # The registry is one per process. A run of the whole suite has loaded the module of a later step before
+        # this case runs, and that module registers sources of its own beside these two. Both are held as
+        # registered here, and the next case holds the two names and no other in an interpreter of its own.
+        self.assertLessEqual({"pusch_dmrs", "srs"}, set(sources.names()))
         profile = CELLS["demo_20mhz"]
         record = sources.resolve("srs")({"scs_khz": 30, "sfn": 0, "slot": 7, "grid_size_rb": 51,
                                          "configuration": profile["sources"]["srs"]["configuration"]})

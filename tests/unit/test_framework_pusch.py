@@ -43,20 +43,29 @@ import sys
 import tempfile
 import unittest
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:  # pragma: no cover - the unit gate of a step skips nothing on the host that accepts it
+    np = None
+
+NEEDS = "the stimulus, the import of a replay and the parity of two receivers are formed with NumPy"
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from ocudu_cuda_isac.episodes import aerial_stimulus as stimuli  # noqa: E402
-from ocudu_cuda_isac.episodes import framework_pusch as importer  # noqa: E402
 from ocudu_cuda_isac.episodes import grant as grants  # noqa: E402
 from ocudu_cuda_isac.episodes import pilot_ls as pl  # noqa: E402
 from ocudu_cuda_isac.episodes import schedule as schedules  # noqa: E402
 from ocudu_cuda_isac.evaluation import framework_pusch as records  # noqa: E402
-from ocudu_cuda_isac.evaluation import receivers  # noqa: E402
 from ocudu_cuda_isac.sensing import obs  # noqa: E402
 from ocudu_cuda_isac.sensing import pilot_ls as reference  # noqa: E402
+
+# The importer and the comparison of two receivers import NumPy where they are imported. The hosted workflow
+# runs the twin suite on two interpreters without it, where this module loads and their cases skip.
+if np is not None:
+    from ocudu_cuda_isac.episodes import framework_pusch as importer  # noqa: E402
+    from ocudu_cuda_isac.evaluation import receivers  # noqa: E402
 
 ADAPTER = ROOT / "adapters/aerial_framework"
 CELL, SLOTS = "ota_100mhz", (7, 8, 9)
@@ -160,6 +169,7 @@ class Fixture(unittest.TestCase):
         return made, importer.open_import(out)[1]
 
 
+@unittest.skipIf(np is None, NEEDS)
 class Stimulus(Fixture):
     def test_the_grid_is_the_transmit_grid_on_every_antenna_in_the_layout_of_the_framework(self):
         self.assertEqual(self.record["label"], "tv_direct")
@@ -222,6 +232,7 @@ class Stimulus(Fixture):
             stimuli.export_unity([self.work / "stores" / "slot-7"], self.stimulus_dir, "unit-unity", CELL)
 
 
+@unittest.skipIf(np is None, NEEDS)
 class Engines(Fixture):
     def test_another_cell_is_refused_with_both_names(self):
         refusal = stimuli.engine_refusal(self.record, "demo_20mhz", SLOTS)
@@ -277,6 +288,7 @@ class Engines(Fixture):
         json.dumps(lost, allow_nan=False)
 
 
+@unittest.skipIf(np is None, NEEDS)
 class Import(Fixture):
     def test_a_fabricated_tensor_maps_with_antenna_order_pilot_support_and_slot_time(self):
         made, archives = self.imported()
@@ -365,6 +377,7 @@ class Import(Fixture):
         self.assertIn(CELL, str(caught.exception))
 
 
+@unittest.skipIf(np is None, NEEDS)
 class Parity(Fixture):
     def records_of(self, values_of, first_subcarrier=None):
         """One record per opportunity of the stimulus with given values: [rx, symbol, pilot] complex64."""
@@ -463,6 +476,7 @@ class Parity(Fixture):
         self.assertAlmostEqual(found["by"]["snr_db=10"]["error"], 0.25, places=6)
 
 
+@unittest.skipIf(np is None, NEEDS)
 class Frozen(unittest.TestCase):
     REGISTRY = {"artifact_sha256": "aa" * 32, "cell": CELL, "chain": "cusense_like", "trained_on": "o2_pilot_ls"}
 
@@ -591,6 +605,7 @@ class Adapter(unittest.TestCase):
                 text = path.read_text(encoding="ascii")
                 self.assertNotIn("ocudu_cuda_isac", text, path.name)
 
+    @unittest.skipIf(np is None, NEEDS)
     def test_the_static_arguments_have_the_types_of_the_fixture_of_the_pin(self):
         tap = load_adapter("tap")
         kept = tap.filter_config
@@ -711,6 +726,7 @@ class Adapter(unittest.TestCase):
             replay.clear_interrupted(left)
         self.assertTrue((left / "engine.json").is_file())
 
+    @unittest.skipIf(np is None, NEEDS)
     def test_a_line_names_soft_bits_that_are_not_finite(self):
         replay = load_adapter("replay")
         found = replay.soft_bits(np.array([1.0, -3.0, np.nan, np.inf]))
@@ -718,6 +734,7 @@ class Adapter(unittest.TestCase):
         self.assertEqual(replay.soft_bits(np.full(3, np.nan))["mean_magnitude"], None)
         self.assertEqual(replay.finite(np.array([1.5, np.nan])), [1.5, None])
 
+    @unittest.skipIf(np is None, NEEDS)
     def test_the_filters_of_the_tap_are_those_of_the_study(self):
         tap = load_adapter("tap")
         self.assertEqual(tuple(tap.FILTERS), records.FILTERS)
