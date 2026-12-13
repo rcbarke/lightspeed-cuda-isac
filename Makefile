@@ -400,6 +400,24 @@ accept-i%-d:
 check-i%:
 	bash scripts/ws_gate.sh --step i$* --check $(if $(JOBS),--jobs $(JOBS)) $(if $(DRIVER),--driver-args "$(DRIVER)") $(WS)
 
+# The quiet host of rule 6, before a timed session of the campaign of the workshop paper (quiet_host.py, a
+# utility of the dataset generation in the root of the checkout). The runner refuses a timed session of the
+# campaign on a host that fails the quiet-host check of scripts/host_state.py: a compute client of the GPU, a
+# desktop session or a graphics client, or a governor other than performance. quiet-plan says what keeps the
+# host from being quiet and changes nothing. quiet closes the browsers and the programs of this user that hold
+# the GPU, stops the display manager and the graphical sessions, a remote desktop among them, and sets the
+# governor: it is asked from a login over SSH, which it never touches, and is refused from inside the desktop
+# session. unquiet starts again what quiet stopped. QUIET passes options, for example QUIET=--keep-desktop.
+.PHONY: quiet-plan quiet unquiet
+quiet-plan:
+	$(PYTHON) quiet_host.py plan
+
+quiet:
+	$(PYTHON) quiet_host.py quiet $(QUIET)
+
+unquiet:
+	$(PYTHON) quiet_host.py restore
+
 # The environment of the released SRS chain, implementation index I-08 (docs/interfaces/SRS_BASELINE.md).
 # isac-sdk holds the pinned NVIDIA Aerial ISAC SDK and what it pins, with its own CUDA libraries. It changes no
 # package of the host or of isac (rule G7), nothing of the SDK is installed in isac, and the package of this
