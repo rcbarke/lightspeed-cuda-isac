@@ -252,6 +252,16 @@ So at 10 and at 20 dB both filters of the pin lie under its least squares, by 11
 
 What the frozen chain detects on the estimates of each receiver is therefore still not measured, on any set. The command is corrected by a patch of its own before the rehearsal of I-15, with a unit case for what it does under `--limit` and for an operating point on a part of a group, and the trace of this run is what that patch is written from.
 
+**Corrected on 2026-12-13, with the first runs of I-15, and not run again yet.** The trace names the place: `receivers.threshold_of`, called for a row under `frozen_rows`, with the point that the command had rewritten. It does not say which arm raised. Three things are changed, and nothing else of the command. Every arm is scored on what it holds, and the rows of a model are then formed on the windows that all of its arms hold (`receivers.on_common`), so that the two receivers are read on the same windows under `--limit` as without it. The operating point of a row is that of the study at the same share of its target-absent windows, rounded down (`receivers.point_at`): 5 of 144 is 6 of 200 and 0 of 16, and the row names the point of the study it is a share of. And the rows are handed on when every model has its own, so that a fault leaves no part of them. [tests/unit/test_framework_rows.py](../../tests/unit/test_framework_rows.py) holds the two rules on hand-checkable vectors, 11 cases; the command itself loads PyTorch and a capture, and its next run is the first to show it whole:
+
+```bash
+python scripts/framework_replay.py research --limit 96 \
+    --capture results/runs/i06-matrix-dc4bc8fc82e64f67/ota_100mhz/records/validation-00 \
+    --output results/runs/i10-research-check-2
+```
+
+It holds the host under rule G5, so it waits for a session of the rehearsal to end. Under `--limit 96` its rows stand on 32 windows, 16 of them target-absent, at which the share of the study allows no alert: that run shows that the rows are formed, and it is no measurement of F9. A row that the paper reads is formed without `--limit`, on a whole capture.
+
 <a id="accepted-run"></a>
 
 ## Accepted run

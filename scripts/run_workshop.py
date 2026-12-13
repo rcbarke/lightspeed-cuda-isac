@@ -245,7 +245,20 @@ def job_dir(host_dir, unit_id):
     return Path(host_dir) / "units" / unit_id / "job"
 
 
-def step_command(ctx, unit, number, step, out, entries, seal, quick):
+def run_name(ctx, entries, unit, repetition, attempt):
+    """The name of one attempt of a unit inside the records of an accepted driver: letters, digits and hyphens.
+
+    An accepted driver names its run by the directory above the one it writes into, and that
+    name is in its plans and in every record it leaves. The name says the stage (q for a quick
+    run, r for the rehearsal, w and the version for the collection), the unit, the repetition
+    and the attempt, so that no two attempts of a host carry one name.
+    """
+    word = "q" if ctx.quick else "r" if cp.entries_of(entries)["stage"] == "rehearsal" else f"w{ctx.protocol['version']}"
+    text = f"i15-{word}-{unit}-r{repetition}a{attempt}".lower()
+    return "".join(letter if letter.isalnum() and letter.isascii() else "-" for letter in text)
+
+
+def step_command(ctx, unit, number, step, out, entries, seal, quick, run=""):
     """The command of one step of a unit, as a list of words."""
     python, host_dir = ctx.site.python(ctx.root), ctx.host_dir(entries)
     if step["kind"] == "process":
@@ -255,7 +268,8 @@ def step_command(ctx, unit, number, step, out, entries, seal, quick):
                 quick_file = ctx.root / "configs" / "integration" / f"{name}_check.json"
                 return str(Path("configs") / "integration" / (f"{name}_check.json" if quick and quick_file.is_file()
                                                              else f"{name}.json"))
-            return text.replace("{python}", python).replace("{out}", str(out)).replace("{root}", str(ctx.root))
+            return text.replace("{python}", python).replace("{out}", str(out)).replace("{root}", str(ctx.root)) \
+                .replace("{run}", run)
         return [word(text) for text in step["command"]]
     command = [python, STAGE_TOOL, "--lists", str(ctx.records_dir / cp.LISTS_FILE), "--unit", unit["id"], "--step",
                str(number), "--job", str(out), "--units", str(host_dir / "units"), "--entries", entries]
@@ -296,9 +310,12 @@ def run_unit(ctx, found, session, item, unit, lines, entries, seal, quick, recor
     attempt.mkdir(parents=True)
     out = job_dir(host_dir, unit["id"]) if unit["list"] == "dataset" else attempt / "out"
     out.mkdir(parents=True, exist_ok=True)
+    run = run_name(ctx, entries, unit["id"], item["repetition"], number)
+    if unit["list"] == "timed":
+        (out / run).mkdir(exist_ok=True)   # the directory that names the run of an accepted driver
     write_new(attempt / BEGAN_FILE, {"unit": unit["id"], "repetition": item["repetition"], "attempt": number,
                                      "order": item["order"], "began_utc": began, "session": session["session"],
-                                     "inputs_sha256": inputs, "out": ctx.shown(out)})
+                                     "inputs_sha256": inputs, "out": ctx.shown(out), "run": run})
     held, steps, outcome, reason = False, [], "executed", None
     try:
         if unit["lock"] == "runner":
@@ -307,11 +324,11 @@ def run_unit(ctx, found, session, item, unit, lines, entries, seal, quick, recor
                 return line("refused", "the host is not free: a deployment of the demonstration, an MPS client or another "
                                        f"run of the study holds it ({ctx.shown(attempt / 'lock.log')})", inputs)
         for index, step in enumerate(unit["steps"], 1):
-            command = step_command(ctx, unit, index, step, out, entries, seal, quick)
+            command = step_command(ctx, unit, index, step, out, entries, seal, quick, run)
             log = attempt / f"step-{index}.log"
             started = site.clock()
             status, last = site.run(command, log, unit["timeout_s"], ctx.root)
-            expects = step.get("expects")
+            expects = step["expects"].replace("{run}", run) if step.get("expects") else None
             missing = expects is not None and not (out / expects).is_file()
             steps.append({"step": index, "kind": step["kind"], "adapter": step.get("adapter"), "status": status,
                           "seconds": round(site.clock() - started, 3), "log": ctx.shown(log)})
@@ -577,6 +594,12 @@ def ties_of_host(ctx, entries="validation"):
     return made
 
 
+def parity_of_host(ctx, entries="validation"):
+    """What the deciders of this host wrote of the parity of their validation scores with the kept jobs."""
+    return [cp.parity_entry(path.parts[-6], cp.load_json(path))
+            for path in sorted(ctx.host_dir(entries).glob("units/*/job/*/decide/*/summary.json"))]
+
+
 def cmd_record(ctx, args):
     entries = "validation"
     found = cp.check_entries(entries, ctx.protocol)
@@ -585,7 +608,7 @@ def cmd_record(ctx, args):
     order = cp.attempts_of(units, ctx.protocol["resampling"]["seed"], True)
     lines = cp.read_lines(ctx.host_dir(entries) / cp.CAMPAIGN_FILE)
     session = {"host": ctx.host, "protocol_host": ctx.protocol_host, "state": state}
-    record = cp.rehearsal_record(found, session, order, lines, ties_of_host(ctx), ctx.site.now())
+    record = cp.rehearsal_record(found, session, order, lines, ties_of_host(ctx), ctx.site.now(), parity_of_host(ctx))
     path = ctx.records_dir / cp.REHEARSAL_DIR / f"{ctx.host}-{state}.json"
     write_json(path, record)
     for name, unit in record["units"].items():
@@ -595,6 +618,14 @@ def cmd_record(ctx, args):
     ctx.say(f"  {len(record['ties'])} frozen threshold(s) were read against the scores of their rows; "
             f"{len(depends)} row(s) depend on the reading of a tie by more than one window and are reported by their "
             "area under the curve")
+    for entry in record["parity"]:
+        problem = cp.parity_problem(entry, ctx.lists)
+        ctx.say(f"  parity {entry['unit']:14s} {entry['adapter']:14s} {entry['compared']} row(s), {entry['joined']} windows "
+                "joined with the kept job, largest difference of a score "
+                + ("none" if entry["largest_difference"] is None else f"{entry['largest_difference']:.3g}")
+                + (", by arm: " + ", ".join(f"{arm} {value:.3g}" for arm, value in entry["by_arm"].items())
+                   if entry["largest_difference"] else "")
+                + ("" if problem is None else ". BEYOND WHAT THE LISTS ALLOW: the freeze is refused until this is settled"))
     ctx.say(f"run_workshop: {ctx.shown(path)} written: " + ("every unit of this host and state was executed" if record["whole"]
                                                           else "units remain") + ". Commit it with the tree")
     return 0 if record["whole"] else 1
@@ -603,31 +634,42 @@ def cmd_record(ctx, args):
 def cmd_derive(ctx, args):
     entries = "validation"
     rule = cp.check_campaign_field(ctx.protocol)["derivation"]
+    state = args.state or ctx.site.state(ctx.protocol_host, ctx.lists)
+    if state not in ctx.lists["hosts"][ctx.protocol_host]["states"]:
+        raise CampaignError(f"the host {ctx.protocol_host} has no state {state!r}")
     lines = [line for line in cp.read_lines(ctx.host_dir(entries) / cp.CAMPAIGN_FILE)
-             if line["outcome"] == "executed" and line["sample"]]
+             if line["outcome"] == "executed" and line["sample"] and line["state"] == state]
     if not lines:
-        raise CampaignError("the rehearsal of this host holds no executed attempt: a level is derived from its validation runs")
+        raise CampaignError(f"the rehearsal of this host holds no executed attempt in the state {state}: a level is "
+                            "derived from its validation runs")
     cp.check_derived_inputs(rule, min(line["began_utc"] for line in lines), entries, ws.OPEN_GROUPS)
-    by_cell = {}
+    by_cell, silent = {}, []
     for reader in ctx.lists["levels"]:
-        for line in lines:
-            if line["unit"] not in reader["units"]:
-                continue
+        files = taken = 0
+        mine_units = [line for line in lines if line["unit"] in reader["units"]]
+        for line in mine_units:
             out = ctx.root / line["directory"] / "out"
             for path in sorted(out.glob(reader["glob"])):
                 relative = path.relative_to(out)
                 if not cp.reads(reader, relative):
                     continue
+                files += 1
                 samples, read, left = cp.samples_of(reader, [path.read_text(encoding="ascii", errors="replace")])
                 if not samples:
                     continue
+                taken += len(samples)
                 key = (reader["receiver"], cell_of_path(relative), reader["level"])
                 entry = by_cell.setdefault(key, {"samples": [], "files": 0, "read": 0, "left": 0, "boundary": reader["boundary"]})
                 entry["samples"] += samples
                 entry["files"] += 1
                 entry["read"] += read
                 entry["left"] += left
-    state = ctx.site.state(ctx.protocol_host, ctx.lists)
+        if mine_units and not taken:
+            silent.append(f"{reader['level']} of {reader['receiver']}: {files} file(s) match {reader['glob']} under the "
+                          f"executed attempts of {', '.join(sorted({line['unit'] for line in mine_units}))}, and none "
+                          f"holds a line with {reader['value']}")
+    for text in silent:
+        ctx.say(f"NOTE  {cp.INDEX} derive: no sample for {text}")
     mine = {}
     for (receiver, cell, level), entry in sorted(by_cell.items()):
         try:
@@ -820,7 +862,8 @@ def parser_of():
     parser.add_argument("--protocol", help="run on held-out entries: the seal of the frozen protocol, 16 digits or more")
     parser.add_argument("--list", choices=cp.LISTS, help="one list alone (default: the dataset, then the timed units)")
     parser.add_argument("--unit", action="append", help="one unit alone (repeatable)")
-    parser.add_argument("--state", help="plan, status, record: the state of the GPU, where it is not read from the host")
+    parser.add_argument("--state", help="plan, status, record, derive: the state of the GPU, where it is not read from "
+                                        "the host")
     parser.add_argument("--quick", action="store_true",
                         help="run, status: every step at its smallest size, kept apart. It shows that a unit launches")
     parser.add_argument("--stop", action="store_true", help="run: stop a rehearsal at the first attempt that is not executed")

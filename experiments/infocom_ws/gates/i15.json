@@ -11,6 +11,7 @@
     "tests/unit/test_ws_campaign.py",
     "tests/unit/test_ws_campaign_runner.py",
     "tests/unit/test_ws_freeze.py",
+    "tests/unit/test_framework_rows.py",
     "tests/unit/test_ws_protocol.py",
     "tests/unit/test_channel_sources.py"
   ],

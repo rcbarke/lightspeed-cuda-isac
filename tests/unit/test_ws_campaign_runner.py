@@ -368,6 +368,148 @@ class Derive(Case):
         self.assertFalse((self.root / double.RECORDS / cp.DERIVED_FILE).exists())
 
 
+class RunName(Case):
+    """An accepted driver names its run by the directory above its output: the runner gives each attempt a name."""
+
+    def named(self):
+        path = self.root / double.RECORDS / cp.LISTS_FILE
+        lists = json.loads(path.read_text())
+        for unit in lists["units"]:
+            if unit["list"] == "timed":
+                unit["steps"][0].update(command=["unit-tool", unit["id"], "{out}/{run}"], expects="{run}/done.json")
+        path.write_text(json.dumps(lists, indent=1) + "\n")
+
+    def test_every_attempt_of_a_timed_unit_has_a_run_name_of_its_own(self):
+        self.named()
+        lines, _, status = self.run_all()
+        self.assertEqual(status, 0)
+        runs = {}
+        for line in lines:
+            if line["list"] != "timed":
+                continue
+            began = json.loads((self.root / line["directory"] / runner.BEGAN_FILE).read_text())
+            runs[(line["unit"], line["repetition"], line["attempt"])] = began["run"]
+            self.assertTrue((self.root / line["directory"] / "out" / began["run"] / "done.json").is_file())
+        self.assertEqual(len(set(runs.values())), len(runs))
+        self.assertEqual(runs[("timed-0", 1, 1)], "i15-r-timed-0-r1a1")
+        for name in runs.values():
+            self.assertRegex(name, r"^i15-r-[a-z0-9-]+-r[0-9]+a[0-9]+$")
+            self.assertNotEqual(name, "out")
+
+    def test_the_name_says_the_stage_and_holds_letters_digits_and_hyphens(self):
+        ctx = self.context()
+        self.assertEqual(runner.run_name(ctx, "validation", "station-mig_off", 2, 3), "i15-r-station-mig-off-r2a3")
+        self.assertEqual(runner.run_name(ctx, "held_out", "spark-gnb", 1, 1), "i15-w1-spark-gnb-r1a1")
+        self.assertEqual(runner.run_name(self.context(quick=True), "validation", "spark-staged-20", 0, 1),
+                         "i15-q-spark-staged-20-r0a1")
+
+    def test_a_driver_that_leaves_no_grade_under_its_run_name_fails_the_attempt(self):
+        self.named()
+        path = self.root / double.RECORDS / cp.LISTS_FILE
+        lists = json.loads(path.read_text())
+        lists["units"][-1]["steps"][0]["expects"] = "{run}/grade.json"
+        path.write_text(json.dumps(lists, indent=1) + "\n")
+        lines, _, status = self.run_all()
+        self.assertEqual(status, 1)
+        failed = [line for line in lines if line["outcome"] == "failed"]
+        self.assertTrue(failed)
+        self.assertRegex(failed[0]["reason"], r"left no i15-r-timed-5-r[01]a1/grade.json")
+
+
+class Station(unittest.TestCase):
+    """A host with two states: a session runs the units of the state it is in, and a level is derived for one state."""
+
+    READERS = [{"level": "radio_allowance", "receiver": "staged_harness", "units": ["timed-0", "timed-1"],
+                "glob": "**/radio/radio.jsonl", "value": "timing.service_us", "scale_to_us": 1.0, "boundary": "b"},
+               {"level": "sensing_deadline", "receiver": "staged_harness", "units": ["timed-0", "timed-1"],
+                "glob": "**/submissions.jsonl", "value": "marks.t_decision_ns", "minus": "marks.t_ready_ns",
+                "where": {"repeat": 0, "status": "ok"}, "scale_to_us": 0.001, "boundary": "b"}]
+
+    def setUp(self):
+        self.scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(self.scratch.cleanup)
+        cells = ws.load_cells(ROOT / double.RECORDS / ws.CELLS_FILE)
+        lists = double.small_lists(cells, dataset=0, timed=2, repetitions=1)
+        for unit, state in zip(lists["units"], ("mig_off", "mig_on")):
+            unit.update(host="station", states=[state], lock="self")
+        lists["levels"] = self.READERS
+        cp.check_lists(lists)
+        self.root = double.tree(Path(self.scratch.name) / "tree", lists=lists, host="unit-s", protocol_host="station",
+                                gpu="NVIDIA GB300")
+        self.said = []
+
+    def session(self, state, samples):
+        site = double.Site("unit-s", state)
+        site.samples = samples
+        lines, _, status = runner.run_session(double.context(self.root, site, self.said), "validation")
+        self.assertEqual(status, 0)
+        return site, lines
+
+    @staticmethod
+    def radio(low, high):
+        return [{"timing": {"service_us": float(value)}} for value in range(low, high + 1)]
+
+    @staticmethod
+    def sensor(us, count=200):
+        lines = [{"repeat": 0, "status": "ok", "marks": {"t_ready_ns": 1000, "t_decision_ns": 1000 + 1000 * us}}] * count
+        return lines + [{"repeat": 1, "status": "ok", "marks": {"t_ready_ns": 0, "t_decision_ns": 10 ** 9}},
+                        {"repeat": 0, "status": "stale", "marks": {"t_ready_ns": 0, "t_decision_ns": 10 ** 9}}]
+
+    def test_a_session_runs_the_unit_of_the_state_the_host_is_in(self):
+        site, lines = self.session("mig_off", {})
+        self.assertEqual({line["unit"] for line in lines}, {"timed-0"})
+        self.assertEqual({line["state"] for line in lines}, {"mig_off"})
+        self.assertEqual(site.held, ["i-15-preflight", "released"])   # the tool of the unit holds the host itself
+        site, lines = self.session("mig_on", {})
+        self.assertEqual({line["unit"] for line in lines if line["state"] == "mig_on"}, {"timed-1"})
+
+    def test_a_level_is_derived_from_the_runs_of_one_state_and_never_from_both(self):
+        self.session("mig_off", {"timed-0": {"run/radio/radio.jsonl": self.radio(1, 1000),
+                                             "run/sensor/submissions.jsonl": self.sensor(40)}})
+        site, _ = self.session("mig_on", {"timed-1": {"run/radio/radio.jsonl": self.radio(2001, 3000),
+                                                      "run/sensor/submissions.jsonl": self.sensor(70)}})
+        main = lambda *words: runner.main(list(words), site=site, root=self.root, say=self.said.append)  # noqa: E731
+        self.assertEqual(main("derive", "--write"), 0)                        # the state the host is in: mig_on
+        self.assertEqual(main("derive", "--write", "--state", "mig_off"), 0)  # the other one, from its kept records
+        hosts = json.loads((self.root / double.RECORDS / cp.DERIVED_FILE).read_text())["hosts"]
+        on, off = hosts["unit-s:mig_on:staged_harness"]["demo_20mhz"], hosts["unit-s:mig_off:staged_harness"]["demo_20mhz"]
+        self.assertEqual((off["radio_allowance"]["quantile_us"], off["radio_allowance"]["samples"]), (990.0, 1000))
+        self.assertEqual((on["radio_allowance"]["quantile_us"], on["radio_allowance"]["samples"]), (2990.0, 1000))
+        self.assertEqual((off["sensing_deadline"]["quantile_us"], off["sensing_deadline"]["samples"]), (40.0, 200))
+        self.assertEqual((on["sensing_deadline"]["quantile_us"], on["sensing_deadline"]["lines_left_out"]), (70.0, 2))
+        self.assertEqual(main("derive", "--state", "full_device"), 2)
+
+    def test_a_reader_that_finds_no_sample_is_said(self):
+        site, _ = self.session("mig_off", {"timed-0": {"run/radio/radio.jsonl": self.radio(1, 1000),
+                                                       "run/sensor/submissions.jsonl": [{"repeat": 0, "status": "ok"}]}})
+        self.assertEqual(runner.main(["derive"], site=site, root=self.root, say=self.said.append), 0)
+        notes = [text for text in self.said if "derive: no sample for" in text]
+        self.assertEqual(len(notes), 1)
+        self.assertIn("sensing_deadline of staged_harness: 1 file(s) match **/submissions.jsonl", notes[0])
+        self.assertIn("none holds a line with marks.t_decision_ns", notes[0])
+
+
+class Parity(Case):
+    def test_the_record_of_a_rehearsal_holds_the_parity_of_every_decide_step(self):
+        self.run_all()
+        summary = {"cell": "demo_20mhz", "adapter": "cnn", "artifacts": [], "parity": {"rows": [
+            {"id": "ws-20-cnn-o0-s1", "arm": "o2", "joined": 64, "held_by_one_side": 0, "largest_difference": 0.0},
+            {"id": "ws-20-cnn-o0-s1", "arm": "o3", "joined": 64, "held_by_one_side": 0, "largest_difference": 0.0026}]}}
+        path = self.context().host_dir("validation") / "units" / "data-0" / "job" / "demo_20mhz" / "decide" / "cnn"
+        path.mkdir(parents=True)
+        (path / "summary.json").write_text(json.dumps(summary))
+        self.assertEqual(runner.main(["record"], site=self.site, root=self.root, say=self.said.append), 0)
+        record = json.loads((self.root / double.RECORDS / cp.REHEARSAL_DIR / "unit-a-full_device.json").read_text())
+        self.assertEqual(len(record["parity"]), 1)
+        entry = record["parity"][0]
+        self.assertEqual((entry["unit"], entry["adapter"], entry["joined"], entry["by_arm"]),
+                         ("data-0", "cnn", 128, {"o2": 0.0, "o3": 0.0026}))
+        said = [text for text in self.said if text.startswith("  parity")]
+        self.assertEqual(len(said), 1)
+        self.assertIn("by arm: o2 0, o3 0.0026", said[0])
+        self.assertIn("BEYOND WHAT THE LISTS ALLOW", said[0])
+
+
 class Copy(Case):
     def test_the_files_of_a_host_are_recorded_copied_and_verified_and_the_records_merge(self):
         seal = self.campaign()

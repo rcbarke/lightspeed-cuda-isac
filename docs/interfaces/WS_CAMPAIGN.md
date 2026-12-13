@@ -1,6 +1,6 @@
 # The campaign of protocol W: the lists, the runner, the rehearsal and the freeze
 
-Implementation index I-15 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-15), selector `ws_protocol`: a lean pass of the freeze of [S9.1](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-1) and of the runner of [S9.4](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-4). **Built on 2026-12-13 in a first part, and not accepted.** The runner, the record, the lists, the freeze and the gate are built. Twelve of the twenty units of the lists are built, and eight are declared with what each is owed: [what is owed](#what-is-owed). A freeze is refused while a planned cell has no unit that is built and rehearsed, so nothing can be frozen by mistake before the second part.
+Implementation index I-15 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-15), selector `ws_protocol`: a lean pass of the freeze of [S9.1](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-1) and of the runner of [S9.4](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-4). **Built on 2026-12-13 in a first part, corrected the same day behind [the first runs on both hosts](#the-first-runs), and not accepted.** The runner, the record, the lists, the freeze and the gate are built. Twelve of the twenty units of the lists are built, and eight are declared with what each is owed: [what is owed](#what-is-owed). A freeze is refused while a planned cell has no unit that is built and rehearsed, so nothing can be frozen by mistake before the second part.
 
 ## Contents
 
@@ -16,6 +16,7 @@ Implementation index I-15 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.m
 - [The freeze](#the-freeze)
 - [The gate](#the-gate)
 - [The order on the hosts](#the-order-on-the-hosts)
+- [The first runs](#the-first-runs)
 - [What is owed](#what-is-owed)
 - [Decided with the step, to confirm](#decided-with-the-step-to-confirm)
 - [What a development host could not show](#what-a-development-host-could-not-show)
@@ -32,7 +33,8 @@ Implementation index I-15 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.m
 | [experiments/infocom_ws/cells.jsonl](../../experiments/infocom_ws/cells.jsonl) | 44 planned cells are written as blocked with what a run showed: 247 cells, 200 planned and 47 blocked |
 | [src/ocudu_cuda_isac/evaluation/workshop.py](../../src/ocudu_cuda_isac/evaluation/workshop.py) | The validator of I-01, amended for the freeze: two slots may stay open with the step that fills them, neither deadline is the primary one, a process names the frozen protocol once, and `draft_of` gives a unit fixture the draft of a frozen record |
 | [tests/integration/ws_campaign.py](../../tests/integration/ws_campaign.py) with its [check](../../configs/integration/ws_campaign_check.json) and [gate](../../configs/integration/ws_campaign.json) configurations, and [the gate file](../../experiments/infocom_ws/gates/i15.json) | The driver of `make check-i15` and of `make accept-i15`. It launches nothing |
-| [tests/unit/test_ws_campaign.py](../../tests/unit/test_ws_campaign.py), [test_ws_campaign_runner.py](../../tests/unit/test_ws_campaign_runner.py), [test_ws_freeze.py](../../tests/unit/test_ws_freeze.py) and [ws_campaign_double.py](../../tests/unit/ws_campaign_double.py) | 92 unit cases and their stand-ins: a tree, a host and tools in temporary directories |
+| [tests/unit/test_ws_campaign.py](../../tests/unit/test_ws_campaign.py), [test_ws_campaign_runner.py](../../tests/unit/test_ws_campaign_runner.py), [test_ws_freeze.py](../../tests/unit/test_ws_freeze.py) and [ws_campaign_double.py](../../tests/unit/ws_campaign_double.py) | 101 unit cases and their stand-ins: a tree, a host and tools in temporary directories |
+| [tests/unit/test_framework_rows.py](../../tests/unit/test_framework_rows.py) | 11 unit cases of the two rules by which the command `research` of `scripts/framework_replay.py` forms the rows of F9 on a part of a group: [the first runs](#the-first-runs) |
 
 One accepted file of a build step is edited: [the evaluator of I-07](../../src/ocudu_cuda_isac/episodes/channel_sources.py) named the open groups in three places of one function and now names them once, as the constant `ROLES` of its module, which is what the other evaluators do. Its unit modules pass unchanged. Three unit fixtures of earlier steps formed a draft from the text of `protocol.json` or asserted that the tree holds a draft, and now form it from the record as an object, so that they hold behind the freeze: one case each of [test_ws_protocol.py](../../tests/unit/test_ws_protocol.py), [test_cell_profiles.py](../../tests/unit/test_cell_profiles.py) and [test_host_chain.py](../../tests/unit/test_host_chain.py). No file of the demonstration, no native file, no gate script and no accepted driver is edited.
 
@@ -141,13 +143,13 @@ On the group `training` nothing is decided. For every artifact, arm and group a 
 
 **Ties.** A score that equals its threshold is no alert: the reading that the protocol states. The summary counts, for every row, the windows at the threshold and by how many windows the count of decisions would move under the other reading. A row that depends on the reading by more than one window is reported by its area under the curve, as [I-12 decided](../dev/DEVELOPMENT_INFOCOM_WS.md#i-12).
 
-**Parity with the kept job.** On validation entries the windows of a run are those the artifact was frozen on, formed again. A decider joins its scores with those of the kept job by the name of the window, and a row that differs by more than 0.001 or that holds a window the kept job does not stops the step: the replay did not reproduce what the thresholds were frozen on, and that is repaired before the freeze.
+**Parity with the kept job.** On validation entries the windows of a run are those the artifact was frozen on, formed again. A decider joins its scores with those of the kept job by the name of the window. A row that holds a window the kept job does not, or the reverse, stops the step: the replay did not form the windows the thresholds were frozen on. How far the scores lie from the kept ones is recorded for every row and stops nothing in the unit: `record` writes the largest difference of every decide step into the record of the rehearsal, by arm, and the freeze is refused while one lies beyond the tolerance of the lists. That tolerance is `tolerances.parity_logit`, 0.001, or `tolerances.parity_logit_<decider>` where one is set, and it is set once, before the freeze, from what the whole rehearsal showed and with its reason. [The first quick run](#the-first-runs) is why: the heads, the templates and the sources reproduced their kept scores exactly, and the CNN lay up to 0.0026 from them.
 
 ## The levels that the rehearsal derives
 
-The rule is in the protocol since 2026-12-13, before a rehearsal started: the 99th percentile by nearest rank, times 1.25, from 100 samples or more. `python scripts/run_workshop.py derive` reads the raw records of the executed timed attempts of this host by the readers of the lists, one for each level and receiver, and `--write` keeps the result in `experiments/infocom_ws/levels_derived.json`, a second `ws-levels/v1` file under the status `derived`. A derived level is reported beside the declared ones and grades and ranks nothing. Too few samples derive no level and say the count that is needed. A rule that was written behind the start of the rehearsal, and an input that names a held-out entry, are refused.
+The rule is in the protocol since 2026-12-13, before a rehearsal started: the 99th percentile by nearest rank, times 1.25, from 100 samples or more. `python scripts/run_workshop.py derive` reads the raw records of the executed timed attempts of this host in one state by the readers of the lists, one for each level and receiver, and `--write` keeps the result in `experiments/infocom_ws/levels_derived.json`, a second `ws-levels/v1` file under the status `derived`. A derived level is reported beside the declared ones and grades and ranks nothing. Too few samples derive no level and say the count that is needed. A rule that was written behind the start of the rehearsal, and an input that names a held-out entry, are refused.
 
-A level is attributed to a cell by the name of the run directory in which its record lies, and each line of `derive` says from how many files it was read.
+A level is attributed to a cell by the name of the run directory in which its record lies, and each line of `derive` says from how many files it was read. The state is the one the host is in, or the one that `--state` names, so that the levels of both states of the station are derived from their kept records without a change of state. A reader that finds no sample under the attempts of its units is said in a NOTE line. The radio allowance is read from the receiver's own records and the sensing deadline from `submissions.jsonl` of the study sensor that the sharing cells run, as the time from the mark `t_ready` of a window to the decision of its first submission. **Both are pooled over every launch of a unit**, its loaded arms and its warm-up launches among them: a level of the DSP-only control alone is not formed yet, and a pooled level is read as that.
 
 ## The freeze
 
@@ -206,6 +208,26 @@ followed by the two commands it prints, and `make accept-i15`. The collection of
 
 A step that fails names its log in the line of its attempt. The log holds the whole output of the tool, with the trace of a fault that the tool does not name.
 
+## The first runs
+
+Both hosts ran the first part on 2026-12-13, at commit `46e2d3d`.
+
+**The Spark.** `make check-i15` passed, 162 unit cases with none skipped and 18 of 18 checks of the driver. The quick run executed 10 of its 11 attempts: every stage of the four accepted tools and every decider ran on real builds, sets and kept jobs for the first time. Its last attempt failed, `spark-staged-20`, by one check of the accepted driver of I-05 and by nothing of the runner: in the cell `time_slicing` at the overlap setting `first-x4` the study sensor submitted 50 of 56 windows beside the receiver, where the driver asks for a share of 0.9, which is 51. The other 29 checks of that run passed. The Spark was no quiet host in that run: a desktop session, with seven programs holding the GPU as graphics clients. Whether that is why six windows were not submitted is not shown, and no cause is written here: the attempt stays in its record, and the unit is run again. A session of the campaign stops at such an attempt and repeats it, as the protocol says.
+
+**The station.** With MIG on, `plan` named the state that `run_m3.py inventory` read, the quick run executed both attempts in 106 s each and the rehearsal in 330 s each, and its record is in the tree. The session of I-13 runs under a home of its own. `derive` gave the radio allowance of both receivers and no sensing deadline.
+
+**What the runs corrected**, each from its log or from the code it names:
+
+| Found | Corrected |
+| --- | --- |
+| The validation scores of the CNN lay up to 0.0020 and 0.0026 from those of the kept job at the two cells, on 256 joined windows each; the heads, the templates and the sources lay at 0.0. A unit would have stopped at 0.001 behind a replay of hours | A difference of a score is recorded by arm and held at the freeze, against a tolerance that is set from the whole rehearsal. Windows that are not those of the kept job still stop the step |
+| `derive` found no sensing deadline: the sharing cells run the study sensor `sense_overlap`, which writes `submissions.jsonl` with its times under `marks`, and the readers named `decisions.jsonl` | The readers name that file, the first submission of a window and the status `ok` |
+| `derive` read the attempts of both states of the station under the state the host was in, and said nothing of a reader without a sample | It reads one state, named by `--state` or read from the host, and says which reader found nothing |
+| An accepted driver names its run by the directory above its output, which the runner had named `out` for every attempt | Each attempt of a timed unit has a run name of its own, as `i15-r-spark-staged-20-r1a1`: the stage, the unit, the repetition and the attempt |
+| The command `research` of `scripts/framework_replay.py` stopped in its frozen chain on 2026-12-12 with `the operating point allows fewer alerts than it has windows`. It kept the five alerts of the point 5 of 144 on a set with another count of target-absent windows, and with `--limit` it read DeepSig-OCUDU on the whole capture and the Framework on the limited part | The rows of a model are formed on the windows that all of its arms hold, at the same share of their target-absent windows, rounded down: 6 of 200, 0 of 16. A fault leaves no part of the rows. The command is run again into a new directory: [the Framework page](FRAMEWORK_PUSCH.md#the-run-on-a-kept-capture) |
+
+The levels that the station derived with MIG on, pooled as said above, are in `levels_derived.json`: for the gNB of record a 99th percentile of 673.6 us at `demo_20mhz` and 1,205.4 us at `ota_100mhz`, and for the staged harness 213.9 us. They are derived levels and rank nothing.
+
 ## What is owed
 
 Eight units are declared and not built. Each stops the freeze until it is built and rehearsed, or until its cells are blocked with what a run showed.
@@ -233,17 +255,17 @@ Eight units are declared and not built. Each stops the freeze until it is built 
 
 The step was written on a host without an OCUDU build, a GPU, PyTorch, the traced sets or the kept jobs.
 
-**Shown there.** The 92 unit cases of the three modules of the step, and the unit modules of the steps whose records the step changes. The driver in both modes: the quick check on the draft, where its one failing line is that the development host has no profile, and the gate on a copy of the tree that was frozen with stand-in units and rehearsals, 32 of 32 checks, with the tag. The frozen records under the validator of the study. The twin suite on the tree as delivered and on that frozen copy.
+**Shown there.** The 112 unit cases of the four modules of the step, and the unit modules of the steps whose records the step changes. The driver in both modes: the quick check on the draft, where its one failing line is that the development host has no profile, and the gate on a copy of the tree that was frozen with stand-in units and rehearsals, 32 of 32 checks, with the tag. The frozen records under the validator of the study. The twin suite on the tree as delivered and on that frozen copy.
 
 **Not shown, and what first shows it.**
 
 | What | First shown by |
 | --- | --- |
-| Every step of `scripts/ws_stage.py` on real builds, sets and kept jobs: the four stages and the four deciders. No decider ran, since none loads without PyTorch | `run --entries validation --quick` on the Spark, in minutes, then the rehearsal |
-| The names of the files and fields that the deciders read in the kept jobs of I-06, I-06.5 and I-09. They are taken from the code that wrote them | The same quick run |
-| The parity of a fresh replay with the kept scores within 0.001 | The rehearsal of the PUSCH units |
-| The session of the station under a home of its own, and the state of MIG as `nvidia-smi` names it there | The rehearsal of the station |
-| The readers of the levels on the raw records of the timed drivers | `derive` behind the rehearsal. A reader that finds no sample says so, and nothing depends on a derived level |
+| Every step of `scripts/ws_stage.py` on real builds, sets and kept jobs, and the names it reads in the kept jobs | **Shown on the Spark on 2026-12-13** at the quick size: [the first runs](#the-first-runs) |
+| The parity of a fresh replay with the kept scores at the full size, for every fit and arm | The rehearsal of the PUSCH units, whose record holds it by arm |
+| The session of the station under a home of its own, and the state of MIG as `nvidia-smi` names it there | **Shown on the station on 2026-12-13** with MIG on |
+| The reader of the sensing deadline on `submissions.jsonl`, and a level of the DSP-only control alone | `derive` behind the correction, on the records that both hosts kept |
+| The corrected command `research` on a real capture: its two rules are held by unit cases, and the command itself loads PyTorch | Its next run on the Spark, into a new directory |
 | The stages of the accepted tools with the group `held_out`. A rehearsal cannot read that group. One unit case reads it under a seal through the evaluator of I-07 on the sets of its double, and the other tools loop over the same constant | The first units of the collection |
 | Every duration | The rehearsal |
 

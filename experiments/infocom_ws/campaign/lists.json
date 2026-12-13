@@ -1250,9 +1250,9 @@
       "--config",
       "{config:memory_paths}",
       "--output-dir",
-      "{out}/memory_paths"
+      "{out}/{run}/memory_paths"
      ],
-     "expects": "memory_paths/grade.json"
+     "expects": "{run}/memory_paths/grade.json"
     }
    ],
    "inputs": {
@@ -1306,9 +1306,9 @@
       "--config",
       "{config:split_profiles}",
       "--output-dir",
-      "{out}/split_profiles"
+      "{out}/{run}/split_profiles"
      ],
-     "expects": "split_profiles/grade.json"
+     "expects": "{run}/split_profiles/grade.json"
     }
    ],
    "inputs": {
@@ -1636,15 +1636,19 @@
     "station-mig_off",
     "station-mig_on"
    ],
-   "glob": "**/decisions.jsonl",
+   "glob": "**/submissions.jsonl",
    "path_has": [
     "memory_paths/",
     "staged_harness-"
    ],
-   "value": "t_decision_ns",
-   "minus": "t_ready_ns",
+   "value": "marks.t_decision_ns",
+   "minus": "marks.t_ready_ns",
+   "where": {
+    "repeat": 0,
+    "status": "ok"
+   },
    "scale_to_us": 0.001,
-   "boundary": "the post-window time of the sensor beside the staged harness, from the host time at which the last record of a window was ready to its decision, under the map ready_is_last_sample, over every launch of the unit"
+   "boundary": "the post-window time of the study sensor beside the staged harness: from the mark t_ready of the last record of a window to the decision of its first submission, for the submissions with the status ok, over every launch of the unit, its sensor-only and warm-up launches among them"
   },
   {
    "level": "sensing_deadline",
@@ -1654,15 +1658,19 @@
     "station-mig_off",
     "station-mig_on"
    ],
-   "glob": "**/decisions.jsonl",
+   "glob": "**/submissions.jsonl",
    "path_has": [
     "split_profiles/",
     "du_gnb-"
    ],
-   "value": "t_decision_ns",
-   "minus": "t_ready_ns",
+   "value": "marks.t_decision_ns",
+   "minus": "marks.t_ready_ns",
+   "where": {
+    "repeat": 0,
+    "status": "ok"
+   },
    "scale_to_us": 0.001,
-   "boundary": "the post-window time of the sensor beside the gNB of record, from the host time at which the last record of a window was ready to its decision, under the map ready_is_last_sample, over every launch of the unit"
+   "boundary": "the post-window time of the study sensor beside the gNB of record: from the mark t_ready of the last record of a window to the decision of its first submission, for the submissions with the status ok, over every launch of the unit, its sensor-only launches among them"
   }
  ],
  "tolerances": {

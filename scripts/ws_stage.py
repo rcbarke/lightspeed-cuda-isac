@@ -28,7 +28,9 @@ What a decider writes, below the job directory of its unit, for one cell:
                                    far the validation scores lie from those of the kept job
 
 A score equal to its threshold is no alert (the tie rule of the protocol). On the group
-training nothing is decided: an artifact was fitted there.
+training nothing is decided: an artifact was fitted there. A decide step stops where the
+validation windows of this run are not those of the kept job. How far its scores lie from the
+kept ones is recorded for every row, and the freeze holds it to the tolerance of the lists.
 
     python scripts/ws_stage.py --unit pusch-20 --step 1 --job DIR --units DIR --entries validation [--quick]
 
@@ -354,17 +356,16 @@ class Decision:
         self.run, self.adapter = run, adapter
         self.directory = run.job / run.cell / "decide" / adapter
         self.allowed = int(run.lists["tolerances"]["tie_windows"])
-        self.tolerance = float(run.lists["tolerances"]["parity_logit"])
+        self.tolerance = cp.tolerance_of(run.lists, adapter)
         self.lines, self.parity, self.began = [], [], time.monotonic()
 
     def done(self):
-        """Was this step decided by an earlier start? Its parity is held again, at the tolerance of the lists as they are."""
+        """Was this step decided by an earlier start? Its windows are held again to those of the kept job."""
         path = self.directory / SUMMARY_FILE
         if path.is_file():
-            rows = read_json(path)["parity"]["rows"]
-            beyond = [row for row in rows if not self.within(row)]
-            if beyond and not self.run.quick:
-                raise StageError(self.left(beyond[0], path))
+            apart = [row for row in read_json(path)["parity"]["rows"] if not self.joined(row)]
+            if apart and not self.run.quick:
+                raise StageError(self.left(apart[0], path))
             self.run.say(f"ws_stage: {self.run.cell} decide {self.adapter}: done")
             return True
         if self.directory.exists():
@@ -373,13 +374,15 @@ class Decision:
                          f"{moved.name}")
         return False
 
-    def within(self, row):
-        return bool(row["joined"]) and row["held_by_one_side"] == 0 and row["largest_difference"] <= self.tolerance
+    @staticmethod
+    def joined(row):
+        """Are the validation windows of a row those of the kept job, every one and no other?"""
+        return bool(row["joined"]) and row["held_by_one_side"] == 0
 
     def left(self, row, path):
-        return (f"{self.run.cell}: the validation scores of {row['id']} on {row['arm']} lie {row['said']} from those of "
-                f"its kept job, beyond the tolerance {self.tolerance:g} of the lists: the windows that this run formed are "
-                f"not those the artifact was frozen on ({path})")
+        return (f"{self.run.cell}: the validation windows of {row['id']} on {row['arm']} are not those of its kept job: "
+                f"{row['joined']} are held by both and {row['held_by_one_side']} by one side alone. The windows that "
+                f"this run formed are not those the artifact was frozen on ({path})")
 
     def add(self, name, artifact, arm, role, windows, labels, pairs, scores, threshold, threshold_from, kept=None,
             extra=None):
@@ -405,6 +408,7 @@ class Decision:
 
     def close(self, facts=None):
         beyond = [item for item in self.parity if not item["within"]]
+        apart = [item for item in self.parity if not self.joined(item)]
         summary = {"schema": DECIDE_SCHEMA, "index": cp.INDEX, "unit": self.run.unit["id"], "cell": self.run.cell,
                    "adapter": self.adapter, "entries": self.run.entries, "groups": list(self.run.decided),
                    "protocol_seal": self.run.seal, "quick": self.run.quick, "artifacts": self.lines,
@@ -420,10 +424,10 @@ class Decision:
         self.run.say(f"ws_stage: {self.run.cell} decide {self.adapter}: {len(self.lines)} rows of scores; {depends} depend "
                      f"on the reading of a tie by more than {self.allowed} window(s); {len(beyond)} of {len(self.parity)} "
                      f"validation rows lie beyond {self.tolerance:g} of the kept scores")
-        if self.run.quick:
-            return
-        if beyond:
-            raise StageError(self.left(beyond[0], self.directory / SUMMARY_FILE))
+        # A score that differs is recorded with its row and held at the freeze, where the tolerance of the lists is set
+        # from what the whole rehearsal showed. Windows that are not those of the kept job stop the step here.
+        if apart and not self.run.quick:
+            raise StageError(self.left(apart[0], self.directory / SUMMARY_FILE))
 
 
 def set_aside(path):

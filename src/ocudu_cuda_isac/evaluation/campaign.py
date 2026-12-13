@@ -828,6 +828,49 @@ def parity_of(identifier, arm, windows, scores, kept_windows, kept_scores, toler
             "held_by_one_side": alone, "largest_difference": largest, "within": within, "said": said}
 
 
+def tolerance_of(lists, adapter):
+    """How far the validation scores of a decider may lie from those of its kept job: its own entry, or the common one."""
+    tolerances = lists["tolerances"]
+    return float(tolerances.get(f"parity_logit_{adapter}", tolerances["parity_logit"]))
+
+
+def parity_entry(unit, summary):
+    """What one decide step of a rehearsal says of its parity with the kept job, from its summary: one entry of a record.
+
+    It holds the counts, the largest difference of a score over the step and for each arm, and
+    the windows that one side holds alone. The freeze holds each entry to the tolerance of the
+    lists, so that the tolerance is set once, from what the whole rehearsal showed.
+    """
+    rows = summary["parity"]["rows"]
+    by_arm = {}
+    for row in rows:
+        if row["largest_difference"] is not None:
+            by_arm[row["arm"]] = max(by_arm.get(row["arm"], 0.0), row["largest_difference"])
+    worst = max((row for row in rows if row["largest_difference"] is not None),
+                key=lambda row: row["largest_difference"], default=None)
+    return {"unit": unit, "cell": summary.get("cell"), "adapter": summary.get("adapter"), "compared": len(rows),
+            "joined": sum(row["joined"] for row in rows), "held_by_one_side": sum(row["held_by_one_side"] for row in rows),
+            "largest_difference": None if worst is None else worst["largest_difference"],
+            "worst": None if worst is None else {"id": worst["id"], "arm": worst["arm"]},
+            "by_arm": dict(sorted(by_arm.items()))}
+
+
+def parity_problem(entry, lists):
+    """Why the parity of one decide step of a rehearsal stops a freeze, or None where it holds."""
+    where = f"the unit {entry['unit']} ({entry['adapter']} at {entry['cell']})"
+    if entry["compared"] and (entry["held_by_one_side"] or not entry["joined"]):
+        return (f"{where} formed windows that its kept job does not hold, or the reverse, {entry['held_by_one_side']} in "
+                "all: the windows of the rehearsal are not those the artifacts were frozen on")
+    allowed = tolerance_of(lists, entry["adapter"])
+    if entry["largest_difference"] is not None and entry["largest_difference"] > allowed:
+        worst = entry["worst"]
+        return (f"{where}: the validation scores of the rehearsal lie up to {entry['largest_difference']:.3g} from those "
+                f"of the kept job ({worst['id']} on {worst['arm']}), and the lists allow {allowed:g}. The tolerance is "
+                f"set in the lists before the freeze, from what the rehearsal showed and with its reason: "
+                f"tolerances.parity_logit_{entry['adapter']}")
+    return None
+
+
 def reads(reader, relative):
     """Does a reader of the levels read the file at this path, relative to the output of an attempt?"""
     marks = reader.get("path_has")
@@ -903,7 +946,7 @@ def count_comparisons(found):
 
 
 # ---------------------------------------------------------------- what a rehearsal showed
-def rehearsal_record(found, session, order, lines, ties, utc):
+def rehearsal_record(found, session, order, lines, ties, utc, parity=None):
     """The ws-rehearsal/v1 record of one host and state: what every unit of its order did on validation entries."""
     if found["entries"] != "validation":
         raise CampaignError("the record of a rehearsal is written from a run on validation entries")
@@ -927,7 +970,7 @@ def rehearsal_record(found, session, order, lines, ties, utc):
               "protocol_host": session["protocol_host"], "state": session["state"], "began_utc": began, "written_utc": utc,
               "units": units, "whole": all(unit["executed"] for unit in units.values()) and bool(units),
               "seconds": {name: sum(unit["seconds"] or 0 for unit in units.values() if unit["list"] == name) for name in LISTS},
-              "ties": ties, "lines": len(mine), "graded": False}
+              "ties": ties, "parity": list(parity or []), "lines": len(mine), "graded": False}
     return record
 
 
@@ -969,7 +1012,8 @@ def freeze(records, lists, rehearsals, registries, runner_files, lists_sha256, b
     Refused, each with its reason: a protocol that is no draft; a planned cell that no built
     unit realizes, or whose unit no rehearsal executed; a cell of a rule that is not written as
     blocked; an artifact that a registry and the draft hold under two hashes; a rule of a derived
-    level that was written after a rehearsal began.
+    level that was written after a rehearsal began; and a decide step of a rehearsal whose
+    validation scores lie further from those of its kept job than the lists allow.
     """
     protocol, cells = json.loads(json.dumps(records.protocol)), [dict(cell) for cell in records.cells]
     if protocol.get("status") != "draft":
@@ -1000,6 +1044,10 @@ def freeze(records, lists, rehearsals, registries, runner_files, lists_sha256, b
     for record in rehearsals:
         if record["began_utc"] is not None:
             check_derived_inputs(field["derivation"], record["began_utc"], "validation", ws.OPEN_GROUPS)
+        for entry in record.get("parity") or []:
+            problem = parity_problem(entry, lists)
+            if problem:
+                raise CampaignError(f"the rehearsal of {record['host']}: {problem}")
     # The seconds that a repetition took in the rehearsal, for every cell of a unit.
     by_unit = cells_of_units(found)
     for cell in cells:

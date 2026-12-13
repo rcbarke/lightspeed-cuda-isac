@@ -224,6 +224,23 @@ class Refused(unittest.TestCase):
         with self.assertRaisesRegex(cp.CampaignError, "written before the rehearsal starts"):
             self.freeze(rehearsals=[early])
 
+    def test_a_rehearsal_whose_scores_left_those_of_the_kept_job_stops_the_freeze_until_the_tolerance_is_set(self):
+        entry = {"unit": "pusch-20", "cell": "demo_20mhz", "adapter": "cnn", "compared": 60, "joined": 34560,
+                 "held_by_one_side": 0, "largest_difference": 0.0026, "worst": {"id": "ws-20-cnn-o3-s1", "arm": "o3"},
+                 "by_arm": {"o2": 0.0, "o3": 0.0026}}
+        beyond = dict(self.rehearsal, parity=[entry])
+        with self.assertRaisesRegex(cp.CampaignError, "lie up to 0.0026 from those of the kept job"):
+            self.freeze(rehearsals=[beyond])
+        lists = copy.deepcopy(self.lists)
+        lists["tolerances"]["parity_logit_cnn"] = 0.01
+        _, _, record = self.freeze(lists, rehearsals=[beyond])
+        self.assertTrue(record["seal"])
+        apart = dict(self.rehearsal, parity=[dict(entry, held_by_one_side=3, largest_difference=0.0)])
+        with self.assertRaisesRegex(cp.CampaignError, "formed windows that its kept job does not hold"):
+            self.freeze(lists, rehearsals=[apart])
+        older = {key: value for key, value in self.rehearsal.items() if key != "parity"}
+        self.assertTrue(self.freeze(rehearsals=[older])[2]["seal"])   # a record written before the field was added
+
     def test_the_draft_is_left_as_it_was(self):
         before = json.dumps(self.records.protocol, sort_keys=True)
         self.freeze()
@@ -390,21 +407,41 @@ class Stage(unittest.TestCase):
             with self.assertRaisesRegex(stage.StageError, "Evidence is never overwritten"):
                 made.add("ws-20-cnn-o2-s1", artifact, "o2", "validation", ["w1"], [0], ["p1"], [1.0], 1.0, "t")
 
-    def test_scores_that_left_those_of_the_kept_job_stop_the_step(self):
+    def test_scores_that_left_those_of_the_kept_job_are_recorded_and_held_at_the_freeze(self):
         with tempfile.TemporaryDirectory() as scratch:
             made = self.decision(scratch)
-            made.add("a", {"id": "a", "sha256": "a" * 64}, "o2", "validation", ["w1", "w2"], [0, 1], ["p1", "p2"],
-                     [0.0, 3.0], 1.0, "t", {"windows": ["w1", "w2"], "scores": [0.0, 3.5]})
-            with self.assertRaisesRegex(stage.StageError, "lie by 0.5 from those of its kept job"):
+            made.add("a", {"id": "a", "sha256": "a" * 64}, "o3", "validation", ["w1", "w2"], [0, 1], ["p1", "p2"],
+                     [0.0, 3.0], 1.0, "t", {"windows": ["w1", "w2"], "scores": [0.0, 3.0026]})
+            made.close()   # the step ends: its windows are those of the kept job
+            summary = json.loads((made.directory / stage.SUMMARY_FILE).read_text())
+            self.assertEqual((summary["parity"]["compared"], summary["parity"]["beyond"]), (1, 1))
+            self.assertTrue(self.decision(scratch).done())
+            entry = cp.parity_entry("pusch-20", summary)
+            self.assertEqual((entry["unit"], entry["adapter"], entry["joined"], entry["held_by_one_side"]),
+                             ("pusch-20", "cnn", 2, 0))
+            self.assertAlmostEqual(entry["largest_difference"], 0.0026)
+            self.assertEqual((entry["worst"], list(entry["by_arm"])), ({"id": "a", "arm": "o3"}, ["o3"]))
+            lists = made.run.lists
+            self.assertIn("the lists allow 0.001", cp.parity_problem(entry, lists))
+            self.assertIn("tolerances.parity_logit_cnn", cp.parity_problem(entry, lists))
+            wider = dict(lists, tolerances=dict(lists["tolerances"], parity_logit_cnn=0.01))
+            self.assertIsNone(cp.parity_problem(entry, wider))
+            self.assertEqual((cp.tolerance_of(wider, "cnn"), cp.tolerance_of(wider, "linear")), (0.01, 0.001))
+
+    def test_windows_that_are_not_those_of_the_kept_job_stop_the_step(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            made = self.decision(scratch)
+            made.add("a", {"id": "a", "sha256": "a" * 64}, "o2", "validation", ["w1", "w3"], [0, 1], ["p1", "p2"],
+                     [0.0, 3.0], 1.0, "t", {"windows": ["w1", "w2"], "scores": [0.0, 3.0]})
+            with self.assertRaisesRegex(stage.StageError, "are not those of its kept job: 1 are held by both and 2 by one"):
                 made.close()
             self.assertTrue((made.directory / stage.SUMMARY_FILE).is_file())
-            # A later start does not pass the step by finding its summary: the parity is held again.
-            with self.assertRaisesRegex(stage.StageError, "beyond the tolerance 0.001 of the lists"):
+            # A later start does not pass the step by finding its summary.
+            with self.assertRaisesRegex(stage.StageError, "are not those of its kept job"):
                 self.decision(scratch).done()
-            wider = self.decision(scratch)
-            wider.tolerance = 0.6
-            self.assertTrue(wider.done())
-            self.assertTrue(self.decision(scratch, quick=True).done())
+            self.assertTrue(self.decision(scratch, quick=True).done())   # a quick run holds a part of the windows
+            entry = cp.parity_entry("pusch-20", json.loads((made.directory / stage.SUMMARY_FILE).read_text()))
+            self.assertIn("formed windows that its kept job does not hold", cp.parity_problem(entry, made.run.lists))
 
     def test_an_artifact_is_held_to_the_hash_of_the_protocol(self):
         protocol = ws.Records(RECORDS).protocol

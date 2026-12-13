@@ -306,6 +306,49 @@ def threshold_of(logits, labels, alerts, of):
     return absent[alerts]
 
 
+def point_at(point, absent):
+    """The operating point of the study on a set with another count of target-absent windows: the same share of them.
+
+    The point of the study is a count of alerts among a count of target-absent windows. A
+    capture holds a part of a group, and a limited run a part of a capture. On such a set the
+    alerts allowed are the same share of its target-absent windows, rounded down, so that the
+    share of alerts never lies above that of the study, and the point says which point of the
+    study it is a share of. A set without a target-absent window has no threshold and is refused.
+    """
+    if type(absent) is not int or absent < 1:
+        raise ReceiversError("a set without a target-absent window has no threshold: no row is formed on it")
+    if absent == point["of"]:
+        return dict(point)
+    return dict(point, alerts=(point["alerts"] * absent) // point["of"], of=absent,
+                of_the_study={"alerts": point["alerts"], "of": point["of"]})
+
+
+def on_common(scored):
+    """The scores of several arms on the windows that every arm holds: ({arm: (logits, labels, windows)}, their count).
+
+    Two receivers are compared on the same windows. A run that replays a part of a capture
+    through one receiver holds fewer windows of it than the records of the other, and a row
+    formed on each arm's own windows would compare two sets. Each arm keeps its own order. A
+    window that two arms label differently is refused: it is no window of one entry.
+    """
+    if not scored:
+        raise ReceiversError("no arm was scored")
+    shared = None
+    for logits, labels, windows in scored.values():
+        if not len(logits) == len(labels) == len(windows) or len(set(windows)) != len(windows):
+            raise ReceiversError("an arm holds a logit, a label and a name for every window, each window once")
+        shared = set(windows) if shared is None else shared & set(windows)
+    made, label_of = {}, {}
+    for name, (logits, labels, windows) in scored.items():
+        keep = [index for index, window in enumerate(windows) if window in shared]
+        for index in keep:
+            if label_of.setdefault(windows[index], labels[index]) != labels[index]:
+                raise ReceiversError(f"the window {windows[index]} carries two labels in two arms")
+        made[name] = ([logits[index] for index in keep], [labels[index] for index in keep],
+                      [windows[index] for index in keep])
+    return made, len(shared)
+
+
 def row(host, estimate, channel_filter, station, registry, logits, labels, point, windows, platform):
     """One row of F9: a frozen model on the windows of one receiver and one estimate, at the threshold of that stage."""
     threshold = threshold_of(logits, labels, point["alerts"], point["of"])
@@ -346,5 +389,6 @@ def described(record):
 
 
 __all__ = ["PARITY_SCHEMA", "ROW_SCHEMA", "HOSTS", "ReceiversError", "Sums", "cell_id", "common_support", "decisions",
+           "on_common", "point_at",
            "described", "fidelity", "frozen_refusal", "frozen_scores", "key_of", "pair_records", "parity", "relation",
            "row", "support_of", "take", "threshold_of", "view_of", "obs"]

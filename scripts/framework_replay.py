@@ -822,7 +822,8 @@ def frozen_rows(plan, cell_dir, capture, capture_dir, deepsig, imports, out, row
     spec = read_json(cell_dir / "specs" / f"{frozen['chain']}-{arm}.json")
     role = read_json(capture_dir / "capture.json")["role"]
     context = dmx.Replay(capture.channel, capture.plan)
-    keys, point, used = presence_head.keys_of(capture.channel), frozen["operating_point"], []
+    keys, point, used, held_by = presence_head.keys_of(capture.channel), frozen["operating_point"], [], {}
+    formed = []   # handed on when every model has its rows: a fault leaves no part of them
     try:
         for fit in [fit for fit in fits["fits"] if fit["chain"] == frozen["chain"] and fit["trained_on"] == frozen["trained_on"]
                     and fit["support"] == dm.PAIRED_SUPPORT]:
@@ -839,20 +840,35 @@ def frozen_rows(plan, cell_dir, capture, capture_dir, deepsig, imports, out, row
             for name, archives in imports.items():
                 arms += [("aerial_framework", "o2", name, archives["o2"].records)] if name == study["default_filter"] else []
                 arms.append(("aerial_framework", "o3", name, archives["o3"].records))
+            # Every arm is scored on what it holds. The rows are then formed on the windows that every arm holds: a run
+            # with --limit replays a part of the capture through the Framework, and the records of DeepSig-OCUDU are
+            # those of the whole capture. The operating point is that of the study at the same share of those windows.
+            scored, of_arm = {}, {}
             for host, estimate, name, held in arms:
                 label = f"{host}-{estimate}" + (f"-{name}" if name and estimate == "o3" else "")
                 path = out / "samples" / f"seed-{fit['seed']}" / f"{label}.jsonl"
                 path.parent.mkdir(parents=True, exist_ok=True)
                 logits, labels, windows, _ = receivers.frozen_scores(model, held, spec, table, role, context.truth, keys, path)
-                absent = sum(label_ == 0 for label_ in labels)
-                rows.append(receivers.row(host, estimate, name if estimate == "o3" else None, False, registry, logits, labels,
-                                          dict(point, of=absent) if absent != point["of"] else point, windows,
-                                          platform.node()))
+                scored[label], of_arm[label] = (logits, labels, windows), (host, estimate, name)
+            common, shared = receivers.on_common(scored)
+            held_by[f"seed-{fit['seed']}"] = {"windows": {label: len(item[2]) for label, item in scored.items()},
+                                              "common": shared}
+            if not shared:
+                raise JobError("the arms of the two receivers hold no window in common: no row of F9 is formed")
+            for label, (logits, labels, windows) in common.items():
+                host, estimate, name = of_arm[label]
+                at = receivers.point_at(point, sum(label_ == 0 for label_ in labels))
+                formed.append(receivers.row(host, estimate, name if estimate == "o3" else None, False, registry, logits,
+                                            labels, at, windows, platform.node()))
     finally:
         context.close()
-    return {"models": used, "arm": arm, "role": role,
-            "note": "a capture holds a part of the validation group: where its target-absent windows are not the count "
-                    "of the operating point, the threshold of a row is that of the same share of the windows it holds"}
+    rows.extend(formed)
+    return {"models": used, "arm": arm, "role": role, "windows": held_by,
+            "note": "every row of a model is formed on the windows that all of its arms hold, so that the two receivers "
+                    "are read on the same windows. A capture holds a part of the validation group, and a run with "
+                    "--limit a part of a capture: where the target-absent windows of a row are not the count of the "
+                    "operating point, its threshold is that of the same share of them, rounded down, and the row says "
+                    "which point of the study that is a share of"}
 
 
 def main(argv=None):
