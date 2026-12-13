@@ -378,7 +378,40 @@ def frozen_scores(model, records, spec, table, role, truth, keys, path):
     rows, means, counts, account = cusense_frontend.samples(sealed, means, counts, table, role, truth, keys)
     cusense.write_samples(path, rows, means, counts)
     logits = [float(model.score(means[index], counts[index])["logit"]) for index in range(len(rows))]
-    return logits, [row_["label"] for row_ in rows], [row_["window"] for row_ in rows], dict(account, counts=dict(stream.counts))
+    refused = sorted({line["reason"] for line in sealed if line["status"] == "rejected" and line["reason"]})
+    return (logits, [row_["label"] for row_ in rows], [row_["window"] for row_ in rows],
+            dict(account, counts=dict(stream.counts), refused=refused[:4]))
+
+
+def on_matched(filtered, matched, view):
+    """The filtered estimates of one receiver as a frozen chain reads them: each on the record of its least squares.
+
+    A frozen model reads windows of the stage that its specification names. The estimate that a
+    receiver executed is handed to it on the pilot support of the least-squares record of the
+    same opportunity, under the header of that record: view(base, record) forms that record. An
+    estimate whose opportunity has no least-squares record is refused, where a stream would
+    leave it out of its window without a word.
+    """
+    by = {}
+    for record in matched:
+        if by.setdefault(key_of(record), record) is not record:
+            raise ReceiversError("two least-squares records are of one opportunity: an estimate is viewed on one")
+    lost = [record for record in filtered if key_of(record) not in by]
+    if lost:
+        raise ReceiversError(f"{len(lost)} of {len(filtered)} filtered estimates have no least-squares record of their "
+                             f"opportunity, first the opportunity {lost[0].header['opportunity']:016x}: no view of them is "
+                             "formed")
+    return [view(by[key_of(record)], record) for record in filtered]
+
+
+def no_window(label, records, account):
+    """What is said of an arm whose records gave no window, in the words of the stream that read them."""
+    counts = (account or {}).get("counts") or {}
+    refused = (account or {}).get("refused") or []
+    said = ", ".join(f"{count} {name}" for name, count in counts.items() if count and name != "records") or "nothing"
+    return (f"the arm {label} gave no window: of {records} record(s) the window stream answered {said}"
+            + (f". It refused a record with: {refused[0]}" if refused else "")
+            + ". No row is formed on an arm that the frozen chain cannot read")
 
 
 def described(record):
@@ -389,6 +422,6 @@ def described(record):
 
 
 __all__ = ["PARITY_SCHEMA", "ROW_SCHEMA", "HOSTS", "ReceiversError", "Sums", "cell_id", "common_support", "decisions",
-           "on_common", "point_at",
+           "on_common", "point_at", "on_matched", "no_window",
            "described", "fidelity", "frozen_refusal", "frozen_scores", "key_of", "pair_records", "parity", "relation",
            "row", "support_of", "take", "threshold_of", "view_of", "obs"]

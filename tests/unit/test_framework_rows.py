@@ -121,6 +121,45 @@ class CommonWindows(unittest.TestCase):
         self.assertEqual([row["decisions"]["target_absent"]["of"] for row in rows], [16, 16])
 
 
+class Record:
+    """What on_matched reads of an observation record: its header."""
+
+    def __init__(self, opportunity, stage, episode=7, grant=1):
+        self.header = {"episode": episode, "opportunity": opportunity, "grant": grant, "stage": stage}
+
+
+class Views(unittest.TestCase):
+    """The estimate that a receiver executed is handed to a frozen chain on the record of its least squares."""
+
+    def test_every_filtered_estimate_is_viewed_on_the_least_squares_of_its_opportunity(self):
+        matched = [Record(index, "O2") for index in (3, 1, 2)]
+        filtered = [Record(index, "O3") for index in (1, 2, 3)]
+        made = receivers.on_matched(filtered, matched, lambda base, record: (base.header["stage"], base.header["opportunity"],
+                                                                             record.header["stage"]))
+        self.assertEqual(made, [("O2", 1, "O3"), ("O2", 2, "O3"), ("O2", 3, "O3")])
+        self.assertEqual(receivers.on_matched([], matched, lambda base, record: record), [])
+
+    def test_an_estimate_without_its_least_squares_is_refused_and_so_are_two_of_one_opportunity(self):
+        matched = [Record(1, "O2"), Record(2, "O2")]
+        with self.assertRaisesRegex(receivers.ReceiversError, "1 of 2 filtered estimates have no least-squares record"):
+            receivers.on_matched([Record(1, "O3"), Record(9, "O3")], matched, lambda base, record: record)
+        with self.assertRaisesRegex(receivers.ReceiversError, "1 of 1 filtered estimates"):
+            receivers.on_matched([Record(1, "O3", episode=8)], matched, lambda base, record: record)
+        with self.assertRaisesRegex(receivers.ReceiversError, "two least-squares records are of one opportunity"):
+            receivers.on_matched([], matched + [Record(2, "O2")], lambda base, record: record)
+
+    def test_an_arm_without_a_window_is_said_in_the_words_of_its_stream(self):
+        counts = {"records": 96, "passed": 0, "resets": 0, "ok": 0, "insufficient_history": 0, "gap": 0, "invalid": 0,
+                  "rejected": 96}
+        said = receivers.no_window("aerial_framework-o3-identity_filter", 96, {
+            "counts": counts, "refused": ["the record is O3 of pusch_dmrs in the layout ocudu_o2_comb_c64 as <c8, and the "
+                                          "specification reads O2 of pusch_dmrs in the layout ocudu_o2_comb_c64"]})
+        self.assertIn("the arm aerial_framework-o3-identity_filter gave no window", said)
+        self.assertIn("of 96 record(s) the window stream answered 96 rejected", said)
+        self.assertIn("the record is O3 of pusch_dmrs", said)
+        self.assertIn("answered nothing", receivers.no_window("an-arm", 0, None))
+
+
 class Command(unittest.TestCase):
     def test_the_command_forms_its_rows_by_the_two_rules(self):
         text = (ROOT / "scripts" / "framework_replay.py").read_text(encoding="ascii")
@@ -128,6 +167,15 @@ class Command(unittest.TestCase):
         self.assertIn("receivers.on_common(scored)", body)
         self.assertIn("receivers.point_at(point,", body)
         self.assertNotIn("dict(point, of=absent)", body)
+
+    def test_the_command_hands_the_estimate_of_the_framework_over_as_a_view_and_says_an_empty_arm(self):
+        text = (ROOT / "scripts" / "framework_replay.py").read_text(encoding="ascii")
+        body = text[text.index("def frozen_rows("):text.index("def main(")]
+        self.assertIn('receivers.on_matched(archives["o3"].records, archives["o2"].records, as_view)', body)
+        self.assertNotIn('arms.append(("aerial_framework", "o3", name, archives["o3"].records))', body)
+        self.assertIn("views.view_record(base, *views.o2_view(record), views.steps_of(record))", body)
+        self.assertIn("receivers.no_window(label, len(held), account)", body)
+        self.assertLess(body.index("receivers.no_window("), body.index("receivers.on_common(scored)"))
 
 
 if __name__ == "__main__":

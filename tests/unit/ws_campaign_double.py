@@ -125,6 +125,7 @@ class Site(runner.Site):
         self.free, self.quiet, self.recorded, self.bad_checks = True, True, True, set()
         self.dirty, self.head = [], "c0ffee" * 6 + "c0ff"
         self.failing, self.stop_at, self.samples = set(), None, {}
+        self.failing_times, self.says, self.grades = {}, {}, {}   # launches that fail first, log lines, grade records
         self.launched, self.held, self.ticks = [], [], 0
 
     def host(self):
@@ -171,7 +172,16 @@ class Site(runner.Site):
         self.launched.append(unit)
         if self.stop_at is not None and len(self.launched) > self.stop_at:
             raise Interrupted()
-        if unit in self.failing:
+        if unit in self.says:
+            with open(log, "a") as stream:
+                stream.write("".join(line + "\n" for line in self.says[unit]))
+        if unit in self.grades:
+            # A driver that ran to its end, wrote its grade and ended with the status of a failed check.
+            (out / "grade.json").write_text(json.dumps(self.grades[unit]) + "\n")
+            failed = any(not item["passed"] for item in self.grades[unit].get("results", []))
+            return (1 if failed else 0), f"Run artifacts: {out}"
+        if unit in self.failing or self.failing_times.get(unit, 0) > 0:
+            self.failing_times[unit] = self.failing_times.get(unit, 0) - 1
             return 1, f"the tool of {unit} said no"
         for relative, lines in self.samples.get(unit, {}).items():
             path = out / relative

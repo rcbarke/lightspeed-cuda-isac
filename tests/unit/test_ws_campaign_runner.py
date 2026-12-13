@@ -132,7 +132,7 @@ class Order(Case):
                                self.context().protocol["resampling"]["seed"])
         failing = order[5]["unit"]
         self.site.failing = {failing}
-        lines, _, status = self.run_all("held_out", given=seal[:16], which="timed")
+        lines, _, status = self.run_all("held_out", given=seal[:16], which="timed", retries=0, stop=True)
         self.assertEqual(status, 1)
         self.assertEqual(lines[-1]["outcome"], "failed")
         self.assertIn("said no", lines[-1]["reason"])
@@ -146,6 +146,143 @@ class Order(Case):
         self.assertEqual([(line["attempt"], line["outcome"]) for line in repeated], [(1, "failed"), (2, "executed")])
         self.assertTrue((self.root / failed[0]["directory"] / "step-1.log").is_file())
         self.assertNotEqual(repeated[0]["directory"], repeated[1]["directory"])
+
+
+class Again(Case):
+    """A session ends whole or says what failed: the attempt run again, the words of a driver, and an adverse result."""
+
+    def timed(self):
+        return cp.attempts_of(cp.session_units(self.context().lists, "spark", "full_device", "timed"),
+                              self.context().protocol["resampling"]["seed"], True)
+
+    def test_an_attempt_that_failed_once_is_run_again_at_once_and_the_session_ends_whole(self):
+        order = self.timed()
+        name = order[3]["unit"]
+        self.site.failing_times = {name: 1}
+        lines, _, status = self.run_all(which="timed")
+        self.assertEqual(status, 0)
+        mine = [line for line in lines if line["unit"] == name]
+        first = [line for line in mine if line["repetition"] == mine[0]["repetition"]]
+        self.assertEqual([(line["attempt"], line["outcome"]) for line in first], [(1, "failed"), (2, "executed")])
+        self.assertEqual(sum(line["outcome"] == "failed" for line in lines), 1)
+        self.assertEqual(lines.index(first[1]), lines.index(first[0]) + 1)
+        self.assertTrue(any("(again, 1 of at most 2)" in text for text in self.said))
+
+    def test_a_unit_that_keeps_failing_is_left_after_its_attempts_and_the_session_goes_on(self):
+        order = self.timed()
+        name = [item["unit"] for item in order if item["sample"]][0]
+        self.site.failing = {name}
+        self.site.says = {name: ["PASS  S9 arm tap_off: 384 of 384 decoded",
+                                 "FAIL  S9 time_slicing cell first-x4: the receiver decoded 380 of 384",
+                                 "FAIL  S9 time_slicing cell first-x4: the receiver decoded 380 of 384",
+                                 "Run artifacts: /somewhere/out"]}
+        lines, _, status = self.run_all(which="timed")
+        self.assertEqual(status, 1)
+        mine = [line for line in lines if line["unit"] == name]
+        by_repetition = {}
+        for line in mine:
+            by_repetition.setdefault(line["repetition"], []).append(line["outcome"])
+        self.assertTrue(all(found == ["failed"] * 3 for found in by_repetition.values()), by_repetition)
+        self.assertIn("FAIL S9 time_slicing cell first-x4: the receiver decoded 380 of 384", mine[0]["reason"])
+        self.assertNotIn("Run artifacts", mine[0]["reason"])
+        self.assertEqual(mine[0]["steps"][0]["failed_lines"],
+                         ["FAIL S9 time_slicing cell first-x4: the receiver decoded 380 of 384"])
+        others = [line for line in lines if line["unit"] != name and line["sample"]]
+        self.assertTrue(others and all(line["outcome"] == "executed" for line in others))
+        self.assertEqual(self.run_all(which="timed", retries=0)[2], 1)
+        self.assertEqual(runner.main(["run", "--entries", "validation", "--list", "timed", "--retries", "0"], site=self.site,
+                                     root=self.root, say=self.said.append), 1)
+        self.assertTrue(any(text.startswith(f"run_workshop: {name}, its last attempt that was not executed") and
+                            "the receiver decoded 380 of 384" in text for text in self.said))
+
+    def test_a_step_without_a_line_fail_keeps_the_last_line_of_its_log_as_its_reason(self):
+        name = [item["unit"] for item in self.timed() if item["sample"]][0]
+        self.site.failing = {name}
+        self.site.says = {name: ["ws_stage: demo_20mhz replay: started 2026-12-13T00:00:00Z"]}
+        lines, _, _ = self.run_all(which="timed", only=[name], retries=0)
+        failed = [line for line in lines if line["outcome"] == "failed"]
+        self.assertTrue(failed and all("said no" in line["reason"] for line in failed))
+        self.assertEqual(failed[0]["steps"][0]["failed_lines"], [])
+
+    def adverse_lists(self, name):
+        path = self.root / double.RECORDS / cp.LISTS_FILE
+        lists = cp.load_json(path)
+        for unit in lists["units"]:
+            if unit["id"] == name:
+                unit["steps"][0].update(expects="grade.json", adverse=[
+                    {"problem": r"beside the receiver: \d+ of \d+ windows were submitted",
+                     "what": "the share of its windows that the sensor submitted beside the receiver"}])
+        cp.check_lists(lists)
+        path.write_text(json.dumps(lists, indent=1) + "\n")
+        return lists
+
+    def grade(self, *details):
+        results = [{"case": "arms", "check": "decoded", "passed": True, "detail": "384 of 384"}]
+        results += [{"case": "time_slicing", "check": "cell first-x4", "passed": False, "detail": detail}
+                    for detail in details]
+        return {"judgment": "fail" if details else "pass", "results": results}
+
+    def test_a_launch_that_missed_a_declared_bar_is_kept_as_what_it_showed(self):
+        name = [item["unit"] for item in self.timed() if item["sample"]][0]
+        self.adverse_lists(name)
+        self.site.grades = {name: self.grade("beside the receiver: 50 of 56 windows were submitted")}
+        lines, _, status = self.run_all(which="timed")
+        self.assertEqual(status, 0)
+        mine = [line for line in lines if line["unit"] == name]
+        self.assertTrue(all(line["outcome"] == "executed" and line["attempt"] == 1 for line in mine))
+        self.assertIn("50 of 56 windows were submitted", mine[0]["note"])
+        self.assertIn("adverse result", mine[0]["note"])
+        self.assertEqual(mine[0]["steps"][0]["status"], 1)
+        self.assertEqual(mine[0]["steps"][0]["adverse"][0]["case"], "time_slicing")
+        self.assertTrue(any(text.startswith("NOTE") and "50 of 56 windows were submitted" in text for text in self.said))
+
+    def test_any_other_failed_check_fails_the_attempt_beside_an_adverse_one_or_alone(self):
+        name = [item["unit"] for item in self.timed() if item["sample"]][0]
+        self.adverse_lists(name)
+        for details in (("alone: 50 of 56 windows were submitted",),
+                        ("beside the receiver: 50 of 56 windows were submitted; the plan made a device call while a "
+                         "window was open",),
+                        ("beside the receiver: 50 of 56 windows were submitted", "the receiver decoded 380 of 384")):
+            with self.subTest(details=details):
+                site = double.Site()
+                site.grades = {name: self.grade(*details)}
+                lines, _, status = self.run_all(site=site, which="timed", only=[name], retries=0, uncommitted=True)
+                self.assertEqual(status, 1)
+                self.assertEqual(lines[-1]["outcome"], "failed")
+                self.assertNotIn("note", lines[-1])
+
+    def test_the_parts_of_a_grade_are_told_apart(self):
+        declared = [{"problem": r"\d+ of \d+ complete windows were submitted", "what": "the share of the windows"}]
+        adverse, failures = cp.adverse_results(self.grade("51 of 60 complete windows were submitted"), declared)
+        self.assertEqual((len(adverse), failures), (1, []))
+        adverse, failures = cp.adverse_results(self.grade("x51 of 60 complete windows were submitted"), declared)
+        self.assertEqual((adverse, len(failures)), ([], 1))
+        for nothing in ({}, {"results": []}, None, {"results": "none"}):
+            self.assertEqual(cp.adverse_results(nothing, declared)[0], [])
+            self.assertEqual(len(cp.adverse_results(nothing, declared)[1]), 1)
+        self.assertEqual(cp.adverse_results(self.grade(), declared), ([], []))
+        self.assertEqual(cp.adverse_results(self.grade("51 of 60 complete windows were submitted"), []), ([], [
+            {"case": "time_slicing", "check": "cell first-x4", "detail": "51 of 60 complete windows were submitted"}]))
+        lists = double.small_lists(ws.load_cells(self.root / double.RECORDS / ws.CELLS_FILE))
+        lists["units"][0]["steps"][0]["adverse"] = [{"problem": "(", "what": "a pattern that does not compile"}]
+        with self.assertRaisesRegex(cp.CampaignError, "names its problem as a pattern"):
+            cp.check_lists(lists)
+        lists["units"][0]["steps"][0]["adverse"] = []
+        with self.assertRaisesRegex(cp.CampaignError, "declares one or more"):
+            cp.check_lists(lists)
+
+    def test_the_words_of_a_failed_step_are_its_lines_that_say_so(self):
+        text = "\n".join(["python driver.py --output-dir out", "PASS  I-05 arms: decoded", "NOTE  I-05 something",
+                          "FAIL  I-05 time_slicing cell first-x4: beside the receiver: 50 of 56 windows were submitted",
+                          "ws_stage: the kept job of I-06 is not on this host (results/runs/x)",
+                          "ValueError: could not convert", "Run artifacts: /a/b"])
+        said, more = cp.failed_lines(text)
+        self.assertEqual(said, ["FAIL I-05 time_slicing cell first-x4: beside the receiver: 50 of 56 windows were submitted"])
+        self.assertEqual(more, 0)
+        self.assertEqual(cp.failed_lines("FAILED to open\nFAIL: numbers do not agree")[0], ["FAIL: numbers do not agree"])
+        many, more = cp.failed_lines("\n".join(f"FAIL  check {index}" for index in range(9)))
+        self.assertEqual((len(many), more), (cp.FAILED_LINES, 3))
+        self.assertEqual(cp.failed_lines("nothing of that kind\nRun artifacts: /a/b"), ([], 0))
 
 
 class Refusals(Case):
@@ -297,10 +434,25 @@ class Rehearsal(Case):
             runner.run_session(quick, "held_out", given="0" * 16)
         self.assertEqual(runner.main(["record", "--quick"], site=self.site, root=self.root, say=self.said.append), 2)
 
+    def test_no_record_is_written_while_units_of_the_rehearsal_remain_unless_it_is_asked_for(self):
+        path = self.root / double.RECORDS / cp.REHEARSAL_DIR / "unit-a-full_device.json"
+        quick = self.context(quick=True)
+        self.assertEqual(runner.run_session(quick, "validation")[2], 0)
+        # A quick run is no rehearsal: a record behind it holds no executed unit, and it is not written.
+        self.assertEqual(runner.main(["record"], site=self.site, root=self.root, say=self.said.append), 1)
+        self.assertFalse(path.exists())
+        self.assertTrue(any("nothing was written" in text and "a quick run is none" in text for text in self.said))
+        self.site.failing = {"timed-4"}
+        self.run_all()
+        self.assertEqual(runner.main(["record"], site=self.site, root=self.root, say=self.said.append), 1)
+        self.assertFalse(path.exists())
+        self.assertEqual(runner.main(["record", "--partial"], site=self.site, root=self.root, say=self.said.append), 1)
+        self.assertFalse(json.loads(path.read_text())["whole"])
+
     def test_the_record_of_a_rehearsal_says_what_every_unit_did(self):
         self.site.failing = {"timed-4"}
         self.run_all()
-        status = runner.main(["record"], site=self.site, root=self.root, say=self.said.append)
+        status = runner.main(["record", "--partial"], site=self.site, root=self.root, say=self.said.append)
         self.assertEqual(status, 1)
         record = json.loads((self.root / double.RECORDS / cp.REHEARSAL_DIR / "unit-a-full_device.json").read_text())
         self.assertEqual((record["schema"], record["whole"], record["graded"]), ("ws-rehearsal/v1", False, False))

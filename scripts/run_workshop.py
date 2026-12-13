@@ -25,7 +25,8 @@ steps under results/runs:
     python scripts/run_workshop.py run --entries validation --quick
                                                               every step at its smallest size: it shows that a unit launches
     python scripts/run_workshop.py run --entries validation   the rehearsal: both lists once, on the open groups
-    python scripts/run_workshop.py record                     what this host showed, as a record of the tree
+    python scripts/run_workshop.py record                     what this host showed, as a record of the tree, once
+                                                              every unit of its rehearsal is executed (--partial: before)
     python scripts/run_workshop.py derive [--write]           the levels that the validation runs of the rehearsal give
     python scripts/run_workshop.py freeze --by NAME           protocol W frozen by hash, once
     python scripts/run_workshop.py run --entries held_out --protocol SEAL
@@ -37,7 +38,10 @@ steps under results/runs:
 
 A session runs what the record does not hold as executed: an executed attempt is never run
 again and never overwritten, a failed attempt stays in the record, and its repetition is a line
-more. An attempt that was interrupted is found at the next start and written as that. A unit
+more. A failed attempt is run again at once, at most twice (--retries), and says the FAIL lines
+of its driver. A launch of a driver that ran to its end and failed only checks that its step
+declares as adverse results is executed, and its line says which. An attempt that was
+interrupted is found at the next start and written as that. A unit
 whose inputs no longer have the hashes of the protocol is refused by name. Before the first
 unit the tool checks that the lock of rule G5 is free, that the receipts of the builds verify,
 that the engines of the protocol are those of this host, and that the host state is recorded
@@ -286,9 +290,11 @@ def run_unit(ctx, found, session, item, unit, lines, entries, seal, quick, recor
     attempt = host_dir / "units" / unit["id"] / "attempts" / f"r{item['repetition']}-a{number}"
     began, clock = site.now(), site.clock()
 
-    def line(outcome, reason, inputs=None, steps=None):
+    def line(outcome, reason, inputs=None, steps=None, note=None):
         made = cp.line_of(found, session, item, unit, cells, number, outcome, reason, began, site.now(),
                           round(site.clock() - clock, 3), ctx.shown(attempt), inputs, steps)
+        if note:
+            made["note"] = cp.printable(note, 1200)
         return cp.append_line(record_path, made)
 
     if attempt.exists():
@@ -316,7 +322,7 @@ def run_unit(ctx, found, session, item, unit, lines, entries, seal, quick, recor
     write_new(attempt / BEGAN_FILE, {"unit": unit["id"], "repetition": item["repetition"], "attempt": number,
                                      "order": item["order"], "began_utc": began, "session": session["session"],
                                      "inputs_sha256": inputs, "out": ctx.shown(out), "run": run})
-    held, steps, outcome, reason = False, [], "executed", None
+    held, steps, outcome, reason, kept = False, [], "executed", None, []
     try:
         if unit["lock"] == "runner":
             held = site.hold(ctx.root, f"{session['session']}-{unit['id']}", attempt / "lock.log")
@@ -332,9 +338,20 @@ def run_unit(ctx, found, session, item, unit, lines, entries, seal, quick, recor
             missing = expects is not None and not (out / expects).is_file()
             steps.append({"step": index, "kind": step["kind"], "adapter": step.get("adapter"), "status": status,
                           "seconds": round(site.clock() - started, 3), "log": ctx.shown(log)})
+            if status != 0 and not missing and step.get("adverse"):
+                # The driver ran to its end and wrote its grade. Where every check that it failed is an adverse result
+                # that the step declares, the launch is kept with what it showed, and it is not repeated until it passes.
+                adverse, failures = adverse_of(out / expects, step["adverse"])
+                if adverse and not failures:
+                    steps[-1]["adverse"] = adverse
+                    kept += [f"{found_['case']} {found_['check']}: {found_['detail']}" for found_ in adverse]
+                    continue
             if status != 0 or missing:
                 outcome = "failed"
-                reason = (f"step {index} ({step.get('adapter') or 'process'}) ended with status {status}: {last} "
+                said, more = cp.failed_lines(log.read_text(errors="replace") if log.is_file() else "")
+                steps[-1]["failed_lines"] = said
+                why = " | ".join(said) + (f" | and {more} more" if more else "") if said else last
+                reason = (f"step {index} ({step.get('adapter') or 'process'}) ended with status {status}: {why} "
                           f"({ctx.shown(log)})" if status != 0 else
                           f"step {index} left no {expects} in {ctx.shown(out)} ({ctx.shown(log)})")
                 break
@@ -344,9 +361,21 @@ def run_unit(ctx, found, session, item, unit, lines, entries, seal, quick, recor
     finally:
         if held:
             site.release(ctx.root, attempt / "lock.log")
-    made = line(outcome, reason, inputs, steps)
+    note = None if not kept or outcome != "executed" else (
+        f"{len(kept)} check(s) of the driver failed, each an adverse result that its step declares. The launch is kept "
+        "with what it showed: " + " | ".join(kept))
+    made = line(outcome, reason, inputs, steps, note)
     write_json(attempt / UNIT_FILE, {"schema": cp.UNIT_SCHEMA, "line": made, "out": ctx.shown(out)})
     return made
+
+
+def adverse_of(path, declared):
+    """The failed checks of the grade record that a process left, apart: (adverse results, failures)."""
+    try:
+        grade = cp.load_json(path)
+    except (CampaignError, OSError, ValueError) as error:
+        return [], [{"case": None, "check": None, "detail": f"the grade record cannot be read: {error}"}]
+    return cp.adverse_results(grade, declared)
 
 
 def close_interrupted(ctx, found, session, units, lines, entries, record_path):
@@ -420,8 +449,14 @@ def preflight(ctx, directory, which, entries):
 
 
 # ---------------------------------------------------------------- a session
-def run_session(ctx, entries, which=None, only=None, stop=False, uncommitted=False, given=None):
-    """One call of run: the units of this host that the record does not hold as executed. Returns (lines, order, status)."""
+def run_session(ctx, entries, which=None, only=None, stop=False, uncommitted=False, given=None, retries=cp.RETRIES):
+    """One call of run: the units of this host that the record does not hold as executed. Returns (lines, order, status).
+
+    An attempt that failed is run again at once, at most retries times, each a line of its own:
+    a session ends with every attempt of its order executed, or it says which one failed, how
+    often and with which words of its driver. A unit that still fails is left, and the session
+    goes on to the next one, which may be refused where it reads what the failed one leaves.
+    """
     site, quick = ctx.site, ctx.quick
     host_dir = ctx.host_dir(entries)   # a quick run on held-out entries is refused here, before anything is read
     seal = ctx.named(entries, given)
@@ -465,17 +500,24 @@ def run_session(ctx, entries, which=None, only=None, stop=False, uncommitted=Fal
         ctx.say(f"NOTE  {cp.INDEX} every attempt of this order is in the record as executed: nothing is run again")
     try:
         for item in left:
-            unit = by_id[item["unit"]]
-            ctx.say(f"NOTE  {cp.INDEX} {unit['id']} r{item['repetition']}: started {site.now()}"
-                    + ("" if item["sample"] else " (the warm-up of the session, which is no sample)"))
-            line = run_unit(ctx, found, session, item, unit, lines, entries, seal, quick, record_path)
-            lines.append(line)
-            ran.append(line)
-            kind = "PASS" if line["outcome"] == "executed" else "FAIL"
-            ctx.say(f"{kind}  {cp.INDEX} {unit['id']} r{item['repetition']} attempt {line['attempt']}: {line['outcome']} in "
-                    f"{line['seconds']:.0f} s" + (f": {line['reason']}" if line["reason"] else "")
-                    + f" ({line['directory']})")
-            if line["outcome"] != "executed" and (stop or not rehearsal):
+            unit, again = by_id[item["unit"]], 0
+            while True:
+                ctx.say(f"NOTE  {cp.INDEX} {unit['id']} r{item['repetition']}: started {site.now()}"
+                        + ("" if item["sample"] else " (the warm-up of the session, which is no sample)")
+                        + (f" (again, {again} of at most {retries})" if again else ""))
+                line = run_unit(ctx, found, session, item, unit, lines, entries, seal, quick, record_path)
+                lines.append(line)
+                ran.append(line)
+                kind = "PASS" if line["outcome"] == "executed" else "FAIL"
+                ctx.say(f"{kind}  {cp.INDEX} {unit['id']} r{item['repetition']} attempt {line['attempt']}: "
+                        f"{line['outcome']} in {line['seconds']:.0f} s" + (f": {line['reason']}" if line["reason"] else "")
+                        + f" ({line['directory']})")
+                if line.get("note"):
+                    ctx.say(f"NOTE  {cp.INDEX} {unit['id']} r{item['repetition']} attempt {line['attempt']}: {line['note']}")
+                if line["outcome"] != "failed" or again >= retries or stop:
+                    break
+                again += 1
+            if line["outcome"] != "executed" and stop:
                 break
     finally:
         session.update(ended_utc=site.now(), attempts=[{"unit": line["unit"], "repetition": line["repetition"],
@@ -553,10 +595,15 @@ def cmd_preflight(ctx, args):
 
 
 def cmd_run(ctx, args):
-    lines, order, status = run_session(ctx, args.entries, args.list, args.unit, args.stop, args.uncommitted, args.protocol)
+    lines, order, status = run_session(ctx, args.entries, args.list, args.unit, args.stop, args.uncommitted, args.protocol,
+                                       args.retries)
     found = cp.summary_of([line for line in lines if line["host"] == ctx.host], order)
     ctx.say(f"run_workshop: {len(order) - len(found['remaining'])} of {len(order)} attempt(s) of this order are executed"
             + ("" if not found["remaining"] else "; still to run: " + ", ".join(found["remaining"][:10])))
+    for name in sorted({text.rsplit(" r", 1)[0] for text in found["remaining"] or []}):
+        last = (found["units"].get(name) or {}).get("last_reason")
+        if last:
+            ctx.say(f"run_workshop: {name}, its last attempt that was not executed: {last}")
     if ctx.quick:
         ctx.say("run_workshop: a quick run shows that the units launch. It is no rehearsal: python scripts/run_workshop.py "
                 "run --entries validation")
@@ -610,10 +657,17 @@ def cmd_record(ctx, args):
     session = {"host": ctx.host, "protocol_host": ctx.protocol_host, "state": state}
     record = cp.rehearsal_record(found, session, order, lines, ties_of_host(ctx), ctx.site.now(), parity_of_host(ctx))
     path = ctx.records_dir / cp.REHEARSAL_DIR / f"{ctx.host}-{state}.json"
-    write_json(path, record)
     for name, unit in record["units"].items():
         ctx.say(f"  {name:20s} " + (f"executed in {unit['seconds']:.0f} s" if unit["executed"] else
                                     f"NOT EXECUTED: {unit['reason']}"))
+    if not record["whole"] and not args.partial:
+        # A record of a part is an untracked file that stops the run which would complete it. It is asked for by name.
+        left = sum(not unit["executed"] for unit in record["units"].values())
+        ctx.say(f"run_workshop: nothing was written: {left} of {len(record['units'])} unit(s) of {ctx.host} in the state "
+                f"{state} have no executed attempt of a rehearsal, and a quick run is none. Run them first: python "
+                "scripts/run_workshop.py run --entries validation. The record of a part is written with --partial")
+        return 1
+    write_json(path, record)
     depends = [item for item in record["ties"] if item["reported_by"] != "count"]
     ctx.say(f"  {len(record['ties'])} frozen threshold(s) were read against the scores of their rows; "
             f"{len(depends)} row(s) depend on the reading of a tie by more than one window and are reported by their "
@@ -866,7 +920,11 @@ def parser_of():
                                         "the host")
     parser.add_argument("--quick", action="store_true",
                         help="run, status: every step at its smallest size, kept apart. It shows that a unit launches")
-    parser.add_argument("--stop", action="store_true", help="run: stop a rehearsal at the first attempt that is not executed")
+    parser.add_argument("--stop", action="store_true", help="run: stop at the first attempt that is not executed")
+    parser.add_argument("--retries", type=int, default=cp.RETRIES, choices=range(0, 6),
+                        help=f"run: how often a failed attempt is run again at once (default {cp.RETRIES})")
+    parser.add_argument("--partial", action="store_true",
+                        help="record: write the record although units of the rehearsal remain")
     parser.add_argument("--uncommitted", action="store_true", help="run: a rehearsal on a tree with uncommitted changes")
     parser.add_argument("--write", action="store_true", help="block, derive: write the record")
     parser.add_argument("--by", help="freeze: who freezes")
