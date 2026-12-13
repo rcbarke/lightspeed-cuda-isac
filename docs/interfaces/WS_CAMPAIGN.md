@@ -577,6 +577,8 @@ The SDK is `aerial-isac-sdk` at `c8c4f2ceaddd`, run unmodified at the values of 
 
 ## The collection, as it starts
 
+**Since I-16 was built (2026-12-13)** the order on the hosts, the one command that runs every session of a host, `make collect`, the state of a host at the end of a session, the summary and the gate of the collection are on [the page of the collection](WS_COLLECTION.md#the-order-on-the-hosts). This section stays as the freeze left it, with the two commands of that step in the place of the ones it named by hand.
+
 The collection of I-16 is sessions of this runner and no code. It starts from the tree at the tag `ws-protocol-1` or at a later commit that leaves the frozen records as they are. Before a unit starts, a session holds the seal and the cell list against the records of the tree, the lists against the hash that the protocol holds of them, the derived levels against the hash that the freeze bound, and every unit against its inputs. A commit of documents changes none of them. The freeze holds the hashes of the four files of the runner as well. No session compares those, so a change of one of them behind the freeze is a decision of the owner and is recorded as one.
 
 **On the Spark**, on a committed tree with nothing beside it in the checkout ([rule 34](../dev/TESTING.md#the-rules)):
@@ -584,16 +586,15 @@ The collection of I-16 is sessions of this runner and no code. It starts from th
 ```bash
 python scripts/run_workshop.py plan
 python scripts/run_workshop.py preflight --entries held_out --list dataset
-python scripts/run_workshop.py run --entries held_out --protocol bbea9c4d8c3cad00 --list dataset
+python scripts/run_workshop.py run --entries held_out --protocol bbea9c4d8c3cad00 --list dataset; python scripts/ws_collection.py end
 
 # from a login over SSH, for the timed list: a quiet host
 make quiet-plan
 make quiet
 python scripts/run_workshop.py preflight --entries held_out --list timed
-python scripts/run_workshop.py run --entries held_out --protocol bbea9c4d8c3cad00 --list timed
-python scripts/host_state.py record --output results/infocom_ws/w1/hosts/spark-ecf8/sessions/N/host_state_end.json   # N: the number of that session
+python scripts/run_workshop.py run --entries held_out --protocol bbea9c4d8c3cad00 --list timed; python scripts/ws_collection.py end
 make unquiet
-python scripts/run_workshop.py status
+python scripts/ws_collection.py status
 ```
 
 The two lists are asked for by name. A session of the campaign that holds a timed unit does not start on a host that is no quiet one, and a call without `--list` holds both lists, so on a host with a desktop it would start nothing, the dataset included. The dataset list is not timed and runs beside a desktop.
@@ -604,12 +605,11 @@ The two lists are asked for by name. A session of the campaign that holds a time
 git pull && git fetch --tags
 make quiet-plan
 python scripts/run_workshop.py plan
-python scripts/run_workshop.py run --entries held_out --protocol bbea9c4d8c3cad00
-python scripts/host_state.py record --output results/infocom_ws/w1/hosts/ai-ran-foundry/sessions/N/host_state_end.json   # N: the number of that session
+python scripts/run_workshop.py run --entries held_out --protocol bbea9c4d8c3cad00; python scripts/ws_collection.py end   # once in each state
 python scripts/run_workshop.py files
 ```
 
-`files` prints the command that copies the directory of the station to the same place on the Spark. There, `python scripts/run_workshop.py take --host ai-ran-foundry` verifies the copy by hash and merges the records, and `python scripts/run_workshop.py index` writes `dataset_index.jsonl`, which is committed.
+`files` prints the command that copies the directory of the station to the same place on the Spark. There, `python scripts/run_workshop.py take --host ai-ran-foundry` verifies the copy by hash and merges the records, and `python scripts/run_workshop.py index` writes `dataset_index.jsonl`, which is committed with the summary that `python scripts/ws_collection.py summary --write` writes behind it.
 
 **What a session of the collection differs in from the rehearsal.**
 
@@ -630,7 +630,7 @@ python scripts/run_workshop.py files
 
 **What a timed unit replays (decided by the owner on 2026-12-13: frozen as it is).** The timed units of the Spark and the sessions of the station launch the accepted drivers of I-05, I-11 and I-13 on their accepted configurations, and those replay what their steps accepted: eight validation pairs of the demonstration set on the staged harness, and the declared grant set on the gNB of record. The planned cells of F6, F7, F8 and F11 name the group `held_out` of a PUSCH set in the frozen cell list, and no timed driver reads it. The lists said so before the freeze, in their third reading, and the protocol was frozen with the cells and with that reading as they stood. A row of those four families is therefore a measurement of execution under the frozen protocol, three repetitions on a quiet host with its state recorded, on the workload that its driver replays, and the paper names that workload where it states the row. It is no statement about entries that a model has not seen, and none of those families fits or thresholds a model. The runtime pair of F5 is the one timed unit that reads the held-out captures, those of the PUSCH units of the run.
 
-**Two things that the card of I-16 asks for and no command of the runner writes.** (1) The state of a host at the end of a session. The preflight records it at the start, with the thermal zones and the temperature of the GPU, into `host_state.json` of the session, and the runner reads it once. The line with `host_state.py` above writes it a second time behind a timed session, into the directory of that session, whose number the first line of the session says: a command that reads the host and changes nothing, and on the station it comes before `files`, so that the copy holds it by hash. (2) `campaign_summary.json`. `status` prints what it would hold, the executed attempts of every unit of each stage and what remains, and the records hold the rest. It is written from `campaign.jsonl` by the reduction of I-17 or by a tool beside the runner that reads and launches nothing, and by no change of a file that the freeze holds.
+**Two things that the card of I-16 asks for and no command of the runner writes.** (1) The state of a host at the end of a session. The preflight records it at the start, with the thermal zones and the temperature of the GPU, into `host_state.json` of the session, and the runner reads it once. The line with `host_state.py` above writes it a second time behind a timed session, into the directory of that session, whose number the first line of the session says: a command that reads the host and changes nothing, and on the station it comes before `files`, so that the copy holds it by hash. (2) `campaign_summary.json`. `status` prints what it would hold, the executed attempts of every unit of each stage and what remains, and the records hold the rest. It is written from `campaign.jsonl` by the reduction of I-17 or by a tool beside the runner that reads and launches nothing, and by no change of a file that the freeze holds. **Both are written by `scripts/ws_collection.py` since I-16 (2026-12-13):** `end` takes the second record of the host, with the CPU set of the profile as the preflight took the first, and `summary --write` writes the summary. [The tool beside the runner](WS_COLLECTION.md#the-tool-beside-the-runner)
 
 **What each part gives the manuscript** is in [the plan](../dev/DEVELOPMENT_INFOCOM_WS.md#w6-manuscript), with the tables and figures of the draft by family and unit.
 

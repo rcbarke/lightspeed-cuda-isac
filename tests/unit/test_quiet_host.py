@@ -8,13 +8,19 @@ case states, and what a plan does is handed to stand-ins. The vectors:
   * the shell that asks, a program of another user and the MPS daemon are left and named;
   * from a login over SSH the display manager is stopped and every graphical session is ended,
     and the SSH session is not; from inside the desktop session the step is refused;
-  * restore starts the display manager only where quiet stopped it, and sets the governors back.
+  * restore starts the display manager only where quiet stopped it, and sets the governors back;
+  * a call that nobody watches asks sudo without a prompt and gives it no terminal to read from,
+    and restore hands that to every command it runs (I-16: the collection is left to run).
 """
 
+import json
 from pathlib import Path
 import signal
+import subprocess
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -143,6 +149,54 @@ class Apply(unittest.TestCase):
         self.commands.clear()
         self.assertEqual(qh.restore({"display_manager": False, "governors": {}}, self.said.append, self.run_), 0)
         self.assertEqual(self.commands, [])
+
+
+class Batch(unittest.TestCase):
+    """A call that nobody watches. No command is run: the one place that starts a process is replaced."""
+
+    def setUp(self):
+        self.calls = []
+
+    def started(self, words, **keys):
+        self.calls.append((list(words), keys))
+        return subprocess.CompletedProcess(words, 0)
+
+    def test_a_command_asks_sudo_with_a_prompt_unless_nobody_watches(self):
+        with mock.patch.object(qh.os, "geteuid", return_value=1000), mock.patch.object(qh.subprocess, "run", self.started):
+            self.assertEqual(qh.command(["systemctl", "stop", "display-manager"]), 0)
+            self.assertEqual(qh.batch(["systemctl", "stop", "display-manager"]), 0)
+            self.assertEqual(qh.batch(["tee", "/sys/x"], "performance\n"), 0)
+        watched, alone, written = self.calls
+        self.assertEqual(watched[0], ["sudo", "systemctl", "stop", "display-manager"])
+        self.assertNotIn("stdin", watched[1])
+        # Without a prompt sudo fails where it needs a password, and it is given no terminal to wait at.
+        self.assertEqual(alone[0], ["sudo", "-n", "systemctl", "stop", "display-manager"])
+        self.assertIs(alone[1]["stdin"], subprocess.DEVNULL)
+        self.assertEqual((written[0], written[1]["input"]), (["sudo", "-n", "tee", "/sys/x"], "performance\n"))
+        self.assertNotIn("stdin", written[1])
+
+    def test_root_runs_a_command_as_it_is(self):
+        with mock.patch.object(qh.os, "geteuid", return_value=0), mock.patch.object(qh.subprocess, "run", self.started):
+            qh.batch(["loginctl", "terminate-session", "2"])
+        self.assertEqual(self.calls[0][0], ["loginctl", "terminate-session", "2"])
+
+    def test_restore_of_a_call_that_nobody_watches_prompts_for_nothing_and_keeps_its_record_where_a_command_failed(self):
+        said = io_lines = []
+        with tempfile.TemporaryDirectory() as scratch:
+            state = Path(scratch) / "quiet_host.json"
+            state.write_text(json.dumps({"display_manager": True, "governors": {"1": "ondemand"}}))
+            with mock.patch.object(qh, "STATE", state), mock.patch.object(qh.os, "geteuid", return_value=1000), \
+                    mock.patch.object(qh.subprocess, "run", self.started), mock.patch("builtins.print", lambda *a, **k: said.append(a)):
+                self.assertEqual(qh.main(["restore", "--batch"]), 0)
+                self.assertFalse(state.exists())
+                self.assertEqual([words[:2] for words, _ in self.calls], [["sudo", "-n"], ["sudo", "-n"]])
+                # A password that sudo would have asked for is a failed command: what quiet stopped stays on record.
+                state.write_text(json.dumps({"display_manager": True, "governors": {}}))
+                refused = lambda words, **keys: subprocess.CompletedProcess(words, 1)   # noqa: E731
+                with mock.patch.object(qh.subprocess, "run", refused):
+                    self.assertEqual(qh.main(["restore", "--batch"]), 1)
+                self.assertTrue(state.exists())
+        self.assertTrue(io_lines)
 
 
 class Host(unittest.TestCase):

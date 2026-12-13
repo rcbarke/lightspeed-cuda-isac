@@ -1,0 +1,28 @@
+{
+  "schema": "ws-gate/v1",
+  "index": "I-16",
+  "selector": "study_campaign",
+  "tickets": [
+    "S9.4"
+  ],
+  "title": "the collection: one complete dataset on every entry but those of reserve, then the timed sessions, on the Spark and on the station, under the seal of protocol W; the state of a host at the end of a session, the index of the dataset and the summary of the campaign, read from what the sessions left",
+  "unit": [
+    "tests/unit/test_ws_collection.py",
+    "tests/unit/test_study_campaign_driver.py",
+    "tests/unit/test_ws_collect.py",
+    "tests/unit/test_quiet_host.py"
+  ],
+  "documents": true,
+  "build": [],
+  "driver": {
+    "script": "tests/integration/study_campaign.py",
+    "config": "configs/integration/study_campaign.json",
+    "check_config": "configs/integration/study_campaign_check.json",
+    "output": "study_campaign",
+    "holds_host": false
+  },
+  "built": false,
+  "deployed": false,
+  "accepts": "ACCEPTED",
+  "closes": "The collection of protocol W version 1 is complete: campaign.jsonl on the Spark holds the attempts of both hosts under the seal, every planned cell has its declared repetitions executed, and every other cell is blocked with what a run showed or withdrawn by a dated decision. The held-out entries were read once. Every timed session ran on a quiet host, or on the host as it was by a decision of the owner that a record beside the session names with its causes, with the state of the host and its temperatures recorded at its start and at its end, and the directory of the station is verified against its record of hashes. dataset_index.jsonl, record ws-dataset/v1, and campaign_summary.json, record ws-campaign-summary/v1, are in the tree; the records stay on the Spark. The validation scores of the collection lie within the tolerances of the lists of those of the kept jobs. This gate launched nothing and stated no count of decisions on a held-out entry. Next: I-17, the reduction, the findings, the figures and the claim map, which reads the dataset by its index and launches nothing."
+}

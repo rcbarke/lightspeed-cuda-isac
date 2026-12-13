@@ -1,0 +1,19 @@
+{
+  "schema": "integration-config/study_campaign/v1",
+  "selector": "study_campaign",
+  "index": "I-16",
+  "mode": "ready",
+  "records": "experiments/infocom_ws",
+  "expect": {
+    "status": "frozen",
+    "families": 14,
+    "hosts": {"spark": ["full_device"], "station": ["mig_off", "mig_on"]},
+    "results_root": "results/infocom_ws",
+    "tag": "ws-protocol-1",
+    "cells": {"cells": 247, "planned": 190, "blocked": 47, "withdrawn": 10},
+    "units": 18,
+    "held_out_entries": {"ws_pusch_20": 72, "ws_pusch_100": 72, "ws_srs_20": 64, "ws_srs_100": 64,
+                         "ws_sources_20": 16, "ws_sources_100": 16},
+    "hash_sample": {"files": 256, "bytes": 8000000000}
+  }
+}

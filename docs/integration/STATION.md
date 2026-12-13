@@ -55,7 +55,7 @@ Written on 2026-12-12 with the build of [I-13](../dev/DEVELOPMENT_INFOCOM_WS.md#
 
 The cells of family F11 need the GPU in two states. With MIG off the receiver and the sensor share the full device, under MPS and outside every daemon. With MIG on each runs in a GPU instance of its own. The preflight read the GPU as MIG capable and disabled, and the profile `3g.126gb` with two instances: the study of I-13 declares those two, the receiver in device 0 and the sensor in device 1 of `nvidia-smi -L`.
 
-**The state is changed by the administrator of the station**, with no client on the GPU, and no tool of the tree changes it. `python scripts/run_m3.py layout` prints the commands, which are those of the study record:
+**The state is changed by the administrator of the station**, with no client on the GPU, and no tool of the tree changes it. (Since I-16, 2026-12-13: where the owner starts the collection of the station with `make collect`, that call runs the same commands between its two sessions, with sudo without a prompt, and records each change with what every command answered: [one command for a host](../interfaces/WS_COLLECTION.md#one-command-for-a-host). `scripts/run_m3.py` still changes none.) `python scripts/run_m3.py layout` prints the commands, which are those of the study record:
 
 | To | Commands |
 |---|---|

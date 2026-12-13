@@ -418,6 +418,30 @@ quiet:
 unquiet:
 	$(PYTHON) quiet_host.py restore
 
+# The collection of protocol W on this host, as one command that is left to run (scripts/ws_collect.py, workshop
+# step I-16). collect-plan says what a call would run, in which order, and what it would ask of the host: it
+# changes nothing and asks for no password. collect starts the sessions of the frozen runner one behind the
+# other, from where the record of this host stands, until nothing is owed: the same command goes on after
+# anything at all. It asks sudo once, at its start, makes every effort for a quiet host before the timed list
+# and runs that list on the host as it is where the host cannot be made quiet, with a record beside the session
+# (COLLECT="--quiet strict" refuses that, COLLECT="--quiet leave" changes nothing of the host). On the station
+# it changes the state of MIG between its two sessions and records its files behind them. collect-status says
+# what the record holds. collect-close, on the host that holds the dataset and behind every host, takes the
+# copy of the station, indexes the dataset and writes the summary (COLLECT="--from USER@HOST:CHECKOUT" copies
+# the directory of the station first).
+.PHONY: collect-plan collect collect-status collect-close
+collect-plan:
+	$(PYTHON) scripts/ws_collect.py plan $(COLLECT)
+
+collect:
+	$(PYTHON) scripts/ws_collect.py run $(COLLECT)
+
+collect-status:
+	$(PYTHON) scripts/ws_collect.py status
+
+collect-close:
+	$(PYTHON) scripts/ws_collect.py close $(COLLECT)
+
 # The environment of the released SRS chain, implementation index I-08 (docs/interfaces/SRS_BASELINE.md).
 # isac-sdk holds the pinned NVIDIA Aerial ISAC SDK and what it pins, with its own CUDA libraries. It changes no
 # package of the host or of isac (rule G7), nothing of the SDK is installed in isac, and the package of this

@@ -23,8 +23,10 @@ it (rule 6). This tool removes those causes with the least that does it, and say
   governor   A CPU whose governor is not performance is set to it, and what it was is kept for restore.
 
 Stopping the desktop and setting a governor need sudo, which asks for the password where it must. What was
-stopped is written to build/quiet_host.json, which Git does not track, and restore reads it. Standard library
-only. ASCII only.
+stopped is written to build/quiet_host.json, which Git does not track, and restore reads it. --batch is for a
+call that nobody watches, as the collection of the campaign makes it (scripts/ws_collect.py): sudo is asked
+without a prompt (sudo -n), so a step that needs a password fails with the status of sudo and is said, and
+nothing waits for a person. Standard library only. ASCII only.
 """
 
 import argparse
@@ -179,15 +181,28 @@ def describe(plan, found, say):
         say("  nothing to do")
 
 
-def command(words, text=None):
-    """Run one command that changes the host, with sudo where this user is not root. Returns its status."""
-    words = [str(word) for word in words] if os.geteuid() == 0 else ["sudo"] + [str(word) for word in words]
+def command(words, text=None, prompt=True):
+    """Run one command that changes the host, with sudo where this user is not root. Returns its status.
+
+    prompt False asks sudo for no password (sudo -n) and gives the command no terminal to read
+    from: where a password is needed the command fails with the status of sudo, and nothing
+    waits for a person.
+    """
+    words = [str(word) for word in words]
+    if os.geteuid() != 0:
+        words = ["sudo"] + ([] if prompt else ["-n"]) + words
+    quiet = {} if prompt or text is not None else {"stdin": subprocess.DEVNULL}
     try:
         return subprocess.run(words, input=text, text=True, stdout=subprocess.DEVNULL if text else None,
-                              check=False).returncode
+                              check=False, **quiet).returncode
     except OSError as error:
         print(f"quiet_host: {words[0]} cannot be started: {error}", file=sys.stderr)
         return 127
+
+
+def batch(words, text=None):
+    """The command of a call that nobody watches: sudo without a prompt."""
+    return command(words, text, prompt=False)
 
 
 def alive(pid, proc="/proc"):
@@ -254,13 +269,17 @@ def main(argv=None):
     parser.add_argument("--force", action="store_true", help="quiet: stop the desktop session from inside it")
     parser.add_argument("--kill", action="store_true", help="quiet: kill a program that does not end when asked")
     parser.add_argument("--wait", type=float, default=10.0, help="quiet: seconds a program is given to end (default 10)")
+    parser.add_argument("--batch", action="store_true",
+                        help="quiet, restore: ask sudo without a prompt; a step that needs a password fails and is said")
     args = parser.parse_args(argv)
     say = lambda text: print(text, flush=True)  # noqa: E731
+    run = batch if args.batch else command
     if args.action == "restore":
         if not STATE.is_file():
-            say(f"quiet_host: {STATE.relative_to(ROOT)} is not here: quiet stopped nothing that restore would start")
+            shown = STATE.relative_to(ROOT) if STATE.is_relative_to(ROOT) else STATE
+            say(f"quiet_host: {shown} is not here: quiet stopped nothing that restore would start")
             return 0
-        status = restore(json.loads(STATE.read_text(encoding="ascii")), say)
+        status = restore(json.loads(STATE.read_text(encoding="ascii")), say, run)
         if status == 0:
             STATE.unlink()
         return status
@@ -270,7 +289,7 @@ def main(argv=None):
     if args.action == "plan":
         say("quiet_host: a plan: nothing was changed. make quiet does it")
         return 0 if found["check"]["quiet"] else 1
-    made = apply(plan, say, wait=args.wait, hard=args.kill, governors=found["governors"])
+    made = apply(plan, say, run=run, wait=args.wait, hard=args.kill, governors=found["governors"])
     if made["display_manager"] or made["governors"]:
         before = json.loads(STATE.read_text(encoding="ascii")) if STATE.is_file() else {}
         kept = {"display_manager": bool(made["display_manager"] or before.get("display_manager")),
