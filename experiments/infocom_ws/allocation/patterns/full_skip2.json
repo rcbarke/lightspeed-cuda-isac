@@ -1,0 +1,184 @@
+{
+  "burst_slots": 3,
+  "counts": {
+    "by_range": {
+      "full": 16
+    },
+    "eligible_windows": 8,
+    "granted": 16,
+    "not_granted": 8,
+    "opportunities": 24,
+    "windows": 8
+  },
+  "held_out": false,
+  "opportunities": [
+    {
+      "burst_slot": 0,
+      "index": 0,
+      "period": 0,
+      "range": "full"
+    },
+    {
+      "burst_slot": 1,
+      "index": 1,
+      "period": 0,
+      "range": null
+    },
+    {
+      "burst_slot": 2,
+      "index": 2,
+      "period": 0,
+      "range": "full"
+    },
+    {
+      "burst_slot": 0,
+      "index": 3,
+      "period": 1,
+      "range": "full"
+    },
+    {
+      "burst_slot": 1,
+      "index": 4,
+      "period": 1,
+      "range": null
+    },
+    {
+      "burst_slot": 2,
+      "index": 5,
+      "period": 1,
+      "range": "full"
+    },
+    {
+      "burst_slot": 0,
+      "index": 6,
+      "period": 2,
+      "range": "full"
+    },
+    {
+      "burst_slot": 1,
+      "index": 7,
+      "period": 2,
+      "range": null
+    },
+    {
+      "burst_slot": 2,
+      "index": 8,
+      "period": 2,
+      "range": "full"
+    },
+    {
+      "burst_slot": 0,
+      "index": 9,
+      "period": 3,
+      "range": "full"
+    },
+    {
+      "burst_slot": 1,
+      "index": 10,
+      "period": 3,
+      "range": null
+    },
+    {
+      "burst_slot": 2,
+      "index": 11,
+      "period": 3,
+      "range": "full"
+    },
+    {
+      "burst_slot": 0,
+      "index": 12,
+      "period": 4,
+      "range": "full"
+    },
+    {
+      "burst_slot": 1,
+      "index": 13,
+      "period": 4,
+      "range": null
+    },
+    {
+      "burst_slot": 2,
+      "index": 14,
+      "period": 4,
+      "range": "full"
+    },
+    {
+      "burst_slot": 0,
+      "index": 15,
+      "period": 5,
+      "range": "full"
+    },
+    {
+      "burst_slot": 1,
+      "index": 16,
+      "period": 5,
+      "range": null
+    },
+    {
+      "burst_slot": 2,
+      "index": 17,
+      "period": 5,
+      "range": "full"
+    },
+    {
+      "burst_slot": 0,
+      "index": 18,
+      "period": 6,
+      "range": "full"
+    },
+    {
+      "burst_slot": 1,
+      "index": 19,
+      "period": 6,
+      "range": null
+    },
+    {
+      "burst_slot": 2,
+      "index": 20,
+      "period": 6,
+      "range": "full"
+    },
+    {
+      "burst_slot": 0,
+      "index": 21,
+      "period": 7,
+      "range": "full"
+    },
+    {
+      "burst_slot": 1,
+      "index": 22,
+      "period": 7,
+      "range": null
+    },
+    {
+      "burst_slot": 2,
+      "index": 23,
+      "period": 7,
+      "range": "full"
+    }
+  ],
+  "pattern": "full_skip2",
+  "periods": 8,
+  "ranges": {
+    "demo_20mhz": {
+      "full": {
+        "blocks": 51,
+        "first_block": 0
+      }
+    },
+    "ota_100mhz": {
+      "full": {
+        "blocks": 273,
+        "first_block": 0
+      }
+    }
+  },
+  "rule": {
+    "burst_slot": 1,
+    "kind": "skip",
+    "range": "full"
+  },
+  "schema": "allocation-pattern/v1",
+  "sha256": "f4343b6ca6752a292f6c3d7de59d1fd8d7a0c9152c06ef9251a99f2e37ec535c",
+  "states": "the whole carrier, with the second slot of every burst not granted"
+}

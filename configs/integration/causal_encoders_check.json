@@ -1,0 +1,4 @@
+{
+  "base": "causal_encoders.json",
+  "mode": "probe"
+}

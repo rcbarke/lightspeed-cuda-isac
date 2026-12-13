@@ -1,0 +1,28 @@
+{
+  "approved_by": "Ryan Barker",
+  "binding_sha256": "60a1901b496e3339fa7a159dc22747d8c006b29c65973c025341cd6b049ab522",
+  "cost": {
+    "bytes": 53338143456,
+    "cells": {
+      "demo_20mhz": {
+        "bytes": 9346495248,
+        "hours": 1.06523970802668
+      },
+      "ota_100mhz": {
+        "bytes": 43991648208,
+        "hours": 3.9356673043595545
+      }
+    },
+    "hours": 5.000907012386234,
+    "measured_on": "spark-ecf8",
+    "rule": "what grows is scaled, and what a process or a run costs once is added once (rule 16 of the testing page). two_sizes: the runs of the quick job differ in size, so a run of the receiver costs a start and a time per opportunity, by least squares. loop: a fit costs the time that its loop reports, scaled by the histories and the epochs of the job, and the rest of its process once. proportional_upper: no such separation was measured, the whole is scaled, and the figure is an upper estimate. steady_rate: the loop of a fit is its steps at the rate of a step over the later half of the epochs of the quick job, reading and frames grow with the histories and scoring with the validation histories (rule 23). once: the grants and the replay of the reference pair are the same in both. Beside each cell stands what the replay of the accepted job of I-06 took per opportunity on this host, where it holds that job"
+  },
+  "index": "I-14",
+  "note": null,
+  "schema": "ws-context-job-approval/v1",
+  "study": {
+    "path": "experiments/infocom_ws/allocation/context.json",
+    "sha256": "2ad93e8c068575e16fc0e73e3c398434436cd349569d73178298f4e80b9c7a57"
+  },
+  "utc": "2026-12-13T00:37:43Z"
+}

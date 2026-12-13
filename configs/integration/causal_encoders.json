@@ -1,0 +1,21 @@
+{
+  "schema": "integration-config/causal_encoders/v1",
+  "selector": "causal_encoders",
+  "index": "I-14",
+  "mode": "context",
+  "study": "experiments/infocom_ws/allocation/context.json",
+  "records": "experiments/infocom_ws",
+  "expect": {
+    "cells": [
+      "demo_20mhz",
+      "ota_100mhz"
+    ],
+    "rows": 15,
+    "by_role": {
+      "F12": 10,
+      "reference": 5
+    },
+    "pairs": 5,
+    "fits": 7
+  }
+}

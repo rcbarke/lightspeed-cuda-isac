@@ -1,0 +1,195 @@
+{
+  "burst_slots": 3,
+  "counts": {
+    "by_range": {
+      "high": 12,
+      "low": 12
+    },
+    "eligible_windows": 8,
+    "granted": 24,
+    "not_granted": 0,
+    "opportunities": 24,
+    "windows": 8
+  },
+  "held_out": true,
+  "opportunities": [
+    {
+      "burst_slot": 0,
+      "index": 0,
+      "period": 0,
+      "range": "low"
+    },
+    {
+      "burst_slot": 1,
+      "index": 1,
+      "period": 0,
+      "range": "high"
+    },
+    {
+      "burst_slot": 2,
+      "index": 2,
+      "period": 0,
+      "range": "low"
+    },
+    {
+      "burst_slot": 0,
+      "index": 3,
+      "period": 1,
+      "range": "high"
+    },
+    {
+      "burst_slot": 1,
+      "index": 4,
+      "period": 1,
+      "range": "low"
+    },
+    {
+      "burst_slot": 2,
+      "index": 5,
+      "period": 1,
+      "range": "high"
+    },
+    {
+      "burst_slot": 0,
+      "index": 6,
+      "period": 2,
+      "range": "low"
+    },
+    {
+      "burst_slot": 1,
+      "index": 7,
+      "period": 2,
+      "range": "high"
+    },
+    {
+      "burst_slot": 2,
+      "index": 8,
+      "period": 2,
+      "range": "low"
+    },
+    {
+      "burst_slot": 0,
+      "index": 9,
+      "period": 3,
+      "range": "high"
+    },
+    {
+      "burst_slot": 1,
+      "index": 10,
+      "period": 3,
+      "range": "low"
+    },
+    {
+      "burst_slot": 2,
+      "index": 11,
+      "period": 3,
+      "range": "high"
+    },
+    {
+      "burst_slot": 0,
+      "index": 12,
+      "period": 4,
+      "range": "low"
+    },
+    {
+      "burst_slot": 1,
+      "index": 13,
+      "period": 4,
+      "range": "high"
+    },
+    {
+      "burst_slot": 2,
+      "index": 14,
+      "period": 4,
+      "range": "low"
+    },
+    {
+      "burst_slot": 0,
+      "index": 15,
+      "period": 5,
+      "range": "high"
+    },
+    {
+      "burst_slot": 1,
+      "index": 16,
+      "period": 5,
+      "range": "low"
+    },
+    {
+      "burst_slot": 2,
+      "index": 17,
+      "period": 5,
+      "range": "high"
+    },
+    {
+      "burst_slot": 0,
+      "index": 18,
+      "period": 6,
+      "range": "low"
+    },
+    {
+      "burst_slot": 1,
+      "index": 19,
+      "period": 6,
+      "range": "high"
+    },
+    {
+      "burst_slot": 2,
+      "index": 20,
+      "period": 6,
+      "range": "low"
+    },
+    {
+      "burst_slot": 0,
+      "index": 21,
+      "period": 7,
+      "range": "high"
+    },
+    {
+      "burst_slot": 1,
+      "index": 22,
+      "period": 7,
+      "range": "low"
+    },
+    {
+      "burst_slot": 2,
+      "index": 23,
+      "period": 7,
+      "range": "high"
+    }
+  ],
+  "pattern": "low_high",
+  "periods": 8,
+  "ranges": {
+    "demo_20mhz": {
+      "high": {
+        "blocks": 26,
+        "first_block": 25
+      },
+      "low": {
+        "blocks": 25,
+        "first_block": 0
+      }
+    },
+    "ota_100mhz": {
+      "high": {
+        "blocks": 137,
+        "first_block": 136
+      },
+      "low": {
+        "blocks": 136,
+        "first_block": 0
+      }
+    }
+  },
+  "rule": {
+    "kind": "in_turn",
+    "ranges": [
+      "low",
+      "high"
+    ]
+  },
+  "schema": "allocation-pattern/v1",
+  "sha256": "dc252b6379ea7aa7fe32ea5fac18ef6ecc1ca14c3a9d03b4649f2800bda9b3f7",
+  "states": "the lower and the upper half of the carrier in turn, opportunity by opportunity"
+}

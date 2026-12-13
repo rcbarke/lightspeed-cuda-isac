@@ -94,6 +94,7 @@ AXES = {
     "runtime": ("native", "reference", "fused_trt"),
     "chain": ("project", "aerial_isac_sdk"),
     "window_periods": ("8_one_symbol", "8", "4", "2", "1"),
+    "conditioning": ("none", "mask_time_state"),
 }
 MULTI = ("heads",)
 # A run that names the released SRS chain names no entry on these axes: they are the SDK's own, and are

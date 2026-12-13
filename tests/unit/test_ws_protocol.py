@@ -46,6 +46,7 @@ FAMILIES = {"F1": {"id": "F1", "claim": "C1", "vary": ["stage"]},
             "F7": {"id": "F7", "claim": "C2", "vary": ["gpu_sharing", "factor.sensor_load"]},
             "F4": {"id": "F4", "claim": "C1", "vary": ["chain"]},
             "F9": {"id": "F9", "claim": "C3", "vary": ["host", "host.channel_filter"]},
+            "F12": {"id": "F12", "claim": "C1", "vary": ["conditioning"]},
             "F13": {"id": "F13", "claim": "C1", "vary": ["window_periods", "host", "placement"]},
             "F14": {"id": "F14", "claim": "C1", "vary": ["detector", "host", "placement"]}}
 
@@ -66,6 +67,8 @@ def cell(ident, family="F1", claim="C1", paired=None, drop=(), **changes):
     silent = {key: "the reason it names none" for key in drop}
     if "window_periods" not in axes:  # the factor of F13 alone: every other cell says which window its chain reads
         silent["window_periods"] = "the observation time is the factor of F13, and this cell reads the window of its chain"
+    if "conditioning" not in axes:  # the factor of F12 alone: every other chain reads no conditioning input
+        silent["conditioning"] = "the conditioning input is the factor of F12, and the chain of this cell reads none"
     made["not_named"] = silent
     made.update(extra)
     return made
@@ -184,6 +187,35 @@ class CellTests(unittest.TestCase):
         for steps in (["I-06.4"], ["I-6.5"], ["I-06.50"], ["DT-06"]):
             bad = cell("f", "F13", "C1", window_periods="1", drop=("training_domain",), built_in=steps, **dd)
             self.assertIn("I-<nn>.5 for a half step", refusal(self, lambda bad=bad: ws.check_cell(bad, FAMILIES)))
+
+    def test_the_conditioning_of_a_model_is_an_axis_and_family_f12_varies_it_alone(self):
+        vary = FAMILIES["F12"]["vary"]
+        encoder = {"model": "gru", "heads": ["presence"], "runtime": "reference"}
+        without = cell("a", "F12", "C1", conditioning="none", drop=("training_domain",), built_in=["I-14"], **encoder)
+        told = cell("b", "F12", "C1", conditioning="mask_time_state", drop=("training_domain",), built_in=["I-14"],
+                    **encoder)
+        for item in (without, told):
+            ws.check_cell(item, FAMILIES)
+            self.assertNotIn("conditioning", item["not_named"])
+        self.assertEqual(ws.check_pair(told, without, vary), "conditioning")
+        self.assertEqual(ws.AXES["conditioning"], ("none", "mask_time_state"))
+        self.assertEqual(list(ws.AXES)[-1], "conditioning")
+        # The reference row reads no conditioning input and says so: against an arm it differs in more than one key.
+        reference = cell("c", "F12", "C1", drop=("training_domain",), runtime="reference", labels=["reference"])
+        ws.check_cell(reference, FAMILIES)
+        self.assertIn("conditioning", reference["not_named"])
+        self.assertIn("a comparison changes one axis", refusal(self, lambda: ws.check_pair(reference, without, vary)))
+        # A single input of the registry page is no entry of the validator yet, and a pair on two stages is refused.
+        single = cell("d", "F12", "C1", conditioning="mask", drop=("training_domain",), **encoder)
+        self.assertIn("names the entry 'mask' on the axis conditioning", refusal(self, lambda: ws.check_cell(single, FAMILIES)))
+        other = cell("e", "F12", "C1", conditioning="mask_time_state", drop=("training_domain",),
+                     **dict(encoder, stage="o2_pilot_ls"))
+        self.assertIn("differ in conditioning and stage", refusal(self, lambda: ws.check_pair(other, without, vary)))
+        # A cell that names no entry on the axis says why.
+        silent = cell("f", "F12", "C1", drop=("training_domain",), **encoder)
+        del silent["not_named"]["conditioning"]
+        self.assertIn("names no entry on the axis conditioning and does not say why",
+                      refusal(self, lambda: ws.check_cell(silent, FAMILIES)))
 
     def test_truth_takes_no_path_but_twin_only_and_a_cell_without_a_path_is_refused(self):
         truth = cell("a", stage="o0_reference")
@@ -366,7 +398,7 @@ class RecordTests(unittest.TestCase):
         protocol, cells = self.records.protocol, self.records.cells
         self.assertEqual(protocol["protocol"], "W")
         # F1 to F11 are those of I-01; I-06.5 added F13 and F14, and I-14 adds F12.
-        self.assertEqual([family["id"] for family in protocol["families"]], [f"F{n}" for n in range(1, 12)] + ["F13", "F14"])
+        self.assertEqual([family["id"] for family in protocol["families"]], [f"F{n}" for n in range(1, 15)])
         self.assertEqual(self.facts["cells"]["cells"], len(cells))
         self.assertGreaterEqual(self.facts["cells"]["pairs"], 1)
         for name, count in self.facts["cells"]["by_family"].items():
@@ -375,7 +407,7 @@ class RecordTests(unittest.TestCase):
         for item in cells:
             self.assertEqual(item["cell_profile"], item["run"]["axes"]["cell"])
             self.assertTrue(item["ota_path"])
-        self.assertEqual(self.facts["claims"]["families_by_claim"]["C1"], ["F1", "F2", "F3", "F4", "F13", "F14"])
+        self.assertEqual(self.facts["claims"]["families_by_claim"]["C1"], ["F1", "F2", "F3", "F4", "F12", "F13", "F14"])
         self.assertEqual(sorted(self.facts["claims"]["families_by_claim"]), ["C1", "C2", "C3", "E"])
         self.assertEqual(self.facts["levels"]["grades"], True)
         # The families that no cut may remove are those the plan names.
@@ -503,9 +535,9 @@ class RecordTests(unittest.TestCase):
             # A patch of the plan added an axis and an entry: the draft still resolves, and the axis is named.
             more = rows.replace("`demo_20mhz` \u00b7 `ota_100mhz`", "`demo_20mhz` \u00b7 `ota_100mhz` \u00b7 `a_third_cell`")
             self.assertNotEqual(more, rows)
-            self.assertEqual(state(more + "| `conditioning` | `none` \u00b7 `mask_time_state` | S6.5 | H3 |\n"),
-                             ([], ["conditioning"]))
-            self.assertIn("conditioning", driver.ahead_note(["conditioning"], "the page"))
+            self.assertEqual(state(more + "| `encoder_depth` | `1` \u00b7 `2` | S6.5 | a later pass |\n"),
+                             ([], ["encoder_depth"]))
+            self.assertIn("encoder_depth", driver.ahead_note(["encoder_depth"], "the page"))
             # The page lacks an axis, or an entry, that the validator names: that is refused.
             problems, _ = state("".join(line + "\n" for line in rows.splitlines() if not line.startswith("| `stage`")))
             self.assertEqual(problems, ["the page does not list the axis stage, which the validator names"])

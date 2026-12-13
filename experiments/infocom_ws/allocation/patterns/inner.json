@@ -1,0 +1,183 @@
+{
+  "burst_slots": 3,
+  "counts": {
+    "by_range": {
+      "inner": 24
+    },
+    "eligible_windows": 8,
+    "granted": 24,
+    "not_granted": 0,
+    "opportunities": 24,
+    "windows": 8
+  },
+  "held_out": false,
+  "opportunities": [
+    {
+      "burst_slot": 0,
+      "index": 0,
+      "period": 0,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 1,
+      "index": 1,
+      "period": 0,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 2,
+      "index": 2,
+      "period": 0,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 0,
+      "index": 3,
+      "period": 1,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 1,
+      "index": 4,
+      "period": 1,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 2,
+      "index": 5,
+      "period": 1,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 0,
+      "index": 6,
+      "period": 2,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 1,
+      "index": 7,
+      "period": 2,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 2,
+      "index": 8,
+      "period": 2,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 0,
+      "index": 9,
+      "period": 3,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 1,
+      "index": 10,
+      "period": 3,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 2,
+      "index": 11,
+      "period": 3,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 0,
+      "index": 12,
+      "period": 4,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 1,
+      "index": 13,
+      "period": 4,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 2,
+      "index": 14,
+      "period": 4,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 0,
+      "index": 15,
+      "period": 5,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 1,
+      "index": 16,
+      "period": 5,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 2,
+      "index": 17,
+      "period": 5,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 0,
+      "index": 18,
+      "period": 6,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 1,
+      "index": 19,
+      "period": 6,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 2,
+      "index": 20,
+      "period": 6,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 0,
+      "index": 21,
+      "period": 7,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 1,
+      "index": 22,
+      "period": 7,
+      "range": "inner"
+    },
+    {
+      "burst_slot": 2,
+      "index": 23,
+      "period": 7,
+      "range": "inner"
+    }
+  ],
+  "pattern": "inner",
+  "periods": 8,
+  "ranges": {
+    "demo_20mhz": {
+      "inner": {
+        "blocks": 24,
+        "first_block": 10
+      }
+    },
+    "ota_100mhz": {
+      "inner": {
+        "blocks": 128,
+        "first_block": 10
+      }
+    }
+  },
+  "rule": {
+    "kind": "every",
+    "range": "inner"
+  },
+  "schema": "allocation-pattern/v1",
+  "sha256": "6c764f222f8a2d1f0e8abbca2d83fb1771a4dabc0e85ecd0f89ab3d1d94e07e5",
+  "states": "the region inner of Sprint 5.1 in every uplink slot"
+}

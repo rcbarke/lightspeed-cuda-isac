@@ -1,0 +1,31 @@
+{
+  "schema": "ws-gate/v1",
+  "index": "I-14",
+  "selector": "causal_encoders",
+  "tickets": [
+    "S6.5",
+    "S6.4",
+    "S6.7"
+  ],
+  "title": "the receiver's context: eight allocation patterns, four seen and four held out, with the grant of every block range realized by the fixture adapter; the open groups of both PUSCH sets replayed under the seen patterns through the staged harness, every record at the offset of its block range; one causal encoder, the entry gru on the head presence, fitted with the conditioning input off and on, on one budget and the three seeds of I-06, each threshold frozen on the validation negatives of its own arm; the rows of family F12 with the cuSense-like CNN of I-06 beside them as the reference row",
+  "unit": [
+    "tests/unit/test_allocation_patterns.py",
+    "tests/unit/test_causal_encoders.py",
+    "tests/unit/test_context_matrix.py",
+    "tests/unit/test_causal_encoders_driver.py",
+    "tests/unit/test_ws_protocol.py"
+  ],
+  "documents": true,
+  "build": [],
+  "driver": {
+    "script": "tests/integration/causal_encoders.py",
+    "config": "configs/integration/causal_encoders.json",
+    "check_config": "configs/integration/causal_encoders_check.json",
+    "output": "causal_encoders",
+    "holds_host": true
+  },
+  "built": false,
+  "deployed": false,
+  "accepts": "BUILD ACCEPTED",
+  "closes": "The receiver's context is built at both cells: the grants of the block ranges inner, low, high and narrow were realized by the fixture adapter and decoded by its host receiver; the training and the validation entries of ws_pusch_20 and ws_pusch_100 were replayed under the four seen allocation patterns with every granted opportunity decoded and every record at the offset of its block range; the replay was shown to function under the four held-out patterns on the reference pair of I-02 alone, and no held-out entry of a research set was read; the entry gru was fitted without and with the conditioning input on one budget and the same seeds, each threshold frozen on the validation negatives of its own arm, and both arms were offered once to the export route; context_matrix.json holds the patterns with their digests, the eligible counts with their denominators and the rows of family F12 with their pairs and their floors, and model_registry.json both arms. Nothing is graded on a detection count: the rows describe the build, and hypothesis H3 is read on held-out entries under the frozen protocol"
+}

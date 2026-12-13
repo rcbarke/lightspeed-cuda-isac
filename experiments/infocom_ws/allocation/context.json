@@ -1,0 +1,330 @@
+{
+  "schema": "ws-context-study/v1",
+  "index": "I-14",
+  "selector": "causal_encoders",
+  "families": [
+    "F12"
+  ],
+  "note": "The declared study of implementation index I-14, the receiver's context: a lean pass of Sprints 6.5, 6.4 and 6.7 for hypothesis H3. This file is an input of the plan hash of its job, and it is not edited after the job ran (rule 17 of the testing page): a changed study is another plan, another directory and another approval.",
+  "job_of": {
+    "index": "I-06",
+    "study": "experiments/infocom_ws/matrix/matrix.json",
+    "study_sha256": "5c624e35fa6e6a653dd71f6d0656654afd76dcb86281d8103fe4273e4737fba0",
+    "plan_sha256_16": "dc4bc8fc82e64f67",
+    "run": "i06-spark-ecf8-20261211T010628Z",
+    "host": "spark-ecf8"
+  },
+  "controls_of": {
+    "index": "I-06.5",
+    "plan_sha256_16": "971867f556664d11",
+    "run": "i06-spark-ecf8-20261211T045703Z",
+    "statistic": "template_delay",
+    "arm": "o3-deployed"
+  },
+  "cells": {
+    "demo_20mhz": {
+      "set": "ws_pusch_20",
+      "config": "configs/episodes/ws_pusch_20.json",
+      "blocks": 51
+    },
+    "ota_100mhz": {
+      "set": "ws_pusch_100",
+      "config": "configs/episodes/ws_pusch_100.json",
+      "blocks": 273
+    }
+  },
+  "ranges": {
+    "demo_20mhz": {
+      "full": {
+        "first_block": 0,
+        "blocks": 51
+      },
+      "inner": {
+        "first_block": 10,
+        "blocks": 24
+      },
+      "low": {
+        "first_block": 0,
+        "blocks": 25
+      },
+      "high": {
+        "first_block": 25,
+        "blocks": 26
+      },
+      "narrow": {
+        "first_block": 19,
+        "blocks": 12
+      }
+    },
+    "ota_100mhz": {
+      "full": {
+        "first_block": 0,
+        "blocks": 273
+      },
+      "inner": {
+        "first_block": 10,
+        "blocks": 128
+      },
+      "low": {
+        "first_block": 0,
+        "blocks": 136
+      },
+      "high": {
+        "first_block": 136,
+        "blocks": 137
+      },
+      "narrow": {
+        "first_block": 130,
+        "blocks": 12
+      }
+    }
+  },
+  "patterns": {
+    "full": {
+      "held_out": false,
+      "rule": {
+        "kind": "every",
+        "range": "full"
+      },
+      "states": "the whole carrier in every uplink slot: the allocation of the research sets"
+    },
+    "inner": {
+      "held_out": false,
+      "rule": {
+        "kind": "every",
+        "range": "inner"
+      },
+      "states": "the region inner of Sprint 5.1 in every uplink slot"
+    },
+    "full_inner": {
+      "held_out": false,
+      "rule": {
+        "kind": "in_turn",
+        "ranges": [
+          "full",
+          "inner"
+        ]
+      },
+      "states": "the whole carrier and the region inner in turn, opportunity by opportunity"
+    },
+    "full_skip2": {
+      "held_out": false,
+      "rule": {
+        "kind": "skip",
+        "range": "full",
+        "burst_slot": 1
+      },
+      "states": "the whole carrier, with the second slot of every burst not granted"
+    },
+    "low_high": {
+      "held_out": true,
+      "rule": {
+        "kind": "in_turn",
+        "ranges": [
+          "low",
+          "high"
+        ]
+      },
+      "states": "the lower and the upper half of the carrier in turn, opportunity by opportunity"
+    },
+    "narrow": {
+      "held_out": true,
+      "rule": {
+        "kind": "every",
+        "range": "narrow"
+      },
+      "states": "twelve blocks in the middle of the carrier in every uplink slot"
+    },
+    "inner_skip1": {
+      "held_out": true,
+      "rule": {
+        "kind": "skip",
+        "range": "inner",
+        "burst_slot": 0
+      },
+      "states": "the region inner, with the first slot of every burst not granted"
+    },
+    "random": {
+      "held_out": true,
+      "rule": {
+        "kind": "draw",
+        "choices": [
+          "full",
+          "inner",
+          "low",
+          "high",
+          "narrow",
+          null
+        ],
+        "seed": 20261212
+      },
+      "states": "a seeded draw for every opportunity: one of the five ranges, or no grant"
+    }
+  },
+  "episode": {
+    "periods": 8,
+    "burst_slots": 3
+  },
+  "stage": "o3_executed",
+  "support": "every_subcarrier",
+  "history": {
+    "entry": "cusense_window",
+    "window": "the uplink slots of one TDD period: the window of the cuSense-like chain, by the specification of the deployed entry of I-06",
+    "least_records": 1,
+    "order": "the order of the ring",
+    "decision": "one per window, when the window ends",
+    "state": "zero at the start of every window: nothing is carried from one window to the next but the time of the record before, which the conditioning input reads as a gap"
+  },
+  "model": {
+    "entry": "gru",
+    "heads": [
+      "presence"
+    ],
+    "module": "ocudu_cuda_isac.sensing.models.gru",
+    "trainer": "scripts/train_context.py: the procedure of scripts/train_cusense.py, the tool that I-06 fitted with, on the entry gru"
+  },
+  "conditioning": {
+    "entries": [
+      "none",
+      "mask_time_state"
+    ],
+    "control": "none",
+    "module": "ocudu_cuda_isac.sensing.conditioning",
+    "record": "conditioning-input/v1",
+    "single_inputs": "the entries mask, time and state of the registry page are not built by this pass"
+  },
+  "seeds": [
+    20261213,
+    20261214,
+    20261215
+  ],
+  "seed_of_record": 20261213,
+  "spread": {
+    "arm": "mask_time_state",
+    "seed": 20261213
+  },
+  "budget": {
+    "model": {
+      "stem_channels": 32,
+      "stem_kernel": 7,
+      "block_channels": [
+        32,
+        64,
+        64
+      ],
+      "block_kernel": 3,
+      "frame_features": 64,
+      "hidden": 64,
+      "dropout": 0.1
+    },
+    "optimizer": {
+      "entry": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 256,
+      "epochs": 100,
+      "weight_decay": 0.0
+    },
+    "device": "auto",
+    "min_per_class": 20
+  },
+  "operating_point": {
+    "target": 0.01,
+    "expected_alerts": 5,
+    "group": "validation"
+  },
+  "floor": {
+    "value": 0.75,
+    "on": "the validation windows of the seen patterns together, the least of the three seeds",
+    "rule": 14
+  },
+  "reference": {
+    "chain": "cusense_like",
+    "arm": "o3-deployed",
+    "label": "reference"
+  },
+  "score": {
+    "device": "cpu",
+    "arithmetic": "one window at a time, float32, as the thresholds were frozen"
+  },
+  "export": {
+    "core_build": "build/sense-core",
+    "precision": "fp32",
+    "tried": "each arm of the seed of record once: the engine tool of Sprint 3.6, and the TensorRT binding where it is installed"
+  },
+  "replay": {
+    "data_root": "data/episodes",
+    "records": "experiments/infocom_ws",
+    "adapter_build": "build/ocudu-adapter-o3",
+    "entries_per_run": 25,
+    "record_bytes": 131072,
+    "keep_grids": false,
+    "rings": {
+      "o2": {
+        "stream": "o2",
+        "window_records": 3,
+        "burst_records": 3,
+        "slots": 8,
+        "wait": "wait",
+        "attach_timeout_ms": 30000,
+        "drain_ms": 5000
+      },
+      "o3": {
+        "stream": "o3",
+        "window_records": 3,
+        "burst_records": 3,
+        "slots": 8,
+        "wait": "wait",
+        "attach_timeout_ms": 30000,
+        "drain_ms": 5000
+      }
+    },
+    "estimate": {
+      "copy_stream": "producer",
+      "landing": "slot",
+      "timeout_us": 2000
+    },
+    "observer": {
+      "epoch": 1,
+      "source": "pusch_dmrs"
+    },
+    "reference_entries": {
+      "demo_20mhz": [
+        "results/runs/*/episode_pair/reference_pair/store"
+      ],
+      "ota_100mhz": [
+        "results/runs/*/cell_profiles/stages/episode_pair/reference_pair/store"
+      ]
+    },
+    "regions": {
+      "demo_20mhz": "experiments/splits/gnb_monolithic.json",
+      "ota_100mhz": "experiments/splits/gnb_monolithic_100.json"
+    }
+  },
+  "probe": {
+    "entries": {
+      "training": 4,
+      "validation": 3
+    },
+    "entries_per_run": 3,
+    "epochs": 12,
+    "min_per_class": 8,
+    "rates": {
+      "runs": "two sizes: a run holds entries of one grid gain, at most entries_per_run of them, and on the sets of I-03 the entries of the quick job fall into runs of one entry and of two under each seen pattern, so that the start of a run is separated from its time per opportunity. Where every run of a quick job has one size, the whole is scaled and the estimate names that method",
+      "fit": "the time of a step of the optimizer is the median over the later half of the epochs of a fit, where the loop is steady"
+    }
+  },
+  "readings": [
+    "The arms read the receiver's estimate as it is exported, on every subcarrier (the support every_subcarrier), by the window specification of the deployed entry of I-06: a partial-band record keeps its block offset on that frame, and the reference row and both arms read one history, by hash.",
+    "The history of the cuSense-like window is the uplink slots of one TDD period. The encoder takes one to three records of it in the order of the ring and decides once, when the window ends; its state starts at zero with every window.",
+    "A frame is the accepted front end on one record in place of the window average: the mean over the DM-RS symbols of |H_t| - |H_B|, then the z-score, with the template and the statistics fitted on the training records under the seen patterns.",
+    "The conditioning input is formed from the record groups allocation, validity, time, radio and host: one mask row and eleven scalars per record at these cells. Durations of the host, the join keys and the position of an opportunity in its plan are not inputs. No record carries a CRC, so none is an input in this pass: the admission rule by time mark is built and tested for the pass that adds one.",
+    "Every training and validation entry of both PUSCH sets is replayed under each of the four seen patterns, each for real: 176 granted opportunities per entry where I-06 replayed 48. The thresholds are frozen on the validation negatives of the four seen patterns together, 4,608 per arm.",
+    "The rows are stated under the seen patterns together and under each seen pattern. The row of an arm under the seen patterns together is the build of its planned cell, and the floor of rule 14 is a condition of it.",
+    "The row reference is the cuSense-like CNN of I-06 as that job froze it, three seeds, at its own frozen thresholds, on the coherent mean of the records that each window holds. Beside it stands what its own window stream answers: a window that lacks a slot is a gap, and nothing is decided on it.",
+    "The training tool that I-06 used is read as its procedure. scripts/train_cusense.py is an accepted tool that fits one model entry, so the entry gru is fitted by scripts/train_context.py, which follows it step for step.",
+    "The pattern random is one realization, drawn from the seed of the study by SHA-256, and every episode holds the same one.",
+    "The grant of a block range carries a transport block of its own size, generated from the name of the grant. The grant of the range full is the grant of the entries, with the transmit grid of the reference pair of I-02.",
+    "The held-out patterns are replayed on the reference pair of I-02 alone, where the replay is shown to function. No training, validation or held-out entry of a research set is replayed under one before the freeze.",
+    "The engine tool of Sprint 3.6 builds the engine of a cusense-artifact/v1 with one input. Each arm is offered to it once, and beside it to the TensorRT binding where one is installed. An arm without an engine of the native core reports accuracy alone."
+  ]
+}
