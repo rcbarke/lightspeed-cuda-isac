@@ -1,6 +1,6 @@
 # The receiver's context
 
-Implementation index [I-14](../dev/DEVELOPMENT_INFOCOM_WS.md#i-14) of the workshop paper, selector `causal_encoders`: a lean pass of [Sprint 6.5](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-5), of [Sprint 6.4](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-4) and of [Sprint 6.7](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-7) for hypothesis H3. Eight allocation patterns, four seen and four held out, one causal encoder, the entry `gru` on the head `presence`, fitted with the conditioning input off and on, and the rows of family F12 with the cuSense-like CNN of I-06 beside them as the reference row. No Transformer, no head beyond presence, no single input as an arm of its own and nothing under a RAN load. Built on 2026-12-12 on a development host. The quick check then launched every stage of the job on the Spark, [which answered what that host could not show](#what-the-spark-answered), and the job and the gate are owed: [the state](#state).
+Implementation index [I-14](../dev/DEVELOPMENT_INFOCOM_WS.md#i-14) of the workshop paper, selector `causal_encoders`: a lean pass of [Sprint 6.5](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-5), of [Sprint 6.4](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-4) and of [Sprint 6.7](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-7) for hypothesis H3. Eight allocation patterns, four seen and four held out, one causal encoder, the entry `gru` on the head `presence`, fitted with the conditioning input off and on, and the rows of family F12 with the cuSense-like CNN of I-06 beside them as the reference row. No Transformer, no head beyond presence, no single input as an arm of its own and nothing under a RAN load. Built on 2026-12-12 on a development host and **accepted on the Spark on 2026-12-13 as a build acceptance**: [the accepted run](#accepted-run) holds every figure that the job measured, and [the state](#state) what is owed behind it.
 
 **What this family says.** Whether a sensing method that is told what the receiver did can use it. A scheduler changes the allocation from slot to slot and leaves slots without a grant, and a sensing method meets the result as a mask, a set of time stamps and a receiver state. A pair of F12 varies the conditioning input and nothing else. Nothing is graded on a detection count: the rows of this step are rows of validation entries under the seen patterns, they describe the build, and H3 is read on held-out entries under the frozen protocol.
 
@@ -283,9 +283,144 @@ The second quick check passed on the Spark on 2026-12-13 at 00:22 UTC, run `i14-
 
 **The job is not disturbed by it.** The patch is applied when the job has finished. A fit is a process of its own that reads `scripts/train_context.py` and the three modules when it starts, and its `freeze.json` names the hash of each: a tree that changes between two fits gives one job two sets of hashes. The arithmetic of both is the same, and nothing compares those hashes, but a job is of one tree. The gate then runs on the corrected commit and reads the job of the commit before it, which it names.
 
+<a id="accepted-run"></a>
+
+## The accepted run
+
+`make accept-i14` passed on `spark-ecf8` on 2026-12-13 at 05:08 UTC, run `i14-spark-ecf8-20261213T050859Z`, at commit `e042e41`, as a build acceptance: no FAIL in the summary of the gate, 131 unit cases of seven modules with none skipped, 4 of 4 cases and 45 of 45 checks of the driver, hardware gate closed. The gate launched nothing of the job and read `results/runs/i14-context-a4f9efc71553cedb`, which ran on the same host at commit `fa4d04f` under the approval of 2026-12-13, 00:37 UTC. Nothing below is graded: the rows are rows of validation entries under the seen patterns, and H3 is read on held-out entries under the frozen protocol.
+
+**What the job replayed and kept, at each cell.**
+
+| | `demo_20mhz` | `ota_100mhz` |
+|---|---|---|
+| Grants of the partial ranges, realized by the adapter and decoded | 24 | 24 |
+| Transport blocks of `inner`, `low`, `high`, `narrow`, in bits | 4,608, 4,736, 4,992, 2,280 | 24,576, 26,120, 26,120, 2,280 |
+| Decodes under the four seen patterns, both processors | 177,408 of 177,408 | 177,408 of 177,408 |
+| Granted opportunities, in 84 runs | 88,704 | 88,704 |
+| Records of O3 at the offset of their range | 88,704 of 88,704 | 88,704 of 88,704 |
+| Histories, training and validation | 23,040 and 9,216, of 360 and 144 pairs | 23,040 and 9,216 |
+| Windows of two records under `full_skip2`, which the stream of S3.5 answers with a gap | 2,304 of 2,304 | 2,304 of 2,304 |
+| Decodes on the reference pair under the four held-out patterns | 348 of 348 | 348 of 348 |
+| Fits, each threshold on 4,608 validation negatives with 46 allowed above it | 7 | 7 |
+| Largest difference of a frozen threshold from the one computed again | 0 | 0 |
+
+No held-out entry of a research set was read.
+
+**The rows under the seen patterns together.** 4,608 target-present and 4,608 target-absent validation windows for each seed, in the order of the seeds 20261213, 20261214 and 20261215. Each arm is at the threshold that its own fit froze, which allows 46 alerts, and the reference at the threshold that the job of I-06 froze on the pattern `full`.
+
+| Cell | Row | Detected of 4,608 | Alerts of 4,608 | Area under the curve |
+|---|---|---|---|---|
+| `demo_20mhz` | `none` | 4,408, 4,474, 4,498 | 46, 46, 46 | 0.9921, 0.9968, 0.9979 |
+| `demo_20mhz` | `mask_time_state` | 4,025, 4,368, 4,345 | 46, 46, 46 | 0.9738, 0.9861, 0.9920 |
+| `demo_20mhz` | `reference` | 4,566, 4,563, 4,556 | 1,238, 1,243, 1,194 | 0.9110, 0.9650, 0.9875 |
+| `ota_100mhz` | `none` | 4,592, 4,586, 4,572 | 46, 46, 46 | 0.9997, 0.9998, 0.9992 |
+| `ota_100mhz` | `mask_time_state` | 4,600, 4,588, 4,533 | 46, 46, 46 | 0.9995, 0.9998, 0.9980 |
+| `ota_100mhz` | `reference` | 4,608, 4,604, 4,608 | 1,290, 1,324, 1,301 | 0.8121, 0.7956, 0.8818 |
+
+Both arms pass the floor of 0.75 at both cells, by the least of their seeds: 0.9921 and 0.9738 at `demo_20mhz`, 0.9992 and 0.9980 at `ota_100mhz`. Every cell has 15 rows, 5 pairs and no blocked row.
+
+**The reference row, pattern by pattern.** 1,152 windows of each kind under each pattern. The CNN of I-06 was fitted on `full` alone, and it is scored on the mean of the records that a window holds.
+
+| Cell | Pattern | Detected of 1,152 | Alerts of 1,152 | Area under the curve |
+|---|---|---|---|---|
+| `demo_20mhz` | `full` | 1,139, 1,137, 1,139 | 11, 11, 11 | 0.9984, 0.9991, 0.9993 |
+| `demo_20mhz` | `inner` | 1,152, 1,152, 1,151 | 1,152, 1,152, 1,141 | 0.6872, 0.9131, 0.9414 |
+| `demo_20mhz` | `full_inner` | 1,138, 1,137, 1,133 | 38, 45, 26 | 0.9973, 0.9981, 0.9983 |
+| `demo_20mhz` | `full_skip2` | 1,137, 1,137, 1,133 | 37, 35, 16 | 0.9977, 0.9984, 0.9989 |
+| `ota_100mhz` | `full` | 1,152, 1,151, 1,152 | 12, 11, 12 | 1.0000, 1.0000, 1.0000 |
+| `ota_100mhz` | `inner` | 1,152, 1,152, 1,152 | 1,152, 1,152, 1,152 | 0.4065, 0.4755, 0.5933 |
+| `ota_100mhz` | `full_inner` | 1,152, 1,150, 1,152 | 68, 97, 70 | 1.0000, 0.9996, 1.0000 |
+| `ota_100mhz` | `full_skip2` | 1,152, 1,151, 1,152 | 58, 64, 67 | 1.0000, 0.9998, 1.0000 |
+
+- On `full` the reference repeats the job of I-06: its scores lie within 0.027 logits of those it kept at `demo_20mhz` and within 0.012 at `ota_100mhz`, and it alerts on 11 or 12 of 1,152 windows, the 1 percent it was frozen at.
+- Under `inner` it alerts on every target-absent window, or on all but 11. Its detected count there says nothing, and its area under the curve is at chance at `ota_100mhz`. A detected count of this row is read with its alerts beside it and never alone.
+- Under `full_inner` and `full_skip2` it ranks as on `full` and alerts on 1.4 to 3.9 percent of the windows at `demo_20mhz` and on 5.0 to 8.4 percent at `ota_100mhz`, where it was frozen at 1 percent: the threshold of one allocation does not hold on another.
+- Its own window stream decides on half of these windows alone: it answers a gap on the 2,304 windows of `full_skip2` and refuses the 2,304 of `inner` as invalid, at each cell.
+- The arms under `inner`, for comparison: an area under the curve of 0.9693 to 0.9964 at `demo_20mhz` and of 0.9956 to 0.9997 at `ota_100mhz`.
+
+This row differs from the arms in what it was fitted on and in its model. It states what a model that was fitted on one allocation does when the scheduler changes it, and nothing about the conditioning input.
+
+**The pairs: `mask_time_state` less `none`, in the detected share at the frozen thresholds.** Resampled over the 144 validation pairs, 10,000 draws at 95 percent, one difference for each seed.
+
+| Cell | Scope | Seed 20261213 | Seed 20261214 | Seed 20261215 | Spread of a fit | Larger than the spread in every seed |
+|---|---|---|---|---|---|---|
+| `demo_20mhz` | seen | -0.0831 | -0.0230 | -0.0332 | 0.0977 | no |
+| `demo_20mhz` | `full` | -0.0616 | -0.0208 | -0.0260 | 0.0764 | no |
+| `demo_20mhz` | `inner` | -0.1102 | -0.0252 | -0.0417 | 0.1224 | no |
+| `demo_20mhz` | `full_inner` | -0.0807 | -0.0243 | -0.0321 | 0.1016 | no |
+| `demo_20mhz` | `full_skip2` | -0.0799 | -0.0217 | -0.0330 | 0.0903 | no |
+| `ota_100mhz` | seen | 0.0017 | 0.0004 | -0.0085 | 0.0009 | no |
+| `ota_100mhz` | `full` | 0.0017 | -0.0035 | -0.0078 | 0.0017 | no |
+| `ota_100mhz` | `inner` | 0.0035 | 0.0035 | -0.0104 | 0.0000 | yes, by a spread of zero |
+| `ota_100mhz` | `full_inner` | 0.0009 | 0.0026 | -0.0087 | 0.0009 | no |
+| `ota_100mhz` | `full_skip2` | 0.0009 | -0.0009 | -0.0069 | 0.0009 | no |
+
+- At `demo_20mhz` the interval of a difference excludes zero in 14 of 15 cases, and no difference is larger than the spread of a fit: under rule 15 nothing is claimed.
+- At `ota_100mhz` the interval includes zero in 14 of 15 cases and the signs are mixed: the two arms are level under the seen patterns, which is the control that the conditioning costs nothing where the allocation is one the model was fitted on.
+- The one line that says yes is no finding. The two fits of one seed detected the same count under `inner`, so their spread is zero and any difference is larger than it, while all three intervals include zero. The reduction of I-17 asks for both, a difference beyond the spread and an interval that excludes zero, in every seed: [what W6 takes from this step](../dev/DEVELOPMENT_INFOCOM_WS.md#i-17).
+
+**The spread of a fit: one arm, one seed, the same bytes, fitted twice on the GPU.**
+
+| | `demo_20mhz` | `ota_100mhz` |
+|---|---|---|
+| Detected of 4,608 by the two fits | 4,025 and 4,475 | 4,600 and 4,596 |
+| Detections that differ | 450 | 4 |
+| Decisions that differ, of 9,216 | 572 | 68 |
+| Paired difference with its interval | -0.0977, from -0.1337 to -0.0653 | 0.0009, from -0.0009 to 0.0030 |
+| Median and largest gap of a logit | 2.63 and 18.42 | 2.06 and 11.00 |
+
+A fit on the GPU does not repeat from its seed: the two sets of weights differ at both cells. At `ota_100mhz` they decide alike, and at `demo_20mhz` they do not.
+
+**What the fits of `demo_20mhz` show of that.** The loss of each fit at its last epoch, and the least validation loss with its epoch, read from `fit.json` by the owner on 2026-12-13. The weights of an artifact are those of the last epoch, by the procedure, and no sample selects another.
+
+| Fit | Training loss | Validation loss | Least validation loss | At epoch |
+|---|---|---|---|---|
+| `none`, 20261213 | 0.0181 | 0.1040 | 0.0580 | 75 |
+| `none`, 20261214 | 0.0143 | 0.0769 | 0.0595 | 77 |
+| `none`, 20261215 | 0.0130 | 0.0619 | 0.0573 | 98 |
+| `mask_time_state`, 20261213 | 0.0120 | 1.0092 | 0.0590 | 49 |
+| `mask_time_state`, 20261213, the second fit | 0.0442 | 0.0738 | 0.0640 | 94 |
+| `mask_time_state`, 20261214 | 0.0256 | 0.1175 | 0.0884 | 40 |
+| `mask_time_state`, 20261215 | 0.0147 | 0.1119 | 0.0574 | 62 |
+
+- Every fit ends above its least validation loss, with a training loss of 0.012 to 0.044: all seven fits over-fit behind their best epoch on this budget of 100 epochs at a constant rate.
+- The arm fit of `mask_time_state` on the seed 20261213 ends on an epoch at which its validation loss is 1.0, seventeen times its least. Its second fit ends at 0.074. That one fit is the lowest row of its arm, and the spread of the cell is the distance between the two.
+- At their best epochs the two arms are level on two seeds, 0.0590 against 0.0580 and 0.0574 against 0.0573, and apart on the third, 0.0884 against 0.0595. The arm with the conditioning input reaches its best epoch earlier, at 40 to 62 against 75 to 98.
+- So the difference of the arms at `demo_20mhz` is read as an effect of where a fit stops, with a sign that the larger input over-fits sooner, and not as a statement about what the context carries. The fits of `ota_100mhz` were not read in this way, and whether the budget or the input is the cause at `demo_20mhz` is not separated by this job: a refit on the kept sample sets at a shorter budget would separate it, outside a gate, and it was not run. These figures are a diagnostic on validation entries and are labelled exploratory wherever they are cited.
+
+**What the conditioning costs.** One history at a time on the GB10, the weights of the seed of record, 256 histories behind 16 that warm up, median and 99th percentile in microseconds.
+
+| Cell | Arm | Python reference, tensors to logit | Front end before it | Engine of the TensorRT binding alone |
+|---|---|---|---|---|
+| `demo_20mhz` | `none` | 560 and 1,075 | 172 | 63 and 66 |
+| `demo_20mhz` | `mask_time_state` | 551 and 572 | 167 | 63 and 169 |
+| `ota_100mhz` | `none` | 623 and 810 | 771 | 65 and 355 |
+| `ota_100mhz` | `mask_time_state` | 617 and 932 | 763 | 64 and 295 |
+
+The medians of the two arms lie within 10 us of each other on the reference and within 1 us on the engine: no cost of the conditioning input is measured on either. Both are under the label `reference_runtime` or of an engine alone, with no receiver beside it, and neither is a latency of the native core. `sense_engine` refused both arms by its interface at both cells, as at the quick check, and the graph of each arm gives the logits of the reference within 0.000006 on 16 histories in ONNX Runtime. TensorRT 11.5.0.63 built the four engines, 572 to 685 KB, in 1.7 to 2.5 s each.
+
+**The time of the job against its estimate.**
+
+| Stage | `demo_20mhz`, measured | Estimated by the second quick check | `ota_100mhz`, measured | Estimated |
+|---|---|---|---|---|
+| Replay | 1,102 s, 12.4 ms for an opportunity | 0.23 h | 56 of 84 runs in 2,469 s behind a restart, 44 s for a run of 25 entries | 0.84 h |
+| Held-out patterns on the reference pair | not read | 0.01 h | 29 s | 0.01 h |
+| Seven fits | not read | 0.68 h | 1,157 s for the first, and the seven with both exports in 2 h 11 min at most, by the hour at which the job was complete | 2.73 h |
+| Score | 438 s | 0.14 h | 937 s | 0.34 h |
+
+The approval is of 00:37 UTC and the job was complete before 05:07 UTC, with one interruption of the replay of `ota_100mhz` that the owner's session shows at 01:58 UTC: under four and a half hours against an estimate of 5.0 h and an approval of the same. The replay record of `ota_100mhz` holds the time of the part behind the restart, since a stage that resumes starts its clock again. The 28 runs before it are in their own capture records, and the tool set aside the one run that was interrupted and formed it again. The PUSCH service time of the receiver under the seen patterns is in `context_matrix.json`, 88,620 opportunities on each processor at each cell, recorded and not graded.
+
+**What the paper can take from this step, and what it cannot.** From validation entries, so as a description of a build until I-16 reads the held-out entries.
+
+- A model that is fitted on one allocation does not keep its operating point when the scheduler changes the allocation. It is frozen at 1 percent and alerts on 1.4 to 8.4 percent of the target-absent windows when full and partial grants alternate or a slot is left out, and on all of them under a partial grant alone.
+- One causal encoder that is fitted across four allocation patterns holds an area under the curve of 0.969 or more under each of them at both cells, with and without the conditioning input.
+- Told what the receiver did, the encoder gains nothing under patterns it was fitted on. At `ota_100mhz` it loses nothing either. At `demo_20mhz` it detects 2 to 11 points less, within a spread of a fit of 8 to 12 points.
+- The spread of a fit differs by two orders between the cells, 0.1 point against 10. A difference of F12 below 10 points cannot be claimed at `demo_20mhz` on this budget.
+- Not from this step: that the conditioning input helps under an allocation the model was not fitted on, which is H3 and is read at I-16; that the reference row measures the conditioning; any latency of an arm on the native core; and anything under a RAN load.
+
 ## Decided with the step, to confirm
 
-The card left these open, the study holds them as its readings, and the owner confirms or changes them before the job runs. A changed study is another plan and another approval.
+The card left these open and the study holds them as its readings. The owner approved the cost of the job on 2026-12-13 with the study as it stands, and the job ran on it: the twelve readings are those of the accepted rows. A changed study is another plan, another approval and another job, and is declared before the freeze of I-15 or not at all.
 
 1. The arms read the receiver's estimate as it is exported, on every subcarrier, by the window specification of the deployed entry of I-06.
 2. The history is the uplink slots of one TDD period. The encoder takes one to three records and decides once, at the end of the window, from a state of zero.
@@ -327,4 +462,6 @@ The Transformer and the size sweep of each encoder, the heads beyond presence, t
 
 ## State
 
-Built on 2026-12-12 and not accepted. The quick check passed on the Spark on its second run, the cost was approved and the job is running since 2026-12-13, plan `a4f9efc71553cedb`. A third patch corrects the import rule of the sensing package, which the hosted checks found: it is applied when the job has finished, and the gate, `make accept-i14`, runs behind it.
+**Accepted on 2026-12-13 on the Spark, as a build acceptance**, at commit `e042e41`: [the accepted run](#accepted-run). Three patches stand behind the first, one for a unit case that read its host, one for the import rule of the sensing package, and the documents of the acceptance. Stage W5 has ended with this step, and the next is the rehearsal and the freeze of I-15.
+
+Owed by the owner: the twin suite once on the tree of the acceptance, `make test`, because a stage ended; a copy of the job directory `results/runs/i14-context-a4f9efc71553cedb`, or at the least of its fits, away from the Spark, since a fit on the GPU does not repeat from its seed and the 14 artifacts cannot be made again; and the result of the hosted checks on the push of the import rule, which the agent has not seen. Nothing of this step is carried to the station: [I-16](../dev/DEVELOPMENT_INFOCOM_WS.md#i-16) collects F12 on the Spark.
