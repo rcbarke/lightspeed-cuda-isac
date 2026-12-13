@@ -4,8 +4,9 @@ The freeze of protocol W and what holds behind it: the frozen records against th
 of I-01 as this step amended it, the groups that a run may read under a draft and under the
 seal, the command freeze of scripts/run_workshop.py on a tree of the double, and the step
 tool scripts/ws_stage.py, which names the groups of a job for the tools of the build steps.
-No process is started, and no host, lock or GPU is read. One case traces the small SRS sets
-of the double of I-07 and is skipped where NumPy is not installed.
+No process is started, and no host, lock or GPU is read. The cases that trace the small SRS
+sets of the double of I-07 and those of the export of I-08 are skipped where NumPy is not
+installed.
 
 The vectors are those of the Unit field of the step that need a frozen protocol:
 
@@ -29,6 +30,13 @@ import sys
 import tempfile
 import types
 import unittest
+
+try:
+    import numpy as np
+except ImportError:  # pragma: no cover - the unit gate of a step skips nothing on the host that accepts it
+    np = None
+
+NEEDS = "the evaluator of I-08 is NumPy where it is imported, and the grids of the export are formed with it"
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
@@ -1319,11 +1327,11 @@ class Baseline(unittest.TestCase):
             self.assertIn(f"f4-{short}-sdk-as_shipped", mine)
 
 
+@unittest.skipIf(np is None, NEEDS)
 class Arrival(unittest.TestCase):
     """The export of I-08 on a replay whose device path dropped an estimate: refused as it was, or filled and counted."""
 
     def export(self, scratch, dropped, fallback, host=True):
-        import numpy as np
         from ocudu_cuda_isac.episodes import srs_baseline as evaluator
         from ocudu_cuda_isac.episodes import stage_views as views
 

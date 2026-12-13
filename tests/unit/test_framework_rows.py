@@ -6,7 +6,9 @@ ended in a fault of its own code: it read the two receivers on different windows
 the count of alerts of the operating point on a set with another count of target-absent
 windows. The two rules that replace that are in src/ocudu_cuda_isac/evaluation/receivers.py and
 are held here on hand-checkable vectors (workshop step I-15, selector ws_protocol). NumPy is
-needed, as the module under test needs it. No process is started.
+needed, as the module under test needs it: where it is not installed this module loads, the
+cases that call it are skipped and the two that read the text of the command run. No process
+is started.
 
   * the operating point 5 of 144 is 6 of 200, 5 of 144 and 0 of 16: the same share, rounded down;
   * a set without a target-absent window has no threshold;
@@ -18,9 +20,20 @@ from pathlib import Path
 import sys
 import unittest
 
+try:
+    import numpy as np
+except ImportError:  # pragma: no cover - the unit gate of a step skips nothing on the host that accepts it
+    np = None
+
+NEEDS = "the module under test, evaluation/receivers.py, is NumPy where it is imported"
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-from ocudu_cuda_isac.evaluation import receivers  # noqa: E402
+
+# The hosted workflow runs the twin suite on two interpreters without NumPy, where this module loads, the
+# cases that call the module under test skip and the cases that read the text of the command run.
+if np is not None:
+    from ocudu_cuda_isac.evaluation import receivers  # noqa: E402
 
 POINT = {"alerts": 5, "of": 144}
 REGISTRY = {"artifact_sha256": "a" * 64, "cell": "ota_100mhz", "chain": "cusense_like", "trained_on": "o2_pilot_ls",
@@ -35,6 +48,7 @@ def arm(count, first=0, shift=0.0):
     return logits, labels, windows
 
 
+@unittest.skipIf(np is None, NEEDS)
 class OperatingPoint(unittest.TestCase):
     def test_the_point_of_the_study_stands_on_its_own_count(self):
         self.assertEqual(receivers.point_at(POINT, 144), POINT)
@@ -73,6 +87,7 @@ class OperatingPoint(unittest.TestCase):
         self.assertEqual(row["windows"], 400)
 
 
+@unittest.skipIf(np is None, NEEDS)
 class CommonWindows(unittest.TestCase):
     def test_a_limited_arm_and_a_whole_arm_are_read_on_the_windows_of_both(self):
         whole, limited = arm(400), arm(32, shift=0.5)
@@ -128,6 +143,7 @@ class Record:
         self.header = {"episode": episode, "opportunity": opportunity, "grant": grant, "stage": stage}
 
 
+@unittest.skipIf(np is None, NEEDS)
 class Views(unittest.TestCase):
     """The estimate that a receiver executed is handed to a frozen chain on the record of its least squares."""
 
