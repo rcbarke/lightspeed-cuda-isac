@@ -1,6 +1,6 @@
 # The campaign of protocol W: the lists, the runner, the rehearsal and the freeze
 
-Implementation index I-15 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-15), selector `ws_protocol`: a lean pass of the freeze of [S9.1](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-1) and of the runner of [S9.4](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-4). **Built on 2026-12-13 in a first part, corrected the same day behind [the first runs on both hosts](#the-first-runs), and not accepted.** The runner, the record, the lists, the freeze and the gate are built. Twelve of the twenty units of the lists are built, and eight are declared with what each is owed: [what is owed](#what-is-owed). A freeze is refused while a planned cell has no unit that is built and rehearsed, so nothing can be frozen by mistake before the second part.
+Implementation index I-15 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-15), selector `ws_protocol`: a lean pass of the freeze of [S9.1](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-1) and of the runner of [S9.4](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-4). **Accepted on the Spark on 2026-12-13, with protocol W frozen as version 1**, seal `bbea9c4d8c3cad00`, tag `ws-protocol-1`: [the accepted run](#accepted-run) holds the gate, the freeze, the rehearsals of both hosts and every figure that they measured, and [the collection, as it starts](#the-collection-as-it-starts) holds the sessions of I-16. The step was built on that day in parts, each corrected behind a run on a host: [the first runs](#the-first-runs). All eighteen units of the lists are built and were rehearsed, and nothing is owed.
 
 ## Contents
 
@@ -17,6 +17,8 @@ Implementation index I-15 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.m
 - [The gate](#the-gate)
 - [The order on the hosts](#the-order-on-the-hosts)
 - [The first runs](#the-first-runs)
+- [The accepted run](#accepted-run)
+- [The collection, as it starts](#the-collection-as-it-starts)
 - [What is owed](#what-is-owed)
 - [The released SRS chain](#the-released-srs-chain)
 - [The runtime pair of F5](#the-runtime-pair-of-f5)
@@ -31,14 +33,16 @@ Implementation index I-15 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.m
 | [scripts/run_workshop.py](../../scripts/run_workshop.py) | The runner: `plan`, `block`, `preflight`, `run`, `status`, `record`, `derive`, `freeze`, `files`, `take` and `index` |
 | [scripts/ws_stage.py](../../scripts/ws_stage.py) | One step of a unit in a process of its own: a stage of an accepted tool, called as it is with the groups of the run, or the frozen artifacts of a kept job deciding on the windows of the run |
 | [experiments/infocom_ws/campaign/lists.json](../../experiments/infocom_ws/campaign/lists.json) | The two lists, `ws-campaign-lists/v1`: eighteen units, all built, the checks of the preflight, the kept jobs, the rules of the blocked and of the withdrawn cells, the readers of the levels and the scopes of the comparisons |
-| [experiments/infocom_ws/protocol.json](../../experiments/infocom_ws/protocol.json) | Gains the field `campaign`: the lists, the results root, the rule of a derived level, the reading of a tie, the rule of the spread of a fit and the rule of the collection. Still a draft |
+| [experiments/infocom_ws/protocol.json](../../experiments/infocom_ws/protocol.json) | Gains the field `campaign`: the lists, the results root, the rule of a derived level, the reading of a tie, the rule of the spread of a fit and the rule of the collection. Frozen on 2026-12-13 as version 1, with every hash filled but the two slots of I-17 |
 | [experiments/infocom_ws/cells.jsonl](../../experiments/infocom_ws/cells.jsonl) | 44 planned cells are written as blocked with what a run showed, and 10 as withdrawn from version 1 with a dated decision: 247 cells, 190 planned, 47 blocked and 10 withdrawn |
 | [src/ocudu_cuda_isac/evaluation/workshop.py](../../src/ocudu_cuda_isac/evaluation/workshop.py) | The validator of I-01, amended for the freeze: two slots may stay open with the step that fills them, neither deadline is the primary one, a process names the frozen protocol once, and `draft_of` gives a unit fixture the draft of a frozen record |
 | [tests/integration/ws_campaign.py](../../tests/integration/ws_campaign.py) with its [check](../../configs/integration/ws_campaign_check.json) and [gate](../../configs/integration/ws_campaign.json) configurations, and [the gate file](../../experiments/infocom_ws/gates/i15.json) | The driver of `make check-i15` and of `make accept-i15`. It launches nothing |
-| [tests/unit/test_ws_campaign.py](../../tests/unit/test_ws_campaign.py), [test_ws_campaign_runner.py](../../tests/unit/test_ws_campaign_runner.py), [test_ws_freeze.py](../../tests/unit/test_ws_freeze.py) and [ws_campaign_double.py](../../tests/unit/ws_campaign_double.py) | 142 unit cases and their stand-ins: a tree, a host and tools in temporary directories |
+| [tests/unit/test_ws_campaign.py](../../tests/unit/test_ws_campaign.py), [test_ws_campaign_runner.py](../../tests/unit/test_ws_campaign_runner.py), [test_ws_freeze.py](../../tests/unit/test_ws_freeze.py) and [ws_campaign_double.py](../../tests/unit/ws_campaign_double.py) | 155 unit cases and their stand-ins: a tree, a host and tools in temporary directories |
 | [tests/unit/test_framework_rows.py](../../tests/unit/test_framework_rows.py) | 15 unit cases of what the command `research` of `scripts/framework_replay.py` forms its rows of F9 by: the windows that every arm holds, the share of the operating point, and the filtered estimate of a receiver as a view on its least squares: [the first runs](#the-first-runs) |
 
 One accepted file of a build step is edited: [the evaluator of I-07](../../src/ocudu_cuda_isac/episodes/channel_sources.py) named the open groups in three places of one function and now names them once, as the constant `ROLES` of its module, which is what the other evaluators do. Its unit modules pass unchanged. Three unit fixtures of earlier steps formed a draft from the text of `protocol.json` or asserted that the tree holds a draft, and now form it from the record as an object, so that they hold behind the freeze: one case each of [test_ws_protocol.py](../../tests/unit/test_ws_protocol.py), [test_cell_profiles.py](../../tests/unit/test_cell_profiles.py) and [test_host_chain.py](../../tests/unit/test_host_chain.py). No file of the demonstration, no native file, no gate script and no accepted driver is edited.
+
+The parts that followed the first one edit further accepted files of build steps, each so that the job of its own step runs as it was accepted, and each where its section of this page says: the tool of I-14 holds the allocation patterns of a group in the constant `PATTERNS_OF`, which is empty for its own job; `stage_views.o3_view` and `capture_windows` of `domain_matrix.py` are widened for the estimates of the second receiver; and since the second rehearsal of the Spark the job tools of I-07 and of I-08, `scripts/source_stage.py` and `scripts/run_srs_baseline.py`, each hold one constant that their own jobs leave at its accepted value, `LAUNCHES = 1` and `RUN_AGAIN = False`, and that the units of the campaign set. The command `research` of `scripts/framework_replay.py`, which no gate had run, is corrected as [the first runs](#the-first-runs) say.
 
 ## Where the data lies
 
@@ -186,6 +190,8 @@ Two slots stay open, each with the step that fills it, and neither is part of th
 
 The frozen records are held by both validators in a copy before a byte of the tree changes. Then the command writes them, archives them by hash under `results/infocom_ws/w1/protocol/<seal16>/`, writes `campaign/freeze.json`, and prints the two commands that commit and tag the tree. `--dry-run` validates and writes nothing. The freeze writes `protocol.json` again as a whole, in a uniform layout.
 
+**Made on 2026-12-13**, once, as `bbea9c4d8c3cad00`: [the freeze, as it was made](#accepted-freeze). The seal that a dry run names is not the seal of the freeze that follows it, since a seal holds its time.
+
 ## The gate
 
 | Command | What it does |
@@ -223,7 +229,7 @@ The station commits and pushes its records of the rehearsal and the derived leve
 python scripts/run_workshop.py freeze --by "NAME"
 ```
 
-followed by the two commands it prints, and `make accept-i15`. The collection of I-16 is `python scripts/run_workshop.py run --entries held_out --protocol SEAL` on each host. The station then records its files with `files`, the directory is copied to the same place on the Spark with the command that `files` prints, and `take --host NAME` verifies the copy and merges the records.
+followed by the two commands it prints, and `make accept-i15`. The collection of I-16 is `python scripts/run_workshop.py run --entries held_out --protocol SEAL` on each host, on the Spark once for each list: [the collection, as it starts](#the-collection-as-it-starts) holds the commands with the seal. The station then records its files with `files`, the directory is copied to the same place on the Spark with the command that `files` prints, and `take --host NAME` verifies the copy and merges the records.
 
 **A quiet host for the collection.** The runner refuses a timed session of the campaign on a host that fails the quiet-host check of `scripts/host_state.py`: a compute client of the GPU, a desktop session or a graphics client, or a governor other than `performance`. In a rehearsal the same finding is a note. `make quiet-plan` says what keeps a host from being quiet and changes nothing. `make quiet` (`quiet_host.py` in the root of the checkout) removes the causes with the least that does it: it asks the browsers and the programs of this user that hold the GPU to end, stops the display manager and ends every graphical login session, a remote desktop among them, and sets the governor. It is asked from a login over SSH, which it never touches, and it is refused from inside the desktop session, whose end would end the shell that asked. It leaves the MPS daemon, the programs of another user and the shell it runs in, and names each. It ends with the verdict of the check, which it does not change. `make unquiet` starts again what it stopped. The check is not relaxed for a desktop that idles: a compositor and a display server hold the GPU beside the receiver and the sensor, which is the sharing that the timed families measure.
 
@@ -281,9 +287,356 @@ The first rehearsal of the Spark ran its ten units whole on 2026-12-13, in 80 mi
 - **What follows for a number.** A count on an arm of the executed estimate carries a replay-to-replay difference of a few windows in a row, most of them alerts; a count on `o0`, `o1` or `o2` carries none. The collection is one replay, and a row whose count depends on the reading of a tie is reported by its area under the curve, as the protocol says.
 - **The rule.** [Parity with the kept job](#the-deciders) is held by the kind of the arm since this rehearsal. `record` reads the spread of a row from its file of scores where a summary was written before the row held one, so the record of a rehearsal is written again and nothing is decided again.
 
+<a id="accepted-run"></a>
+
+## The accepted run
+
+**Accepted on 2026-12-13 on the Spark, with protocol W frozen as version 1.** `make accept-i15` passed on `spark-ecf8` at commit `f4257ba`, run `i15-spark-ecf8-20261213T175603Z`: 45 PASS, 5 NOTE, no FAIL and no SKIP, 243 unit cases of seven modules with none skipped, 5 of 5 cases and 34 of 34 checks of the driver, hardware gate closed. The gate launched nothing. It read the frozen records, the three records of the rehearsals by the hashes that the protocol holds of them, the tag and the archive, and it held that the collection under `results/infocom_ws/w1` holds no line. Of its five NOTE lines, three hold the demonstration suite as owed on the bytes of `scripts/run_tests.py` and of the files of the DU, two of the guard and one of the gate, and no gate of a step runs that suite. The other two are those of the ties and of the derived levels below.
+
+Every count of this section is of validation entries, under the draft, and nothing of it is graded. No held-out entry was read by a run of this step: the collection of I-16 reads them once, under the seal. A figure of this section is therefore no figure of the paper. It says that the units function at the size of a set, what the frozen artifacts count where their thresholds were frozen, and what a session costs.
+
+<a id="accepted-freeze"></a>
+
+### The freeze, as it was made
+
+| What | As it was frozen |
+| --- | --- |
+| Seal | `bbea9c4d8c3cad0052913779a8f6fc62aeaae6e29117b28735a5b5784f3d6ec6`, named by its first sixteen digits, `bbea9c4d8c3cad00` |
+| Made | 2026-12-13T17:55:11Z on `spark-ecf8`, by Ryan Barker, on the committed tree `4aba42a` |
+| Commit and tag | `f4257ba`, three files: `protocol.json`, `cells.jsonl` and `campaign/freeze.json`. Tagged `ws-protocol-1` and pushed |
+| Archive | `results/infocom_ws/w1/protocol/bbea9c4d8c3cad00/` on the Spark: `protocol.json` and `cells.jsonl` with the levels, the lists and the record of the freeze, each with the bytes of the tree |
+| Cells | 247: 190 planned, 47 blocked with what a run showed and 10 withdrawn by a dated decision. 14 families and 191 pairs by the validator of the study |
+| Units | 18, all built: 13 of the dataset list and 5 of the timed list. The 16 that realize a planned cell were each executed on validation entries; `srs-20` and `srs-100` realize none of their own |
+| Artifacts | 102 by hash |
+| Comparisons | 141, stated 178 times over their scopes and deadlines. The 21 that name a deadline are stated at `d_slot` and at `d_period`, and neither is the primary one |
+| Cut | Nothing: the field `cut` is empty, and no day was lost |
+| Derived levels | `levels_derived.json` by the hash `6e51096779840b94`, with the levels of six entries of host, state and receiver |
+| Rehearsals | Three records by hash: `33e592b4368ee575` of the Spark, `d771da0af72b03ba` of the station with MIG off and `33e8d74a3203b21d` with MIG on |
+| Lists and runner | The lists by `5c8e83a63deb36bb`. The runner by `efd278df68188e9b` over four files: `scripts/run_workshop.py` `bcb23066bb415bec`, `scripts/ws_stage.py` `03274c2b89b5a1f6`, `campaign.py` `d4d3208fb5ad7a8e` and `workshop.py` `554a80a3ac4cfd98` |
+| Open slots | Two, neither a part of the seal: the reduction, and the hash of the claim map. I-17 fills both |
+
+The comparisons by family, as the record of the freeze counts them. A comparison is stated once for each scope and deadline that it names. F12 states each of its four pairs, the seen and the held-out patterns at each cell, under its four patterns together and under each of them: twenty. The held-out patterns are `low_high`, `narrow`, `inner_skip1` and `random`. A comparison whose cells report a latency of the sensor is stated at both deadlines: the 21 of F5, F7, F8 and F11.
+
+| Claim | Family | Comparisons | Stated |
+| --- | --- | --- | --- |
+| C1 | F1 receiver stage | 10 | 10 |
+| C1 | F2 training domain | 4 | 4 |
+| C1 | F3 sensing source | 14 | 14 |
+| C1 | F4 sensing chain on SRS | 10 | 10 |
+| C1 | F12 receiver context | 4 | 20 |
+| C1 | F13 observation time | 36 | 36 |
+| C1 | F14 detector on one window | 34 | 34 |
+| C2 | F5 sensing runtime | 2 | 4 |
+| C2 | F6 observation path | 3 | 3 |
+| C2 | F7 GPU sharing on one Spark | 9 | 18 |
+| C2 | F8 receiver alone and scheduled gNB | 1 | 2 |
+| C2 | F11 placement and isolation | 9 | 18 |
+| C3 | F9 receiver and host | 4 | 4 |
+| C3 | F10 bandwidth | 1 | 1 |
+| | All | 141 | 178 |
+
+Claim C1 holds 112 comparisons stated 128 times, C2 holds 24 stated 45 times and C3 holds 5.
+
+**The order of that hour.** `make check-i15` passed at `4aba42a`, run `i15-check-spark-ecf8-20261213T174825Z`: 243 unit cases with none skipped, 4 of 4 cases and 18 of 18 checks. The gate was then started before the protocol was frozen, runs `i15-spark-ecf8-20261213T174917Z` and `i15-spark-ecf8-20261213T175241Z`, and failed as it is built to: this mode reads a protocol that is frozen, and the tree held a draft. In between, a dry run of the freeze named the seal `044ddc98bb5dc5d8` and wrote nothing, and a first freeze was refused on a tree that held two archives of gate runs ([rule 34](../dev/TESTING.md#the-rules)). The seal of a dry run is not the seal of the freeze, since a seal holds its time. Nothing of this was a fault of the code. The freeze then ran once, and the gate passed 52 seconds behind it.
+
+### The rehearsals
+
+Three records, `experiments/infocom_ws/campaign/rehearsal/<host>-<state>.json`, each whole and each bound by the freeze.
+
+| Host and state | Began (UTC) | Sessions | Commit of its attempts | Lines | Dataset list | Timed list, one repetition |
+| --- | --- | --- | --- | --- | --- | --- |
+| Station, MIG on | 07:07:18 | 1 | `46e2d3d` | 2 | none | 329.9 s, behind a warm-up of 330.3 s |
+| Station, MIG off | 07:36:15 | 1 | `481d4f3` | 2 | none | 515.0 s, behind a warm-up of 512.7 s |
+| Spark, full device | 09:31:50 | 3 | `75e100c`, `d8eb7e7`, `c564c46` | 22 | 19,510.3 s | 1,119.4 s |
+
+The station ended its rehearsal with MIG off, which is the state in which its collection starts. The Spark was no quiet host in any of its sessions: a desktop session ran on it, and the preflight of the third session named `gnome-shell` and `Xorg` as graphics clients. A rehearsal says so and goes on, and the levels that it derived are read with that.
+
+The units of the Spark, in the order in which they first ran. The seconds are those of the last executed attempt, which is what the record of a rehearsal reads and what the freeze wrote into every planned cell.
+
+| Unit | List | Session | Seconds | Attempts | Cells |
+| --- | --- | --- | --- | --- | --- |
+| `pusch-20` | dataset | 1 | 494.6 | 1 | 11 |
+| `controls-20` | dataset | 1 | 69.0 | 1 | 24 |
+| `pusch-100` | dataset | 1 | 1,851.5 | 1 | 11 |
+| `controls-100` | dataset | 1 | 254.4 | 1 | 24 |
+| `srs-20` | dataset | 1 | 59.3 | 1 | none of its own |
+| `sources-20` | dataset | 1 | 89.2 | 1 | 6 |
+| `srs-100` | dataset | 1, then 3 | 267.4, then 41.6 for the two parts that were launched again | 2 | none of its own |
+| `sources-100` | dataset | 1 | 164.1 | 1 | 6 |
+| `spark-gnb` | timed | 1 | 637.2, behind the warm-up of the session, 643.5 | 2 | 14 |
+| `spark-staged-20` | timed | 1 | 299.1 | 1 | 7 |
+| `baseline-20` | dataset | 2 | 144.3 | 1 | 10 |
+| `baseline-100` | dataset | 2, then 3 | 79.4, behind three failed attempts of 75.7, 2.0 and 2.0 s | 4 | 10 |
+| `context-20` | dataset | 2 | 1,510.7 | 1 | 6 |
+| `context-100` | dataset | 2 | 4,508.0 | 1 | 6 |
+| `framework-100` | dataset | 2 | 10,244.3 | 1 | 42 |
+| `spark-runtime` | timed | 2 | 183.2, behind the warm-up of the session, 187.1 | 2 | 4 |
+
+The Spark realizes 181 planned cells and the station 9, six with MIG off and three with MIG on: 190.
+
+- **The first session** ran the ten units that were built then, in 80 minutes, and its record was refused on parity: [the parity of the first rehearsal](#the-parity-of-the-first-rehearsal).
+- **The second session** ran the six units that were built behind it and left 16 of the 17 attempts of the host executed. `baseline-100` failed three times at its export, on an occasion of which the device had produced no estimate.
+- **The third session**, `run --entries validation --again srs-100`, launched the two parts of `srs-100` again in 41.6 s and executed `baseline-100` in 79.4 s on its fourth attempt: 17 of 17.
+
+### The SRS unit, launched again
+
+What the second session found, and what holds it, is in [the released SRS chain](#the-released-srs-chain). The figures of the record:
+
+| | `srs-20` | `srs-100` |
+| --- | --- | --- |
+| Occasions replayed, training and validation | 11,520 and 8,192 | 11,520 and 8,192 |
+| Estimated by the device and by the host, behind the third session | 19,712 and 19,712, none dropped | 19,712 and 19,712, none dropped |
+| Launches set aside | none | two of fifteen: `launches/validation-000.launch-1` and `launches/validation-004.launch-1`, each with 0 of 1,536 occasions estimated on the device and 1,536 on the host |
+| Record set aside | none | `replay.json.replaced-1`, which named the two parts as dropped |
+
+- **What was measured.** In the first session two processes of `srs_stage` at `ota_100mhz` estimated nothing on the device: 3,072 of the 8,192 validation occasions of the cell, 37.5 percent. The first call of each was dropped already, at 10:21:43.556Z and at 10:22:59.817Z, and each log holds the reason that the pin gives where its device estimator was not made when the process started. The thirteen other launches of the unit, the launches at `demo_20mhz` and the kept job of I-07 dropped none.
+- **What is established.** The estimator of the pin is made in its constructor, which returns without a result where a call of the CUDA runtime fails there and keeps no error. So the failure is one of a process at its start and of no occasion. The fault of this step was its own: the stage of I-07 took the tool status of a dropped launch for a result and wrote a part record once, and the runner runs no executed unit again.
+- **What is not established.** Which call of the device failed in those two processes, and why. The kernel log of that minute is readable by an administrator of the host alone and was not read. A launch that is set aside from now on is kept with a snapshot of the host, `host.json`: its memory, the clients of the GPU and the kernel lines that the user may read. The two launches of the first session were set aside behind their time and hold none.
+- **A first correction that did not hold.** It took the dropped occasion for a single one and filled its time of arrival from the host estimator, up to one occasion in a hundred of a group. A diagnostic that read the part records gave the count above before a rehearsal was run on that correction, which would have stopped at its own bound. The bound stays, and beyond it nothing is exported.
+- **At the frozen size.** The export of `baseline-100` filled the time of arrival of 0 of 8,192 validation occasions from the host estimator. The export of `baseline-20` was written in the second session, before the count was kept, and states none; its SRS unit holds every occasion on both backends.
+
+### Parity with the kept jobs
+
+On validation entries a decider forms again the windows that its artifacts were frozen on and joins its scores with those of the kept job. The arms `o0`, `o1` and `o2` are held to 0.001 of a score, and an arm of the estimate that the receiver executed to a quarter of the spread of its row: [the rule](#the-deciders). Every line of the whole rehearsal holds.
+
+| Unit and decider | Rows | Windows joined | Arms that are the kept scores, bit for bit | Largest difference on an arm of the executed estimate | Of the spread of its row |
+| --- | --- | --- | --- | --- | --- |
+| `pusch-20`, the CNN | 51 | 117,504 | `o0`, `o1`, `o2` | `o3` 0.1069 of a logit, `o3-deployed` 0.0271 | 0.0118 and 0.0027 |
+| `pusch-100`, the CNN | 51 | 117,504 | `o0`, `o1`, `o2` | `o3` 0.0543, `o3-deployed` 0.0263 | 0.0054 and 0.0023 |
+| `controls-20`, the heads | 21 | 15,552 | `o1`, `o2` | `o3` 0.0419 | 0.0403 |
+| `controls-100`, the heads | 21 | 15,552 | `o1`, `o2` | `o3` 0.0174 | 0.0091 |
+| `controls-20`, the statistics | 9 | 20,736 | `o2` | `o3` and `o3-deployed`, in the unit of each statistic | 0.0826 and 0.0712 |
+| `controls-100`, the statistics | 9 | 20,736 | `o2` | `o3` and `o3-deployed`, in the unit of each statistic | 0.0610 and 0.0391 |
+| `sources-20` and `sources-100`, the heads | 6 each | 1,728 each | `o2` | none: the unit reads no executed estimate | 0 |
+| `baseline-20` and `baseline-100`, the heads on SRS | 5 each | 4,864 each | `o2` | none | 0 |
+| `context-20`, the seven fits and the reference row | 40 | 92,160 | none: every row reads `o3` | 0.0657, under `full_skip2` | 0.0086 |
+| `context-100`, the seven fits and the reference row | 40 | 92,160 | none | 0.0370, under `inner` | 0.0061 |
+| `framework-100`, every decider | 0 | 0 | No kept job holds a score on the estimates of the second receiver at the size of a set, so nothing is joined | | |
+
+- The largest share of a spread is 0.083, a third of what the rule admits.
+- **Decisions that change.** The records of the context units count them by pattern: one at `demo_20mhz`, under `full_inner`, and three at `ota_100mhz`, one each under `full_inner`, `full_skip2` and `inner`, of 92,160 scores at each cell. The heads on SRS change none. The records of the other deciders hold no such count, and the diagnostic of the first rehearsal counted theirs: 24 of the decisions on the executed estimate, 23 of them on target-absent windows.
+- **What follows for a number of the paper.** A count on `o0`, `o1` or `o2`, on a further source or on SRS repeats exactly from one replay to the next. A count on the estimate that the receiver executed carries a difference of a few windows of a row from replay to replay, nearly all of them alerts at a threshold. The collection is one replay, and the reduction states such a row with that.
+
+### The ties
+
+402 frozen thresholds were read against the scores of their rows. In 24 rows the count of decisions depends on the reading of a tie by more than the one window that the lists allow, and those rows are reported by their area under the curve and by no count: the rows of the CNN on the stage `o0`, twelve at each cell. Every other row is reported by its counts, under the reading that the protocol states: a score equal to its threshold is no alert.
+
+### The levels that the rehearsals derived
+
+By the rule that the protocol held before the first rehearsal began, written at 2026-12-13T06:00:00Z: the 99th percentile by nearest rank, times 1.25, from 100 samples or more. `levels_derived.json` was written at 2026-12-13T17:33:03Z and is bound by the freeze. A derived level is reported beside the declared ones, 500 us for the radio allowance and for `d_slot` and 5,000 us for `d_period`, and grades and ranks nothing. Each is pooled over every launch of its unit, the loaded arms and the warm-up among them, and neither host was held to the quiet-host check in a rehearsal.
+
+| Host and state | Receiver | Cell | Level | 99th percentile, us | Derived, us | Samples | Files |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Spark, full device | gNB of record | `demo_20mhz` | radio allowance | 698.3 | 872.8 | 69,000 | 22 |
+| Spark, full device | gNB of record | `ota_100mhz` | radio allowance | 1,477.7 | 1,847.1 | 77,400 | 26 |
+| Spark, full device | gNB of record | `ota_100mhz` | sensing deadline | 965.6 | 1,207.0 | 1,068 | 6 |
+| Spark, full device | staged harness | `demo_20mhz` | radio allowance | 299.4 | 374.3 | 15,360 | 40 |
+| Spark, full device | staged harness | `demo_20mhz` | sensing deadline | 223.0 | 278.8 | 2,400 | 20 |
+| Station, MIG off | gNB of record | `demo_20mhz` | radio allowance | 720.1 | 900.1 | 45,000 | 15 |
+| Station, MIG off | gNB of record | `ota_100mhz` | radio allowance | 1,242.8 | 1,553.5 | 45,000 | 15 |
+| Station, MIG off | gNB of record | `ota_100mhz` | sensing deadline | 644.6 | 805.7 | 1,217 | 5 |
+| Station, MIG off | staged harness | `demo_20mhz` | radio allowance | 634.0 | 792.4 | 7,680 | 20 |
+| Station, MIG off | staged harness | `demo_20mhz` | sensing deadline | 435.4 | 544.2 | 1,184 | 10 |
+| Station, MIG on | gNB of record | `demo_20mhz` | radio allowance | 673.6 | 842.0 | 27,000 | 9 |
+| Station, MIG on | gNB of record | `ota_100mhz` | radio allowance | 1,205.4 | 1,506.8 | 27,000 | 9 |
+| Station, MIG on | gNB of record | `ota_100mhz` | sensing deadline | 540.6 | 675.8 | 379 | 3 |
+| Station, MIG on | staged harness | `demo_20mhz` | radio allowance | 213.9 | 267.4 | 4,608 | 12 |
+| Station, MIG on | staged harness | `demo_20mhz` | sensing deadline | 170.9 | 213.6 | 704 | 6 |
+
+Read beside the declared levels, and as pooled figures: on the gNB of record the 99th percentile of the receiver lies above one slot at both cells on both hosts, where the single launches of [the accepted run of I-11](SPLIT_PROFILES.md#accepted-run) gave 724 us and 1,499 us on the Spark, and on the staged harness it lies below one slot but for the station with MIG off. No cause is read from a pooled level. No row of the paper is taken from this table: the reduction of I-17 states every endpoint at `d_slot`, at `d_period` and at the derived level of its host and cell, from the records of the collection.
+
+### What the frozen artifacts counted on validation entries
+
+Detections of the target-present windows and alerts of the target-absent ones, each at the threshold that the kept job froze. A range runs over the artifacts of a row: the fits of the three seeds on each stage that an arm can read.
+
+**The cuSense-like CNN of I-06**, twelve artifacts on each arm and the three deployed ones, of 1,152 windows of a class.
+
+| Cell | Arm | Detected, least to most (median) | Alerts |
+| --- | --- | --- | --- |
+| `ota_100mhz` | `o0` | 1,148 to 1,152 (1,152) | reported by the area under the curve: [the ties](#the-ties) |
+| `ota_100mhz` | `o1`, `o2` | 496 to 1,152 (1,150) | 11 |
+| `ota_100mhz` | `o3` | 1,146 to 1,152 (1,152) | 11 to 12 |
+| `ota_100mhz` | `o3-deployed` | 1,151 to 1,152 | 11 to 12 |
+| `demo_20mhz` | `o0` | 922 to 1,152 (1,150) | reported by the area under the curve |
+| `demo_20mhz` | `o1`, `o2` | 252 to 1,145 (1,109) | 11 |
+| `demo_20mhz` | `o3` | 791 to 1,135 (1,101) | 11 to 12 |
+| `demo_20mhz` | `o3-deployed` | 1,137 to 1,139 | 11 |
+
+**The three statistics of the frozen templates of I-06.5**, of 1,152 windows of a class.
+
+| Cell | Arm | Detected, least to most (median) | Alerts |
+| --- | --- | --- | --- |
+| `ota_100mhz` | `o2` | 287 to 1,152 (824) | 11 |
+| `ota_100mhz` | `o3` and `o3-deployed` | 319 to 1,152 (1,140) | 11 to 13 |
+| `demo_20mhz` | `o2` | 157 to 1,151 (744) | 11 |
+| `demo_20mhz` | `o3` and `o3-deployed` | 177 to 1,150 (1,040 and 1,043) | 11 |
+
+**The six further sources of I-09**, one head each, of 144 windows of a class: 67 to 142 detected at `ota_100mhz`, median 128, and 71 to 126 at `demo_20mhz`, median 99, each with 5 alerts, the target of that family.
+
+**The heads of the delay-Doppler branch**, on the PUSCH sets and on SRS, hold windows of different lengths in one unit, so a range over their rows mixes denominators and is not written here. Their scores are the kept ones on every arm that a replay forms again, and their rows are those of the accepted runs of I-06.5, I-08 and I-08.5.
+
+**The allocation patterns of F12**, the four seen ones, ten artifacts on each: the seven fits of I-14 and the three of the reference row of I-06, of 1,152 windows of a class.
+
+| Cell | Pattern | Detected, least to most (median) | Alerts, least to most (median) |
+| --- | --- | --- | --- |
+| `ota_100mhz` | `full` | 1,135 to 1,152 (1,148) | 0 to 12 (5) |
+| `ota_100mhz` | `full_inner` | 1,134 to 1,152 (1,149) | 5 to 97 (11) |
+| `ota_100mhz` | `full_skip2` | 1,136 to 1,152 (1,149) | 5 to 67 (12) |
+| `ota_100mhz` | `inner` | 1,128 to 1,152 (1,150) | 17 to 1,152 (35) |
+| `demo_20mhz` | `full` | 1,039 to 1,139 (1,127) | 3 to 35 (11) |
+| `demo_20mhz` | `full_inner` | 1,008 to 1,138 (1,124) | 9 to 45 (12) |
+| `demo_20mhz` | `full_skip2` | 1,015 to 1,137 (1,120) | 2 to 37 (14) |
+| `demo_20mhz` | `inner` | 963 to 1,152 (1,110) | 0 to 1,152 (18) |
+
+The largest alert counts under `full_inner`, `full_skip2` and `inner` are the counts that [the accepted run of I-14](CAUSAL_ENCODERS.md#accepted-run) holds for its reference row, 97, 67 and 1,152 at `ota_100mhz` and 45, 37 and 1,152 at `demo_20mhz`: the rehearsal formed the rows of I-14 again, by a second replay, with at most one decision of a pattern changed. The held-out patterns are replayed on no validation entry. They are read on held-out entries alone, by the collection.
+
+<a id="second-receiver-rows"></a>
+
+### The rows of the second receiver, formed for the first time
+
+`framework-100` put the six validation captures of `pusch-100`, 3,456 opportunities, through the receiver of the pinned Aerial Framework under each of its three channel filters, in 10,244 s for the unit, and the frozen artifacts of DeepSig-OCUDU decided on its estimates at the thresholds that were frozen on DeepSig-OCUDU. It is the first time that the frozen chain is scored on the estimates of the second receiver at the size of a set: [the fault of 2026-12-12](FRAMEWORK_PUSCH.md#the-run-on-a-kept-capture) had left those rows unformed. Of 1,152 windows of a class:
+
+| Decider | Estimate | Channel filter | Detected, least to most (median) | Alerts, least to most (median) |
+| --- | --- | --- | --- | --- |
+| The CNN, twelve artifacts | The Framework's least squares, read as `o2` | each of the three | 496 to 1,152 (1,150) | 11 to 12 (11) |
+| The CNN | Its filtered estimate, read as `o3` | `free_energy_filter` | 1,146 to 1,152 (1,152) | 2 to 39 (22) |
+| The CNN | Its filtered estimate | `identity_filter` | 1,148 to 1,152 (1,152) | 0 to 497 (383) |
+| The CNN | Its filtered estimate | `weighted_threshold_filter` | 1,146 to 1,152 (1,152) | 121 to 282 (254) |
+| The statistics, three | The Framework's least squares | each of the three | 287 to 1,152 (824) | 11 to 12 (11) |
+| The statistics | Its filtered estimate | `free_energy_filter` | 323 to 1,152 (1,152) | 11 to 384 (127) |
+| The statistics | Its filtered estimate | `identity_filter` | 332 to 1,150 (683) | 0 to 384 (128) |
+| The statistics | Its filtered estimate | `weighted_threshold_filter` | 329 to 1,152 (1,152) | 48 to 1,142 (512) |
+
+Three things the rows show, on validation entries, none of them graded.
+
+1. **On the least squares the two receivers agree.** The detections of the CNN and of the statistics on the Framework's least squares have the least, the most and the median of those on the stage `o2` of DeepSig-OCUDU, 496 to 1,152 with 1,150 and 287 to 1,152 with 824, and the alerts are 11 to 12 where those are 11. The control of I-10 had held the two least squares to its tolerance on common pilot support, 0 of 628,992 elements beyond it, and the frozen chain now counts the same on both.
+2. **On the filtered estimate the detections hold and the operating point does not.** The CNN detects 1,146 or more of 1,152 under each filter, as it does on the stage `o3` of DeepSig-OCUDU. At the thresholds that were frozen there it alerts on a median of 22, 383 and 254 of 1,152 target-absent windows under the three filters, where DeepSig-OCUDU gives 11 to 12. A threshold that was frozen on the filtered estimate of one receiver is no operating point on that of another, though both start from one least squares.
+3. **The channel filter decides by how much.** `free_energy_filter`, the default of the pin, stays nearest to the frozen operating point. Under `weighted_threshold_filter` every one of the seven heads of the delay-Doppler branch alerts on 142 target-absent windows or more, where no head alerts on more than 12 under the two other filters or on DeepSig-OCUDU. The rows of the heads hold windows of different lengths, so these are counts and no shares.
+
+The rows keep the label `functional`: no latency of the Framework is stated by them. Whether they hold on held-out entries is read by the collection, and what the paper says of the transfer between receivers rests on those rows and on none of these.
+
+### The released SRS chain at its frozen values
+
+The SDK is `aerial-isac-sdk` at `c8c4f2ceaddd`, run unmodified at the values of `cfar.pfa` that the kept jobs of I-08 and I-08.5 froze. Every count below is the count of its kept job: no count differs at either cell.
+
+| | `ota_100mhz` | `demo_20mhz` |
+| --- | --- | --- |
+| `at_point`, 32 occasions: detected, alerts | 128 of 128, 5 of 128 | 127 of 128, 4 of 128 |
+| The shipped detection file at 32 occasions, `cfar.pfa` 1e-12 | 124 of 128, 0 of 128 | 108 of 128, 0 of 128 |
+| Control `ta_none` | 128 of 128, 5 of 128 | 127 of 128, 5 of 128 |
+| Control `ta_window_median` | 128 of 128, 5 of 128 | 127 of 128, 4 of 128 |
+| 16 occasions at the common target | 252 of 256, 9 of 256, at 1.34e-2 | 230 of 256, 10 of 256, at 2.97e-2 |
+| 16 occasions at the target of the entry | 252 of 256, 5 of 256, at 1.13e-2 | 228 of 256, 5 of 256, at 2.32e-2 |
+| 16 occasions at the target of the entry, at 10, 20 and 30 dB | 80 of 84, 86 of 86, 86 of 86 | 57 of 84, 85 of 86, 86 of 86 |
+| 4 and 8 occasions | blocked: the SDK's command decided on no window of the entry | blocked, for the same reason |
+| `as_shipped` | blocked: the SDK's command asks for intervals of 128 occasions and found none in the trace | blocked, for the same reason |
+| Windows of this project's chain at 4, 8, 16 and 32 occasions, and of F3 at 8 | 2,048, 1,024, 512, 256 and 1,024 | the same |
+
+### The runtime pair on the captures of the research sets
+
+`spark-runtime` fed the six validation captures of each PUSCH unit to the deployed sensor of I-06 alone on the device, through the native core and through the Python reference, each record three times on a ring of eight slots at the pace of the slots, 500 us, with a spinning wait. The figures are those of the repetition of the rehearsal, six captures at a cell; the warm-up launch before it lies in the same ranges. No receiver ran beside the sensor, and the host was not quiet.
+
+| | `demo_20mhz`, native | `demo_20mhz`, reference | `ota_100mhz`, native | `ota_100mhz`, reference |
+| --- | --- | --- | --- | --- |
+| Windows of a capture | 1,200 or 1,104, every one | 1,197 or 1,101 to 1,102 | 1,200 or 1,104, every one | 1,197 or 1,101 |
+| From the last record of a window to the decision, median, us | 128.8 to 131.2 | 620.6 to 666.6 | 243.9 to 249.4 | 1,271.5 to 1,488.4 |
+| The same, 99th percentile, us | 134.2 to 328.8 | 997.0 to 1,251.4 | 258.5 to 331.3 | 1,876.3 to 2,278.3 |
+| From the first sample to the decision, median, us | 1,483.4 to 1,485.8 | 1,980.9 to 2,027.7 | 1,598.4 to 1,604.0 | 2,637.1 to 2,854.4 |
+| The same, 99th percentile, us | 1,488.8 to 1,683.4 | 2,499.2 to 2,656.3 | 1,613.0 to 1,685.9 | 3,276.8 to 3,835.2 |
+
+- **The reference over the native core.** The median from the last record to the decision is 4.8 to 5.1 times that of the native core at `demo_20mhz` and 5.1 to 6.1 times at `ota_100mhz`. From the first sample it is 1.34 to 1.37 times and 1.64 to 1.78 times: the acquisition of a window, 1,354.4 us in every capture at both cells, is the same for both and is most of the time to a decision.
+- **The reference formed all but three windows of a capture at `ota_100mhz`**, 1,197 of 1,200 and 1,101 of 1,104, with a median of two and a half to three slots, where it formed all but two or three at `demo_20mhz`. Whether it would take the records in time at that cell was not known before this run. The record holds no problem of either runtime.
+- **Beside what the steps accepted.** Sprint 3.6 stated 130 us for the native core on the demonstration, and [the accepted run of I-06](DOMAIN_MATRIX.md#accepted-run) medians of 129.9 us and 234.6 us from the last record to the decision and of 1,484.3 us and 1,589.0 us from the first sample, on one capture at each cell. The pair gives 128.8 to 131.2 us and 243.9 to 249.4 us, and 1,483.4 to 1,485.8 us and 1,598.4 to 1,604.0 us, on six captures at each cell, two days later and on a host that was not quiet: the same at `demo_20mhz`, and 4 to 6 percent more at `ota_100mhz`.
+
+### What the step established, in one list
+
+1. **Every unit functions at the size of a set**, on real builds, sets and kept jobs: 16 units on the Spark and one session of the station in each of its states, with every decider at its frozen thresholds.
+2. **A replay repeats exactly up to the pilot least squares, and the estimate that the receiver executed does not.** 203,904 validation scores of the arms `o0`, `o1` and `o2` and of the further sources were the kept ones to the last bit. A score on `o3` differs from replay to replay by at most 0.083 of the spread of its row, and a few decisions at a threshold change with it. Why the executed estimate does not repeat is not established.
+3. **A frozen threshold is the score of a validation window**, and 24 rows of the stage `o0` are reported by their area under the curve for it.
+4. **A device may fail to make its estimator in one process and make it in the next.** A launch that dropped an estimate is a failed launch, is kept apart with the state of the host, and is made again ([rule 33](../dev/TESTING.md#the-rules)).
+5. **The released SRS chain repeats its kept counts exactly** at every frozen value, at both cells.
+6. **The frozen chain transfers to the second receiver on the least squares and not on the filtered estimate**, where its detections hold and its alerts leave the operating point, by the channel filter.
+7. **The native core and the reference stand as the demonstration stated them** on the captures of the research sets, and the acquisition of a window is most of the time to a decision at both cells.
+8. **A launch of a sharing cell that ran to its end and missed the share of its windows is a result**, and is kept as an adverse one: [a session](#a-session).
+9. **What a session costs**: 5.4 hours for the dataset list of the Spark and under 19 minutes for one repetition of its timed list, and 5.5 and 8.6 minutes for one repetition on the station with MIG on and off. The second receiver takes 2.8 hours of it, at about 54 s for a start of its container and engine and 0.37 s for an opportunity under each filter.
+10. **The copy between the hosts holds**: 121,542 files and 5.91 GB of the station's rehearsal in 50 s, each verified by hash.
+
+### What the step did not show
+
+| Not shown | What first shows it |
+| --- | --- |
+| A stage of an accepted tool on the group `held_out`. A rehearsal cannot read that group, by rule 1. One unit case reads it under a seal through the evaluator of I-07, and the other tools loop over the same constant | The first units of the collection. A fault that this group alone shows leaves a failed attempt with its log and no graded line |
+| The four held-out allocation patterns on entries of a set. The job of I-14 replayed them on the reference pair alone | `context-20` and `context-100` in the collection |
+| Three repetitions of a timed unit in one session, and a timed session on a quiet host | The timed sessions of the collection |
+| `make quiet` and `make unquiet` on a host. `make quiet-plan` changes nothing | Before the timed session of the Spark, from a login over SSH |
+| The commands `files`, `take` and `index` on the collection. `files` and `take` ran on the rehearsal of the station | Behind the sessions of the station, and behind the collection |
+| Which call of the device failed in the two SRS launches, and why | The kernel log of that minute, read by an administrator, or a `host.json` of a further launch that is set aside |
+| Why the estimate that the receiver executed does not repeat from one replay to the next | Not planned for this paper. The record of a replay does not hold the hash of the adapter sources |
+| What the collection does with a part of an SRS unit that still holds dropped occasions beyond one in a hundred of a group behind its three launches | The baseline unit of that cell fails and says which parts. A unit of the collection is not run again by name, so its repair is a decision of the owner, recorded as one |
+| A run of the SDK as shipped that fails on the device. It is read as the SDK's answer and written as a blocked arm, as before | Its log, which is kept beside the arm |
+
+## The collection, as it starts
+
+The collection of I-16 is sessions of this runner and no code. It starts from the tree at the tag `ws-protocol-1` or at a later commit that leaves the frozen records as they are. Before a unit starts, a session holds the seal and the cell list against the records of the tree, the lists against the hash that the protocol holds of them, the derived levels against the hash that the freeze bound, and every unit against its inputs. A commit of documents changes none of them. The freeze holds the hashes of the four files of the runner as well. No session compares those, so a change of one of them behind the freeze is a decision of the owner and is recorded as one.
+
+**On the Spark**, on a committed tree with nothing beside it in the checkout ([rule 34](../dev/TESTING.md#the-rules)):
+
+```bash
+python scripts/run_workshop.py plan
+python scripts/run_workshop.py preflight --entries held_out --list dataset
+python scripts/run_workshop.py run --entries held_out --protocol bbea9c4d8c3cad00 --list dataset
+
+# from a login over SSH, for the timed list: a quiet host
+make quiet-plan
+make quiet
+python scripts/run_workshop.py preflight --entries held_out --list timed
+python scripts/run_workshop.py run --entries held_out --protocol bbea9c4d8c3cad00 --list timed
+python scripts/host_state.py record --output results/infocom_ws/w1/hosts/spark-ecf8/sessions/N/host_state_end.json   # N: the number of that session
+make unquiet
+python scripts/run_workshop.py status
+```
+
+The two lists are asked for by name. A session of the campaign that holds a timed unit does not start on a host that is no quiet one, and a call without `--list` holds both lists, so on a host with a desktop it would start nothing, the dataset included. The dataset list is not timed and runs beside a desktop.
+
+**On the station**, with MIG off, the state in which its rehearsal ended, and then with MIG on:
+
+```bash
+git pull && git fetch --tags
+make quiet-plan
+python scripts/run_workshop.py plan
+python scripts/run_workshop.py run --entries held_out --protocol bbea9c4d8c3cad00
+python scripts/host_state.py record --output results/infocom_ws/w1/hosts/ai-ran-foundry/sessions/N/host_state_end.json   # N: the number of that session
+python scripts/run_workshop.py files
+```
+
+`files` prints the command that copies the directory of the station to the same place on the Spark. There, `python scripts/run_workshop.py take --host ai-ran-foundry` verifies the copy by hash and merges the records, and `python scripts/run_workshop.py index` writes `dataset_index.jsonl`, which is committed.
+
+**What a session of the collection differs in from the rehearsal.**
+
+| | Rehearsal | Collection |
+| --- | --- | --- |
+| Groups a unit of the dataset replays | `training` and `validation` | `training`, `validation` and `held_out`, into a job directory of its own under `results/infocom_ws/w1` |
+| Entries of a PUSCH set, of a source set and of an SRS set | 504, 126 and 308 | 576, 142 and 372: 72, 16 and 64 held-out entries, read for the first time |
+| Allocation patterns of F12 | the four seen ones | the four seen ones on the open groups, and all eight on `held_out` |
+| Captures through the second receiver and through the runtime pair | validation | validation and `held_out` |
+| Repetitions of a timed unit | one, behind one warm-up | three, behind one warm-up, in the seeded order of the protocol |
+| A host that is not quiet | a note | stops a session that holds a timed unit |
+| A unit by name once more, `--again` | a further attempt | refused: a unit is collected once. A failed attempt is run again, at once and at most twice, and a later session runs what the record does not hold as executed |
+| Lines | graded by nothing | the lines of `held_out` samples are graded |
+
+**What it is taken to cost**, by the seconds of the rehearsal and the counts of the entries, as an estimate that no run has shown: seven to eight hours for the dataset list of the Spark, of which the second receiver takes more than four, since it replays validation and `held_out` and no training entry; a little over an hour for the timed list of the Spark, three repetitions and a warm-up; and about an hour on the station for both states together, without the change of state. The Spark holds the lock of rule G5 for the length of a session, so a showing of the demonstration is planned between two sessions.
+
+**What a held-out row is counted on.** A count of the collection has the denominator of its group, which is smaller than that of validation by the share of the entries: half for the PUSCH sets and for the SRS sets, 72 of 144 and 64 of 128 entries, and four ninths for the source sets, 16 of 36. Where a row of validation holds 1,152 windows of a class, a held-out row of the same kind holds 576. The thresholds are those of validation, and nothing is frozen again on the smaller group: a row is stated with its denominator, and a difference between two rows of a fitted chain stands beside the spread of a fit.
+
+**What a timed unit replays (decided by the owner on 2026-12-13: frozen as it is).** The timed units of the Spark and the sessions of the station launch the accepted drivers of I-05, I-11 and I-13 on their accepted configurations, and those replay what their steps accepted: eight validation pairs of the demonstration set on the staged harness, and the declared grant set on the gNB of record. The planned cells of F6, F7, F8 and F11 name the group `held_out` of a PUSCH set in the frozen cell list, and no timed driver reads it. The lists said so before the freeze, in their third reading, and the protocol was frozen with the cells and with that reading as they stood. A row of those four families is therefore a measurement of execution under the frozen protocol, three repetitions on a quiet host with its state recorded, on the workload that its driver replays, and the paper names that workload where it states the row. It is no statement about entries that a model has not seen, and none of those families fits or thresholds a model. The runtime pair of F5 is the one timed unit that reads the held-out captures, those of the PUSCH units of the run.
+
+**Two things that the card of I-16 asks for and no command of the runner writes.** (1) The state of a host at the end of a session. The preflight records it at the start, with the thermal zones and the temperature of the GPU, into `host_state.json` of the session, and the runner reads it once. The line with `host_state.py` above writes it a second time behind a timed session, into the directory of that session, whose number the first line of the session says: a command that reads the host and changes nothing, and on the station it comes before `files`, so that the copy holds it by hash. (2) `campaign_summary.json`. `status` prints what it would hold, the executed attempts of every unit of each stage and what remains, and the records hold the rest. It is written from `campaign.jsonl` by the reduction of I-17 or by a tool beside the runner that reads and launches nothing, and by no change of a file that the freeze holds.
+
+**What each part gives the manuscript** is in [the plan](../dev/DEVELOPMENT_INFOCOM_WS.md#w6-manuscript), with the tables and figures of the draft by family and unit.
+
 ## What is owed
 
-Nothing: every one of the eighteen units is built. Six of them were built behind the first rehearsals and have run on no host yet, each beyond its unit cases with stand-ins: `context-20`, `context-100`, `framework-100`, `baseline-20`, `baseline-100` and `spark-runtime`. A quick run of each, then the rehearsal, is [the order on the hosts](#the-order-on-the-hosts).
+Nothing: every one of the eighteen units is built, and each ran whole on validation entries on its host before the freeze. The six that were built behind the first rehearsals, `context-20`, `context-100`, `framework-100`, `baseline-20`, `baseline-100` and `spark-runtime`, ran in the second and third sessions of the Spark: [the accepted run](#accepted-run).
 
 **Withdrawn cells.** Ten planned cells are withdrawn from version 1 and are no blocked cells: the families F6, F7, F8 and F11 on the staged harness at `ota_100mhz`, seven on the Spark and three on the station. No step built a driver that launches the paced staged harness at that cell. The driver of I-05 launches the pacing driver of Sprint 4.1, which takes its artifact, its engine, its front end, its head, its split and its episodes from the accepted runs of Sprints 3.4 to 3.6 of the demonstration at `demo_20mhz` and holds its control case to them. A driver of its own at 273 blocks is a build step with its own acceptance, and a timed driver that has run on no host is not built behind a rehearsal that must leave nothing to repair. Those families are reported at `ota_100mhz` on the gNB of record, which `spark-gnb` and the sessions of the station launch at that cell (rule 11). What version 1 does not form is the pair of F8 at `ota_100mhz`, the staged harness against the gNB of record, and the pair of F11 over the two platforms on the staged harness at that cell. A withdrawn cell is a state of its own in `cells.jsonl`: it carries the decision and its day, enters no comparison, and is counted apart from the blocked cells, which a run showed (rule 9). The rule is `withdrawn` in the lists, decided on 2026-12-13 under the owner's word of that day to make the call, and it is the owner's to reverse before the freeze: with the rule removed the ten cells are planned again and stop the freeze until a driver realizes them.
 
@@ -312,13 +665,15 @@ Nothing: every one of the eighteen units is built. Six of them were built behind
 ## Decided with the step, to confirm
 
 1. **The staged harness at `ota_100mhz`.** Settled on 2026-12-13: its ten cells are [withdrawn from version 1](#what-is-owed), and their families are reported at that cell on the gNB of record.
-2. **What a timed cell replays.** The timed drivers replay what their steps accepted: eight validation pairs of the demonstration set on the staged harness, and the declared grant set on the gNB of record. The planned cells of F6, F7, F8 and F11 name the group `held_out` of a PUSCH set, which no timed driver reads. The freeze restates what a timed cell replays, or the owner decides otherwise.
+2. **What a timed cell replays.** The timed drivers replay what their steps accepted: eight validation pairs of the demonstration set on the staged harness, and the declared grant set on the gNB of record. The planned cells of F6, F7, F8 and F11 name the group `held_out` of a PUSCH set, which no timed driver reads. The freeze restates what a timed cell replays, or the owner decides otherwise. **Decided by the owner on 2026-12-13: frozen as it is.** The cells and this reading are in the frozen records as they stood, and the paper names the workload that a timed unit replays: [the collection, as it starts](#the-collection-as-it-starts).
 3. **The rule of a derived level:** the 99th percentile by nearest rank, a margin of 1.25 and 100 samples at least, the vector of the card and of S4.6.
 4. **The reading of a tie:** a score equal to its threshold is no alert, with one window allowed before a row is reported by its area under the curve.
 5. **The rule of the spread of a fit:** a difference is claimed where it is larger than the spread in every seed and its interval excludes zero in every seed, with one sign, and a spread of zero supports no claim.
 6. **No validation entry is replayed under a held-out allocation pattern.** The card of I-15 names such a replay in the rehearsal, and the reader of I-14 refuses a held-out pattern on an open group. The replay under those patterns was shown on the reference pair by the job of I-14, and the held-out patterns are replayed on held-out entries alone.
 7. **The parity tolerance of a decider,** 0.001 in the score, which stops a unit of the rehearsal whose windows are not those of the kept job.
-8. **`cut_order` of the protocol** still names I-14 first. It is left as it is for the freeze, which records with `--cut` what gave when a day was lost.
+8. **`cut_order` of the protocol** still names I-14 first. It is left as it is for the freeze, which records with `--cut` what gave when a day was lost. The freeze of 2026-12-13 recorded nothing there: no day was lost, and nothing was cut.
+
+**At the freeze (2026-12-13).** The owner froze the protocol with these readings as they stand. The first was settled before it, the second was decided as written above, and the third to the seventh are in the frozen records, the seventh as [the first rehearsal](#the-parity-of-the-first-rehearsal) amended it, by the kind of an arm. A reading that changes from here is a new version of the protocol.
 
 ## What a development host could not show
 
@@ -331,11 +686,11 @@ The step was written on a host without an OCUDU build, a GPU, PyTorch, the trace
 | What | First shown by |
 | --- | --- |
 | Every step of `scripts/ws_stage.py` on real builds, sets and kept jobs, and the names it reads in the kept jobs | **Shown on the Spark on 2026-12-13** at the quick size: [the first runs](#the-first-runs) |
-| The parity of a fresh replay with the kept scores at the full size, for every fit and arm | The rehearsal of the PUSCH units, whose record holds it by arm |
+| The parity of a fresh replay with the kept scores at the full size, for every fit and arm | **Shown on the Spark on 2026-12-13** by the rehearsal, whose record holds it by arm: [parity with the kept jobs](#parity-with-the-kept-jobs) |
 | The session of the station under a home of its own, and the state of MIG as `nvidia-smi` names it there | **Shown on the station on 2026-12-13** with MIG on |
-| The reader of the sensing deadline on `submissions.jsonl`, and a level of the DSP-only control alone | `derive` behind the correction, on the records that both hosts kept |
-| The corrected command `research` on a real capture: its two rules are held by unit cases, and the command itself loads PyTorch | Its next run on the Spark, into a new directory |
+| The reader of the sensing deadline on `submissions.jsonl`, and a level of the DSP-only control alone | The reader: **shown on both hosts on 2026-12-13**, [the levels that the rehearsals derived](#the-levels-that-the-rehearsals-derived). A level of the control alone is not formed: a derived level is pooled over the launches of its unit |
+| The corrected command `research` on a real capture: its two rules are held by unit cases, and the command itself loads PyTorch | **Shown on the Spark on 2026-12-13**, on a kept capture and then at the size of a set by `framework-100`: [the rows of the second receiver](#second-receiver-rows) |
 | The stages of the accepted tools with the group `held_out`. A rehearsal cannot read that group. One unit case reads it under a seal through the evaluator of I-07 on the sets of its double, and the other tools loop over the same constant | The first units of the collection |
-| Every duration | The rehearsal |
+| Every duration | **Shown on both hosts on 2026-12-13**: [the rehearsals](#the-rehearsals). The durations of the collection are an estimate from them |
 
 The last line but one is a risk that the plan should know: a fault that only the group `held_out` shows would be found behind the freeze. It leaves a failed attempt with its log and no graded line, and the unit is repeated when it is repaired. Such a repair changes a file of the runner, whose hashes the freeze holds, so it is a decision of the owner and is recorded as one.
