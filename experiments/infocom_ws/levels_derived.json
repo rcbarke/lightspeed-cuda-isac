@@ -1,0 +1,83 @@
+{
+  "declared": {
+    "d_period_us": 5000,
+    "d_slot_us": 500,
+    "radio_allowance_us": 500
+  },
+  "hosts": {
+    "ai-ran-foundry:mig_on:gnb_of_record": {
+      "demo_20mhz": {
+        "radio_allowance": {
+          "boundary": "the PUSCH service time of the gNB of record, from the grid of a slot as the ingress wrote it to the result of its decode, over every arm of every launch of the unit",
+          "files": 9,
+          "lines_left_out": 0,
+          "lines_read": 27000,
+          "margin": 1.25,
+          "max_us": 719.556,
+          "median_us": 269.44100000000003,
+          "quantile": 0.99,
+          "quantile_us": 673.604,
+          "samples": 27000,
+          "state": "derived",
+          "us": 842.0050000000001
+        }
+      },
+      "ota_100mhz": {
+        "radio_allowance": {
+          "boundary": "the PUSCH service time of the gNB of record, from the grid of a slot as the ingress wrote it to the result of its decode, over every arm of every launch of the unit",
+          "files": 9,
+          "lines_left_out": 0,
+          "lines_read": 27000,
+          "margin": 1.25,
+          "max_us": 1520.65,
+          "median_us": 366.979,
+          "quantile": 0.99,
+          "quantile_us": 1205.415,
+          "samples": 27000,
+          "state": "derived",
+          "us": 1506.76875
+        }
+      }
+    },
+    "ai-ran-foundry:mig_on:staged_harness": {
+      "demo_20mhz": {
+        "radio_allowance": {
+          "boundary": "the PUSCH service time of the staged harness on the resident CUDA path, from the start of a decode to its callback, without the first use of the processor, over every arm of every launch of the unit",
+          "files": 12,
+          "lines_left_out": 0,
+          "lines_read": 4608,
+          "margin": 1.25,
+          "max_us": 220.738,
+          "median_us": 201.858,
+          "quantile": 0.99,
+          "quantile_us": 213.922,
+          "samples": 4608,
+          "state": "derived",
+          "us": 267.4025
+        }
+      }
+    }
+  },
+  "note": "Derived from the validation runs of the rehearsal by the rule above. A derived level is reported beside the declared ones and grades and ranks nothing.",
+  "numerology": {
+    "cells": [
+      "demo_20mhz",
+      "ota_100mhz"
+    ],
+    "subcarrier_spacing_khz": 30,
+    "tdd_pattern": "DDDDDDSUUU",
+    "tdd_period_slots": 10
+  },
+  "protocol": "W",
+  "rule": {
+    "basis": "the quantile, the rank and the margin of the unit vectors of Sprint 4.6, and the fewest samples at which the nearest rank of that quantile is not the largest sample by construction. Written by I-15 before a rehearsal started, to confirm by the owner before the first one: a level that this rule derives from the validation runs of the rehearsal is reported beside the declared ones and grades and ranks nothing",
+    "least_count": 100,
+    "margin": 1.25,
+    "quantile": 0.99,
+    "rank": "nearest",
+    "written_utc": "2026-12-13T06:00:00Z"
+  },
+  "schema": "ws-levels/v1",
+  "status": "derived",
+  "written_utc": "2026-12-13T07:19:27Z"
+}

@@ -1,0 +1,40 @@
+{
+  "began_utc": "2026-12-13T07:07:18Z",
+  "graded": false,
+  "host": "ai-ran-foundry",
+  "index": "I-15",
+  "lines": 2,
+  "protocol": {
+    "protocol": "W",
+    "sha256": "f7425142115e60c77ccadabfe198091162697d8b15ed84ab9470b83668570858",
+    "status": "draft",
+    "version": 1
+  },
+  "protocol_host": "station",
+  "schema": "ws-rehearsal/v1",
+  "seconds": {
+    "dataset": 0,
+    "timed": 329.878
+  },
+  "state": "mig_on",
+  "ties": [],
+  "units": {
+    "station-mig_on": {
+      "attempts": 2,
+      "cells": [
+        "f11-100-station-monolithic-mig",
+        "f11-20-station-mig",
+        "f11-20-station-monolithic-mig"
+      ],
+      "commit": "46e2d3db6ff8cfc60fe443cfc75a558f20dfa4f4",
+      "committed": true,
+      "executed": true,
+      "list": "timed",
+      "outcome": "executed",
+      "reason": null,
+      "seconds": 329.878
+    }
+  },
+  "whole": true,
+  "written_utc": "2026-12-13T07:19:19Z"
+}
