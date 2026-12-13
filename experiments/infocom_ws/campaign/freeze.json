@@ -1,0 +1,618 @@
+{
+  "artifacts": 102,
+  "blocked": [
+    {
+      "id": "f7-20-mps_static_sm",
+      "reason": "the entry mps_static_sm is not offered by the release of the control daemon on this host: nvidia-cuda-mps-control -d -S of the driver 580.178.04 answered 'Unrecognized option' and started no daemon, on the staged harness and beside the gNB of record alike. No cell of the entry was launched, and none is approximated from another entry (the accepted runs i05-spark-ecf8-20261210T194045Z of I-05 and i11-spark-ecf8-20261212T054455Z of I-11)"
+    },
+    {
+      "id": "f7-20-monolithic-mps_static_sm",
+      "reason": "the entry mps_static_sm is not offered by the release of the control daemon on this host: nvidia-cuda-mps-control -d -S of the driver 580.178.04 answered 'Unrecognized option' and started no daemon, on the staged harness and beside the gNB of record alike. No cell of the entry was launched, and none is approximated from another entry (the accepted runs i05-spark-ecf8-20261210T194045Z of I-05 and i11-spark-ecf8-20261212T054455Z of I-11)"
+    },
+    {
+      "id": "f7-100-mps_static_sm",
+      "reason": "the entry mps_static_sm is not offered by the release of the control daemon on this host: nvidia-cuda-mps-control -d -S of the driver 580.178.04 answered 'Unrecognized option' and started no daemon, on the staged harness and beside the gNB of record alike. No cell of the entry was launched, and none is approximated from another entry (the accepted runs i05-spark-ecf8-20261210T194045Z of I-05 and i11-spark-ecf8-20261212T054455Z of I-11)"
+    },
+    {
+      "id": "f7-100-monolithic-mps_static_sm",
+      "reason": "the entry mps_static_sm is not offered by the release of the control daemon on this host: nvidia-cuda-mps-control -d -S of the driver 580.178.04 answered 'Unrecognized option' and started no daemon, on the staged harness and beside the gNB of record alike. No cell of the entry was launched, and none is approximated from another entry (the accepted runs i05-spark-ecf8-20261210T194045Z of I-05 and i11-spark-ecf8-20261212T054455Z of I-11)"
+    },
+    {
+      "id": "f9-100-framework-o2-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f9-100-framework-o3-free_energy-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f9-100-framework-o3-weighted_threshold-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f9-100-framework-o3-identity-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f11-100-station-framework-mps",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The timed runner of I-10 therefore has no workload on the GB300. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper, the Framework's receiver is reported on the Spark, and this cell is not launched (docs/integration/STATION.md)"
+    },
+    {
+      "id": "f11-100-station-framework-time_slicing",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The timed runner of I-10 therefore has no workload on the GB300. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper, the Framework's receiver is reported on the Spark, and this cell is not launched (docs/integration/STATION.md)"
+    },
+    {
+      "id": "f11-100-station-framework-mig",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The timed runner of I-10 therefore has no workload on the GB300. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper, the Framework's receiver is reported on the Spark, and this cell is not launched (docs/integration/STATION.md)"
+    },
+    {
+      "id": "f13-100-p1-framework-o2-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f13-100-p2-framework-o2-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f13-100-p4-framework-o2-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f13-100-p8-framework-o2-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f13-100-p8s1-framework-o2-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f13-100-p1-framework-o3-free_energy-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f13-100-p1-framework-o3-weighted_threshold-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f13-100-p1-framework-o3-identity-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f13-100-p2-framework-o3-free_energy-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f13-100-p2-framework-o3-weighted_threshold-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f13-100-p2-framework-o3-identity-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f13-100-p4-framework-o3-free_energy-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f13-100-p4-framework-o3-weighted_threshold-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f13-100-p4-framework-o3-identity-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f13-100-p8-framework-o3-free_energy-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f13-100-p8-framework-o3-weighted_threshold-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f13-100-p8-framework-o3-identity-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f13-100-p8s1-framework-o3-free_energy-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f13-100-p8s1-framework-o3-weighted_threshold-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f13-100-p8s1-framework-o3-identity-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f14-100-cnn-framework-o2-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f14-100-template_energy-framework-o2-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f14-100-template_energy_nearest-framework-o2-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f14-100-template_delay-framework-o2-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f14-100-cnn-framework-o3-free_energy-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f14-100-cnn-framework-o3-weighted_threshold-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f14-100-cnn-framework-o3-identity-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f14-100-template_energy-framework-o3-free_energy-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f14-100-template_energy-framework-o3-weighted_threshold-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f14-100-template_energy-framework-o3-identity-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f14-100-template_energy_nearest-framework-o3-free_energy-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f14-100-template_energy_nearest-framework-o3-weighted_threshold-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f14-100-template_energy_nearest-framework-o3-identity-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f14-100-template_delay-framework-o3-free_energy-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f14-100-template_delay-framework-o3-weighted_threshold-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    },
+    {
+      "id": "f14-100-template_delay-framework-o3-identity-station",
+      "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper (docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12)"
+    }
+  ],
+  "by": "Ryan Barker",
+  "cells": {
+    "blocked": 47,
+    "cells": 247,
+    "planned": 190,
+    "withdrawn": 10
+  },
+  "commit_before": "4aba42ab4c86b4eec25dec6bd1531384f11598be",
+  "comparisons": {
+    "by_family": {
+      "F1": {
+        "comparisons": 10,
+        "stated": 10
+      },
+      "F10": {
+        "comparisons": 1,
+        "stated": 1
+      },
+      "F11": {
+        "comparisons": 9,
+        "stated": 18
+      },
+      "F12": {
+        "comparisons": 4,
+        "stated": 20
+      },
+      "F13": {
+        "comparisons": 36,
+        "stated": 36
+      },
+      "F14": {
+        "comparisons": 34,
+        "stated": 34
+      },
+      "F2": {
+        "comparisons": 4,
+        "stated": 4
+      },
+      "F3": {
+        "comparisons": 14,
+        "stated": 14
+      },
+      "F4": {
+        "comparisons": 10,
+        "stated": 10
+      },
+      "F5": {
+        "comparisons": 2,
+        "stated": 4
+      },
+      "F6": {
+        "comparisons": 3,
+        "stated": 3
+      },
+      "F7": {
+        "comparisons": 9,
+        "stated": 18
+      },
+      "F8": {
+        "comparisons": 1,
+        "stated": 2
+      },
+      "F9": {
+        "comparisons": 4,
+        "stated": 4
+      }
+    },
+    "comparisons": 141,
+    "stated": 178
+  },
+  "cut": [],
+  "derived_levels": {
+    "hosts": [
+      "ai-ran-foundry:mig_off:gnb_of_record",
+      "ai-ran-foundry:mig_off:staged_harness",
+      "ai-ran-foundry:mig_on:gnb_of_record",
+      "ai-ran-foundry:mig_on:staged_harness",
+      "spark-ecf8:full_device:gnb_of_record",
+      "spark-ecf8:full_device:staged_harness"
+    ],
+    "path": "experiments/infocom_ws/levels_derived.json",
+    "said": "reported beside the declared levels for its host and cell: it grades and ranks nothing",
+    "sha256": "6e51096779840b9490fd3f037a600022b14dacaf7b25000b13af3ff5df446711",
+    "status": "derived",
+    "written_utc": "2026-12-13T17:33:03Z"
+  },
+  "index": "I-15",
+  "lists_sha256": "5c8e83a63deb36bb71252bf3458a0b8ee28c040df706456e2c650ef2dff47ff4",
+  "protocol": "W",
+  "records": {
+    "cells.jsonl": "c813a6822cf16f9041054313629ab03fdf1facf497c4087e74f8e7f1545bf928",
+    "levels.json": "f45ed0544e22931def73a1120d1c5953c33b42ef64b79d6c50fe81c2d0aa4a09"
+  },
+  "rehearsal": {
+    "ai-ran-foundry:mig_off": {
+      "seconds": {
+        "dataset": 0,
+        "timed": 515.029
+      },
+      "sha256": "d771da0af72b03baf84645effd39841f7d106fdbce1b4e7c6da6f7c0f7a8d08b",
+      "units": [
+        "station-mig_off"
+      ],
+      "whole": true
+    },
+    "ai-ran-foundry:mig_on": {
+      "seconds": {
+        "dataset": 0,
+        "timed": 329.878
+      },
+      "sha256": "33e8d74a3203b21d0d0a425f337905d07febad7fd6fba0aa3e2458bc387abfd9",
+      "units": [
+        "station-mig_on"
+      ],
+      "whole": true
+    },
+    "spark-ecf8:full_device": {
+      "seconds": {
+        "dataset": 19510.306,
+        "timed": 1119.401
+      },
+      "sha256": "33e592b4368ee57535f3764492732410a0ce62fe4a4326e12b4fd66ae1f94223",
+      "units": [
+        "baseline-100",
+        "baseline-20",
+        "context-100",
+        "context-20",
+        "controls-100",
+        "controls-20",
+        "framework-100",
+        "pusch-100",
+        "pusch-20",
+        "sources-100",
+        "sources-20",
+        "spark-gnb",
+        "spark-runtime",
+        "spark-staged-20",
+        "srs-100",
+        "srs-20"
+      ],
+      "whole": true
+    }
+  },
+  "runner": {
+    "built_in": "I-15",
+    "files": {
+      "scripts/run_workshop.py": "bcb23066bb415becd6749ff81245d1f447e2ed9cbb62a711b0cbf33da04006a3",
+      "scripts/ws_stage.py": "03274c2b89b5a1f60df983904e10c72fea9c1421ae19370d47e8c51ec1610f33",
+      "src/ocudu_cuda_isac/evaluation/campaign.py": "d4d3208fb5ad7a8ed803d8be5e19be12fa7215eaa3eaf9efc74b5f48374ce247",
+      "src/ocudu_cuda_isac/evaluation/workshop.py": "554a80a3ac4cfd980237dbb9bef4287dc608b5fb12f52d1533c16e87aa2f1901"
+    },
+    "path": "scripts/run_workshop.py",
+    "sha256": "efd278df68188e9b7185ec7dffc52071b0d083f71b4647ef307d0fe58d421c2e"
+  },
+  "schema": "ws-freeze/v1",
+  "seal": "bbea9c4d8c3cad0052913779a8f6fc62aeaae6e29117b28735a5b5784f3d6ec6",
+  "tag": "ws-protocol-1",
+  "units": {
+    "baseline-100": [
+      "f3-100-srs",
+      "f4-100-i16-project",
+      "f4-100-i16-sdk-at_point",
+      "f4-100-i4-project",
+      "f4-100-i4-sdk-at_point",
+      "f4-100-i8-project",
+      "f4-100-i8-sdk-at_point",
+      "f4-100-project",
+      "f4-100-sdk-as_shipped",
+      "f4-100-sdk-at_point"
+    ],
+    "baseline-20": [
+      "f3-20-srs",
+      "f4-20-i16-project",
+      "f4-20-i16-sdk-at_point",
+      "f4-20-i4-project",
+      "f4-20-i4-sdk-at_point",
+      "f4-20-i8-project",
+      "f4-20-i8-sdk-at_point",
+      "f4-20-project",
+      "f4-20-sdk-as_shipped",
+      "f4-20-sdk-at_point"
+    ],
+    "context-100": [
+      "f12-100-mask_time_state-held",
+      "f12-100-mask_time_state-seen",
+      "f12-100-none-held",
+      "f12-100-none-seen",
+      "f12-100-reference-held",
+      "f12-100-reference-seen"
+    ],
+    "context-20": [
+      "f12-20-mask_time_state-held",
+      "f12-20-mask_time_state-seen",
+      "f12-20-none-held",
+      "f12-20-none-seen",
+      "f12-20-reference-held",
+      "f12-20-reference-seen"
+    ],
+    "controls-100": [
+      "f1-100-dd-o0",
+      "f1-100-dd-o1",
+      "f1-100-dd-o2",
+      "f1-100-dd-o3",
+      "f13-100-p1-o2",
+      "f13-100-p1-o3",
+      "f13-100-p2-o2",
+      "f13-100-p2-o3",
+      "f13-100-p4-o2",
+      "f13-100-p4-o3",
+      "f13-100-p8-o2",
+      "f13-100-p8-o3",
+      "f13-100-p8s1-o2",
+      "f13-100-p8s1-o3",
+      "f14-100-template_delay-o2",
+      "f14-100-template_delay-o3",
+      "f14-100-template_delay-o3-deployed",
+      "f14-100-template_energy-o2",
+      "f14-100-template_energy-o3",
+      "f14-100-template_energy-o3-deployed",
+      "f14-100-template_energy_nearest-o2",
+      "f14-100-template_energy_nearest-o3",
+      "f14-100-template_energy_nearest-o3-deployed",
+      "f3-100-pusch_dmrs"
+    ],
+    "controls-20": [
+      "f1-20-dd-o0",
+      "f1-20-dd-o1",
+      "f1-20-dd-o2",
+      "f1-20-dd-o3",
+      "f13-20-p1-o2",
+      "f13-20-p1-o3",
+      "f13-20-p2-o2",
+      "f13-20-p2-o3",
+      "f13-20-p4-o2",
+      "f13-20-p4-o3",
+      "f13-20-p8-o2",
+      "f13-20-p8-o3",
+      "f13-20-p8s1-o2",
+      "f13-20-p8s1-o3",
+      "f14-20-template_delay-o2",
+      "f14-20-template_delay-o3",
+      "f14-20-template_delay-o3-deployed",
+      "f14-20-template_energy-o2",
+      "f14-20-template_energy-o3",
+      "f14-20-template_energy-o3-deployed",
+      "f14-20-template_energy_nearest-o2",
+      "f14-20-template_energy_nearest-o3",
+      "f14-20-template_energy_nearest-o3-deployed",
+      "f3-20-pusch_dmrs"
+    ],
+    "framework-100": [
+      "f13-100-p1-framework-o2",
+      "f13-100-p1-framework-o3-free_energy",
+      "f13-100-p1-framework-o3-identity",
+      "f13-100-p1-framework-o3-weighted_threshold",
+      "f13-100-p2-framework-o2",
+      "f13-100-p2-framework-o3-free_energy",
+      "f13-100-p2-framework-o3-identity",
+      "f13-100-p2-framework-o3-weighted_threshold",
+      "f13-100-p4-framework-o2",
+      "f13-100-p4-framework-o3-free_energy",
+      "f13-100-p4-framework-o3-identity",
+      "f13-100-p4-framework-o3-weighted_threshold",
+      "f13-100-p8-framework-o2",
+      "f13-100-p8-framework-o3-free_energy",
+      "f13-100-p8-framework-o3-identity",
+      "f13-100-p8-framework-o3-weighted_threshold",
+      "f13-100-p8s1-framework-o2",
+      "f13-100-p8s1-framework-o3-free_energy",
+      "f13-100-p8s1-framework-o3-identity",
+      "f13-100-p8s1-framework-o3-weighted_threshold",
+      "f14-100-cnn-framework-o2",
+      "f14-100-cnn-framework-o3-free_energy",
+      "f14-100-cnn-framework-o3-identity",
+      "f14-100-cnn-framework-o3-weighted_threshold",
+      "f14-100-template_delay-framework-o2",
+      "f14-100-template_delay-framework-o3-free_energy",
+      "f14-100-template_delay-framework-o3-identity",
+      "f14-100-template_delay-framework-o3-weighted_threshold",
+      "f14-100-template_energy-framework-o2",
+      "f14-100-template_energy-framework-o3-free_energy",
+      "f14-100-template_energy-framework-o3-identity",
+      "f14-100-template_energy-framework-o3-weighted_threshold",
+      "f14-100-template_energy_nearest-framework-o2",
+      "f14-100-template_energy_nearest-framework-o3-free_energy",
+      "f14-100-template_energy_nearest-framework-o3-identity",
+      "f14-100-template_energy_nearest-framework-o3-weighted_threshold",
+      "f9-100-deepsig-o2",
+      "f9-100-deepsig-o3",
+      "f9-100-framework-o2",
+      "f9-100-framework-o3-free_energy",
+      "f9-100-framework-o3-identity",
+      "f9-100-framework-o3-weighted_threshold"
+    ],
+    "pusch-100": [
+      "f1-100-cnn-o0",
+      "f1-100-cnn-o1",
+      "f1-100-cnn-o2",
+      "f1-100-cnn-o3",
+      "f10-100",
+      "f14-100-cnn-o2",
+      "f14-100-cnn-o3",
+      "f14-100-cnn-o3-deployed",
+      "f2-100-executed",
+      "f2-100-ideal",
+      "f2-100-matched"
+    ],
+    "pusch-20": [
+      "f1-20-cnn-o0",
+      "f1-20-cnn-o1",
+      "f1-20-cnn-o2",
+      "f1-20-cnn-o3",
+      "f10-20",
+      "f14-20-cnn-o2",
+      "f14-20-cnn-o3",
+      "f14-20-cnn-o3-deployed",
+      "f2-20-executed",
+      "f2-20-ideal",
+      "f2-20-matched"
+    ],
+    "sources-100": [
+      "f3-100-csi_rs",
+      "f3-100-pdcch_dmrs",
+      "f3-100-pdsch_dmrs",
+      "f3-100-prs",
+      "f3-100-pucch_dmrs",
+      "f3-100-ssb"
+    ],
+    "sources-20": [
+      "f3-20-csi_rs",
+      "f3-20-pdcch_dmrs",
+      "f3-20-pdsch_dmrs",
+      "f3-20-prs",
+      "f3-20-pucch_dmrs",
+      "f3-20-ssb"
+    ],
+    "spark-gnb": [
+      "f11-100-spark-monolithic-mps",
+      "f11-20-spark-monolithic-mps",
+      "f6-100-monolithic",
+      "f6-20-monolithic",
+      "f7-100-monolithic-mps_default",
+      "f7-100-monolithic-mps_priority",
+      "f7-100-monolithic-mps_thread_pct",
+      "f7-100-monolithic-time_slicing",
+      "f7-20-monolithic-mps_default",
+      "f7-20-monolithic-mps_priority",
+      "f7-20-monolithic-mps_thread_pct",
+      "f7-20-monolithic-time_slicing",
+      "f8-100-monolithic",
+      "f8-20-monolithic"
+    ],
+    "spark-runtime": [
+      "f5-100-native",
+      "f5-100-reference",
+      "f5-20-native",
+      "f5-20-reference"
+    ],
+    "spark-staged-20": [
+      "f11-20-spark-mps",
+      "f6-20-staged",
+      "f7-20-mps_default",
+      "f7-20-mps_priority",
+      "f7-20-mps_thread_pct",
+      "f7-20-time_slicing",
+      "f8-20-staged"
+    ],
+    "station-mig_off": [
+      "f11-100-station-monolithic-mps",
+      "f11-100-station-monolithic-time_slicing",
+      "f11-20-station-monolithic-mps",
+      "f11-20-station-monolithic-time_slicing",
+      "f11-20-station-mps",
+      "f11-20-station-time_slicing"
+    ],
+    "station-mig_on": [
+      "f11-100-station-monolithic-mig",
+      "f11-20-station-mig",
+      "f11-20-station-monolithic-mig"
+    ]
+  },
+  "utc": "2026-12-13T17:55:11Z",
+  "version": 1,
+  "withdrawn": [
+    {
+      "id": "f6-100-staged",
+      "reason": "withdrawn from version 1: no step of the study built a driver that launches the paced staged harness at ota_100mhz. The driver of I-05 launches the pacing driver of Sprint 4.1, which takes its artifact, its engine, its front end, its head, its split and its episodes from the accepted runs of Sprints 3.4 to 3.6 of the demonstration at demo_20mhz, and holds its control case to those runs; the card of I-05 left the second cell to this step, and no launch of the paced staged harness at 273 blocks exists to rehearse. A driver of its own is a build step with its own acceptance and is not built behind a rehearsal. This is no blocked cell: no pin, host or release refused it (decided 2026-12-13, written by I-15)"
+    },
+    {
+      "id": "f7-100-mps_default",
+      "reason": "withdrawn from version 1: no step of the study built a driver that launches the paced staged harness at ota_100mhz. The driver of I-05 launches the pacing driver of Sprint 4.1, which takes its artifact, its engine, its front end, its head, its split and its episodes from the accepted runs of Sprints 3.4 to 3.6 of the demonstration at demo_20mhz, and holds its control case to those runs; the card of I-05 left the second cell to this step, and no launch of the paced staged harness at 273 blocks exists to rehearse. A driver of its own is a build step with its own acceptance and is not built behind a rehearsal. This is no blocked cell: no pin, host or release refused it (decided 2026-12-13, written by I-15)"
+    },
+    {
+      "id": "f7-100-mps_priority",
+      "reason": "withdrawn from version 1: no step of the study built a driver that launches the paced staged harness at ota_100mhz. The driver of I-05 launches the pacing driver of Sprint 4.1, which takes its artifact, its engine, its front end, its head, its split and its episodes from the accepted runs of Sprints 3.4 to 3.6 of the demonstration at demo_20mhz, and holds its control case to those runs; the card of I-05 left the second cell to this step, and no launch of the paced staged harness at 273 blocks exists to rehearse. A driver of its own is a build step with its own acceptance and is not built behind a rehearsal. This is no blocked cell: no pin, host or release refused it (decided 2026-12-13, written by I-15)"
+    },
+    {
+      "id": "f7-100-mps_thread_pct",
+      "reason": "withdrawn from version 1: no step of the study built a driver that launches the paced staged harness at ota_100mhz. The driver of I-05 launches the pacing driver of Sprint 4.1, which takes its artifact, its engine, its front end, its head, its split and its episodes from the accepted runs of Sprints 3.4 to 3.6 of the demonstration at demo_20mhz, and holds its control case to those runs; the card of I-05 left the second cell to this step, and no launch of the paced staged harness at 273 blocks exists to rehearse. A driver of its own is a build step with its own acceptance and is not built behind a rehearsal. This is no blocked cell: no pin, host or release refused it (decided 2026-12-13, written by I-15)"
+    },
+    {
+      "id": "f7-100-time_slicing",
+      "reason": "withdrawn from version 1: no step of the study built a driver that launches the paced staged harness at ota_100mhz. The driver of I-05 launches the pacing driver of Sprint 4.1, which takes its artifact, its engine, its front end, its head, its split and its episodes from the accepted runs of Sprints 3.4 to 3.6 of the demonstration at demo_20mhz, and holds its control case to those runs; the card of I-05 left the second cell to this step, and no launch of the paced staged harness at 273 blocks exists to rehearse. A driver of its own is a build step with its own acceptance and is not built behind a rehearsal. This is no blocked cell: no pin, host or release refused it (decided 2026-12-13, written by I-15)"
+    },
+    {
+      "id": "f8-100-staged",
+      "reason": "withdrawn from version 1: no step of the study built a driver that launches the paced staged harness at ota_100mhz. The driver of I-05 launches the pacing driver of Sprint 4.1, which takes its artifact, its engine, its front end, its head, its split and its episodes from the accepted runs of Sprints 3.4 to 3.6 of the demonstration at demo_20mhz, and holds its control case to those runs; the card of I-05 left the second cell to this step, and no launch of the paced staged harness at 273 blocks exists to rehearse. A driver of its own is a build step with its own acceptance and is not built behind a rehearsal. This is no blocked cell: no pin, host or release refused it (decided 2026-12-13, written by I-15)"
+    },
+    {
+      "id": "f11-100-spark-mps",
+      "reason": "withdrawn from version 1: no step of the study built a driver that launches the paced staged harness at ota_100mhz. The driver of I-05 launches the pacing driver of Sprint 4.1, which takes its artifact, its engine, its front end, its head, its split and its episodes from the accepted runs of Sprints 3.4 to 3.6 of the demonstration at demo_20mhz, and holds its control case to those runs; the card of I-05 left the second cell to this step, and no launch of the paced staged harness at 273 blocks exists to rehearse. A driver of its own is a build step with its own acceptance and is not built behind a rehearsal. This is no blocked cell: no pin, host or release refused it (decided 2026-12-13, written by I-15)"
+    },
+    {
+      "id": "f11-100-station-mps",
+      "reason": "withdrawn from version 1: no step of the study built a driver that launches the paced staged harness at ota_100mhz. The driver of I-05 launches the pacing driver of Sprint 4.1, which takes its artifact, its engine, its front end, its head, its split and its episodes from the accepted runs of Sprints 3.4 to 3.6 of the demonstration at demo_20mhz, and holds its control case to those runs; the card of I-05 left the second cell to this step, and no launch of the paced staged harness at 273 blocks exists to rehearse. A driver of its own is a build step with its own acceptance and is not built behind a rehearsal. This is no blocked cell: no pin, host or release refused it (decided 2026-12-13, written by I-15)"
+    },
+    {
+      "id": "f11-100-station-time_slicing",
+      "reason": "withdrawn from version 1: no step of the study built a driver that launches the paced staged harness at ota_100mhz. The driver of I-05 launches the pacing driver of Sprint 4.1, which takes its artifact, its engine, its front end, its head, its split and its episodes from the accepted runs of Sprints 3.4 to 3.6 of the demonstration at demo_20mhz, and holds its control case to those runs; the card of I-05 left the second cell to this step, and no launch of the paced staged harness at 273 blocks exists to rehearse. A driver of its own is a build step with its own acceptance and is not built behind a rehearsal. This is no blocked cell: no pin, host or release refused it (decided 2026-12-13, written by I-15)"
+    },
+    {
+      "id": "f11-100-station-mig",
+      "reason": "withdrawn from version 1: no step of the study built a driver that launches the paced staged harness at ota_100mhz. The driver of I-05 launches the pacing driver of Sprint 4.1, which takes its artifact, its engine, its front end, its head, its split and its episodes from the accepted runs of Sprints 3.4 to 3.6 of the demonstration at demo_20mhz, and holds its control case to those runs; the card of I-05 left the second cell to this step, and no launch of the paced staged harness at 273 blocks exists to rehearse. A driver of its own is a build step with its own acceptance and is not built behind a rehearsal. This is no blocked cell: no pin, host or release refused it (decided 2026-12-13, written by I-15)"
+    }
+  ]
+}
