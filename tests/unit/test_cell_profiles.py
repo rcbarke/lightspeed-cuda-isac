@@ -367,7 +367,8 @@ class Tree(Profiles):
             self.assertEqual((slot["record"], slot["built_in"]), (cell.SCHEMA, "I-02"))
             self.assertEqual(slot["sha256"], cell.file_sha256(cell.path_of(name, ROOT)), name)
         made = ws.check_protocol(protocol, ROOT / "experiments/infocom_ws")
-        self.assertEqual((made["status"], made["cell_profiles"]), ("draft", 2))
+        self.assertIn(made["status"], ("draft", "frozen"))   # the freeze of I-15 keeps both hashes
+        self.assertEqual(made["cell_profiles"], 2)
 
     def test_the_grants_of_the_new_cell_carry_the_blocks_the_card_states(self):
         base = grants.load(ROOT / GRANTS[OTA][0])

@@ -447,11 +447,13 @@ class Trace(Tree):
         manifest = self.manifest
         self.assertEqual(len(research.rows_of(manifest, "training", self.protocol)), 1)
         self.assertEqual(len(research.rows_of(manifest, "validation", self.protocol)), 1)
+        # The vectors of a draft are held on the draft of the record, which the freeze of I-15 seals in the tree.
+        draft = ws.draft_of(self.protocol)
         self.assertIn("read only under the frozen protocol", refusal(self, lambda: research.rows_of(manifest, "held_out",
-                                                                                                    self.protocol)))
+                                                                                                    draft)))
         self.assertIn("read by no run of protocol version 1", refusal(self, lambda: research.rows_of(manifest, "reserve",
-                                                                                                     self.protocol)))
-        sealed = copy.deepcopy(self.protocol)
+                                                                                                     draft)))
+        sealed = copy.deepcopy(draft)
         sealed["status"] = "frozen"
         sealed["seal"] = {"sha256": ws.protocol_sha256(sealed)}
         self.assertIn("names the frozen protocol by its hash", refusal(self, lambda: research.rows_of(manifest, "held_out",

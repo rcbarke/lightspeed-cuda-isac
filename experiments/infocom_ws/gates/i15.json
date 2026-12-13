@@ -1,0 +1,30 @@
+{
+  "schema": "ws-gate/v1",
+  "index": "I-15",
+  "selector": "ws_protocol",
+  "tickets": [
+    "S9.1",
+    "S9.4"
+  ],
+  "title": "the rehearsal and the freeze: the runner of the cell list with the record campaign/v1, the two lists of protocol W, the rehearsal of both on validation entries on each host, the levels it derives, and protocol W frozen by hash, archived and tagged before a held-out entry is read",
+  "unit": [
+    "tests/unit/test_ws_campaign.py",
+    "tests/unit/test_ws_campaign_runner.py",
+    "tests/unit/test_ws_freeze.py",
+    "tests/unit/test_ws_protocol.py",
+    "tests/unit/test_channel_sources.py"
+  ],
+  "documents": true,
+  "build": [],
+  "driver": {
+    "script": "tests/integration/ws_campaign.py",
+    "config": "configs/integration/ws_campaign.json",
+    "check_config": "configs/integration/ws_campaign_check.json",
+    "output": "ws_campaign",
+    "holds_host": false
+  },
+  "built": false,
+  "deployed": false,
+  "accepts": "ACCEPTED",
+  "closes": "Protocol W version 1 is frozen: protocol.json and cells.jsonl are archived by hash under results/infocom_ws, with the lists of the campaign, the levels and the record of the freeze, and the tree is tagged ws-protocol-1. Both lists were executed once on validation entries on each host before the freeze, and the records of those rehearsals are in the tree by hash. Every comparison that names a deadline is declared at both deadlines with neither as the primary one, every planned cell has a unit that was built and rehearsed, and every cell that a pin or a host could not supply is blocked with what a run showed. No held-out entry was read before the archive. This gate launched nothing and read what the rehearsal and the freeze left. Next: I-16, the collection under the seal, with python scripts/run_workshop.py run --entries held_out --protocol SEAL on each host."
+}

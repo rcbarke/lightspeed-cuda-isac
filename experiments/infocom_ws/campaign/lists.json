@@ -1,0 +1,1703 @@
+{
+ "schema": "ws-campaign-lists/v1",
+ "index": "I-15",
+ "protocol": "W",
+ "decided": "2026-12-13",
+ "note": "The two lists of protocol W, written by implementation index I-15: the units of the dataset, which replay and decide and are not timed, and the timed units. A unit is one or more steps of tools that the build steps accepted, loaded or started as they are. scripts/run_workshop.py executes a unit as one attempt of the record campaign/v1 and keeps everything under results/infocom_ws, apart from the runs of the build steps under results/runs. This file is hashed by the freeze: a unit that is changed after it is a new version of the protocol.",
+ "results_root": "results/infocom_ws",
+ "hosts": {
+  "spark": {
+   "states": [
+    "full_device"
+   ]
+  },
+  "station": {
+   "states": [
+    "mig_off",
+    "mig_on"
+   ]
+  }
+ },
+ "preflight": [
+  {
+   "id": "adapter",
+   "hosts": [
+    "spark",
+    "station"
+   ],
+   "lists": [
+    "dataset",
+    "timed"
+   ],
+   "timeout_s": 600,
+   "command": [
+    "{python}",
+    "scripts/native_adapter.py",
+    "verify",
+    "--o3"
+   ],
+   "what": "the receipt of the adapter build with the route of the receiver's estimate: every tool has the bytes that its build recorded"
+  },
+  {
+   "id": "core",
+   "hosts": [
+    "spark",
+    "station"
+   ],
+   "lists": [
+    "dataset",
+    "timed"
+   ],
+   "timeout_s": 600,
+   "command": [
+    "{python}",
+    "scripts/native_core.py",
+    "verify"
+   ],
+   "what": "the receipt of the sensing core"
+  },
+  {
+   "id": "du",
+   "hosts": [
+    "spark",
+    "station"
+   ],
+   "lists": [
+    "timed"
+   ],
+   "timeout_s": 600,
+   "command": [
+    "{python}",
+    "scripts/native_du.py",
+    "verify"
+   ],
+   "what": "the receipt of the DU build of the gNB of record"
+  }
+ ],
+ "kept": {
+  "i06": {
+   "index": "I-06",
+   "directory": "results/runs/i06-matrix-dc4bc8fc82e64f67",
+   "record": "job.json",
+   "host": "spark",
+   "plan_sha256_16": "dc4bc8fc82e64f67"
+  },
+  "i065": {
+   "index": "I-06.5",
+   "directory": "results/runs/i06-controls-971867f556664d11",
+   "record": "job.json",
+   "host": "spark",
+   "plan_sha256_16": "971867f556664d11"
+  },
+  "i07": {
+   "index": "I-07",
+   "directory": "results/runs/i07-sources-a95a203c08afbed5",
+   "record": "job.json",
+   "host": "spark",
+   "plan_sha256_16": "a95a203c08afbed5"
+  },
+  "i08": {
+   "index": "I-08",
+   "directory": "results/runs/i08-baseline-04dd661ae1d3a2a9",
+   "record": "job.json",
+   "host": "spark",
+   "plan_sha256_16": "04dd661ae1d3a2a9",
+   "registry": [
+    "registry.json"
+   ]
+  },
+  "i085": {
+   "index": "I-08.5",
+   "directory": "results/runs/i08-sweep-b8532c5ac60ddad0",
+   "record": "job.json",
+   "host": "spark",
+   "plan_sha256_16": "b8532c5ac60ddad0",
+   "registry": [
+    "registry.json"
+   ]
+  },
+  "i09": {
+   "index": "I-09",
+   "directory": "results/runs/i09-sources-5a0b0d8f883e1c94",
+   "record": "job.json",
+   "host": "spark",
+   "plan_sha256_16": "5a0b0d8f883e1c94",
+   "registry": [
+    "registry.json"
+   ]
+  },
+  "i14": {
+   "index": "I-14",
+   "directory": "results/runs/i14-context-a4f9efc71553cedb",
+   "record": "job.json",
+   "host": "spark",
+   "plan_sha256_16": "a4f9efc71553cedb",
+   "registry": [
+    "demo_20mhz/model_registry.json",
+    "ota_100mhz/model_registry.json"
+   ]
+  }
+ },
+ "units": [
+  {
+   "id": "pusch-20",
+   "list": "dataset",
+   "host": "spark",
+   "states": [
+    "full_device"
+   ],
+   "built": true,
+   "built_in": "I-15",
+   "title": "the PUSCH set of demo_20mhz through the staged harness with the patched receiver: O2 and O3 on rings with the radio outcome of every opportunity, O1 and O0 formed offline on the same pilot support, the sample sets of every arm for every group that the run reads, and the frozen CNN of every arm deciding on them",
+   "covers": [
+    {
+     "family": [
+      "F1",
+      "F2",
+      "F10",
+      "F14"
+     ],
+     "axes": {
+      "cell": "demo_20mhz",
+      "host": "deepsig_ocudu",
+      "placement": "one_spark",
+      "model": "cusense_cnn"
+     }
+    }
+   ],
+   "needs": [],
+   "repetitions": 1,
+   "lock": "runner",
+   "steps": [
+    {
+     "kind": "stage",
+     "adapter": "stage_matrix",
+     "cell": "demo_20mhz",
+     "stages": [
+      "replay"
+     ],
+     "what": "the stage replay of scripts/stage_matrix.py, as I-06 accepted it, for the groups of this run"
+    },
+    {
+     "kind": "decide",
+     "adapter": "cnn",
+     "cell": "demo_20mhz",
+     "kept": "i06",
+     "samples_of": "pusch-20",
+     "what": "every frozen artifact of the cuSense-like chain of I-06 on every arm of its support, at the threshold that its kept scores name, with nothing fitted"
+    }
+   ],
+   "inputs": {
+    "sets": [
+     "ws_pusch_20"
+    ],
+    "kept": [
+     "i06"
+    ],
+    "files": [
+     "experiments/infocom_ws/matrix/matrix.json"
+    ]
+   },
+   "timeout_s": 21600,
+   "owed": null,
+   "records": [
+    {
+     "glob": "demo_20mhz/records/*/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "stage": "o2_pilot_ls",
+      "receiver": "deepsig_ocudu",
+      "pattern": "full",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "stage": "o3_executed",
+      "receiver": "deepsig_ocudu",
+      "pattern": "full",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*/capture.json",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "stage": null,
+      "receiver": "deepsig_ocudu",
+      "pattern": "full",
+      "kind": "capture record with the radio outcome"
+     }
+    },
+    {
+     "glob": "demo_20mhz/samples/*/*/*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "stage": "by arm",
+      "receiver": "deepsig_ocudu",
+      "pattern": "full",
+      "kind": "sample set"
+     }
+    },
+    {
+     "glob": "demo_20mhz/decide/*/*.json",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "stage": "by arm",
+      "receiver": "deepsig_ocudu",
+      "pattern": "full",
+      "kind": "scores"
+     }
+    }
+   ]
+  },
+  {
+   "id": "controls-20",
+   "list": "dataset",
+   "host": "spark",
+   "states": [
+    "full_device"
+   ],
+   "built": true,
+   "built_in": "I-15",
+   "title": "the windows of 1, 2, 4 and 8 TDD periods and of the demonstration at demo_20mhz, formed from the captures of pusch-20 with the window mean removed, the oracle of each, the fidelity of the stages, and the frozen heads of I-06.5 and the three statistics of its control deciding on them",
+   "covers": [
+    {
+     "family": [
+      "F1",
+      "F3",
+      "F13"
+     ],
+     "axes": {
+      "cell": "demo_20mhz",
+      "host": "deepsig_ocudu",
+      "placement": "one_spark",
+      "source": "pusch_dmrs",
+      "model": [
+       "linear",
+       "none"
+      ]
+     }
+    },
+    {
+     "family": [
+      "F14"
+     ],
+     "axes": {
+      "cell": "demo_20mhz",
+      "host": "deepsig_ocudu",
+      "placement": "one_spark",
+      "detector": [
+       "template_energy",
+       "template_energy_nearest",
+       "template_delay"
+      ]
+     }
+    }
+   ],
+   "needs": [
+    "pusch-20"
+   ],
+   "repetitions": 1,
+   "lock": "none",
+   "steps": [
+    {
+     "kind": "stage",
+     "adapter": "stage_controls",
+     "cell": "demo_20mhz",
+     "stages": [
+      "scan"
+     ],
+     "source_of": "pusch-20",
+     "what": "the stage scan of scripts/stage_controls.py, as I-06.5 accepted it, on the captures of this run: it forms the windows of I-06 again and requires them to be those that the replay wrote"
+    },
+    {
+     "kind": "decide",
+     "adapter": "linear",
+     "cell": "demo_20mhz",
+     "kept": "i065",
+     "samples_of": "controls-20",
+     "what": "every frozen head of the delay-Doppler chain of I-06.5 on the windows of its entry, on the stages that its kept scores name"
+    },
+    {
+     "kind": "decide",
+     "adapter": "statistics",
+     "cell": "demo_20mhz",
+     "kept": "i065",
+     "samples_of": "pusch-20",
+     "what": "the three statistics of sensing/template_control.py on the window tensors of the CNN, with the templates formed again from the target-absent training windows and held to the frozen hash"
+    }
+   ],
+   "inputs": {
+    "kept": [
+     "i06",
+     "i065"
+    ],
+    "files": [
+     "experiments/infocom_ws/matrix/controls.json"
+    ]
+   },
+   "timeout_s": 21600,
+   "owed": null,
+   "records": [
+    {
+     "glob": "demo_20mhz/samples/delay_doppler/*/*/*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "stage": "by arm",
+      "receiver": "deepsig_ocudu",
+      "pattern": "full",
+      "kind": "sample set"
+     }
+    },
+    {
+     "glob": "demo_20mhz/oracle/*.json",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "stage": "o0_reference",
+      "receiver": "deepsig_ocudu",
+      "pattern": "full",
+      "kind": "oracle"
+     }
+    },
+    {
+     "glob": "demo_20mhz/stage_fidelity.json",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "stage": null,
+      "receiver": "deepsig_ocudu",
+      "pattern": "full",
+      "kind": "fidelity"
+     }
+    },
+    {
+     "glob": "demo_20mhz/decide/*/*.json",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "stage": "by arm",
+      "receiver": "deepsig_ocudu",
+      "pattern": "full",
+      "kind": "scores"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pusch-100",
+   "list": "dataset",
+   "host": "spark",
+   "states": [
+    "full_device"
+   ],
+   "built": true,
+   "built_in": "I-15",
+   "title": "the PUSCH set of ota_100mhz through the staged harness with the patched receiver: O2 and O3 on rings with the radio outcome of every opportunity, O1 and O0 formed offline on the same pilot support, the sample sets of every arm for every group that the run reads, and the frozen CNN of every arm deciding on them",
+   "covers": [
+    {
+     "family": [
+      "F1",
+      "F2",
+      "F10",
+      "F14"
+     ],
+     "axes": {
+      "cell": "ota_100mhz",
+      "host": "deepsig_ocudu",
+      "placement": "one_spark",
+      "model": "cusense_cnn"
+     }
+    }
+   ],
+   "needs": [],
+   "repetitions": 1,
+   "lock": "runner",
+   "steps": [
+    {
+     "kind": "stage",
+     "adapter": "stage_matrix",
+     "cell": "ota_100mhz",
+     "stages": [
+      "replay"
+     ],
+     "what": "the stage replay of scripts/stage_matrix.py, as I-06 accepted it, for the groups of this run"
+    },
+    {
+     "kind": "decide",
+     "adapter": "cnn",
+     "cell": "ota_100mhz",
+     "kept": "i06",
+     "samples_of": "pusch-100",
+     "what": "every frozen artifact of the cuSense-like chain of I-06 on every arm of its support, at the threshold that its kept scores name, with nothing fitted"
+    }
+   ],
+   "inputs": {
+    "sets": [
+     "ws_pusch_100"
+    ],
+    "kept": [
+     "i06"
+    ],
+    "files": [
+     "experiments/infocom_ws/matrix/matrix.json"
+    ]
+   },
+   "timeout_s": 21600,
+   "owed": null,
+   "records": [
+    {
+     "glob": "ota_100mhz/records/*/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "stage": "o2_pilot_ls",
+      "receiver": "deepsig_ocudu",
+      "pattern": "full",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "stage": "o3_executed",
+      "receiver": "deepsig_ocudu",
+      "pattern": "full",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*/capture.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "stage": null,
+      "receiver": "deepsig_ocudu",
+      "pattern": "full",
+      "kind": "capture record with the radio outcome"
+     }
+    },
+    {
+     "glob": "ota_100mhz/samples/*/*/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "stage": "by arm",
+      "receiver": "deepsig_ocudu",
+      "pattern": "full",
+      "kind": "sample set"
+     }
+    },
+    {
+     "glob": "ota_100mhz/decide/*/*.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "stage": "by arm",
+      "receiver": "deepsig_ocudu",
+      "pattern": "full",
+      "kind": "scores"
+     }
+    }
+   ]
+  },
+  {
+   "id": "controls-100",
+   "list": "dataset",
+   "host": "spark",
+   "states": [
+    "full_device"
+   ],
+   "built": true,
+   "built_in": "I-15",
+   "title": "the windows of 1, 2, 4 and 8 TDD periods and of the demonstration at ota_100mhz, formed from the captures of pusch-100 with the window mean removed, the oracle of each, the fidelity of the stages, and the frozen heads of I-06.5 and the three statistics of its control deciding on them",
+   "covers": [
+    {
+     "family": [
+      "F1",
+      "F3",
+      "F13"
+     ],
+     "axes": {
+      "cell": "ota_100mhz",
+      "host": "deepsig_ocudu",
+      "placement": "one_spark",
+      "source": "pusch_dmrs",
+      "model": [
+       "linear",
+       "none"
+      ]
+     }
+    },
+    {
+     "family": [
+      "F14"
+     ],
+     "axes": {
+      "cell": "ota_100mhz",
+      "host": "deepsig_ocudu",
+      "placement": "one_spark",
+      "detector": [
+       "template_energy",
+       "template_energy_nearest",
+       "template_delay"
+      ]
+     }
+    }
+   ],
+   "needs": [
+    "pusch-100"
+   ],
+   "repetitions": 1,
+   "lock": "none",
+   "steps": [
+    {
+     "kind": "stage",
+     "adapter": "stage_controls",
+     "cell": "ota_100mhz",
+     "stages": [
+      "scan"
+     ],
+     "source_of": "pusch-100",
+     "what": "the stage scan of scripts/stage_controls.py, as I-06.5 accepted it, on the captures of this run: it forms the windows of I-06 again and requires them to be those that the replay wrote"
+    },
+    {
+     "kind": "decide",
+     "adapter": "linear",
+     "cell": "ota_100mhz",
+     "kept": "i065",
+     "samples_of": "controls-100",
+     "what": "every frozen head of the delay-Doppler chain of I-06.5 on the windows of its entry, on the stages that its kept scores name"
+    },
+    {
+     "kind": "decide",
+     "adapter": "statistics",
+     "cell": "ota_100mhz",
+     "kept": "i065",
+     "samples_of": "pusch-100",
+     "what": "the three statistics of sensing/template_control.py on the window tensors of the CNN, with the templates formed again from the target-absent training windows and held to the frozen hash"
+    }
+   ],
+   "inputs": {
+    "kept": [
+     "i06",
+     "i065"
+    ],
+    "files": [
+     "experiments/infocom_ws/matrix/controls.json"
+    ]
+   },
+   "timeout_s": 21600,
+   "owed": null,
+   "records": [
+    {
+     "glob": "ota_100mhz/samples/delay_doppler/*/*/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "stage": "by arm",
+      "receiver": "deepsig_ocudu",
+      "pattern": "full",
+      "kind": "sample set"
+     }
+    },
+    {
+     "glob": "ota_100mhz/oracle/*.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "stage": "o0_reference",
+      "receiver": "deepsig_ocudu",
+      "pattern": "full",
+      "kind": "oracle"
+     }
+    },
+    {
+     "glob": "ota_100mhz/stage_fidelity.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "stage": null,
+      "receiver": "deepsig_ocudu",
+      "pattern": "full",
+      "kind": "fidelity"
+     }
+    },
+    {
+     "glob": "ota_100mhz/decide/*/*.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "stage": "by arm",
+      "receiver": "deepsig_ocudu",
+      "pattern": "full",
+      "kind": "scores"
+     }
+    }
+   ]
+  },
+  {
+   "id": "srs-20",
+   "list": "dataset",
+   "host": "spark",
+   "states": [
+    "full_device"
+   ],
+   "built": true,
+   "built_in": "I-15",
+   "title": "the SRS set of demo_20mhz: the transmit grid of the pin's generator, every occasion through the pin's CUDA estimator on its forced device path with the host estimator beside it, and O1 and O2 formed offline",
+   "covers": [],
+   "needs": [],
+   "repetitions": 1,
+   "lock": "runner",
+   "steps": [
+    {
+     "kind": "stage",
+     "adapter": "source_stage",
+     "cell": "demo_20mhz",
+     "stages": [
+      "fixture",
+      "replay"
+     ],
+     "what": "the stages fixture and replay of scripts/source_stage.py, as I-07 accepted them, for the groups of this run"
+    }
+   ],
+   "inputs": {
+    "sets": [
+     "ws_srs_20"
+    ],
+    "files": [
+     "experiments/infocom_ws/sources/sources.json"
+    ]
+   },
+   "timeout_s": 21600,
+   "owed": null,
+   "records": [
+    {
+     "glob": "demo_20mhz/replay/*/out/*",
+     "keys": {
+      "set": "ws_srs_20",
+      "cell": "demo_20mhz",
+      "source": "srs",
+      "stage": "o1_grid, o2_pilot_ls and the wideband result",
+      "receiver": "deepsig_ocudu",
+      "pattern": null,
+      "kind": "occasion records"
+     }
+    },
+    {
+     "glob": "demo_20mhz/replay/*/part.json",
+     "keys": {
+      "set": "ws_srs_20",
+      "cell": "demo_20mhz",
+      "source": "srs",
+      "stage": null,
+      "receiver": "deepsig_ocudu",
+      "pattern": null,
+      "kind": "part record"
+     }
+    }
+   ]
+  },
+  {
+   "id": "baseline-20",
+   "list": "dataset",
+   "host": "spark",
+   "states": [
+    "full_device"
+   ],
+   "built": false,
+   "built_in": "I-15",
+   "title": "the released SRS chain at demo_20mhz at its frozen operating points, at intervals of 16 and 32 occasions, and the frozen heads of this project's chain on the same occasions, intervals and search region",
+   "covers": [
+    {
+     "family": [
+      "F4"
+     ],
+     "axes": {
+      "cell": "demo_20mhz"
+     }
+    },
+    {
+     "family": [
+      "F3"
+     ],
+     "axes": {
+      "cell": "demo_20mhz",
+      "source": "srs"
+     }
+    }
+   ],
+   "needs": [
+    "srs-20"
+   ],
+   "repetitions": 1,
+   "lock": "runner",
+   "steps": [],
+   "inputs": {
+    "kept": [
+     "i07",
+     "i08",
+     "i085"
+    ]
+   },
+   "timeout_s": 21600,
+   "owed": "the export of the occasions of every group of this run to the SDK's trace writer, the SDK's own command at the frozen record of at_point of each interval with no search, and the windows of this project's chain for the frozen heads i32, w8 and those of the sweep: the tools of I-08 and I-08.5 read one group that their study fixes to validation and search their operating point on it, so the unit is a module of its own, in the next patch of this step"
+  },
+  {
+   "id": "sources-20",
+   "list": "dataset",
+   "host": "spark",
+   "states": [
+    "full_device"
+   ],
+   "built": true,
+   "built_in": "I-15",
+   "title": "the six further sources at demo_20mhz: the transmit grids of the pin's generators, every occasion replayed offline with the least squares on the reference, the windows of eight occasions of every group, and the frozen head of each source deciding on them",
+   "covers": [
+    {
+     "family": [
+      "F3"
+     ],
+     "axes": {
+      "cell": "demo_20mhz",
+      "source": [
+       "ssb",
+       "pdsch_dmrs",
+       "pdcch_dmrs",
+       "pucch_dmrs",
+       "csi_rs",
+       "prs"
+      ]
+     }
+    }
+   ],
+   "needs": [],
+   "repetitions": 1,
+   "lock": "runner",
+   "steps": [
+    {
+     "kind": "stage",
+     "adapter": "further_stage",
+     "cell": "demo_20mhz",
+     "stages": [
+      "fixture",
+      "replay",
+      "windows"
+     ],
+     "what": "the stages fixture and replay of scripts/further_stage.py, as I-09 accepted them, and the windows of its chain by the function of its evaluator, for the groups of this run"
+    },
+    {
+     "kind": "decide",
+     "adapter": "linear_sources",
+     "cell": "demo_20mhz",
+     "kept": "i09",
+     "samples_of": "sources-20",
+     "what": "the frozen head of each source, from the registry of I-09, on the windows of its source"
+    }
+   ],
+   "inputs": {
+    "sets": [
+     "ws_sources_20"
+    ],
+    "kept": [
+     "i09"
+    ],
+    "files": [
+     "experiments/infocom_ws/sources/further.json"
+    ]
+   },
+   "timeout_s": 21600,
+   "owed": null,
+   "records": [
+    {
+     "glob": "demo_20mhz/*/replay/*/*",
+     "keys": {
+      "set": "ws_sources_20",
+      "cell": "demo_20mhz",
+      "source": "by directory",
+      "stage": "o2_pilot_ls and the reference",
+      "receiver": "offline",
+      "pattern": null,
+      "kind": "occasion records"
+     }
+    },
+    {
+     "glob": "demo_20mhz/*/campaign/samples/*.jsonl",
+     "keys": {
+      "set": "ws_sources_20",
+      "cell": "demo_20mhz",
+      "source": "by directory",
+      "stage": "o2_pilot_ls",
+      "receiver": "offline",
+      "pattern": null,
+      "kind": "sample set"
+     }
+    },
+    {
+     "glob": "demo_20mhz/decide/*/*.json",
+     "keys": {
+      "set": "ws_sources_20",
+      "cell": "demo_20mhz",
+      "source": "by directory",
+      "stage": "o2_pilot_ls",
+      "receiver": "offline",
+      "pattern": null,
+      "kind": "scores"
+     }
+    }
+   ]
+  },
+  {
+   "id": "srs-100",
+   "list": "dataset",
+   "host": "spark",
+   "states": [
+    "full_device"
+   ],
+   "built": true,
+   "built_in": "I-15",
+   "title": "the SRS set of ota_100mhz: the transmit grid of the pin's generator, every occasion through the pin's CUDA estimator on its forced device path with the host estimator beside it, and O1 and O2 formed offline",
+   "covers": [],
+   "needs": [],
+   "repetitions": 1,
+   "lock": "runner",
+   "steps": [
+    {
+     "kind": "stage",
+     "adapter": "source_stage",
+     "cell": "ota_100mhz",
+     "stages": [
+      "fixture",
+      "replay"
+     ],
+     "what": "the stages fixture and replay of scripts/source_stage.py, as I-07 accepted them, for the groups of this run"
+    }
+   ],
+   "inputs": {
+    "sets": [
+     "ws_srs_100"
+    ],
+    "files": [
+     "experiments/infocom_ws/sources/sources.json"
+    ]
+   },
+   "timeout_s": 21600,
+   "owed": null,
+   "records": [
+    {
+     "glob": "ota_100mhz/replay/*/out/*",
+     "keys": {
+      "set": "ws_srs_100",
+      "cell": "ota_100mhz",
+      "source": "srs",
+      "stage": "o1_grid, o2_pilot_ls and the wideband result",
+      "receiver": "deepsig_ocudu",
+      "pattern": null,
+      "kind": "occasion records"
+     }
+    },
+    {
+     "glob": "ota_100mhz/replay/*/part.json",
+     "keys": {
+      "set": "ws_srs_100",
+      "cell": "ota_100mhz",
+      "source": "srs",
+      "stage": null,
+      "receiver": "deepsig_ocudu",
+      "pattern": null,
+      "kind": "part record"
+     }
+    }
+   ]
+  },
+  {
+   "id": "baseline-100",
+   "list": "dataset",
+   "host": "spark",
+   "states": [
+    "full_device"
+   ],
+   "built": false,
+   "built_in": "I-15",
+   "title": "the released SRS chain at ota_100mhz at its frozen operating points, at intervals of 16 and 32 occasions, and the frozen heads of this project's chain on the same occasions, intervals and search region",
+   "covers": [
+    {
+     "family": [
+      "F4"
+     ],
+     "axes": {
+      "cell": "ota_100mhz"
+     }
+    },
+    {
+     "family": [
+      "F3"
+     ],
+     "axes": {
+      "cell": "ota_100mhz",
+      "source": "srs"
+     }
+    }
+   ],
+   "needs": [
+    "srs-100"
+   ],
+   "repetitions": 1,
+   "lock": "runner",
+   "steps": [],
+   "inputs": {
+    "kept": [
+     "i07",
+     "i08",
+     "i085"
+    ]
+   },
+   "timeout_s": 21600,
+   "owed": "the export of the occasions of every group of this run to the SDK's trace writer, the SDK's own command at the frozen record of at_point of each interval with no search, and the windows of this project's chain for the frozen heads i32, w8 and those of the sweep: the tools of I-08 and I-08.5 read one group that their study fixes to validation and search their operating point on it, so the unit is a module of its own, in the next patch of this step"
+  },
+  {
+   "id": "sources-100",
+   "list": "dataset",
+   "host": "spark",
+   "states": [
+    "full_device"
+   ],
+   "built": true,
+   "built_in": "I-15",
+   "title": "the six further sources at ota_100mhz: the transmit grids of the pin's generators, every occasion replayed offline with the least squares on the reference, the windows of eight occasions of every group, and the frozen head of each source deciding on them",
+   "covers": [
+    {
+     "family": [
+      "F3"
+     ],
+     "axes": {
+      "cell": "ota_100mhz",
+      "source": [
+       "ssb",
+       "pdsch_dmrs",
+       "pdcch_dmrs",
+       "pucch_dmrs",
+       "csi_rs",
+       "prs"
+      ]
+     }
+    }
+   ],
+   "needs": [],
+   "repetitions": 1,
+   "lock": "runner",
+   "steps": [
+    {
+     "kind": "stage",
+     "adapter": "further_stage",
+     "cell": "ota_100mhz",
+     "stages": [
+      "fixture",
+      "replay",
+      "windows"
+     ],
+     "what": "the stages fixture and replay of scripts/further_stage.py, as I-09 accepted them, and the windows of its chain by the function of its evaluator, for the groups of this run"
+    },
+    {
+     "kind": "decide",
+     "adapter": "linear_sources",
+     "cell": "ota_100mhz",
+     "kept": "i09",
+     "samples_of": "sources-100",
+     "what": "the frozen head of each source, from the registry of I-09, on the windows of its source"
+    }
+   ],
+   "inputs": {
+    "sets": [
+     "ws_sources_100"
+    ],
+    "kept": [
+     "i09"
+    ],
+    "files": [
+     "experiments/infocom_ws/sources/further.json"
+    ]
+   },
+   "timeout_s": 21600,
+   "owed": null,
+   "records": [
+    {
+     "glob": "ota_100mhz/*/replay/*/*",
+     "keys": {
+      "set": "ws_sources_100",
+      "cell": "ota_100mhz",
+      "source": "by directory",
+      "stage": "o2_pilot_ls and the reference",
+      "receiver": "offline",
+      "pattern": null,
+      "kind": "occasion records"
+     }
+    },
+    {
+     "glob": "ota_100mhz/*/campaign/samples/*.jsonl",
+     "keys": {
+      "set": "ws_sources_100",
+      "cell": "ota_100mhz",
+      "source": "by directory",
+      "stage": "o2_pilot_ls",
+      "receiver": "offline",
+      "pattern": null,
+      "kind": "sample set"
+     }
+    },
+    {
+     "glob": "ota_100mhz/decide/*/*.json",
+     "keys": {
+      "set": "ws_sources_100",
+      "cell": "ota_100mhz",
+      "source": "by directory",
+      "stage": "o2_pilot_ls",
+      "receiver": "offline",
+      "pattern": null,
+      "kind": "scores"
+     }
+    }
+   ]
+  },
+  {
+   "id": "context-20",
+   "list": "dataset",
+   "host": "spark",
+   "states": [
+    "full_device"
+   ],
+   "built": false,
+   "built_in": "I-15",
+   "title": "the PUSCH set of demo_20mhz under the eight allocation patterns, the histories of the cuSense-like window, and the frozen arms of family F12 with the reference row deciding on them",
+   "covers": [
+    {
+     "family": [
+      "F12"
+     ],
+     "axes": {
+      "cell": "demo_20mhz"
+     }
+    }
+   ],
+   "needs": [],
+   "repetitions": 1,
+   "lock": "runner",
+   "steps": [],
+   "inputs": {
+    "sets": [
+     "ws_pusch_20"
+    ],
+    "kept": [
+     "i06",
+     "i065",
+     "i14"
+    ]
+   },
+   "timeout_s": 21600,
+   "owed": "the replay of every group of this run under the patterns that it may be replayed under, the seen patterns for every group and the held-out patterns for the group held_out alone, and the seven frozen fits of the registry of I-14 with the three of the reference row: the stage replay of scripts/context_matrix.py loops over the seen patterns alone, so the unit is a module of its own, in the next patch of this step"
+  },
+  {
+   "id": "context-100",
+   "list": "dataset",
+   "host": "spark",
+   "states": [
+    "full_device"
+   ],
+   "built": false,
+   "built_in": "I-15",
+   "title": "the PUSCH set of ota_100mhz under the eight allocation patterns, the histories of the cuSense-like window, and the frozen arms of family F12 with the reference row deciding on them",
+   "covers": [
+    {
+     "family": [
+      "F12"
+     ],
+     "axes": {
+      "cell": "ota_100mhz"
+     }
+    }
+   ],
+   "needs": [],
+   "repetitions": 1,
+   "lock": "runner",
+   "steps": [],
+   "inputs": {
+    "sets": [
+     "ws_pusch_100"
+    ],
+    "kept": [
+     "i06",
+     "i065",
+     "i14"
+    ]
+   },
+   "timeout_s": 21600,
+   "owed": "the replay of every group of this run under the patterns that it may be replayed under, the seen patterns for every group and the held-out patterns for the group held_out alone, and the seven frozen fits of the registry of I-14 with the three of the reference row: the stage replay of scripts/context_matrix.py loops over the seen patterns alone, so the unit is a module of its own, in the next patch of this step"
+  },
+  {
+   "id": "framework-100",
+   "list": "dataset",
+   "host": "spark",
+   "states": [
+    "full_device"
+   ],
+   "built": false,
+   "built_in": "I-15",
+   "title": "the PUSCH set of ota_100mhz through the receiver of the pinned Aerial Framework under each of its three channel filters, from the grids of pusch-100, and the frozen chain of F9 with the frozen entries of F13 and F14 on its estimates",
+   "covers": [
+    {
+     "family": [
+      "F9"
+     ],
+     "axes": {
+      "placement": "one_spark"
+     }
+    },
+    {
+     "family": [
+      "F13",
+      "F14"
+     ],
+     "axes": {
+      "host": "aerial_framework",
+      "placement": "one_spark"
+     }
+    }
+   ],
+   "needs": [
+    "pusch-100",
+    "controls-100"
+   ],
+   "repetitions": 1,
+   "lock": "runner",
+   "steps": [],
+   "inputs": {
+    "sets": [
+     "ws_pusch_100"
+    ],
+    "kept": [
+     "i06",
+     "i065"
+    ]
+   },
+   "timeout_s": 21600,
+   "owed": "the command research of scripts/framework_replay.py forms the comparison of the estimates on a kept capture and stopped in its part of the frozen chain at a fault of its own code (I-11, 2026-12-12). Its log is asked for before a correction is written, and the rows of the frozen chain, of F13 and of F14 on the Framework's estimates are formed by the deciders of this step on the records that the command imports: the next patch"
+  },
+  {
+   "id": "spark-staged-20",
+   "list": "timed",
+   "host": "spark",
+   "states": [
+    "full_device"
+   ],
+   "built": true,
+   "built_in": "I-15",
+   "title": "the sharing cells of I-05 on the staged harness at demo_20mhz: every entry that the release of the host offers, under the overlap settings of the step, each cell from its own state of the daemon with its warm-up and its four arms, the DSP-only arm among them",
+   "covers": [
+    {
+     "family": [
+      "F7"
+     ],
+     "axes": {
+      "cell": "demo_20mhz",
+      "split": "staged_harness",
+      "placement": "one_spark"
+     },
+     "not_axes": {
+      "gpu_sharing": "mps_static_sm"
+     }
+    }
+   ],
+   "needs": [],
+   "repetitions": 3,
+   "lock": "runner",
+   "steps": [
+    {
+     "kind": "process",
+     "what": "the accepted driver of I-05 on its accepted configuration, into a directory of this attempt",
+     "command": [
+      "{python}",
+      "tests/integration/memory_paths.py",
+      "--config",
+      "{config:memory_paths}",
+      "--output-dir",
+      "{out}/memory_paths"
+     ],
+     "expects": "memory_paths/grade.json"
+    }
+   ],
+   "inputs": {
+    "files": [
+     "configs/integration/memory_paths.json",
+     "experiments/infocom_ws/sharing/sharing.json"
+    ]
+   },
+   "timeout_s": 3600,
+   "owed": null,
+   "levels": [
+    "radio_allowance",
+    "sensing_deadline"
+   ]
+  },
+  {
+   "id": "spark-gnb",
+   "list": "timed",
+   "host": "spark",
+   "states": [
+    "full_device"
+   ],
+   "built": true,
+   "built_in": "I-15",
+   "title": "the gNB of record at both cells behind the dummy radio unit: the arms tap off, capture only and concurrent of I-04, and the sharing cells of I-05 on it, as the driver of I-11 launches them",
+   "covers": [
+    {
+     "family": [
+      "F7",
+      "F8"
+     ],
+     "axes": {
+      "split": "monolithic",
+      "placement": "one_spark"
+     },
+     "not_axes": {
+      "gpu_sharing": "mps_static_sm"
+     }
+    }
+   ],
+   "needs": [],
+   "repetitions": 3,
+   "lock": "runner",
+   "steps": [
+    {
+     "kind": "process",
+     "what": "the accepted driver of I-11 on its accepted configuration, into a directory of this attempt",
+     "command": [
+      "{python}",
+      "tests/integration/split_profiles.py",
+      "--config",
+      "{config:split_profiles}",
+      "--output-dir",
+      "{out}/split_profiles"
+     ],
+     "expects": "split_profiles/grade.json"
+    }
+   ],
+   "inputs": {
+    "files": [
+     "configs/integration/split_profiles.json",
+     "experiments/infocom_ws/sharing/sharing.json",
+     "experiments/splits/gnb_monolithic.json",
+     "experiments/splits/gnb_monolithic_100.json"
+    ]
+   },
+   "timeout_s": 3600,
+   "owed": null,
+   "levels": [
+    "radio_allowance",
+    "sensing_deadline"
+   ]
+  },
+  {
+   "id": "spark-staged-100",
+   "list": "timed",
+   "host": "spark",
+   "states": [
+    "full_device"
+   ],
+   "built": false,
+   "built_in": "I-15",
+   "title": "the sharing cells of I-05 on the staged harness at ota_100mhz, with the engine of I-06",
+   "covers": [
+    {
+     "family": [
+      "F7"
+     ],
+     "axes": {
+      "cell": "ota_100mhz",
+      "split": "staged_harness",
+      "placement": "one_spark"
+     },
+     "not_axes": {
+      "gpu_sharing": "mps_static_sm"
+     }
+    }
+   ],
+   "needs": [],
+   "repetitions": 3,
+   "lock": "runner",
+   "steps": [],
+   "inputs": {
+    "kept": [
+     "i06"
+    ]
+   },
+   "timeout_s": 21600,
+   "owed": "the pacing driver of Sprint 4.1 on a configuration of its own at ota_100mhz, with the deployed artifact and the engine of I-06: the card of I-05 leaves these cells to this step, and no step has launched the paced staged harness at 273 blocks. To decide by the owner before it is built: by rule 11 the families of execution are reported on the gNB of record at each cell, which spark-gnb launches at both"
+  },
+  {
+   "id": "spark-runtime",
+   "list": "timed",
+   "host": "spark",
+   "states": [
+    "full_device"
+   ],
+   "built": false,
+   "built_in": "I-15",
+   "title": "the sensor alone, native core against the Python reference, at both cells (family F5)",
+   "covers": [
+    {
+     "family": [
+      "F5"
+     ]
+    }
+   ],
+   "needs": [],
+   "repetitions": 3,
+   "lock": "runner",
+   "steps": [],
+   "inputs": {
+    "kept": [
+     "i06"
+    ]
+   },
+   "timeout_s": 21600,
+   "owed": "the timed sensor alone on the records of this run through both runtimes at both cells: the stage export of scripts/stage_matrix.py measures the native core alone on validation archives and is the model for it. In the next patch of this step"
+  },
+  {
+   "id": "station-mig_off",
+   "list": "timed",
+   "host": "station",
+   "states": [
+    "mig_off"
+   ],
+   "built": true,
+   "built_in": "I-15",
+   "title": "the session of I-13 on the station with MIG off: the staged harness at demo_20mhz and the gNB of record at both cells, each cell against the DSP-only control of its own session",
+   "covers": [
+    {
+     "family": [
+      "F11"
+     ],
+     "axes": {
+      "placement": "gb300_instances",
+      "host": "deepsig_ocudu",
+      "gpu_sharing": [
+       "mps_default",
+       "time_slicing"
+      ],
+      "split": "monolithic"
+     }
+    },
+    {
+     "family": [
+      "F11"
+     ],
+     "axes": {
+      "placement": "gb300_instances",
+      "host": "deepsig_ocudu",
+      "gpu_sharing": [
+       "mps_default",
+       "time_slicing"
+      ],
+      "split": "staged_harness",
+      "cell": "demo_20mhz"
+     }
+    }
+   ],
+   "needs": [],
+   "repetitions": 3,
+   "lock": "self",
+   "steps": [
+    {
+     "kind": "stage",
+     "adapter": "m3_session",
+     "stages": [
+      "session"
+     ],
+     "what": "one session of scripts/run_m3.py in the state that the station is in, kept under the directory of this attempt and not under results/runs"
+    }
+   ],
+   "inputs": {
+    "files": [
+     "experiments/infocom_ws/station/station.json",
+     "experiments/infocom_ws/hosts/chain.json"
+    ]
+   },
+   "timeout_s": 3600,
+   "owed": null,
+   "levels": [
+    "radio_allowance",
+    "sensing_deadline"
+   ]
+  },
+  {
+   "id": "station-mig_on",
+   "list": "timed",
+   "host": "station",
+   "states": [
+    "mig_on"
+   ],
+   "built": true,
+   "built_in": "I-15",
+   "title": "the session of I-13 on the station with MIG on: the staged harness at demo_20mhz and the gNB of record at both cells, each cell against the DSP-only control of its own session",
+   "covers": [
+    {
+     "family": [
+      "F11"
+     ],
+     "axes": {
+      "placement": "gb300_instances",
+      "host": "deepsig_ocudu",
+      "gpu_sharing": [
+       "mig"
+      ],
+      "split": "monolithic"
+     }
+    },
+    {
+     "family": [
+      "F11"
+     ],
+     "axes": {
+      "placement": "gb300_instances",
+      "host": "deepsig_ocudu",
+      "gpu_sharing": [
+       "mig"
+      ],
+      "split": "staged_harness",
+      "cell": "demo_20mhz"
+     }
+    }
+   ],
+   "needs": [],
+   "repetitions": 3,
+   "lock": "self",
+   "steps": [
+    {
+     "kind": "stage",
+     "adapter": "m3_session",
+     "stages": [
+      "session"
+     ],
+     "what": "one session of scripts/run_m3.py in the state that the station is in, kept under the directory of this attempt and not under results/runs"
+    }
+   ],
+   "inputs": {
+    "files": [
+     "experiments/infocom_ws/station/station.json",
+     "experiments/infocom_ws/hosts/chain.json"
+    ]
+   },
+   "timeout_s": 3600,
+   "owed": null,
+   "levels": [
+    "radio_allowance",
+    "sensing_deadline"
+   ]
+  },
+  {
+   "id": "station-staged-100",
+   "list": "timed",
+   "host": "station",
+   "states": [
+    "mig_off",
+    "mig_on"
+   ],
+   "built": false,
+   "built_in": "I-15",
+   "title": "the staged harness at ota_100mhz on the station, in both states",
+   "covers": [
+    {
+     "family": [
+      "F11"
+     ],
+     "axes": {
+      "placement": "gb300_instances",
+      "host": "deepsig_ocudu",
+      "split": "staged_harness",
+      "cell": "ota_100mhz"
+     }
+    }
+   ],
+   "needs": [],
+   "repetitions": 3,
+   "lock": "runner",
+   "steps": [],
+   "inputs": {},
+   "timeout_s": 21600,
+   "owed": "the same driver as spark-staged-100, on the station: I-13 launched the staged harness at demo_20mhz, where I-05 accepted it. The same decision of the owner settles both"
+  }
+ ],
+ "blocked": [
+  {
+   "select": {
+    "family": [
+     "F9",
+     "F13",
+     "F14"
+    ],
+    "axes": {
+     "host": "aerial_framework",
+     "placement": "gb300_instances"
+    }
+   },
+   "reason": "the pinned Aerial Framework (v0.1.0, ec862e6dc4a8) builds on the station and builds no engine on its GPU: its release fixes MLIR-TensorRT 0.4.2.dev20251112 with CUDA 12.9 and TensorRT 10.12, and at the first engine of its own fixtures TensorRT answered: [TRT] [E] IBuilder::buildSerializedNetwork: Error Code 9: API Usage Error (Target GPU SM 103 is not supported by this TensorRT release.) The estimates of the Framework are therefore formed on the Spark alone, and the row of the station, with the pair over the two platforms, is not formed. Decided 2026-12-12 with the acceptance of I-12: no pin of the official distribution is changed for this paper",
+   "shown_by": "docs/integration/STATION.md, the run of scripts/framework_replay.py verify on the GB300 on 2026-12-12",
+   "written_by": "I-15"
+  },
+  {
+   "select": {
+    "family": [
+     "F7"
+    ],
+    "axes": {
+     "gpu_sharing": "mps_static_sm"
+    }
+   },
+   "reason": "the entry mps_static_sm is not offered by the release of the control daemon on this host: nvidia-cuda-mps-control -d -S of the driver 580.178.04 answered 'Unrecognized option' and started no daemon, on the staged harness and beside the gNB of record alike. No cell of the entry was launched, and none is approximated from another entry",
+   "shown_by": "the accepted runs i05-spark-ecf8-20261210T194045Z of I-05 and i11-spark-ecf8-20261212T054455Z of I-11",
+   "written_by": "I-15"
+  }
+ ],
+ "levels": [
+  {
+   "level": "radio_allowance",
+   "receiver": "staged_harness",
+   "units": [
+    "spark-staged-20",
+    "station-mig_off",
+    "station-mig_on"
+   ],
+   "glob": "**/radio/radio.jsonl",
+   "path_has": [
+    "memory_paths/",
+    "staged_harness-"
+   ],
+   "value": "timing.service_us",
+   "where": {
+    "backend": "cuda",
+    "timing.first_use": false
+   },
+   "scale_to_us": 1.0,
+   "boundary": "the PUSCH service time of the staged harness on the resident CUDA path, from the start of a decode to its callback, without the first use of the processor, over every arm of every launch of the unit"
+  },
+  {
+   "level": "radio_allowance",
+   "receiver": "gnb_of_record",
+   "units": [
+    "spark-gnb",
+    "station-mig_off",
+    "station-mig_on"
+   ],
+   "glob": "**/radio.jsonl",
+   "path_has": [
+    "split_profiles/",
+    "du_gnb-"
+   ],
+   "value": "t_complete_ns",
+   "minus": "t_deliver_ns",
+   "scale_to_us": 0.001,
+   "boundary": "the PUSCH service time of the gNB of record, from the grid of a slot as the ingress wrote it to the result of its decode, over every arm of every launch of the unit"
+  },
+  {
+   "level": "sensing_deadline",
+   "receiver": "staged_harness",
+   "units": [
+    "spark-staged-20",
+    "station-mig_off",
+    "station-mig_on"
+   ],
+   "glob": "**/decisions.jsonl",
+   "path_has": [
+    "memory_paths/",
+    "staged_harness-"
+   ],
+   "value": "t_decision_ns",
+   "minus": "t_ready_ns",
+   "scale_to_us": 0.001,
+   "boundary": "the post-window time of the sensor beside the staged harness, from the host time at which the last record of a window was ready to its decision, under the map ready_is_last_sample, over every launch of the unit"
+  },
+  {
+   "level": "sensing_deadline",
+   "receiver": "gnb_of_record",
+   "units": [
+    "spark-gnb",
+    "station-mig_off",
+    "station-mig_on"
+   ],
+   "glob": "**/decisions.jsonl",
+   "path_has": [
+    "split_profiles/",
+    "du_gnb-"
+   ],
+   "value": "t_decision_ns",
+   "minus": "t_ready_ns",
+   "scale_to_us": 0.001,
+   "boundary": "the post-window time of the sensor beside the gNB of record, from the host time at which the last record of a window was ready to its decision, under the map ready_is_last_sample, over every launch of the unit"
+  }
+ ],
+ "tolerances": {
+  "parity_logit": 0.001,
+  "tie_windows": 1
+ },
+ "comparisons": {
+  "scopes": {
+   "F12": {
+    "factor": "allocation",
+    "values": {
+     "held_out_patterns": [
+      "held_out_patterns",
+      "low_high",
+      "narrow",
+      "inner_skip1",
+      "random"
+     ],
+     "seen_patterns": [
+      "seen_patterns",
+      "full",
+      "inner",
+      "full_inner",
+      "full_skip2"
+     ]
+    }
+   }
+  },
+  "said": "a pair of the cell list is one comparison in each scope of its family, and where its cells report a latency it is stated at d_slot and at d_period. The pairs of F12 are stated under their patterns together and under each: ten at a cell and twenty in all"
+ },
+ "readings": [
+  "The entries validation of a run are the open groups, training and validation: a unit of the dataset replays both, as the job of its build step did, and decides on validation, so that its scores stand beside those of the kept job. The entries held_out add the group held_out and nothing else.",
+  "A unit of the dataset decides with the frozen artifacts of the kept jobs and fits nothing: the directories under results/runs that kept names are read and never written.",
+  "A timed unit of the Spark is the accepted driver of its step on its accepted configuration. It replays what that driver replays: eight validation pairs of the demonstration set on the staged harness, and the declared grant set on the gNB of record. The planned cells of F6, F7, F8 and F11 name the group held_out of a PUSCH set, which no timed driver reads: the freeze restates what a timed cell replays, or the owner decides otherwise.",
+  "The rule of a derived level, the reading of a tie and the rule of the spread of a fit are in the protocol, written on 2026-12-13 before a rehearsal started, each to confirm by the owner.",
+  "No validation entry is replayed under a held-out allocation pattern: cm.check_use refuses it, and the replay under those patterns was shown on the reference pair by the job of I-14."
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "integration-config/ws_campaign/v1",
+  "selector": "ws_protocol",
+  "index": "I-15",
+  "mode": "check",
+  "records": "experiments/infocom_ws",
+  "expect": {
+    "status": "draft",
+    "families": 14,
+    "hosts": {"spark": ["full_device"], "station": ["mig_off", "mig_on"]},
+    "results_root": "results/infocom_ws",
+    "tag": "ws-protocol-1"
+  }
+}

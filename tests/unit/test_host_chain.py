@@ -37,6 +37,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 from ocudu_cuda_isac.evaluation import host_chain as hc  # noqa: E402
+from ocudu_cuda_isac.evaluation import workshop as ws  # noqa: E402
 import host_chain as tool  # noqa: E402
 
 PLAN16 = "0123456789abcdef"
@@ -392,17 +393,15 @@ class Tree:
         self.fill_reference()
 
     def protocol(self):
-        text = (ROOT / tool.PROTOCOL).read_text()
-        start = text.index('  "artifacts": [')
-        end = text.index("  ],", start)
-        artifacts = [{"id": "ws-20-cnn-o3-s1", "built_in": "I-06", "sha256": SHA["a"]},
-                     {"id": "ws-20-dd-p8-o3", "built_in": "I-06.5", "sha256": SHA["b"]},
-                     {"id": "ws-20-templates-o3", "built_in": "I-06.5", "sha256": SHA["c"]}]
-        text = text[:start] + '  "artifacts": [\n' + ",\n".join("    " + json.dumps(item) for item in artifacts) + "\n" + text[end:]
-        # The draft of a test tree holds no engines of the station, whatever the draft of this tree holds by now.
-        slot = text.index('    "station": [', text.index('"engines": {'))
-        none = '    "station": []'
-        return text[:slot] + none + text[slot + len(none) if text.startswith(none, slot) else text.index("\n    ]", slot) + 6:]
+        # The draft of a test tree is formed from the record of this tree as an object, and not from its text: the
+        # freeze of I-15 writes that record again, and a test tree holds a draft whatever this tree holds by now.
+        record = ws.draft_of(json.loads((ROOT / tool.PROTOCOL).read_text()))
+        record["artifacts"] = [{"id": "ws-20-cnn-o3-s1", "built_in": "I-06", "sha256": SHA["a"]},
+                               {"id": "ws-20-dd-p8-o3", "built_in": "I-06.5", "sha256": SHA["b"]},
+                               {"id": "ws-20-templates-o3", "built_in": "I-06.5", "sha256": SHA["c"]}]
+        # It holds no engines of the station, whatever the record of this tree holds.
+        record["engines"]["station"] = []
+        return json.dumps(record, indent=2) + "\n"
 
     def fill_reference(self):
         root = self.reference

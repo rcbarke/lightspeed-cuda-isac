@@ -43,6 +43,15 @@ note, and the step that varies it adds it to AXES, to the axis list of the proto
   Tables           a number of a table of the accepted environment names its run and the hash of
                    the file it was read from, or it is refused.
 
+  The freeze       implementation index I-15 freezes the record once. A frozen protocol holds
+                   every hash and a seal, which is the hash of everything it holds but the seal
+                   and but the slot of the reduction, which I-17 fills behind the collection: the
+                   comparisons and their decision rules are frozen here, and the code that counts
+                   is hashed when it exists. No deadline is the primary one: every endpoint that
+                   names a deadline is stated at both. A run of the campaign names the frozen
+                   protocol once for its process, name_protocol, and check_read then holds every
+                   read of the group held_out in that process to that name.
+
 Nothing here starts a process or reads a clock. Standard library only. ASCII only.
 
     python -m ocudu_cuda_isac.evaluation.workshop validate [experiments/infocom_ws]
@@ -50,6 +59,7 @@ Nothing here starts a process or reads a clock. Standard library only. ASCII onl
 """
 
 import argparse
+import copy
 from fractions import Fraction
 import hashlib
 import json
@@ -117,6 +127,17 @@ TWIN_ONLY = "twin_only"
 TRUTH_STAGE = "o0_reference"
 CELL_STATES = ("planned", "blocked")
 PROTOCOL_STATES = ("draft", "frozen")
+# A slot of a frozen protocol that a later step fills without a new version: the reduction of I-17 is built
+# behind the collection, so its slot says until when it stays open, and the seal does not hold its path or hash.
+OPEN_SLOTS = ("reduction",)
+# The claim map is bound by I-17, entry by entry, behind the freeze: its slot among the records may stay open
+# the same way. The cell list and the levels are hashed at the freeze and never change behind it.
+OPEN_RECORDS = ("claims",)
+BOTH_DEADLINES = ["d_slot", "d_period"]
+# What implementation index I-15 writes into the record beside the fields of I-01: the lists of the campaign,
+# the rule of a derived level, the reading of a tie, the rule of the spread of a fit and the record of the
+# rehearsal. Its content is checked by ocudu_cuda_isac.evaluation.campaign.
+CAMPAIGN_FIELD = "campaign"
 LEVEL_STATES = ("declared", "proposed")
 GRADING_STATE = "declared"
 ENTRY_STATES = ("declared", "bound")
@@ -490,8 +511,24 @@ def check_cells(cells, protocol):
 
 # ---------------------------------------------------------------- entries of a set
 def protocol_sha256(protocol):
-    """The hash that names a protocol: of everything it holds but its seal."""
-    return sha256_of({key: value for key, value in protocol.items() if key != "seal"})
+    """The hash that names a protocol: of everything it holds but its seal.
+
+    A slot of OPEN_SLOTS that says until when it stays open is hashed without its path and its
+    hash, so that the step which fills it leaves the name of the protocol as it was: filling a
+    declared slot is no new version, and a changed threshold, split or rule is.
+    """
+    held = {key: value for key, value in protocol.items() if key != "seal"}
+    for name in OPEN_SLOTS:
+        slot = held.get(name)
+        if isinstance(slot, dict) and _text(slot.get("open_until")):
+            held[name] = {key: value for key, value in slot.items() if key not in ("path", "sha256")}
+    records = held.get("records")
+    if isinstance(records, dict) and any(isinstance(slot, dict) and _text(slot.get("open_until"))
+                                         for slot in records.values()):
+        held["records"] = {name: ({key: value for key, value in slot.items() if key != "sha256"}
+                                  if isinstance(slot, dict) and _text(slot.get("open_until")) else slot)
+                           for name, slot in records.items()}
+    return sha256_of(held)
 
 
 def frozen_sha256(protocol):
@@ -502,12 +539,67 @@ def frozen_sha256(protocol):
     return seal["sha256"]
 
 
+_NAMED = [None]
+
+
+def name_protocol(sha256):
+    """A run of the campaign names the frozen protocol for its process, once. Returns the name.
+
+    A tool of a build step reads a set through research_set.rows_of and names nothing, so it
+    reads the open groups alone. The runner of I-15 starts a process for a unit of the campaign,
+    and that process names the frozen protocol here before it loads a tool: check_read then
+    holds every read of the group held_out to this name. None takes the name back.
+    """
+    if sha256 is not None and not SHA256.match(str(sha256)):
+        raise WorkshopError(f"a run names the frozen protocol by its SHA-256, and {sha256!r} is none")
+    _NAMED[0] = sha256
+    return sha256
+
+
+def named_protocol():
+    """The frozen protocol that this process named, or None."""
+    return _NAMED[0]
+
+
+def draft_of(protocol):
+    """The draft that a protocol was frozen from. A protocol that is a draft is returned as a copy of itself.
+
+    Everything that a freeze fills is emptied again: the status, the seal, the hashes of the
+    records beside the protocol, the comparisons, the slots of the runner and of the reduction,
+    the primary endpoint and what the field of the campaign gained. The unit modules of the
+    build steps form their test trees from it, so that a case that needs a draft holds before
+    the freeze of the tree and after it. It is no way back from a freeze: a change behind the
+    seal is a new version.
+    """
+    made = copy.deepcopy(protocol)
+    if made.get("status") == "draft":
+        return made
+    made.update(status="draft", seal=None, comparisons=[])
+    for slot in made["records"].values():
+        slot["sha256"] = None
+        slot.pop("open_until", None)
+    made["runner"] = dict({key: value for key, value in made["runner"].items() if key != "files"}, sha256=None)
+    made["reduction"] = dict({key: value for key, value in made["reduction"].items() if key != "open_until"},
+                             path=None, sha256=None)
+    made["primary_endpoint"] = {"deadline": None, "reason": None,
+                                "fixed": "at the freeze, from validation runs: d_slot or d_period of the levels"}
+    field = made.get(CAMPAIGN_FIELD)
+    if isinstance(field, dict):
+        field["lists"] = dict(field["lists"], sha256=None)
+        for name in ("rehearsal", "comparisons", "frozen_utc", "cut"):
+            field.pop(name, None)
+    return made
+
+
 def check_read(group, protocol, named_sha256=None):
     """May a run read this group of a set? Raises WorkshopError where it may not (rule 1).
 
     Training and validation entries are read by every step. held_out is read only by a run that
-    names the frozen protocol by its hash. reserve is read by no run of version 1.
+    names the frozen protocol by its hash: in this call, or once for its process by
+    name_protocol. reserve is read by no run of version 1.
     """
+    if named_sha256 is None:
+        named_sha256 = _NAMED[0]
     if group not in GROUPS:
         raise WorkshopError(f"{group!r} is no group of a set: " + ", ".join(GROUPS))
     if group in OPEN_GROUPS:
@@ -760,7 +852,7 @@ def check_protocol(protocol, directory=None):
                 "groups", "hosts", "cell_profiles", "sets", "artifacts", "engines", "runner", "reduction", "families",
                 "comparisons", "decision_rule", "resampling", "primary_endpoint", "cut_order", "not_cut", "ota_paths",
                 "seal")
-    _fields(protocol, required, ("note",), "the protocol")
+    _fields(protocol, required, ("note", CAMPAIGN_FIELD), "the protocol")
     if protocol["schema"] != PROTOCOL_SCHEMA or protocol["protocol"] != PROTOCOL_NAME:
         raise WorkshopError(f"the protocol is no {PROTOCOL_SCHEMA} object of protocol {PROTOCOL_NAME}")
     if not _count(protocol["version"]) or protocol["version"] < 1 or protocol["status"] not in PROTOCOL_STATES:
@@ -776,7 +868,11 @@ def check_protocol(protocol, directory=None):
         slot = protocol["records"][name]
         if slot.get("path") != path or slot.get("schema") != schema:
             raise WorkshopError(f"the record {name} of the protocol is {path}, a list or an object of {schema}")
-        _slot(slot, f"the record {name}", frozen)
+        opened = slot.get("open_until") is not None
+        if opened and (name not in OPEN_RECORDS or not _text(slot["open_until"])):
+            raise WorkshopError(f"the record {name} says that its slot stays open: only {_some(OPEN_RECORDS)} may, with "
+                                "the step that fills it")
+        _slot(slot, f"the record {name}", frozen and not opened)
     for name, profile in protocol["cell_profiles"].items():
         if name not in AXES["cell"]:
             raise WorkshopError(f"the cell profile {name} is no entry of the axis cell")
@@ -789,7 +885,14 @@ def check_protocol(protocol, directory=None):
         if "splits_sha256" not in entry or (frozen and not entry.get("blocked") and entry["splits_sha256"] is None):
             raise WorkshopError(f"the set {name} has a slot for the hash of its splits, filled at the freeze")
     for name in ("runner", "reduction"):
-        _slot(protocol[name], f"the {name}", frozen)
+        slot = protocol[name]
+        opened = isinstance(slot, dict) and slot.get("open_until") is not None
+        if opened and (name not in OPEN_SLOTS or not _text(slot["open_until"])):
+            raise WorkshopError(f"the {name} says that its slot stays open: only {_some(OPEN_SLOTS)} may, with the step "
+                                "that fills it")
+        _slot(slot, f"the {name}", frozen and not opened)
+    if protocol.get(CAMPAIGN_FIELD) is not None and not isinstance(protocol[CAMPAIGN_FIELD], dict):
+        raise WorkshopError(f"the field {CAMPAIGN_FIELD} of the protocol is an object: what I-15 wrote for the campaign")
     families, seen = protocol["families"], set()
     if not isinstance(families, list) or not families:
         raise WorkshopError("the protocol holds its families")
@@ -829,9 +932,13 @@ def check_protocol(protocol, directory=None):
         raise WorkshopError("the resampling is over episodes, with its seed and its count in the protocol and the "
                             "confidence of the decision rule (rule 5)")
     endpoint = protocol["primary_endpoint"]
+    both = endpoint.get("deadline") is None and endpoint.get("stated_at") == BOTH_DEADLINES
     if endpoint.get("deadline") not in (None, "d_slot", "d_period") \
-            or (frozen and (endpoint.get("deadline") is None or not _text(endpoint.get("reason")))):
-        raise WorkshopError("the primary endpoint names d_slot or d_period with its reason, fixed at the freeze")
+            or (endpoint.get("stated_at") is not None and not both) \
+            or (frozen and (not _text(endpoint.get("reason")) or (endpoint.get("deadline") is None and not both))):
+        raise WorkshopError("the primary endpoint names d_slot or d_period with its reason, fixed at the freeze; or it "
+                            "names none, with its reason, and says that every endpoint is stated at both: stated_at "
+                            f"{BOTH_DEADLINES} (rule 3)")
     if frozen and frozen_sha256(protocol) is None:
         raise WorkshopError("the protocol is frozen and its seal does not hold: the hash of a frozen protocol is the hash "
                             "of everything it holds but the seal")
@@ -843,14 +950,16 @@ def check_protocol(protocol, directory=None):
              "sha256": protocol_sha256(protocol),
              "empty_slots": sum(slot["sha256"] is None for slot in list(protocol["records"].values())
                                 + list(protocol["cell_profiles"].values()) + list(protocol["sets"].values())
-                                + [protocol["runner"], protocol["reduction"]])}
+                                + [protocol["runner"], protocol["reduction"]]),
+             "open_slots": [name for name in OPEN_SLOTS if protocol[name].get("open_until") is not None
+                            and protocol[name]["sha256"] is None]}
     if directory is not None:
         directory = Path(directory)
         for name, (path, _) in RECORDS.items():
             if not (directory / path).is_file():
                 raise WorkshopError(f"the protocol names {path}, which is not beside it in {directory}")
             held, found = protocol["records"][name]["sha256"], file_sha256(directory / path)
-            if held is not None and held != found:
+            if held is not None and held != found and protocol["records"][name].get("open_until") is None:
                 raise WorkshopError(f"{path} has the hash {found[:16]} and the protocol holds {held[:16]} for it: a "
                                     "changed record is a new version")
     return facts

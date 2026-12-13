@@ -1,0 +1,403 @@
+"""Unit gate of implementation index I-15 (selector ws_protocol): python tests/unit/test_ws_campaign_runner.py
+
+The runner of the cell list (scripts/run_workshop.py) on a tree, a host and tools of the
+double tests/unit/ws_campaign_double.py: no lock, no GPU, no clock and no process of the host
+this module runs on is read, and what it writes lies in temporary directories. Standard
+library only.
+
+The vectors are those of the Unit field of the step that need the runner:
+
+  * six cells with three repetitions give 18 attempts in the same seeded order on two hosts;
+  * an interruption after the seventh attempt resumes with the remaining 11;
+  * a failed attempt stays in the record, and its repetition is a 19th line;
+  * a cell whose episode hash changed is refused with the entry named;
+  * a cell that names a held-out entry under a protocol that is not frozen is refused;
+  * a rehearsal writes no line into a record that a graded run reads;
+  * 1,000 samples from 1 to 1,000 us derive 990 us times the margin, and five samples derive
+    no level and say the count that is needed.
+"""
+
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "tests" / "unit"))
+from ocudu_cuda_isac.evaluation import campaign as cp  # noqa: E402
+from ocudu_cuda_isac.evaluation import workshop as ws  # noqa: E402
+import run_workshop as runner  # noqa: E402
+import ws_campaign_double as double  # noqa: E402
+
+
+def samples(lines):
+    return [(line["unit"], line["repetition"]) for line in lines if line["sample"] and line["list"] == "timed"]
+
+
+class Case(unittest.TestCase):
+    def setUp(self):
+        self.scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(self.scratch.cleanup)
+        self.root = double.tree(Path(self.scratch.name) / "tree", sets=(double.SET,))
+        self.site, self.said = double.Site(), []
+
+    def context(self, site=None, quick=False):
+        return double.context(self.root, site or self.site, self.said, quick)
+
+    def run_all(self, entries="validation", site=None, **keys):
+        return runner.run_session(self.context(site), entries, **keys)
+
+    def campaign(self, site=None):
+        """Freeze the tree with lists of the double, so that a run on held-out entries may start. Returns the seal."""
+        lists = cp.load_json(self.root / double.RECORDS / cp.LISTS_FILE)
+        protocol = json.loads((self.root / double.RECORDS / ws.PROTOCOL_FILE).read_text())
+        cells = ws.load_cells(self.root / double.RECORDS / ws.CELLS_FILE)
+        used = {name for unit in lists["units"] for selector in unit["covers"] for name in selector["ids"]}
+        kept = []
+        for cell in cells:
+            if cell["id"] in used or cell["status"] == "blocked":
+                kept.append(cell)
+            else:
+                kept.append(dict(cell, status="blocked", reason="not a cell of the lists of this unit case"))
+        (self.root / double.RECORDS / ws.CELLS_FILE).write_text(cp.cells_text(kept))
+        records = ws.Records(self.root / double.RECORDS)
+        found = cp.check_entries("validation", protocol)
+        order = cp.attempts_of(lists["units"], protocol["resampling"]["seed"], True)
+        session = {"host": "unit-a", "protocol_host": "spark", "state": "full_device", "session": "r", "commit": "c",
+                   "committed": True}
+        by_id = {unit["id"]: unit for unit in lists["units"]}
+        cells_of = cp.cells_of_units(cp.coverage(lists, records.cells))
+        lines = [cp.line_of(found, session, item, by_id[item["unit"]], cells_of.get(item["unit"], []), 1, "executed", None,
+                            "2026-12-14T00:00:00Z", "2026-12-14T00:00:30Z", 30.0, "d", {}, [])
+                 for item in order]
+        rehearsal = cp.rehearsal_record(found, session, order, lines, [], "2026-12-14T01:00:00Z")
+        frozen, cells, record = cp.freeze(records, lists, [rehearsal], {}, {"scripts/run_workshop.py": "0" * 64},
+                                          cp.file_sha256(self.root / double.RECORDS / cp.LISTS_FILE), "Unit Gate",
+                                          "2026-12-14T02:00:00Z")
+        runner.write_frozen(self.root / double.RECORDS, frozen, cells, record)
+        return record["seal"]
+
+
+class Order(Case):
+    def test_eighteen_attempts_in_one_order_on_two_hosts(self):
+        seal = self.campaign()
+        lines, order, status = self.run_all("held_out", given=seal[:16])
+        self.assertEqual(status, 0)
+        self.assertEqual(len(samples(lines)), 18)
+        self.assertEqual(len(lines), 1 + 1 + 18)
+        double.profile(self.root, "unit-b")
+        other = double.Site("unit-b")
+        theirs, _, _ = self.run_all("held_out", site=other, given=seal[:16])
+        self.assertEqual(samples(lines), samples(theirs))
+        self.assertEqual({line["host"] for line in theirs}, {"unit-b"})
+        self.assertEqual(self.site.launched, other.launched)
+
+    def test_the_dataset_runs_first_and_the_warmup_is_no_sample(self):
+        seal = self.campaign()
+        lines, _, _ = self.run_all("held_out", given=seal[:16])
+        self.assertEqual((lines[0]["list"], lines[0]["unit"]), ("dataset", "data-0"))
+        self.assertEqual((lines[1]["repetition"], lines[1]["sample"], lines[1]["graded"]), (0, False, False))
+        self.assertEqual(lines[1]["unit"], lines[2]["unit"])
+        self.assertTrue(all(line["graded"] for line in lines if line["sample"]))
+        self.assertEqual(len(cp.graded_lines(lines, seal)), 19)
+
+    def test_an_interruption_after_the_seventh_attempt_resumes_with_the_remaining_eleven(self):
+        seal = self.campaign()
+        self.site.stop_at = 1 + 1 + 7   # the unit of the dataset, the warm-up and seven timed attempts
+        with self.assertRaises(double.Interrupted):
+            self.run_all("held_out", given=seal[:16])
+        path = self.context().host_dir("held_out") / cp.CAMPAIGN_FILE
+        before = cp.read_lines(path)
+        self.assertEqual(len(samples([line for line in before if line["outcome"] == "executed"])), 7)
+        self.assertEqual(before[-1]["outcome"], "interrupted")
+        again = double.Site()
+        lines, order, status = self.run_all("held_out", site=again, given=seal[:16])
+        self.assertEqual(status, 0)
+        self.assertEqual(len([name for name in again.launched]), 1 + 11)   # a new warm-up, and the remaining eleven
+        done = [line for line in lines if line["outcome"] == "executed"]
+        self.assertEqual(len(samples(done)), 18)
+        self.assertEqual(len(set(samples(done))), 18)
+        self.assertEqual(samples(done), [(item["unit"], item["repetition"]) for item in order
+                                         if item["sample"] and item["list"] == "timed"])
+        third = double.Site()
+        self.run_all("held_out", site=third, given=seal[:16])
+        self.assertEqual(third.launched, [])
+
+    def test_a_failed_attempt_stays_and_its_repetition_is_a_nineteenth_line(self):
+        seal = self.campaign()
+        order = cp.attempts_of(cp.session_units(self.context().lists, "spark", "full_device", "timed"),
+                               self.context().protocol["resampling"]["seed"])
+        failing = order[5]["unit"]
+        self.site.failing = {failing}
+        lines, _, status = self.run_all("held_out", given=seal[:16], which="timed")
+        self.assertEqual(status, 1)
+        self.assertEqual(lines[-1]["outcome"], "failed")
+        self.assertIn("said no", lines[-1]["reason"])
+        lines, _, status = self.run_all("held_out", site=double.Site(), given=seal[:16], which="timed")
+        self.assertEqual(status, 0)
+        timed = [line for line in lines if line["sample"]]
+        self.assertEqual(len(timed), 19)
+        failed = [line for line in timed if line["outcome"] == "failed"]
+        self.assertEqual(len(failed), 1)
+        repeated = [line for line in timed if (line["unit"], line["repetition"]) == (failed[0]["unit"], failed[0]["repetition"])]
+        self.assertEqual([(line["attempt"], line["outcome"]) for line in repeated], [(1, "failed"), (2, "executed")])
+        self.assertTrue((self.root / failed[0]["directory"] / "step-1.log").is_file())
+        self.assertNotEqual(repeated[0]["directory"], repeated[1]["directory"])
+
+
+class Refusals(Case):
+    def test_a_changed_episode_refuses_the_unit_with_the_entry_named(self):
+        entry = self.root / "data" / "episodes" / double.SET / "episodes" / "ep-002" / "manifest.json"
+        entry.write_text(entry.read_text() + " ")
+        lines, _, status = self.run_all()
+        self.assertEqual(status, 1)
+        refused = [line for line in lines if line["unit"] == "data-0"]
+        self.assertEqual([line["outcome"] for line in refused], ["refused"])
+        self.assertIn("the entry ep-002 of the set ws_pusch_20", refused[0]["reason"])
+        self.assertNotIn("data-0", self.site.launched)
+
+    def test_an_input_that_changed_since_the_executed_attempt_is_refused(self):
+        lines = cp.read_lines(self.context().host_dir("validation") / cp.CAMPAIGN_FILE)
+        self.assertEqual(lines, [])
+        unit = cp.session_units(self.context().lists, "spark", "full_device", "dataset")[0]
+        ctx = self.context()
+        found = cp.check_entries("validation", ctx.protocol)
+        session = {"host": "unit-a", "protocol_host": "spark", "state": "full_device", "session": "s", "commit": "c",
+                   "committed": True}
+        item = {"unit": unit["id"], "list": "dataset", "repetition": 1, "order": 1, "sample": True}
+        before = cp.line_of(found, session, item, unit, [], 1, "executed", None, "2026-12-14T00:00:00Z",
+                            "2026-12-14T00:00:01Z", 1.0, "d", {f"set:{double.SET}": "0" * 64}, [])
+        path = ctx.host_dir("validation") / cp.CAMPAIGN_FILE
+        made = runner.run_unit(ctx, found, session, dict(item, repetition=2), unit, [before], "validation", None, False, path)
+        self.assertEqual(made["outcome"], "refused")
+        self.assertIn(f"the input set:{double.SET} has another hash", made["reason"])
+
+    def test_held_out_entries_under_a_draft_are_refused_before_anything_is_written(self):
+        with self.assertRaisesRegex(cp.CampaignError, "the protocol is not frozen"):
+            self.run_all("held_out", given="0" * 16)
+        self.assertEqual(self.site.launched, [])
+        self.assertFalse((self.root / "results").exists())
+
+    def test_held_out_entries_name_the_seal_of_the_tree(self):
+        seal = self.campaign()
+        with self.assertRaisesRegex(cp.CampaignError, "names the frozen protocol by its seal"):
+            self.run_all("held_out")
+        with self.assertRaisesRegex(cp.CampaignError, "names the frozen protocol by its seal"):
+            self.run_all("held_out", given="0" * 16)
+        with self.assertRaisesRegex(cp.CampaignError, "names the frozen protocol by its seal"):
+            self.run_all("held_out", given=seal[:8])
+        self.assertEqual(self.site.launched, [])
+
+    def test_changed_lists_or_a_changed_cell_list_stop_a_run_under_the_frozen_protocol(self):
+        seal = self.campaign()
+        path = self.root / double.RECORDS / cp.LISTS_FILE
+        path.write_text(path.read_text().replace('"timeout_s": 60', '"timeout_s": 61', 1))
+        with self.assertRaisesRegex(cp.CampaignError, "a changed unit is a new version"):
+            self.run_all("held_out", given=seal[:16])
+        cells = self.root / double.RECORDS / ws.CELLS_FILE
+        cells.write_text(cells.read_text().replace("not a cell of the lists", "no cell of the lists", 1))
+        with self.assertRaisesRegex(cp.CampaignError, "the cell list has the hash"):
+            self.run_all("held_out", given=seal[:16])
+
+    def test_a_rehearsal_is_refused_once_the_protocol_is_frozen(self):
+        self.campaign()
+        with self.assertRaisesRegex(cp.CampaignError, "a rehearsal is run before the freeze"):
+            self.run_all("validation")
+
+    def test_a_host_that_is_not_free_starts_no_unit(self):
+        self.site.free = False
+        with self.assertRaisesRegex(cp.CampaignError, "the host is not free"):
+            self.run_all()
+        self.assertEqual(self.site.launched, [])
+        session = json.loads((self.context().host_dir("validation") / "sessions" / "1" / "session.json").read_text())
+        self.assertTrue(session["refused"])
+
+    def test_a_receipt_that_does_not_verify_starts_no_unit(self):
+        self.site.bad_checks = {"receipt"}
+        with self.assertRaisesRegex(cp.CampaignError, "the check receipt failed"):
+            self.run_all()
+        self.assertEqual(self.site.launched, [])
+
+    def test_engines_of_another_device_start_no_unit(self):
+        double.profile(self.root, "unit-a", gpu="NVIDIA GB300")
+        with self.assertRaisesRegex(cp.CampaignError, "built on another device than NVIDIA GB300"):
+            self.run_all()
+        self.assertEqual(self.site.launched, [])
+
+    def test_a_host_that_is_not_quiet_is_said_in_a_rehearsal_and_stops_a_timed_session_of_the_campaign(self):
+        self.site.quiet = False
+        _, _, status = self.run_all()
+        self.assertEqual(status, 0)
+        self.assertTrue(any("this is no quiet host" in text for text in self.said))
+        seal = self.campaign()
+        other = double.Site()
+        other.quiet = False
+        with self.assertRaisesRegex(cp.CampaignError, "runs on a quiet host"):
+            self.run_all("held_out", site=other, given=seal[:16])
+        self.assertEqual(other.launched, [])
+
+    def test_a_tree_with_changes_is_refused_unless_a_rehearsal_asks_for_it(self):
+        self.site.dirty = [" M scripts/run_workshop.py"]
+        with self.assertRaisesRegex(cp.CampaignError, "starts on a committed tree"):
+            self.run_all()
+        lines, _, status = self.run_all(uncommitted=True)
+        self.assertEqual(status, 0)
+        self.assertTrue(all(line["committed"] is False for line in lines))
+
+    def test_a_host_without_a_profile_is_refused(self):
+        with self.assertRaisesRegex(cp.CampaignError, "has no profile"):
+            self.context(double.Site("unknown-host"))
+
+
+class Rehearsal(Case):
+    def test_a_rehearsal_runs_every_unit_once_and_writes_no_graded_line(self):
+        lines, order, status = self.run_all()
+        self.assertEqual(status, 0)
+        self.assertEqual(len(order), 1 + 1 + 6)
+        self.assertEqual(len(samples(lines)), 6)
+        self.assertFalse(any(line["graded"] for line in lines))
+        self.assertEqual({line["stage"] for line in lines}, {"rehearsal"})
+        path = self.context().host_dir("validation") / cp.CAMPAIGN_FILE
+        self.assertIn("results/infocom_ws/rehearsal/hosts/unit-a", path.as_posix())
+        self.assertFalse((self.root / "results" / "infocom_ws" / "w1").exists())
+        self.assertFalse((self.root / "results" / "runs").exists())
+        self.assertEqual(cp.graded_lines(lines, lines[0]["protocol"]["sha256"]), [])
+
+    def test_a_rehearsal_goes_on_behind_a_unit_that_fails_and_says_what_remains(self):
+        self.site.failing = {"timed-2"}
+        lines, order, status = self.run_all()
+        self.assertEqual(status, 1)
+        self.assertEqual(len([line for line in lines if line["outcome"] == "executed" and line["sample"]]), 1 + 5)
+        self.assertEqual([item["unit"] for item in cp.remaining(order, lines)], ["timed-2"])
+
+    def test_the_host_is_held_while_a_unit_launches_and_released_behind_it(self):
+        self.run_all(which="dataset")
+        self.assertEqual(self.site.held[:2], ["i-15-preflight", "released"])
+        self.assertIn("data-0", self.site.held[2])
+        self.assertEqual(self.site.held[3], "released")
+
+    def test_evidence_is_never_overwritten(self):
+        lines, _, _ = self.run_all()
+        with self.assertRaisesRegex(cp.CampaignError, "Evidence is never overwritten"):
+            runner.write_new(self.root / lines[0]["directory"] / runner.UNIT_FILE, {})
+        attempts = sorted(path.parent.name for path in (self.context().host_dir("validation") / "units").glob(
+            "*/attempts/*/" + runner.BEGAN_FILE))
+        self.assertEqual(len(attempts), len(lines))
+
+    def test_a_quick_run_is_kept_apart_and_is_no_rehearsal(self):
+        quick = self.context(quick=True)
+        lines, _, status = runner.run_session(quick, "validation")
+        self.assertEqual(status, 0)
+        self.assertIn("results/infocom_ws/quick/hosts/unit-a", quick.host_dir("validation").as_posix())
+        self.assertEqual(cp.read_lines(self.context().host_dir("validation") / cp.CAMPAIGN_FILE), [])
+        with self.assertRaisesRegex(cp.CampaignError, "a quick run reads the open groups alone"):
+            runner.run_session(quick, "held_out", given="0" * 16)
+        self.assertEqual(runner.main(["record", "--quick"], site=self.site, root=self.root, say=self.said.append), 2)
+
+    def test_the_record_of_a_rehearsal_says_what_every_unit_did(self):
+        self.site.failing = {"timed-4"}
+        self.run_all()
+        status = runner.main(["record"], site=self.site, root=self.root, say=self.said.append)
+        self.assertEqual(status, 1)
+        record = json.loads((self.root / double.RECORDS / cp.REHEARSAL_DIR / "unit-a-full_device.json").read_text())
+        self.assertEqual((record["schema"], record["whole"], record["graded"]), ("ws-rehearsal/v1", False, False))
+        self.assertFalse(record["units"]["timed-4"]["executed"])
+        self.assertIn("said no", record["units"]["timed-4"]["reason"])
+        self.assertTrue(record["units"]["data-0"]["executed"])
+        self.assertEqual(sorted(cp.rehearsed_units([record])), ["data-0"] + [f"timed-{index}" for index in (0, 1, 2, 3, 5)])
+        self.run_all(site=double.Site())
+        self.assertEqual(runner.main(["record"], site=self.site, root=self.root, say=self.said.append), 0)
+
+    def test_plan_and_status_launch_nothing(self):
+        self.assertEqual(runner.main(["plan"], site=self.site, root=self.root, say=self.said.append), 0)
+        self.assertEqual(runner.main(["status"], site=self.site, root=self.root, say=self.said.append), 0)
+        self.assertEqual(self.site.launched, [])
+        self.assertFalse((self.root / "results").exists())
+        self.assertTrue(any("nothing was launched or written" in text for text in self.said))
+
+    def test_a_run_names_its_entries(self):
+        self.assertEqual(runner.main(["run"], site=self.site, root=self.root, say=self.said.append), 2)
+        self.assertEqual(self.site.launched, [])
+
+
+class Derive(Case):
+    READER = {"level": "radio_allowance", "receiver": "staged_harness", "units": ["timed-0", "timed-1"],
+              "glob": "**/radio/radio.jsonl", "value": "timing.service_us", "where": {"backend": "cuda"},
+              "scale_to_us": 1.0, "boundary": "the service time of the double"}
+
+    def with_reader(self):
+        path = self.root / double.RECORDS / cp.LISTS_FILE
+        lists = json.loads(path.read_text())
+        lists["levels"] = [self.READER]
+        path.write_text(json.dumps(lists, indent=1) + "\n")
+
+    def test_a_thousand_samples_derive_990_us_times_the_margin_and_five_derive_nothing(self):
+        self.with_reader()
+        self.site.samples = {
+            "timed-0": {"demo/radio/radio.jsonl": [{"backend": "cuda", "timing": {"service_us": float(value)}}
+                                                   for value in range(1, 1001)]},
+            "timed-1": {"run-100-a/radio/radio.jsonl": [{"backend": "cuda", "timing": {"service_us": float(value)}}
+                                                         for value in range(1, 6)]}}
+        self.run_all()
+        self.assertEqual(runner.main(["derive", "--write"], site=self.site, root=self.root, say=self.said.append), 0)
+        record = json.loads((self.root / double.RECORDS / cp.DERIVED_FILE).read_text())
+        cp.check_derived(record)
+        found = record["hosts"]["unit-a:full_device:staged_harness"]
+        level = found["demo_20mhz"]["radio_allowance"]
+        self.assertEqual((level["state"], level["quantile_us"], level["us"], level["samples"]),
+                         ("derived", 990.0, 1237.5, 1000))
+        refused = found["ota_100mhz"]["radio_allowance"]
+        self.assertEqual(refused["state"], "not derived")
+        self.assertIn("5 samples are refused for the quantile 0.99: it needs 100", refused["reason"])
+        self.assertEqual(record["status"], "derived")
+        declared = json.loads((self.root / double.RECORDS / ws.LEVELS_FILE).read_text())
+        self.assertEqual(declared, json.loads((ROOT / double.RECORDS / ws.LEVELS_FILE).read_text()))
+
+    def test_a_rule_written_after_the_rehearsal_began_derives_nothing(self):
+        self.with_reader()
+        self.site.samples = {"timed-0": {"demo/radio/radio.jsonl": [{"backend": "cuda", "timing": {"service_us": 1.0}}] * 200}}
+        self.run_all()
+        path = self.root / double.RECORDS / ws.PROTOCOL_FILE
+        protocol = json.loads(path.read_text())
+        protocol["campaign"]["derivation"]["written_utc"] = "2026-12-31T00:00:00Z"
+        path.write_text(json.dumps(protocol, indent=2) + "\n")
+        self.assertEqual(runner.main(["derive"], site=self.site, root=self.root, say=self.said.append), 2)
+        self.assertFalse((self.root / double.RECORDS / cp.DERIVED_FILE).exists())
+
+
+class Copy(Case):
+    def test_the_files_of_a_host_are_recorded_copied_and_verified_and_the_records_merge(self):
+        seal = self.campaign()
+        self.run_all("held_out", given=seal[:16])
+        self.assertEqual(runner.main(["files"], site=self.site, root=self.root, say=self.said.append), 0)
+        self.assertTrue(any("rsync -a" in text for text in self.said))
+        self.assertEqual(runner.main(["take", "--host", "unit-a"], site=self.site, root=self.root, say=self.said.append), 0)
+        merged = cp.read_lines(self.root / "results" / "infocom_ws" / "w1" / cp.CAMPAIGN_FILE)
+        self.assertEqual(len(merged), 20)
+        log = next((self.root / "results" / "infocom_ws" / "w1" / "hosts" / "unit-a" / "units").glob("*/attempts/*/step-1.log"))
+        log.write_text("changed after the record\n")
+        self.assertEqual(runner.main(["take", "--host", "unit-a"], site=self.site, root=self.root, say=self.said.append), 2)
+
+    def test_the_index_of_the_dataset_is_written_from_the_executed_units(self):
+        path = self.root / double.RECORDS / cp.LISTS_FILE
+        lists = json.loads(path.read_text())
+        lists["units"][0]["records"] = [{"glob": "done.json", "keys": {"set": double.SET, "cell": "demo_20mhz",
+                                                                       "source": "pusch_dmrs", "stage": None,
+                                                                       "receiver": "deepsig_ocudu", "pattern": "full",
+                                                                       "kind": "the record of the double"}}]
+        path.write_text(json.dumps(lists, indent=1) + "\n")
+        self.run_all()
+        self.assertEqual(runner.main(["index", "--entries", "validation"], site=self.site, root=self.root,
+                                     say=self.said.append), 0)
+        index = self.root / "results" / "infocom_ws" / "rehearsal" / cp.DATASET_FILE
+        lines = [json.loads(text) for text in index.read_text().splitlines()]
+        self.assertEqual([(line["schema"], line["unit"], line["set"]) for line in lines],
+                         [("ws-dataset/v1", "data-0", double.SET)])
+        self.assertFalse((self.root / double.RECORDS / cp.DATASET_FILE).exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -35,6 +35,9 @@ from . import grid_apply as replay
 from . import research_set as research
 from . import stage_views as views
 
+# The groups that a job replays. The build step replays the open groups. The runner of the campaign names the
+# groups of a run here, once for its process, after it named the frozen protocol (workshop step I-15).
+ROLES = cs.ws.OPEN_GROUPS
 FIXTURE_CONFIG_SCHEMA = "srs-fixture-config/v1"
 FIXTURE_NATIVE_SCHEMA = "srs-fixture-native/v1"
 FIXTURE_SCHEMA = "source-fixture/v1"
@@ -97,11 +100,11 @@ def table_of(set_dir, protocol, take=None):
     try:
         manifest = research.load_manifest(set_dir)
         listed = {group: spread(research.rows_of(manifest, group, protocol), (take or {}).get(group))
-                  for group in cs.ws.OPEN_GROUPS}
+                  for group in ROLES}
     except research.ResearchError as error:
         raise SourceStageError(str(error)) from None
     rows, seen = [], set()
-    for group in cs.ws.OPEN_GROUPS:
+    for group in ROLES:
         for row in listed[group]:
             directory = (set_dir / row["directory"]).resolve()
             if research.file_sha256(directory / "manifest.json") != row["manifest_sha256"]:
@@ -120,7 +123,7 @@ def table_of(set_dir, protocol, take=None):
                              "manifest_sha256": row["manifest_sha256"]})
             except (KeyError, TypeError, replay.GridApplyError) as error:
                 raise SourceStageError(f"the entry {row['episode_id']} is incomplete: {error!r}") from None
-    if any(not [row for row in rows if row["group"] == group] for group in cs.ws.OPEN_GROUPS):
+    if any(not [row for row in rows if row["group"] == group] for group in ROLES):
         raise SourceStageError("the entries read hold no entry of a group")
     return rows, manifest
 

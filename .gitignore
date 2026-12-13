@@ -8,6 +8,8 @@ __pycache__/
 
 # Measured runs, environment reports and generated or downloaded data stay local until promoted.
 /results/runs/
+# What the rehearsal and the campaign of the workshop study collect (I-15): apart from the runs of the build steps.
+/results/infocom_ws/
 /results/environment.*/
 /data/episodes/
 /data/external/

@@ -157,5 +157,40 @@
   ],
   "not_cut": ["F1", "the baseline of F7 with forced overlap", "F4", "F9"],
   "ota_paths": ["acar_replay", "rusim", "ota", "twin_only"],
+  "campaign": {
+    "lists": {
+      "path": "experiments/infocom_ws/campaign/lists.json",
+      "schema": "ws-campaign-lists/v1",
+      "sha256": null
+    },
+    "results_root": "results/infocom_ws",
+    "derivation": {
+      "quantile": 0.99,
+      "rank": "nearest",
+      "margin": 1.25,
+      "least_count": 100,
+      "written_utc": "2026-12-13T06:00:00Z",
+      "basis": "the quantile, the rank and the margin of the unit vectors of Sprint 4.6, and the fewest samples at which the nearest rank of that quantile is not the largest sample by construction. Written by I-15 before a rehearsal started, to confirm by the owner before the first one: a level that this rule derives from the validation runs of the rehearsal is reported beside the declared ones and grades and ranks nothing"
+    },
+    "tie": {
+      "rule": "a score that equals its frozen threshold is no alert: a decision is the strict comparison that every chain of the study was built with, in its reference and in its native unit",
+      "windows": 1,
+      "reported": "a row whose count of decisions would move by more than one window under the other reading is reported by its area under the curve and not by a count (I-12)"
+    },
+    "spread": {
+      "rule": "a difference between two rows of a fitted chain is claimed where it is larger than the spread of a fit of that chain at its cell in every seed and its interval excludes zero in every seed, with one sign; a spread of zero supports no claim (rules 5 and 15)",
+      "measured_in": [
+        "fit_spread.json of the job of I-06.5",
+        "context_matrix.json of the job of I-14"
+      ]
+    },
+    "collection": {
+      "rule": "a unit of the dataset replays every group but reserve and decides with the frozen artifacts of the kept jobs, with nothing fitted and no threshold moved; its scores on validation entries are laid beside those of the kept job, and a difference beyond the tolerance of the lists is resolved before a held-out record is reduced",
+      "entries": {
+        "validation": "the rehearsal: the open groups, into results/infocom_ws/rehearsal, graded by nothing",
+        "held_out": "the campaign: every group but reserve under the seal of this protocol, into results/infocom_ws/w1"
+      }
+    }
+  },
   "seal": null
 }

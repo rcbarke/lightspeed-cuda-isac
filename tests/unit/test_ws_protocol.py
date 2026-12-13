@@ -449,9 +449,9 @@ class RecordTests(unittest.TestCase):
         self.assertIn("is bound and names no run", refusal(self, lambda: ws.check_claims(claims, protocol)))
 
     def test_a_frozen_protocol_holds_every_hash_and_a_seal_and_a_draft_holds_no_seal(self):
-        protocol = copy.deepcopy(self.records.protocol)
-        if protocol["status"] != "draft":
-            self.skipTest("the protocol of the tree is frozen: the vectors of its draft are those of I-01")
+        # The vectors are those of a draft. Behind the freeze of the tree they are held on the draft it was frozen from.
+        draft = ws.draft_of(self.records.protocol)
+        protocol = copy.deepcopy(draft)
         self.assertIn("a draft carries no seal",
                       refusal(self, lambda: ws.check_protocol(dict(protocol, seal={"sha256": "0" * 64}))))
         self.assertIn("has an empty slot in a frozen protocol",
@@ -464,10 +464,10 @@ class RecordTests(unittest.TestCase):
             self.assertIn("a changed record is a new version", refusal(self, lambda: ws.check_protocol(protocol, scratch)))
             protocol["records"]["levels"]["sha256"] = ws.file_sha256(Path(scratch) / ws.LEVELS_FILE)
             ws.check_protocol(protocol, scratch)
-        wrong = copy.deepcopy(self.records.protocol)
+        wrong = copy.deepcopy(draft)
         wrong["resampling"]["count"] = 0
         self.assertIn("with its seed and its count in the protocol", refusal(self, lambda: ws.check_protocol(wrong)))
-        wrong = copy.deepcopy(self.records.protocol)
+        wrong = copy.deepcopy(draft)
         wrong["families"][0]["vary"] = ["weather"]
         self.assertIn("an axis of the registry, a factor.<name>", refusal(self, lambda: ws.check_protocol(wrong)))
 
