@@ -1375,6 +1375,12 @@ def main(argv=None, say=None, root=ROOT):
             named = set_roles(step["adapter"], run.roles)
             say(f"ws_stage: {run.unit['id']} step {run.number}: the groups " + ", ".join(run.roles)
                 + (" are named on " + ", ".join(named) if named else ""))
+        if step["kind"] == "decide" and run.quick and step.get("below") and not place_of(run).is_dir():
+            # A quick stage forms the samples of one part of its unit, the default filter of the second receiver, and
+            # the steps that decide on the other parts have nothing to read. The rehearsal forms every part.
+            say(f"ws_stage: {run.unit['id']} step {run.number} ({step['adapter']}): a quick stage formed no samples under "
+                f"{step['below']}: nothing is decided there by a quick run")
+            return 0
         run.job.mkdir(parents=True, exist_ok=True)
         table[step["adapter"]](run)
         say(f"ws_stage: {run.unit['id']} step {run.number} ({step['adapter']}): done")

@@ -830,6 +830,22 @@ class Framework(unittest.TestCase):
             self.assertEqual((scores["receiver"], scores["channel_filter"]), ("aerial_framework", "identity_filter"))
             self.assertEqual(cp.parity_entry("framework-100", summary)["compared"], 0)
 
+    def test_a_quick_step_decides_nothing_where_the_quick_stage_formed_no_samples(self):
+        # The quick stage of the unit replays the default filter alone. The second run of the Spark failed at step 5,
+        # the CNN under the second filter, on a file of samples that no quick stage writes.
+        lists = cp.load_json(RECORDS / cp.LISTS_FILE)
+        steps = next(unit for unit in lists["units"] if unit["id"] == "framework-100")["steps"]
+        self.assertEqual((steps[4]["adapter"], steps[4]["below"]), ("cnn", "framework/weighted_threshold_filter"))
+        with tempfile.TemporaryDirectory() as scratch:
+            units, said = Path(scratch) / "units", []
+            (units / "framework-100" / "job" / "ota_100mhz" / "framework" / "free_energy_filter").mkdir(parents=True)
+            words = ["--unit", "framework-100", "--step", "5", "--job", str(units / "framework-100" / "job"), "--units",
+                     str(units), "--entries", "validation", "--quick"]
+            self.assertEqual(stage.main(words, say=said.append), 0)
+            self.assertEqual(len(said), 1)
+            self.assertIn("a quick stage formed no samples under framework/weighted_threshold_filter", said[0])
+            self.assertFalse((units / "framework-100" / "job" / "ota_100mhz" / "decide").exists())
+
     def tree(self, scratch, quick=False, decided=("validation",)):
         """A PUSCH unit of files alone, and stand-ins for every tool that the stage of the second receiver calls."""
         from ocudu_cuda_isac.evaluation import domain_matrix as dm
