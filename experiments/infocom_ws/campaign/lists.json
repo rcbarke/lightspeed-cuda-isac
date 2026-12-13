@@ -3068,6 +3068,7 @@
  ],
  "tolerances": {
   "parity_logit": 0.001,
+  "parity_share_of_spread": 0.25,
   "tie_windows": 1
  },
  "comparisons": {
@@ -3099,6 +3100,7 @@
   "A unit of the dataset decides with the frozen artifacts of the kept jobs and fits nothing: the directories under results/runs that kept names are read and never written.",
   "A timed unit of the Spark is the accepted driver of its step on its accepted configuration. It replays what that driver replays: eight validation pairs of the demonstration set on the staged harness, and the declared grant set on the gNB of record. The planned cells of F6, F7, F8 and F11 name the group held_out of a PUSCH set, which no timed driver reads: the freeze restates what a timed cell replays, or the owner decides otherwise.",
   "The rule of a derived level, the reading of a tie and the rule of the spread of a fit are in the protocol, written on 2026-12-13 before a rehearsal started, each to confirm by the owner.",
-  "No validation entry is replayed under a held-out allocation pattern: cm.check_use refuses it, and the replay under those patterns was shown on the reference pair by the job of I-14."
+  "No validation entry is replayed under a held-out allocation pattern: cm.check_use refuses it, and the replay under those patterns was shown on the reference pair by the job of I-14.",
+  "The parity of a decider with its kept job is held by the kind of its arm (the first rehearsal of the Spark, 2026-12-13). The arms o0, o1 and o2 are formed again bit for bit by a replay, and every one of their 203,904 validation scores was the kept one: they are held to parity_logit. An arm of the estimate that the receiver executed does not repeat from one replay to the next: against the kept jobs a score differed on 18 to 33 percent of its windows at demo_20mhz and on nearly all at ota_100mhz, by at most 0.083 of the standard deviation of the scores of its row, and two replays of one tree differed from each other in the same way. Of the decisions of such an arm at its frozen thresholds at most 8 of 27,648 changed, 24 in all, and all but one on target-absent windows. Such an arm is held to parity_share_of_spread, a quarter of the spread of its row, which admits what the rehearsal showed threefold and refuses a difference of the size of the scores themselves. Why the estimate does not repeat is not established."
  ]
 }

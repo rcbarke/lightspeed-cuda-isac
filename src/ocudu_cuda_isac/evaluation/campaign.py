@@ -86,6 +86,11 @@ STEP_KINDS = ("stage", "decide", "process")
 RETRIES = 2                              # further attempts of a failed attempt in the session that met it
 FAILED_LINES = 6                         # the lines of a step log that a failed attempt carries in its reason
 LOCKS = ("runner", "self", "none")
+# The arms whose records a replay forms again bit for bit: the reference, the grid at ingress and the least squares.
+# Every other arm reads the estimate that the receiver executed, which does not repeat from one replay to the next
+# (the first rehearsal of the Spark, 2026-12-13): its scores are held against the spread of their row.
+REPEATED_ARMS = ("o0", "o1", "o2")
+SHARE_OF_SPREAD = "parity_share_of_spread"
 DERIVED_STATE = "derived"
 LEVEL_NAMES = ("radio_allowance", "sensing_deadline")
 FULL_DEVICE = "full_device"
@@ -891,12 +896,23 @@ def decisions_of(scores, labels, threshold, allowed=1):
     return found
 
 
-def parity_of(identifier, arm, windows, scores, kept_windows, kept_scores, tolerance):
+def spread_of(scores):
+    """The standard deviation of the scores of a row, against which a difference of an executed arm is read."""
+    values = [float(value) for value in scores if value is not None]
+    if len(values) < 2:
+        return None
+    mean = sum(values) / len(values)
+    return math.sqrt(sum((value - mean) ** 2 for value in values) / len(values))
+
+
+def parity_of(identifier, arm, windows, scores, kept_windows, kept_scores, tolerance, threshold=None):
     """How far the scores of a run lie from those that a kept job wrote for the same windows.
 
     The windows are joined by their names. A window that one side holds and the other does not
     is counted, and a row is within the tolerance where every window is joined and no score
-    differs by more than it.
+    differs by more than it. The row also says the spread of its scores, on how many windows a
+    score is not the kept one, and, where the frozen threshold is given, how many decisions at
+    it are not those of the kept scores.
     """
     kept = dict(zip(kept_windows, kept_scores))
     joined = [(value, kept[name]) for name, value in zip(windows, scores)
@@ -907,7 +923,10 @@ def parity_of(identifier, arm, windows, scores, kept_windows, kept_scores, toler
     said = (f"by {largest:.3g}" if largest is not None else "on no window that both hold") \
         + (f", and {alone} window(s) are held by one side alone" if alone else "")
     return {"id": identifier, "arm": arm, "windows": len(windows), "of_the_kept_job": len(kept), "joined": len(joined),
-            "held_by_one_side": alone, "largest_difference": largest, "within": within, "said": said}
+            "held_by_one_side": alone, "largest_difference": largest, "within": within, "said": said,
+            "spread": spread_of(scores), "differ": sum(1 for mine, theirs in joined if mine != theirs),
+            "decisions_that_change": None if threshold is None else
+            sum(1 for mine, theirs in joined if (mine > threshold) != (theirs > threshold))}
 
 
 def tolerance_of(lists, adapter):
@@ -916,40 +935,75 @@ def tolerance_of(lists, adapter):
     return float(tolerances.get(f"parity_logit_{adapter}", tolerances["parity_logit"]))
 
 
-def parity_entry(unit, summary):
+def parity_entry(unit, summary, spreads=None):
     """What one decide step of a rehearsal says of its parity with the kept job, from its summary: one entry of a record.
 
-    It holds the counts, the largest difference of a score over the step and for each arm, and
-    the windows that one side holds alone. The freeze holds each entry to the tolerance of the
-    lists, so that the tolerance is set once, from what the whole rehearsal showed.
+    It holds the counts, the largest difference of a score over the step and for each arm, the
+    windows that one side holds alone and, for each arm, the largest difference against the
+    spread of the scores of its row. spreads gives that spread for each row of the summary, in
+    their order, where a row was written before it held one. The freeze holds each entry to
+    the tolerances of the lists, which are set once, from what the whole rehearsal showed.
     """
     rows = summary["parity"]["rows"]
-    by_arm = {}
-    for row in rows:
-        if row["largest_difference"] is not None:
-            by_arm[row["arm"]] = max(by_arm.get(row["arm"], 0.0), row["largest_difference"])
+    by_arm, over, changed, known = {}, {}, {}, 0
+    for number, row in enumerate(rows):
+        if row["largest_difference"] is None:
+            continue
+        by_arm[row["arm"]] = max(by_arm.get(row["arm"], 0.0), row["largest_difference"])
+        spread = row.get("spread") if row.get("spread") is not None else (spreads[number] if spreads else None)
+        if spread is not None:
+            known += 1
+            share = row["largest_difference"] / spread if spread > 0 else (0.0 if row["largest_difference"] == 0 else None)
+            if share is None:
+                over[row["arm"]] = None
+            elif over.get(row["arm"], 0.0) is not None:
+                over[row["arm"]] = max(over.get(row["arm"], 0.0), share)
+        if row.get("decisions_that_change") is not None:
+            changed[row["arm"]] = changed.get(row["arm"], 0) + row["decisions_that_change"]
     worst = max((row for row in rows if row["largest_difference"] is not None),
                 key=lambda row: row["largest_difference"], default=None)
     return {"unit": unit, "cell": summary.get("cell"), "adapter": summary.get("adapter"), "compared": len(rows),
             "joined": sum(row["joined"] for row in rows), "held_by_one_side": sum(row["held_by_one_side"] for row in rows),
             "largest_difference": None if worst is None else worst["largest_difference"],
             "worst": None if worst is None else {"id": worst["id"], "arm": worst["arm"]},
-            "by_arm": dict(sorted(by_arm.items()))}
+            "by_arm": dict(sorted(by_arm.items())), "over_spread_by_arm": dict(sorted(over.items())),
+            "rows_with_a_spread": known, "decisions_that_change_by_arm": dict(sorted(changed.items()))}
 
 
 def parity_problem(entry, lists):
-    """Why the parity of one decide step of a rehearsal stops a freeze, or None where it holds."""
+    """Why the parity of one decide step of a rehearsal stops a freeze, or None where it holds.
+
+    An arm that a replay forms again bit for bit is held to the tolerance of a score. An arm
+    of the executed estimate is held against the spread of the scores of its row: the largest
+    difference of a score is at most the share of that spread which the lists declare.
+    """
     where = f"the unit {entry['unit']} ({entry['adapter']} at {entry['cell']})"
     if entry["compared"] and (entry["held_by_one_side"] or not entry["joined"]):
         return (f"{where} formed windows that its kept job does not hold, or the reverse, {entry['held_by_one_side']} in "
                 "all: the windows of the rehearsal are not those the artifacts were frozen on")
-    allowed = tolerance_of(lists, entry["adapter"])
-    if entry["largest_difference"] is not None and entry["largest_difference"] > allowed:
-        worst = entry["worst"]
-        return (f"{where}: the validation scores of the rehearsal lie up to {entry['largest_difference']:.3g} from those "
-                f"of the kept job ({worst['id']} on {worst['arm']}), and the lists allow {allowed:g}. The tolerance is "
-                f"set in the lists before the freeze, from what the rehearsal showed and with its reason: "
-                f"tolerances.parity_logit_{entry['adapter']}")
+    allowed, share = tolerance_of(lists, entry["adapter"]), lists["tolerances"].get(SHARE_OF_SPREAD)
+    over = entry.get("over_spread_by_arm") or {}
+    for arm, largest in sorted(entry["by_arm"].items()):
+        if largest <= allowed:
+            continue
+        if arm in REPEATED_ARMS or share is None:
+            return (f"{where}: the validation scores of the rehearsal lie up to {largest:.3g} from those of the kept job on "
+                    f"the arm {arm}, and the lists allow {allowed:g}"
+                    + (": a replay forms the records of this arm again bit for bit, and a score that differs is a fault "
+                       "to find" if arm in REPEATED_ARMS else
+                       f". The tolerance is set in the lists before the freeze, from what the rehearsal showed and with its "
+                       f"reason: tolerances.parity_logit_{entry['adapter']}, or tolerances.{SHARE_OF_SPREAD} for the arms "
+                       "of the executed estimate"))
+        if arm not in over:
+            return (f"{where}: the scores of the arm {arm} lie up to {largest:.3g} from those of the kept job, and the "
+                    "record of the rehearsal holds no spread of their rows to read that against: write the record again, "
+                    "python scripts/run_workshop.py record")
+        if over[arm] is None or over[arm] > share:
+            return (f"{where}: on the arm {arm} of the executed estimate a score lies "
+                    + ("from its kept one in a row whose scores have no spread" if over[arm] is None else
+                       f"{over[arm]:.3g} of the spread of its row from its kept one")
+                    + f", and the lists allow {share:g} of it (tolerances.{SHARE_OF_SPREAD}): a difference of that size is "
+                      "no repeat of the receiver's estimate, and is found before the freeze")
     return None
 
 

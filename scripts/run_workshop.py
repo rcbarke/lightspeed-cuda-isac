@@ -846,10 +846,36 @@ def ties_of_host(ctx, entries="validation"):
     return made
 
 
+def spreads_of(path, summary):
+    """The spread of the scores of each parity row of a summary, in the order of its rows, from the files of scores.
+
+    A summary that was written before a row held its spread is read with its files: the row of
+    an artifact and an arm is that of the validation file with the same artifact and arm, the
+    first with the first where a step wrote several, as a statistic of the templates does.
+    """
+    job, files, taken, made = Path(path).parents[3], {}, {}, []
+    for line in summary.get("artifacts") or []:
+        if line.get("role") == "validation":
+            files.setdefault((line["id"], line["arm"]), []).append(line["file"])
+    for row in summary["parity"]["rows"]:
+        key = (row["id"], row["arm"])
+        number = taken.get(key, 0)
+        taken[key] = number + 1
+        mine = files.get(key) or []
+        try:
+            made.append(cp.spread_of(cp.load_json(job / mine[min(number, len(mine) - 1)])["scores"]) if mine else None)
+        except (CampaignError, OSError, KeyError, ValueError):
+            made.append(None)
+    return made
+
+
 def parity_of_host(ctx, entries="validation"):
     """What the deciders of this host wrote of the parity of their validation scores with the kept jobs."""
-    return [cp.parity_entry(path.parts[-6], cp.load_json(path))
-            for path in sorted(ctx.host_dir(entries).glob("units/*/job/*/decide/*/summary.json"))]
+    made = []
+    for path in sorted(ctx.host_dir(entries).glob("units/*/job/*/decide/*/summary.json")):
+        summary = cp.load_json(path)
+        made.append(cp.parity_entry(path.parts[-6], summary, spreads_of(path, summary)))
+    return made
 
 
 def cmd_record(ctx, args):
@@ -884,7 +910,12 @@ def cmd_record(ctx, args):
                 + ("none" if entry["largest_difference"] is None else f"{entry['largest_difference']:.3g}")
                 + (", by arm: " + ", ".join(f"{arm} {value:.3g}" for arm, value in entry["by_arm"].items())
                    if entry["largest_difference"] else "")
-                + ("" if problem is None else ". BEYOND WHAT THE LISTS ALLOW: the freeze is refused until this is settled"))
+                + ("; against the spread of its row: " + ", ".join(
+                    f"{arm} " + ("no spread" if value is None else f"{value:.3g}")
+                    for arm, value in entry["over_spread_by_arm"].items() if arm not in cp.REPEATED_ARMS and value != 0)
+                   if any(value != 0 for arm, value in entry["over_spread_by_arm"].items()
+                          if arm not in cp.REPEATED_ARMS) else "")
+                + ("" if problem is None else f". BEYOND WHAT THE LISTS ALLOW: {problem}"))
     ctx.say(f"run_workshop: {ctx.shown(path)} written: " + ("every unit of this host and state was executed" if record["whole"]
                                                           else "units remain") + ". Commit it with the tree")
     return 0 if record["whole"] else 1

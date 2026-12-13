@@ -459,7 +459,7 @@ class Stage(unittest.TestCase):
     def test_scores_that_left_those_of_the_kept_job_are_recorded_and_held_at_the_freeze(self):
         with tempfile.TemporaryDirectory() as scratch:
             made = self.decision(scratch)
-            made.add("a", {"id": "a", "sha256": "a" * 64}, "o3", "validation", ["w1", "w2"], [0, 1], ["p1", "p2"],
+            made.add("a", {"id": "a", "sha256": "a" * 64}, "o2", "validation", ["w1", "w2"], [0, 1], ["p1", "p2"],
                      [0.0, 3.0], 1.0, "t", {"windows": ["w1", "w2"], "scores": [0.0, 3.0026]})
             made.close()   # the step ends: its windows are those of the kept job
             summary = json.loads((made.directory / stage.SUMMARY_FILE).read_text())
@@ -469,13 +469,66 @@ class Stage(unittest.TestCase):
             self.assertEqual((entry["unit"], entry["adapter"], entry["joined"], entry["held_by_one_side"]),
                              ("pusch-20", "cnn", 2, 0))
             self.assertAlmostEqual(entry["largest_difference"], 0.0026)
-            self.assertEqual((entry["worst"], list(entry["by_arm"])), ({"id": "a", "arm": "o3"}, ["o3"]))
+            self.assertEqual((entry["worst"], list(entry["by_arm"])), ({"id": "a", "arm": "o2"}, ["o2"]))
             lists = made.run.lists
+            # An arm that a replay forms again bit for bit is held to the tolerance of a score, whatever its spread.
             self.assertIn("the lists allow 0.001", cp.parity_problem(entry, lists))
-            self.assertIn("tolerances.parity_logit_cnn", cp.parity_problem(entry, lists))
+            self.assertIn("bit for bit", cp.parity_problem(entry, lists))
             wider = dict(lists, tolerances=dict(lists["tolerances"], parity_logit_cnn=0.01))
             self.assertIsNone(cp.parity_problem(entry, wider))
             self.assertEqual((cp.tolerance_of(wider, "cnn"), cp.tolerance_of(wider, "linear")), (0.01, 0.001))
+
+    def test_an_arm_of_the_executed_estimate_is_held_against_the_spread_of_its_row(self):
+        kept = {"windows": ["w1", "w2", "w3", "w4"], "scores": [-4.0, -1.0, 1.0, 4.0]}
+
+        def entry_of(scores, arm="o3", threshold=1.0):
+            with tempfile.TemporaryDirectory() as scratch:
+                made = self.decision(scratch)
+                made.add("a", {"id": "a", "sha256": "a" * 64}, arm, "validation", kept["windows"], [0, 0, 1, 1],
+                         ["p1", "p1", "p2", "p2"], scores, threshold, "t", kept)
+                made.close()
+                summary = json.loads((made.directory / stage.SUMMARY_FILE).read_text())
+                return cp.parity_entry("pusch-20", summary), summary, made.run.lists
+
+        entry, summary, lists = entry_of([-4.0, -1.0, 1.107, 4.0])
+        row = summary["parity"]["rows"][0]
+        self.assertEqual((row["differ"], row["decisions_that_change"]), (1, 1))     # the kept score sat on the threshold
+        self.assertAlmostEqual(row["spread"], cp.spread_of([-4.0, -1.0, 1.107, 4.0]))
+        self.assertAlmostEqual(entry["over_spread_by_arm"]["o3"], 0.107 / row["spread"])
+        self.assertEqual(entry["decisions_that_change_by_arm"], {"o3": 1})
+        self.assertEqual(lists["tolerances"][cp.SHARE_OF_SPREAD], 0.25)
+        self.assertIsNone(cp.parity_problem(entry, lists))
+        # The same difference on an arm that repeats is a fault to find.
+        self.assertIn("bit for bit", cp.parity_problem(entry_of([-4.0, -1.0, 1.107, 4.0], arm="o1")[0], lists))
+        # A difference of the size of the scores themselves is no repeat of the estimate.
+        far = entry_of([-4.0, -1.0, 3.0, 4.0])[0]
+        self.assertIn("of the spread of its row", cp.parity_problem(far, lists))
+        self.assertIn("tolerances.parity_share_of_spread", cp.parity_problem(far, lists))
+        # A summary that was written before a row held its spread is read with the spreads of its files.
+        old = json.loads(json.dumps(summary))
+        for name in ("spread", "differ", "decisions_that_change"):
+            old["parity"]["rows"][0].pop(name)
+        self.assertIn("write the record again", cp.parity_problem(cp.parity_entry("pusch-20", old), lists))
+        again = cp.parity_entry("pusch-20", old, [row["spread"]])
+        self.assertEqual((again["rows_with_a_spread"], cp.parity_problem(again, lists)), (1, None))
+        # Without the share in the lists, the tolerance of a score holds every arm, as it did.
+        plain = dict(lists, tolerances={key: value for key, value in lists["tolerances"].items()
+                                        if key != cp.SHARE_OF_SPREAD})
+        self.assertIn("the lists allow 0.001", cp.parity_problem(entry, plain))
+
+    def test_the_spread_of_a_row_written_before_is_read_from_its_file_of_scores(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            made = self.decision(scratch)
+            kept = {"windows": ["w1", "w2"], "scores": [0.0, 2.0]}
+            for name, scores in (("energy", [0.0, 2.0]), ("delay", [0.0, 2000.0])):   # two statistics of one template
+                made.add(name, {"id": "templates", "sha256": "a" * 64}, "o3", "validation", ["w1", "w2"], [0, 1],
+                         ["p1", "p2"], scores, 1.0, "t", kept)
+            made.close()
+            path = made.directory / stage.SUMMARY_FILE
+            summary = json.loads(path.read_text())
+            for row in summary["parity"]["rows"]:
+                row.pop("spread")
+            self.assertEqual(runner.spreads_of(path, summary), [1.0, 1000.0])
 
     def test_windows_that_are_not_those_of_the_kept_job_stop_the_step(self):
         with tempfile.TemporaryDirectory() as scratch:

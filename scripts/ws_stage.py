@@ -990,7 +990,7 @@ class Decision:
         self.lines.append(line)
         if kept is not None and role == "validation" and not self.tags:
             self.parity.append(cp.parity_of(artifact["id"], arm, windows, scores, kept["windows"], kept["scores"],
-                                            self.tolerance))
+                                            self.tolerance, threshold))
 
     def close(self, facts=None):
         beyond = [item for item in self.parity if not item["within"]]
