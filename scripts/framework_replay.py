@@ -812,9 +812,16 @@ def frozen_rows(plan, cell_dir, capture, capture_dir, deepsig, imports, out, row
     """The frozen cuSense-like models of the kept job on the windows of both receivers. Fits nothing."""
     from ocudu_cuda_isac.episodes import domain_matrix as dmx
     from ocudu_cuda_isac.episodes import presence_head
+    from ocudu_cuda_isac.episodes import stage_views as views
     from ocudu_cuda_isac.evaluation import domain_matrix as dm
     from ocudu_cuda_isac.evaluation import receivers
     from ocudu_cuda_isac.sensing import cusense
+
+    def as_view(base, record):
+        # An import holds the filtered estimate on the pilot support already, under the stage O3. The frozen model reads
+        # the stage of its specification, so the estimate is handed to it as that of DeepSig-OCUDU is: under the header
+        # of the least-squares record of its opportunity, with its own values and its own producer steps.
+        return views.view_record(base, *views.o2_view(record), views.steps_of(record))
 
     study = plan["study"]
     frozen, fits, table = study["frozen"], read_json(cell_dir / "fits.json"), read_json(cell_dir / "split.json")
@@ -839,20 +846,26 @@ def frozen_rows(plan, cell_dir, capture, capture_dir, deepsig, imports, out, row
             arms = [("deepsig_ocudu", estimate, None, records_) for estimate, records_ in deepsig["deepsig_ocudu"].items()]
             for name, archives in imports.items():
                 arms += [("aerial_framework", "o2", name, archives["o2"].records)] if name == study["default_filter"] else []
-                arms.append(("aerial_framework", "o3", name, archives["o3"].records))
+                arms.append(("aerial_framework", "o3", name,
+                             receivers.on_matched(archives["o3"].records, archives["o2"].records, as_view)))
             # Every arm is scored on what it holds. The rows are then formed on the windows that every arm holds: a run
             # with --limit replays a part of the capture through the Framework, and the records of DeepSig-OCUDU are
             # those of the whole capture. The operating point is that of the study at the same share of those windows.
-            scored, of_arm = {}, {}
+            scored, of_arm, streams = {}, {}, {}
             for host, estimate, name, held in arms:
                 label = f"{host}-{estimate}" + (f"-{name}" if name and estimate == "o3" else "")
                 path = out / "samples" / f"seed-{fit['seed']}" / f"{label}.jsonl"
                 path.parent.mkdir(parents=True, exist_ok=True)
-                logits, labels, windows, _ = receivers.frozen_scores(model, held, spec, table, role, context.truth, keys, path)
-                scored[label], of_arm[label] = (logits, labels, windows), (host, estimate, name)
+                logits, labels, windows, account = receivers.frozen_scores(model, held, spec, table, role, context.truth,
+                                                                           keys, path)
+                if not windows:
+                    # An arm without a window is said with the reason of the stream, before it is joined with another.
+                    raise JobError(receivers.no_window(label, len(held), account))
+                scored[label], of_arm[label], streams[label] = (logits, labels, windows), (host, estimate, name), \
+                    account["counts"]
             common, shared = receivers.on_common(scored)
             held_by[f"seed-{fit['seed']}"] = {"windows": {label: len(item[2]) for label, item in scored.items()},
-                                              "common": shared}
+                                              "common": shared, "stream": streams}
             if not shared:
                 raise JobError("the arms of the two receivers hold no window in common: no row of F9 is formed")
             for label, (logits, labels, windows) in common.items():

@@ -83,6 +83,8 @@ ENTRIES = {
 LISTS = ("dataset", "timed")
 OUTCOMES = ("executed", "failed", "blocked", "interrupted", "refused")
 STEP_KINDS = ("stage", "decide", "process")
+RETRIES = 2                              # further attempts of a failed attempt in the session that met it
+FAILED_LINES = 6                         # the lines of a step log that a failed attempt carries in its reason
 LOCKS = ("runner", "self", "none")
 DERIVED_STATE = "derived"
 LEVEL_NAMES = ("radio_allowance", "sensing_deadline")
@@ -155,6 +157,67 @@ def printable(text, limit=600):
     made = "".join(letter if 32 <= ord(letter) < 127 else " " for letter in str(text))
     made = " ".join(made.split())
     return made if len(made) <= limit else made[:limit - 4] + " ..."
+
+
+# ---------------------------------------------------------------- what a failed step said, and an adverse result
+def failed_lines(text, limit=FAILED_LINES):
+    """The lines of a step log in which a driver says FAIL: (each once, in order, at most limit; how many more).
+
+    An accepted driver prints one line per check, PASS or FAIL, and ends with the line that
+    says where its artifacts lie, which is no reason. A tool of the study and a fault of a tool
+    end with their reason as the last line, and print no line FAIL: the runner then keeps that
+    last line, as before.
+    """
+    made = []
+    for line in str(text).splitlines():
+        line = printable(line, 400)
+        if re.match(r"FAIL(\s|:)", line) and line not in made:
+            made.append(line)
+    return made[:limit], max(0, len(made) - limit)
+
+
+def check_adverse(step, where):
+    """The adverse results that a process declares: the problems of a failed check that are a result of its launch."""
+    declared = step["adverse"]
+    if step["kind"] != "process" or not _text(step.get("expects")) or not isinstance(declared, list) or not declared:
+        raise CampaignError(f"a step of {where} that declares adverse results is a process that names the grade record "
+                            "it expects, and declares one or more")
+    for item in declared:
+        _fields(item, ("problem", "what"), (), f"an adverse result of {where}")
+        try:
+            re.compile(item["problem"])
+        except (re.error, TypeError) as error:
+            raise CampaignError(f"an adverse result of {where} names its problem as a pattern: {error}") from None
+        if not _text(item["what"]):
+            raise CampaignError(f"an adverse result of {where} says what it is a result of")
+    return declared
+
+
+def adverse_results(grade, declared):
+    """The failed checks of a grade record, apart: (adverse results, failures), each [{"case", "check", "detail"}].
+
+    An accepted driver holds a launch to bars that said, when its step was built, that the
+    launch measured what it was built to measure. In a campaign a launch that ran to its end
+    and missed such a bar is a result: it is kept with what it showed, and it is not repeated
+    until it passes, which would select the launches that are kept. A failed check is an
+    adverse result where every problem that its detail names is one that the step declares. A
+    check with any other problem, and a grade record that holds no result, is a failure.
+    """
+    patterns = [re.compile(item["problem"]) for item in declared or []]
+    results = grade.get("results") if isinstance(grade, dict) else None
+    if not isinstance(results, list) or not results:
+        return [], [{"case": None, "check": None, "detail": "the grade record holds no result of a check"}]
+    adverse, failures = [], []
+    for item in results:
+        if not isinstance(item, dict) or item.get("passed") is True:
+            continue
+        found = {"case": item.get("case"), "check": item.get("check"), "detail": printable(item.get("detail"), 400)}
+        problems = [part.strip() for part in str(item.get("detail") or "").split(";") if part.strip()]
+        if problems and all(any(pattern.fullmatch(problem) for pattern in patterns) for problem in problems):
+            adverse.append(found)
+        else:
+            failures.append(found)
+    return adverse, failures
 
 
 # ---------------------------------------------------------------- entries, stages and where the data lies
@@ -312,6 +375,8 @@ def check_lists(lists):
             if step["kind"] == "process" and (not isinstance(step.get("command"), list) or not step["command"]
                                               or any(not isinstance(word, str) for word in step["command"])):
                 raise CampaignError(f"a process of {where} names its command as a list of words")
+            if "adverse" in step:
+                check_adverse(step, where)
             if step["kind"] != "process" and not _text(step.get("adapter")):
                 raise CampaignError(f"a {step['kind']} of {where} names its adapter")
         if unit["built"] == _text(unit["owed"]):

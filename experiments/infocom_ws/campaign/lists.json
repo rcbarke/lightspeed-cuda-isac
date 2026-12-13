@@ -1252,7 +1252,13 @@
       "--output-dir",
       "{out}/{run}/memory_paths"
      ],
-     "expects": "{run}/memory_paths/grade.json"
+     "expects": "{run}/memory_paths/grade.json",
+     "adverse": [
+      {
+       "problem": "beside the receiver: \\d+ of \\d+ windows were submitted",
+       "what": "the share of its windows that the study sensor submitted beside the receiver, which the driver holds to expect.min_window_share. A launch that ran to its end and missed that share is a result of its entry and is kept with the share on its line: a launch that is run again until it passes would select the launches in which the sensor kept up (decided with the first runs of 2026-12-13, to confirm by the owner)"
+      }
+     ]
     }
    ],
    "inputs": {
@@ -1308,7 +1314,13 @@
       "--output-dir",
       "{out}/{run}/split_profiles"
      ],
-     "expects": "{run}/split_profiles/grade.json"
+     "expects": "{run}/split_profiles/grade.json",
+     "adverse": [
+      {
+       "problem": "\\d+ of \\d+ complete windows were submitted",
+       "what": "the share of its windows that the study sensor submitted beside the receiver, which the driver holds to expect.min_window_share. A launch that ran to its end and missed that share is a result of its entry and is kept with the share on its line: a launch that is run again until it passes would select the launches in which the sensor kept up (decided with the first runs of 2026-12-13, to confirm by the owner)"
+      }
+     ]
     }
    ],
    "inputs": {
