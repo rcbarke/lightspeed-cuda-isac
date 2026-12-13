@@ -78,6 +78,12 @@ SIZING = "sizing"
 # I-07 dropped none. A unit of the campaign (I-15) replays the occasions again and sets this, so that such an
 # occasion takes its time of arrival from the other backend of the replay and is counted in the export.
 TOA_FALLBACK = False
+# A run of the SDK that has its record is read and not run again, whatever its status: so the job of this step was
+# accepted. A unit of the campaign sets this. A run that ended without its results document, in a group whose caller
+# stops on such a run, is then no record of the unit (rule 33 of the testing page): it is set aside with its log and
+# made again at the next start, as the job of I-08.5 does. The runs as shipped are read as before: there the answer
+# of the SDK about its intervals is the outcome.
+RUN_AGAIN = False
 RESULTS = "observations.json"
 IGNORED = ("__pycache__", ".pytest_cache")
 SKIPPED = re.compile(r"(\d+) snapshots skipped")
@@ -616,7 +622,9 @@ def run_sdk(cell, group, name, trace, flags, tool=None):
     """One run of a command of the SDK in a directory of its own. A run that has its record is read and not run again."""
     directory = cell.directory / "runs" / group / name
     if (directory / "run.json").is_file():
-        return read_json(directory / "run.json")
+        kept = read_json(directory / "run.json")
+        if not RUN_AGAIN or group == "as_shipped" or (kept["status"] == 0 and kept["results"]):
+            return kept
     fresh(cell, directory)
     directory.mkdir(parents=True)
     sdk = cell.sdk

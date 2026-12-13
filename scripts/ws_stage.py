@@ -82,6 +82,9 @@ BASELINE_SCHEMA, BASELINE_RECORD = "ws-baseline-unit/v1", "baseline.json"
 # The share of the occasions of a group whose time of arrival may come from the other backend of the pin, where the
 # forced device path produced no estimate. Beyond it the SRS record of the run is not one to fill.
 TOA_FALLBACK_SHARE = 0.01
+# The launches that a unit of the campaign allows one part of the SRS replay at one start. A launch in which a backend
+# dropped an estimate is set aside and made again (rule 33 of the testing page): the job of I-07 itself launches once.
+SRS_LAUNCHES = 3
 RUNTIME_SCHEMA, RUNTIME_RECORD, RUNTIME_TIMEOUT_S = "ws-runtime-pair/v1", "runtime.json", 3600
 # The record of the stage export of scripts/stage_matrix.py in a kept job of I-06: its deployed artifact and engine.
 KEPT_EXPORT = "runtime_parity.json"
@@ -300,8 +303,19 @@ def adapt_source_stage(run):
     plan, study, protocol = tool.resolve(None, run.quick)
     plan = campaign_plan(plan, run, cs.sha256_of)
     open_job(run, plan, tool.JOB_SCHEMA)
+    # The first rehearsal of the Spark kept two parts of srs-100 in which the estimator of the device was never made:
+    # 3,072 of 8,192 validation occasions without an estimate of it, in a unit that the record held as executed.
+    tool.LAUNCHES = SRS_LAUNCHES
     cell = tool.Cell(plan, study, protocol, run.cell, run.job, run.say)
     cell.directory.mkdir(parents=True, exist_ok=True)
+    held = cell.record("replay")
+    if held.is_file():
+        short = [part["name"] for part in read_json(held)["parts"] if part["tool_status"] != 0]
+        if short:
+            moved = set_aside(held, "replaced")
+            run.say(f"ws_stage: {cell.name} replay: its record names {len(short)} part(s) of which the launch dropped an "
+                    f"estimate, {', '.join(short[:6])}: it was set aside as {moved.name}, and those parts are replayed "
+                    "again")
     run_stages(run, tool, cell, run.step["stages"], cell.record, lambda stage: tool.RUNNERS[stage](cell))
 
 
@@ -614,6 +628,16 @@ def frozen_record(path, hasher, what):
     return record
 
 
+def without_estimate(source, cell, role):
+    """Of the occasions that the SRS unit of this run replayed for one group, those of which its executing backend
+    produced no estimate: (the backend, how many, of how many, the parts that hold them)."""
+    backend = read_json(Path(source) / JOB_FILE)["plan"]["executing_backend"]
+    parts = [part for part in read_json(Path(source) / cell / "replay.json")["parts"] if part["role"] == role]
+    return (backend, sum(part["backends"][backend]["dropped"] for part in parts),
+            sum(part["occasions"] for part in parts),
+            [part["name"] for part in parts if part["backends"][backend]["dropped"]])
+
+
 def same_counts(mine, kept):
     """Do the decisions of this run on validation entries count as those of the kept job did? None where it kept none."""
     if kept is None:
@@ -653,6 +677,8 @@ def adapt_baseline(run, tools=baseline_tools):
     # A replay of this run may hold an occasion of which the forced device path produced no estimate. The pin's other
     # backend estimated the same grid: its time of arrival stands in, counted, up to a declared share of a group.
     tool.TOA_FALLBACK = True
+    # A run of the SDK that failed on its device is no record of a unit: a new start makes it again (rule 33).
+    tool.RUN_AGAIN = True
     share = float(run.step.get("toa_fallback_share", TOA_FALLBACK_SHARE))
     tool.ensure_verified(study, run.job, run.say)
     point = frozen_record(kept / tool.RECORDS["point"], sb.sha256_of, "the record of at_point of I-08")
@@ -670,6 +696,24 @@ def adapt_baseline(run, tools=baseline_tools):
         out.mkdir(parents=True, exist_ok=True)
         began, of_kept = time.monotonic(), role == "validation" and not run.quick
         try:
+            # What the SRS unit holds is read before anything is exported from it: beyond the share nothing is written.
+            backend, dropped, total, names = without_estimate(source, run.cell, role)
+            if dropped > share * total:
+                raise StageError(f"{run.cell} {role}: the unit {run.step['source_of']} holds no estimate of the backend "
+                                 f"{backend} for {dropped} of {total} occasions of this group, in the part(s) "
+                                 f"{', '.join(names[:6])}: more than the share {share:g} that the time of arrival of the "
+                                 "other backend may fill, so nothing is exported from it. In a rehearsal the launches of "
+                                 "that unit that dropped are made again by: python scripts/run_workshop.py run --entries "
+                                 f"validation --again {run.step['source_of']}")
+            held = cell.record("export")
+            if held.is_file():
+                before = (read_json(held).get("time_of_arrival") or {}).get("from_the_other_backend") or {}
+                if before.get("occasions", 0) > share * before.get("of", 0):
+                    # An earlier start exported an SRS record that was not one to fill, and stopped behind it.
+                    moved = set_aside(held, "replaced")
+                    run.say(f"ws_stage: {run.cell} {role}: the export of an earlier start filled {before['occasions']} of "
+                            f"{before['of']} occasions from the other backend: its record was set aside as {moved.name}, "
+                            "and the occasions are exported again from what the SRS unit holds now")
             run_stages(run, tool, cell, ["export"], cell.record, lambda stage: tool.RUNNERS[stage](cell))
             arrival = read_json(cell.record("export")).get("time_of_arrival") or {}
             filled = arrival.get("from_the_other_backend") or {}
@@ -1037,13 +1081,14 @@ class Decision:
             raise StageError(self.left(apart[0], self.directory / SUMMARY_FILE))
 
 
-def set_aside(path):
-    """Rename what an interrupted attempt left, with the suffix .interrupted-N. It stays."""
+def set_aside(path, word="interrupted"):
+    """Rename what an interrupted attempt left, with the suffix .interrupted-N, or a record that a new start of its
+    stage replaces, with the word that is given. It stays."""
     path = Path(path)
     number = 1
-    while path.with_name(f"{path.name}.interrupted-{number}").exists():
+    while path.with_name(f"{path.name}.{word}-{number}").exists():
         number += 1
-    moved = path.with_name(f"{path.name}.interrupted-{number}")
+    moved = path.with_name(f"{path.name}.{word}-{number}")
     path.rename(moved)
     return moved
 

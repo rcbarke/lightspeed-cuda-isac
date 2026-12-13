@@ -204,6 +204,28 @@ def launch(command, log, timeout, env=None):
     return run_plan(option["--plan"], option["--output-dir"])
 
 
+def device_down(launches, part="validation-000"):
+    """A launcher in which the backend cuda estimates nothing in the first launches of one part.
+
+    It is the fault that the first rehearsal of the Spark showed at ota_100mhz: the estimator of the device was not
+    made in two processes of srs_stage, each of which ended with status 1, 0 estimated and every occasion dropped.
+    """
+    left, every = [launches], type("Every", (), {"__contains__": lambda self, number: True})()
+
+    def launcher(command, log, timeout, env=None):
+        words = [str(word) for word in command]
+        down = "--plan" in words and Path(words[words.index("--plan") + 1]).parent.name == part and left[0] > 0
+        if down:
+            left[0] -= 1
+            DROP["cuda"] = every
+        try:
+            return launch(command, log, timeout, env)
+        finally:
+            if down:
+                DROP.pop("cuda", None)
+    return launcher
+
+
 def find_tool(build):
     """source_stage.find_tool: a file that stands where the tool stands, so that its hash can be taken."""
     tool = Path(build) / "srs" / "srs_stage"
@@ -279,4 +301,5 @@ def profile(cell):
     return cells.load(cell)
 
 
-__all__ = ["launch", "find_tool", "trace_sets", "shared_sets", "study_of", "profile", "replay", "DROP", "FLIP", "LAUNCHED"]
+__all__ = ["launch", "find_tool", "device_down", "trace_sets", "shared_sets", "study_of", "profile", "replay", "DROP",
+           "FLIP", "LAUNCHED"]

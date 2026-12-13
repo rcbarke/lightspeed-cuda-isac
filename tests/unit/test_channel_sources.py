@@ -478,6 +478,89 @@ class JobTests(unittest.TestCase):
         self.assertEqual(incomplete, 2 * runs)
         self.assertIn("dropped it", replay["evidence"]["backends"]["cuda"]["problems"][0])
 
+    def more_launches(self, job, launcher, said=None):
+        """The job at one cell as a unit of the campaign runs it: with three launches of a part, on a launcher."""
+        saved = (tool.launch, tool.LAUNCHES, tool.host_snapshot)
+        tool.launch, tool.LAUNCHES, tool.host_snapshot = launcher, 3, lambda: {"utc": "the double"}
+        try:
+            return tool.run(self.plan, self.study, self.protocol, job, cost=self.cost, only_cells=["demo_20mhz"],
+                            say=(said if said is not None else []).append)
+        finally:
+            tool.launch, tool.LAUNCHES, tool.host_snapshot = saved
+
+    def test_with_more_launches_a_launch_without_an_estimate_of_the_device_is_set_aside_and_made_again(self):
+        # The first rehearsal of the Spark kept two such launches of srs-100 as parts of a unit that was executed.
+        job, said, before = self.root / "again", [], len(double.LAUNCHED)
+        self.more_launches(job, double.device_down(1), said)
+        cell = job / "demo_20mhz"
+        replay, row = tool.read_json(cell / tool.RECORDS["replay"]), tool.read_json(cell / tool.RECORDS["row"])
+        launched = [words for words in double.LAUNCHED[before:] if "--plan" in words]
+        self.assertEqual(len(launched), len(replay["parts"]) + 1)
+        self.assertEqual({part["tool_status"] for part in replay["parts"]}, {0})
+        self.assertEqual((replay["backends"]["cuda"]["dropped"], replay["not_replayed"]), (0, []))
+        self.assertIsNone(cs.whole(row))
+        part = tool.read_json(cell / "replay" / "validation-000" / "part.json")
+        self.assertEqual(part["launches"], {"allowed": 3, "made": 2, "set_aside": [
+            {"directory": "launches/validation-000.launch-1",
+             "backends": {"cuda": {"estimated": 0, "dropped": 32}, "host": {"estimated": 32, "dropped": 0}}}]})
+        self.assertEqual(tool.read_json(cell / "replay" / "validation-001" / "part.json")["launches"],
+                         {"allowed": 3, "made": 1, "set_aside": []})
+        self.assertEqual([(item["part"], item["directory"]) for item in replay["launches"]["set_aside"]],
+                         [("validation-000", "launches/validation-000.launch-1")])
+        # What the launch left is kept, with a snapshot of the host, and lies where no record of the unit is read.
+        kept = cell / "launches" / "validation-000.launch-1"
+        self.assertTrue((kept / "tool.log").is_file() and (kept / "out" / evaluator.NATIVE_REPORT).is_file())
+        self.assertEqual(tool.read_json(kept / "host.json"), {"utc": "the double"})
+        self.assertFalse((kept / "part.json").exists())
+        self.assertEqual(sorted(path.name for path in (cell / "replay").iterdir()),
+                         sorted(part["name"] for part in replay["parts"]))
+        self.assertTrue(any("launch 1 of at most 3 ended with cuda 0 estimated and 32 dropped" in text for text in said))
+
+    def test_a_device_that_estimates_in_no_launch_of_a_part_stops_the_stage_and_nothing_of_the_part_is_recorded(self):
+        job = self.root / "down"
+        with self.assertRaises(tool.JobError) as caught:
+            self.more_launches(job, double.device_down(3))
+        self.assertIn("the backend cuda estimated no occasion in the last of 3 launches", str(caught.exception))
+        self.assertIn("an error of the device and no outcome of an estimate", str(caught.exception))
+        cell = job / "demo_20mhz"
+        self.assertFalse((cell / "replay" / "validation-000").exists())
+        self.assertFalse((cell / tool.RECORDS["replay"]).exists())
+        self.assertEqual(sorted(path.name for path in (cell / "launches").iterdir()),
+                         [f"validation-000.launch-{number}" for number in (1, 2, 3)])
+        # The next start, on a device that estimates, replays that part and the one behind it, and none before it.
+        before = len(double.LAUNCHED)
+        self.more_launches(job, double.launch)
+        self.assertEqual(len([words for words in double.LAUNCHED[before:] if "--plan" in words]), 2)
+        part = tool.read_json(cell / "replay" / "validation-000" / "part.json")
+        self.assertEqual((part["tool_status"], part["launches"]["made"], len(part["launches"]["set_aside"])), (0, 1, 3))
+        self.assertIsNone(cs.whole(tool.read_json(cell / tool.RECORDS["row"])))
+
+    def test_with_more_launches_a_part_that_an_earlier_start_kept_with_a_dropped_estimate_is_replayed_again(self):
+        # The job of I-07 keeps such a part as an outcome that its row states: one launch, as it was accepted.
+        job = self.root / "kept"
+        saved = tool.launch
+        tool.launch = double.device_down(1)
+        try:
+            tool.run(self.plan, self.study, self.protocol, job, cost=self.cost, only_cells=["demo_20mhz"],
+                     say=lambda text: None)
+        finally:
+            tool.launch = saved
+        cell = job / "demo_20mhz"
+        first = tool.read_json(cell / "replay" / "validation-000" / "part.json")
+        self.assertEqual((first["tool_status"], first["backends"]["cuda"]["estimated"], "launches" in first), (1, 0, False))
+        self.assertFalse((cell / "launches").exists())
+        # A unit of the campaign that is started again on that directory, behind the record of the stage being set aside.
+        for name in ("replay", "row"):
+            (cell / tool.RECORDS[name]).rename(cell / (tool.RECORDS[name] + ".replaced-1"))
+        said, before = [], len(double.LAUNCHED)
+        self.more_launches(job, double.launch, said)
+        self.assertEqual(len([words for words in double.LAUNCHED[before:] if "--plan" in words]), 1)
+        replay = tool.read_json(cell / tool.RECORDS["replay"])
+        self.assertEqual(({part["tool_status"] for part in replay["parts"]}, replay["backends"]["cuda"]["dropped"]), ({0}, 0))
+        self.assertEqual(tool.read_json(cell / "launches" / "validation-000.launch-1" / "part.json"), first)
+        self.assertTrue(any("the launch that an earlier start kept, cuda 0 estimated and 32 dropped" in text
+                            for text in said))
+
     def test_one_changed_bit_of_a_stored_grid_is_counted_by_the_offline_control(self):
         double.FLIP.add(5)
         try:

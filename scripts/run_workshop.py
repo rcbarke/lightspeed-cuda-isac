@@ -41,7 +41,11 @@ again and never overwritten, a failed attempt stays in the record, and its repet
 more. A failed attempt is run again at once, at most twice (--retries), and says the FAIL lines
 of its driver. A launch of a driver that ran to its end and failed only checks that its step
 declares as adverse results is executed, and its line says which. An attempt that was
-interrupted is found at the next start and written as that. A unit
+interrupted is found at the next start and written as that. In a rehearsal
+a unit of the dataset may be asked for once more by name (--again UNIT): it is a further attempt
+with a line of its own in the job directory of the unit, whose stages keep the records they
+have and make again what they set aside, as the SRS replay does with a launch in which the
+device dropped an estimate. A unit of the collection is collected once. A unit
 whose inputs no longer have the hashes of the protocol is refused by name. Before the first
 unit the tool checks that the lock of rule G5 is free, that the receipts of the builds verify,
 that the engines of the protocol are those of this host, and that the host state is recorded
@@ -643,13 +647,19 @@ def preflight(ctx, directory, which, entries):
 
 
 # ---------------------------------------------------------------- a session
-def run_session(ctx, entries, which=None, only=None, stop=False, uncommitted=False, given=None, retries=cp.RETRIES):
+def run_session(ctx, entries, which=None, only=None, stop=False, uncommitted=False, given=None, retries=cp.RETRIES,
+                again=None):
     """One call of run: the units of this host that the record does not hold as executed. Returns (lines, order, status).
 
     An attempt that failed is run again at once, at most retries times, each a line of its own:
     a session ends with every attempt of its order executed, or it says which one failed, how
     often and with which words of its driver. A unit that still fails is left, and the session
     goes on to the next one, which may be refused where it reads what the failed one leaves.
+
+    again names units of the dataset that a rehearsal runs once more although its record holds
+    them as executed: a further attempt, a line of its own, in the job directory of the unit,
+    whose stages keep every record they have and make again what they set aside. A unit of
+    the collection is collected once and is not run again.
     """
     site, quick = ctx.site, ctx.quick
     host_dir = ctx.host_dir(entries)   # a quick run on held-out entries is refused here, before anything is read
@@ -667,6 +677,13 @@ def run_session(ctx, entries, which=None, only=None, stop=False, uncommitted=Fal
     units = cp.session_units(ctx.lists, ctx.protocol_host, state, which, only)
     rehearsal = found["stage"] == "rehearsal"
     order = cp.attempts_of(units, ctx.protocol["resampling"]["seed"], rehearsal)
+    again = sorted(set(again or []))
+    if again and not rehearsal:
+        raise CampaignError("--again runs a unit of a rehearsal once more: a unit of the collection is collected once")
+    for name in again:
+        if not any(unit["id"] == name and unit["list"] == "dataset" for unit in units):
+            raise CampaignError(f"--again names a built unit of the dataset that this session runs, and {name!r} is none: "
+                                "a timed unit is not run again, and with --unit the unit is named there as well")
     record_path = host_dir / cp.CAMPAIGN_FILE
     changed = site.changed(ctx.root)
     if changed and not (rehearsal and uncommitted):
@@ -696,7 +713,13 @@ def run_session(ctx, entries, which=None, only=None, stop=False, uncommitted=Fal
     lines = cp.read_lines(record_path)
     lines += close_interrupted(ctx, found, session, units, lines, entries, record_path)
     by_id = {unit["id"]: unit for unit in units}
-    left, ran = cp.with_warmup(cp.remaining(order, lines), order), []
+    due = {(item["unit"], item["repetition"]) for item in cp.remaining(order, lines)}
+    once_more = [item for item in order if item["unit"] in again and (item["unit"], item["repetition"]) not in due]
+    for item in once_more:
+        ctx.say(f"NOTE  {cp.INDEX} {item['unit']} r{item['repetition']}: the record holds it as executed, and it is run "
+                "once more as a further attempt in its job directory (--again)")
+    left = [item for item in order if (item["unit"], item["repetition"]) in due or item in once_more]
+    left, ran = cp.with_warmup(left, order), []
     if not left:
         ctx.say(f"NOTE  {cp.INDEX} every attempt of this order is in the record as executed: nothing is run again")
     try:
@@ -801,7 +824,7 @@ def cmd_preflight(ctx, args):
 
 def cmd_run(ctx, args):
     lines, order, status = run_session(ctx, args.entries, args.list, args.unit, args.stop, args.uncommitted, args.protocol,
-                                       args.retries)
+                                       args.retries, args.again)
     found = cp.summary_of([line for line in lines if line["host"] == ctx.host], order)
     ctx.say(f"run_workshop: {len(order) - len(found['remaining'])} of {len(order)} attempt(s) of this order are executed"
             + ("" if not found["remaining"] else "; still to run: " + ", ".join(found["remaining"][:10])))
@@ -1162,6 +1185,9 @@ def parser_of():
     parser.add_argument("--stop", action="store_true", help="run: stop at the first attempt that is not executed")
     parser.add_argument("--retries", type=int, default=cp.RETRIES, choices=range(0, 6),
                         help=f"run: how often a failed attempt is run again at once (default {cp.RETRIES})")
+    parser.add_argument("--again", action="append", metavar="UNIT",
+                        help="run, in a rehearsal: a unit of the dataset that the record holds as executed is run once "
+                             "more, as a further attempt in its job directory (repeatable)")
     parser.add_argument("--partial", action="store_true",
                         help="record: write the record although units of the rehearsal remain")
     parser.add_argument("--uncommitted", action="store_true", help="run: a rehearsal on a tree with uncommitted changes")

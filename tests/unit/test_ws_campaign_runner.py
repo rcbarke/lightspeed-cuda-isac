@@ -655,6 +655,36 @@ class Rehearsal(Case):
         self.run_all(site=double.Site())
         self.assertEqual(runner.main(["record"], site=self.site, root=self.root, say=self.said.append), 0)
 
+    def test_a_unit_of_the_dataset_is_run_once_more_in_a_rehearsal_where_it_is_asked_for_by_name(self):
+        lines, _, status = self.run_all(which="dataset")
+        self.assertEqual((status, [(line["unit"], line["attempt"]) for line in lines]), (0, [("data-0", 1)]))
+        self.assertEqual(len(self.run_all(which="dataset")[0]), 1)       # an executed unit is not run again by itself
+        lines, order, status = self.run_all(which="dataset", again=["data-0"])
+        self.assertEqual((status, cp.remaining(order, lines)), (0, []))
+        self.assertEqual([(line["unit"], line["attempt"], line["outcome"]) for line in lines],
+                         [("data-0", 1, "executed"), ("data-0", 2, "executed")])
+        self.assertNotEqual(lines[0]["directory"], lines[1]["directory"])
+        self.assertTrue(any("data-0 r1: the record holds it as executed" in text and "--again" in text
+                            for text in self.said))
+        # The record of the rehearsal reads the last executed attempt of the unit.
+        found = cp.check_entries("validation", self.context().protocol)
+        session = {"host": lines[1]["host"], "state": lines[1]["state"], "protocol_host": lines[1]["protocol_host"]}
+        record = cp.rehearsal_record(found, session, order, lines, [], "2026-12-14T01:00:00Z")
+        self.assertEqual((record["units"]["data-0"]["executed"], record["units"]["data-0"]["attempts"]), (True, 2))
+        # A unit that the record does not hold as executed is run as it would be, and is no further attempt.
+        lines, _, _ = self.run_all(again=["data-0"], site=double.Site())
+        self.assertEqual(len([line for line in lines if line["unit"] == "data-0"]), 3)
+
+    def test_a_timed_unit_an_unknown_unit_and_a_unit_of_the_collection_are_not_run_once_more(self):
+        with self.assertRaisesRegex(cp.CampaignError, "--again names a built unit of the dataset .* 'timed-0' is none"):
+            self.run_all(again=["timed-0"])
+        with self.assertRaisesRegex(cp.CampaignError, "'no-unit' is none"):
+            self.run_all(again=["no-unit"])
+        self.assertEqual(cp.read_lines(self.context().host_dir("validation") / cp.CAMPAIGN_FILE), [])
+        seal = self.campaign()
+        with self.assertRaisesRegex(cp.CampaignError, "a unit of the collection is collected once"):
+            runner.run_session(self.context(), "held_out", given=seal, again=["data-0"])
+
     def test_plan_and_status_launch_nothing(self):
         self.assertEqual(runner.main(["plan"], site=self.site, root=self.root, say=self.said.append), 0)
         self.assertEqual(runner.main(["status"], site=self.site, root=self.root, say=self.said.append), 0)

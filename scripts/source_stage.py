@@ -65,6 +65,14 @@ MATRIX_FILE = "source_matrix.json"
 ENTRIES_FILE = "entries.json"
 ROLES = ws.OPEN_GROUPS
 TOOL = "srs/srs_stage"
+# The job of this step launches the tool once for a part, and a launch that dropped an estimate is an outcome that
+# its row states: the kept job of I-07 dropped none. A unit of the campaign (I-15) sets LAUNCHES above one. A launch
+# that dropped an estimate is then no record of the unit (rule 33 of the testing page: the error of a device is no
+# answer of the estimator). It is kept below LAUNCHES_DIR, apart from the parts, and the part is launched again, at
+# most LAUNCHES times at one start. A part of which a backend estimated nothing in the last of them stops the stage.
+LAUNCHES = 1
+LAUNCHES_DIR = "launches"
+KERNEL_WORDS = ("nvrm", "xid", "nvgpu", "nvidia", "out of memory", "oom")
 # What a job may cost without a recorded approval: the job of I-06.5, about nine minutes, asked for none.
 APPROVAL_ABOVE = {"hours": 1.0, "bytes": 50 * 10 ** 9}
 
@@ -124,6 +132,79 @@ def utc_now():
 def printable(text, limit=300):
     """What a tool printed, as one line of printable ASCII (rule 14 of the testing page)."""
     return "".join(letter if 32 <= ord(letter) < 127 else " " for letter in " ".join(str(text).split()))[:limit]
+
+
+def host_snapshot():
+    """What the host shows when a launch has ended with a dropped estimate: its memory, the clients of the GPU and
+    what the driver last wrote to the kernel log.
+
+    It is read behind the launch and proves no cause: it is what a reader of the failure starts from. A command
+    that the host does not have leaves its field empty, and nothing here stops a stage.
+    """
+    made = {"utc": utc_now(), "meminfo_kb": None}
+    try:
+        with open("/proc/meminfo", encoding="ascii") as stream:
+            found = dict(line.split(":", 1) for line in stream if ":" in line)
+        made["meminfo_kb"] = {name: int(found[name].split()[0]) for name in
+                              ("MemTotal", "MemFree", "MemAvailable", "Buffers", "Cached", "SwapTotal", "SwapFree")
+                              if name in found}
+    except (OSError, ValueError):
+        pass
+    commands = {"gpu": ["nvidia-smi", "--query-gpu=name,compute_mode,memory.used,memory.total,utilization.gpu",
+                        "--format=csv,noheader"],
+                "compute_apps": ["nvidia-smi", "--query-compute-apps=pid,process_name,used_memory",
+                                 "--format=csv,noheader"],
+                "kernel": ["journalctl", "-k", "-n", "400", "--no-pager", "-o", "short-iso"]}
+    for name, command in commands.items():
+        try:
+            done = subprocess.run(command, capture_output=True, text=True, errors="replace", timeout=20, check=False)
+        except (OSError, subprocess.SubprocessError):
+            made[name] = None
+            continue
+        lines = [printable(line) for line in done.stdout.splitlines() if line.strip()]
+        if name == "kernel":
+            lines = [line for line in lines if any(word in line.lower() for word in KERNEL_WORDS)][-20:]
+        made[name] = lines[:40]
+    return made
+
+
+def launch_counts(found, backends):
+    """What one launch of the tool estimated and dropped, by backend, from its report or from the record of its part."""
+    return {name: {key: found["backends"][name][key] for key in ("estimated", "dropped")} for name in backends}
+
+
+def said_of(counts):
+    return ", ".join(f"{name} {found['estimated']} estimated and {found['dropped']} dropped"
+                     for name, found in counts.items())
+
+
+def launch_aside(cell, name, snapshot=False):
+    """Move what a launch that dropped an estimate left below LAUNCHES_DIR, apart from the parts. Returns its place.
+
+    It stays, with its log, its plans and what it wrote. A launch of this start takes a snapshot of the host with it.
+    """
+    where = cell.directory / "replay" / name
+    if snapshot:
+        try:
+            (where / "host.json").write_text(json.dumps(host_snapshot(), indent=2, sort_keys=True) + "\n",
+                                             encoding="ascii", errors="replace")
+        except Exception:  # noqa: BLE001 - the snapshot lies beside the evidence and is never the reason a stage stops
+            pass
+    number = 1
+    while (cell.directory / LAUNCHES_DIR / f"{name}.launch-{number}").exists():
+        number += 1
+    moved = cell.directory / LAUNCHES_DIR / f"{name}.launch-{number}"
+    moved.parent.mkdir(parents=True, exist_ok=True)
+    where.rename(moved)
+    return moved
+
+
+def launches_aside(cell, name, report_file):
+    """The launches of one part that were set aside, in their order: where each lies and what its report counted."""
+    found = sorted((cell.directory / LAUNCHES_DIR).glob(f"{name}.launch-*"),
+                   key=lambda path: int(path.name.rsplit("-", 1)[1]))
+    return [{"directory": f"{LAUNCHES_DIR}/{path.name}",
+             "backends": launch_counts(read_json(path / "out" / report_file), cell.backends)} for path in found]
 
 
 # ---------------------------------------------------------------- the two questions the job asks of a host
@@ -496,29 +577,57 @@ def stage_replay(cell):
             name = f"{role}-{index:03d}"
             where = out / "replay" / name
             if (where / "part.json").is_file():
-                parts.append(read_json(where / "part.json"))
-                continue
-            moved = set_aside(where)
-            if moved:
-                cell.say(f"  {cell.name} {name}: an interrupted attempt was set aside as {moved.name}")
-            (where / "out").mkdir(parents=True)
+                held = read_json(where / "part.json")
+                if LAUNCHES <= 1 or held["tool_status"] == 0:
+                    parts.append(held)
+                    continue
+                # A unit of the campaign that is started again: a part of which the launch dropped an estimate is no
+                # record of the unit. What that launch left is kept apart, and the part is replayed again.
+                moved = launch_aside(cell, name)
+                cell.say(f"  {cell.name} {name}: the launch that an earlier start kept, "
+                         f"{said_of(launch_counts(held, cell.backends))}, was set aside as {LAUNCHES_DIR}/{moved.name}, "
+                         "and the part is replayed again")
+            else:
+                moved = set_aside(where)
+                if moved:
+                    cell.say(f"  {cell.name} {name}: an interrupted attempt was set aside as {moved.name}")
             run_id = f"i07-{cell.short}-{name}"
-            try:
-                channel = evaluator.channel_plan(run_id, chunk, cell.profile, fixture)
-                grid_apply.write_plan(channel, where / evaluator.CHANNEL_PLAN)
-                evaluator.write_json(where / evaluator.STAGE_PLAN, evaluator.stage_plan(
-                    run_id, grid_apply.file_ref(where / evaluator.CHANNEL_PLAN), cell.profile, fixture, cell.backends,
-                    tolerance["sequence"]))
-            except (evaluator.SourceStageError, grid_apply.GridApplyError) as error:
-                raise JobError(f"{cell.name} {name}: {error}") from None
-            begun = time.monotonic()
-            status, last = launch([tool, "--plan", where / evaluator.STAGE_PLAN, "--output-dir", where / "out"],
-                                  where / "tool.log", settings["timeout_s"], tool_env())
-            ran = time.monotonic() - begun
-            # Status 1 with a report is a run in which a backend dropped an estimate: an outcome that the row states.
-            if status not in (0, 1) or not (where / "out" / evaluator.NATIVE_REPORT).is_file():
-                raise JobError(f"{cell.name} {name}: srs_stage ended with status {status}: {last} "
-                               f"({shown(where / 'tool.log')})")
+            launched = 0
+            while True:
+                (where / "out").mkdir(parents=True)
+                try:
+                    channel = evaluator.channel_plan(run_id, chunk, cell.profile, fixture)
+                    grid_apply.write_plan(channel, where / evaluator.CHANNEL_PLAN)
+                    evaluator.write_json(where / evaluator.STAGE_PLAN, evaluator.stage_plan(
+                        run_id, grid_apply.file_ref(where / evaluator.CHANNEL_PLAN), cell.profile, fixture, cell.backends,
+                        tolerance["sequence"]))
+                except (evaluator.SourceStageError, grid_apply.GridApplyError) as error:
+                    raise JobError(f"{cell.name} {name}: {error}") from None
+                begun = time.monotonic()
+                status, last = launch([tool, "--plan", where / evaluator.STAGE_PLAN, "--output-dir", where / "out"],
+                                      where / "tool.log", settings["timeout_s"], tool_env())
+                ran = time.monotonic() - begun
+                launched += 1
+                # Status 1 with a report is a run in which a backend dropped an estimate. In the job of this step it is
+                # an outcome that the row states. In a unit of the campaign such a launch is set aside and made again.
+                if status not in (0, 1) or not (where / "out" / evaluator.NATIVE_REPORT).is_file():
+                    raise JobError(f"{cell.name} {name}: srs_stage ended with status {status}: {last} "
+                                   f"({shown(where / 'tool.log')})")
+                if status == 0 or LAUNCHES <= 1:
+                    break
+                counts = launch_counts(read_json(where / "out" / evaluator.NATIVE_REPORT), cell.backends)
+                dead = [backend for backend in cell.backends if not counts[backend]["estimated"]]
+                if launched >= LAUNCHES and not dead:
+                    break    # the last launch estimated on every backend: its drops are an outcome that the part states
+                moved = launch_aside(cell, name, snapshot=True)
+                if launched >= LAUNCHES:
+                    raise JobError(f"{cell.name} {name}: the backend {dead[0]} estimated no occasion in the last of "
+                                   f"{LAUNCHES} launches of this part ({said_of(counts)}): its estimator was not made in "
+                                   "that process, which is an error of the device and no outcome of an estimate. "
+                                   "Nothing of the part is recorded, and every launch is kept with a snapshot of the "
+                                   f"host: {shown(cell.directory / LAUNCHES_DIR)}")
+                cell.say(f"  {cell.name} {name}: launch {launched} of at most {LAUNCHES} ended with {said_of(counts)}: it was "
+                         f"set aside as {LAUNCHES_DIR}/{moved.name}, and the part is launched again")
             begun = time.monotonic()
             try:
                 part = evaluator.Part(where)
@@ -549,6 +658,9 @@ def stage_replay(cell):
                 "files": {key: {"sha256": report["files"][key]["sha256"], "bytes": report["files"][key]["bytes"]}
                           for key in evaluator.OUTPUTS},
                 "seconds": {"tool": ran, "offline": time.monotonic() - begun}}
+            if LAUNCHES > 1:
+                record["launches"] = {"allowed": LAUNCHES, "made": launched,
+                                      "set_aside": launches_aside(cell, name, evaluator.NATIVE_REPORT)}
             part.close()
             write_once(where / "part.json", record)
             parts.append(record)
@@ -615,6 +727,10 @@ def close_replay(cell, rows, parts, fixture, tool, build, started):
                     "offline": sum(part["seconds"]["offline"] for part in parts),
                     "this_start": time.monotonic() - started, "processes": 1},
         "host": platform.node(), "utc": utc_now()}
+    if any("launches" in part for part in parts):
+        record["launches"] = {"allowed": LAUNCHES,
+                              "set_aside": [dict(entry, part=part["name"]) for part in parts
+                                            for entry in (part.get("launches") or {}).get("set_aside") or []]}
     write_once(cell.record("replay"), record)
     return record
 

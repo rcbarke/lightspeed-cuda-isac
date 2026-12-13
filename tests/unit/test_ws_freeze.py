@@ -981,6 +981,7 @@ class Baseline(unittest.TestCase):
 
     CELL = "ota_100mhz"
     dropped = 0     # the occasions of a group of which the device path of the stand-in produced no estimate
+    unestimated = 0     # the occasions of a part of the SRS unit of which its record names no estimate of the device
 
     @staticmethod
     def hashed(record):
@@ -1017,7 +1018,15 @@ class Baseline(unittest.TestCase):
             swept / cell / "detect.json": {"entries": {"i8": {"targets": {"entry": {"detection": counts}}}}},
             swept / cell / "entries/i8/at_point.json": entry,
             swept / cell / "chain.json": {"heads": [other, dict(head, kept=True)]},
-            swept / cell / "chain/scores/i8.json": kept_scores}
+            swept / cell / "chain/scores/i8.json": kept_scores,
+            scratch / "units" / "srs-100" / "job" / "job.json": {"plan": {"executing_backend": "cuda"}},
+            scratch / "units" / "srs-100" / "job" / cell / "replay.json": {"parts": [
+                {"name": f"{role}-{index:03d}", "role": role, "occasions": 1536,
+                 "tool_status": 1 if self.unestimated and not index else 0,
+                 "backends": {"cuda": {"estimated": 1536 - (0 if index else self.unestimated),
+                                       "dropped": 0 if index else self.unestimated},
+                              "host": {"estimated": 1536, "dropped": 0}}}
+                for role in ("training", "validation", "held_out") for index in (0, 1)]}}
         for path, value in files.items():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(value))
@@ -1208,6 +1217,90 @@ class Baseline(unittest.TestCase):
                     stage.adapt_baseline(run, tools)
             self.assertNotIn(("trace", "validation", "srs-100"), calls)
             self.assertFalse((run.job / "validation" / self.CELL / stage.BASELINE_RECORD).exists())
+
+    def test_an_srs_record_beyond_the_share_exports_nothing_and_names_the_command_that_replays_it(self):
+        # The first rehearsal of the Spark: the device estimated nothing in two of six validation parts of srs-100.
+        import unittest.mock as mock
+        with tempfile.TemporaryDirectory() as scratch:
+            self.unestimated = 1536
+            run, tools, calls = self.tree(scratch)
+            self.assertEqual(stage.without_estimate(run.units / "srs-100" / "job", self.CELL, "validation"),
+                             ("cuda", 1536, 3072, ["validation-000"]))
+            with mock.patch.object(stage, "ROOT", Path(scratch)):
+                with self.assertRaisesRegex(stage.StageError, "holds no estimate of the backend cuda for 1536 of 3072 "
+                                                              "occasions of this group, in the part.s. validation-000: "
+                                                              "more than the share 0.01 .* run --entries validation "
+                                                              "--again srs-100"):
+                    stage.adapt_baseline(run, tools)
+            self.assertFalse([call for call in calls if call[0] in ("export", "trace", "shipped")])
+            self.assertFalse((run.job / "validation" / self.CELL / "export.json").exists())
+        with tempfile.TemporaryDirectory() as scratch:
+            self.unestimated = 30            # below a hundredth of the 3,072 occasions of the group: it is exported
+            run, tools, calls = self.tree(scratch)
+            with mock.patch.object(stage, "ROOT", Path(scratch)):
+                stage.adapt_baseline(run, tools)
+            self.assertIn(("export", "validation", "srs-100"), calls)
+
+    def test_an_export_that_an_earlier_start_filled_beyond_the_share_is_set_aside_and_formed_again(self):
+        import unittest.mock as mock
+        with tempfile.TemporaryDirectory() as scratch:
+            self.dropped = 41
+            run, tools, calls = self.tree(scratch)
+            with mock.patch.object(stage, "ROOT", Path(scratch)):
+                with self.assertRaisesRegex(stage.StageError, "41 of 4096 occasions"):
+                    stage.adapt_baseline(run, tools)
+                where = run.job / "validation" / self.CELL
+                self.assertTrue((where / "export.json").is_file())
+                # The SRS unit was replayed again in between: the stand-in of the export now fills nothing.
+                self.dropped, said = 0, []
+                run.say = said.append
+                stage.adapt_baseline(run, tools)
+            self.assertEqual([call[:2] for call in calls if call[0] == "export"], [("export", "validation")] * 2)
+            kept = json.loads((where / "export.json.replaced-1").read_text())
+            self.assertEqual(kept["time_of_arrival"]["from_the_other_backend"]["occasions"], 41)
+            record = json.loads((where / stage.BASELINE_RECORD).read_text())
+            self.assertEqual(record["time_of_arrival"]["from_the_other_backend"]["occasions"], 0)
+            self.assertTrue(any("set aside as export.json.replaced-1" in text for text in said))
+
+    def test_a_failed_run_of_the_sdk_is_made_again_in_a_unit_and_read_as_before_in_the_job_of_i08(self):
+        # Rule 33 of the testing page: the error of a device is no answer of the SDK. The job of I-08.5 holds it, and a
+        # unit of the campaign now holds it for the runs that the tool of I-08 makes.
+        import unittest.mock as mock
+        import run_srs_baseline as tool
+        with tempfile.TemporaryDirectory() as scratch:
+            launched = []
+
+            def launch(command, log, timeout, env=None, cwd=None):
+                launched.append([str(word) for word in command])
+                Path(log).write_text("the double of the SDK\n")
+                if len(launched) == 1:
+                    return 1, "For more detailed error information, run with CUDA_LOG_FILE=stderr"
+                (Path(cwd) / "out").mkdir()
+                (Path(cwd) / "out" / tool.RESULTS).write_text("{}")
+                return 0, "the double decided"
+
+            cell = types.SimpleNamespace(
+                directory=Path(scratch), name=self.CELL, say=lambda text: None, study={"run": {"device": "cuda"}},
+                sdk=types.SimpleNamespace(command="sdk", study={"detect": "detect", "timeout_s": 60}))
+            self.assertFalse(tool.RUN_AGAIN)
+            with mock.patch.object(tool, "launch", launch), mock.patch.object(tool, "common_arguments", lambda *unused: []), \
+                    mock.patch.object(tool, "sdk_env", lambda: {}):
+                first = tool.run_sdk(cell, "at_point", "positives-1e-3", "positives", ["--pfa", "1e-3"])
+                self.assertEqual((first["status"], first["results"]), (1, None))
+                self.assertEqual(tool.run_sdk(cell, "at_point", "positives-1e-3", "positives", ["--pfa", "1e-3"]), first)
+                self.assertEqual(len(launched), 1)
+                with mock.patch.object(tool, "RUN_AGAIN", True):
+                    again = tool.run_sdk(cell, "at_point", "positives-1e-3", "positives", ["--pfa", "1e-3"])
+                    self.assertEqual((again["status"], bool(again["results"]), len(launched)), (0, True, 2))
+                    where = Path(scratch) / "runs" / "at_point"
+                    self.assertEqual(json.loads((where / "positives-1e-3.interrupted-1" / "run.json").read_text()), first)
+                    # A run that decided is read, and a run as shipped is read whatever it answered.
+                    self.assertEqual(tool.run_sdk(cell, "at_point", "positives-1e-3", "positives", ["--pfa", "1e-3"]), again)
+                    launched.clear()
+                    shipped = tool.run_sdk(cell, "as_shipped", "negatives", "negatives", [])
+                    self.assertEqual(shipped["status"], 1)
+                    self.assertEqual(tool.run_sdk(cell, "as_shipped", "negatives", "negatives", []), shipped)
+                    self.assertEqual(len(launched), 1)
 
     def test_the_units_are_built_and_realize_f4_and_the_srs_cell_of_f3(self):
         lists = cp.load_json(RECORDS / cp.LISTS_FILE)
@@ -1402,6 +1495,69 @@ class Runtime(unittest.TestCase):
         found = cp.coverage(lists, cells)
         self.assertEqual(sorted(name for name, item in found.items() if item["unit"] == "spark-runtime"),
                          ["f5-100-native", "f5-100-reference", "f5-20-native", "f5-20-reference"])
+
+
+class Replayed(unittest.TestCase):
+    """The SRS unit on the double of I-07: a launch that dropped an estimate is made again, in a start and behind one."""
+
+    def setUp(self):
+        try:
+            import channel_sources_double as sets
+            import source_stage as tool
+        except ImportError as error:
+            self.skipTest(f"the tool of I-07 and its double do not load here: {error}")
+        self.sets, self.tool = sets, tool
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        root = Path(scratch.name)
+        path, _ = sets.study_of(root, data=sets.shared_sets())
+        resolve = tool.resolve
+        for name in ("launch", "find_tool", "resolve", "LAUNCHES", "host_snapshot"):
+            self.addCleanup(setattr, tool, name, getattr(tool, name))
+        tool.find_tool, tool.resolve = sets.find_tool, lambda unused, probe: resolve(path, probe)
+        tool.host_snapshot = lambda: {"utc": "the double"}
+        self.said, self.source = [], root / "units" / "srs-20" / "job"
+        self.run = types.SimpleNamespace(
+            quick=False, cell="demo_20mhz", job=self.source, say=self.said.append, roles=tuple(ws.OPEN_GROUPS),
+            step={"stages": ["fixture", "replay"]},
+            facts=lambda: {"unit": "srs-20", "groups": list(ws.OPEN_GROUPS), "quick": False})
+
+    def launches(self, launcher):
+        before, self.tool.launch = len(self.sets.LAUNCHED), launcher
+        stage.adapt_source_stage(self.run)
+        return len([words for words in self.sets.LAUNCHED[before:] if "--plan" in words])
+
+    def test_the_unit_allows_three_launches_and_a_launch_that_dropped_is_no_part_of_its_record(self):
+        made = self.launches(self.sets.device_down(1))
+        self.assertEqual(self.tool.LAUNCHES, stage.SRS_LAUNCHES)
+        self.assertEqual(stage.SRS_LAUNCHES, 3)
+        cell = self.source / "demo_20mhz"
+        replay = json.loads((cell / "replay.json").read_text())
+        self.assertEqual((made, {part["tool_status"] for part in replay["parts"]}), (len(replay["parts"]) + 1, {0}))
+        self.assertEqual([item["part"] for item in replay["launches"]["set_aside"]], ["validation-000"])
+        self.assertEqual(stage.without_estimate(self.source, "demo_20mhz", "validation"), ("cuda", 0, 96, []))
+        self.assertFalse(list(cell.glob("replay.json.replaced-*")))
+
+    def test_a_record_that_an_earlier_start_kept_with_such_a_launch_is_set_aside_and_only_its_parts_are_replayed(self):
+        import unittest.mock as mock
+        # What the unit did before this correction: one launch, and a launch without an estimate of the device kept.
+        with mock.patch.object(stage, "SRS_LAUNCHES", 1):
+            self.launches(self.sets.device_down(1))
+        cell = self.source / "demo_20mhz"
+        first = json.loads((cell / "replay.json").read_text())
+        self.assertEqual(stage.without_estimate(self.source, "demo_20mhz", "validation"),
+                         ("cuda", 32, 96, ["validation-000"]))
+        # The unit run once more, as the runner does where it is asked for by name.
+        self.assertEqual(self.launches(self.sets.launch), 1)
+        self.assertEqual(json.loads((cell / "replay.json.replaced-1").read_text()), first)
+        replay = json.loads((cell / "replay.json").read_text())
+        self.assertEqual({part["tool_status"] for part in replay["parts"]}, {0})
+        self.assertEqual(stage.without_estimate(self.source, "demo_20mhz", "validation"), ("cuda", 0, 96, []))
+        self.assertTrue((cell / "launches" / "validation-000.launch-1" / "part.json").is_file())
+        self.assertTrue(any("was set aside as replay.json.replaced-1" in text for text in self.said))
+        # A record without such a part is left as it is, and nothing is launched.
+        self.assertEqual(self.launches(self.sets.launch), 0)
+        self.assertFalse((cell / "replay.json.replaced-2").exists())
 
 
 class Groups(unittest.TestCase):
