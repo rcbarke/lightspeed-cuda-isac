@@ -841,7 +841,10 @@ class Framework(unittest.TestCase):
             (units / "framework-100" / "job" / "ota_100mhz" / "framework" / "free_energy_filter").mkdir(parents=True)
             words = ["--unit", "framework-100", "--step", "5", "--job", str(units / "framework-100" / "job"), "--units",
                      str(units), "--entries", "validation", "--quick"]
-            self.assertEqual(stage.main(words, say=said.append), 0)
+            # A quick run reads the open groups under a draft. The case holds behind the freeze of this tree as well:
+            # it runs on a tree of the double, which holds the lists of this one under the draft of its protocol.
+            root = double.tree(Path(scratch) / "tree", lists=lists)
+            self.assertEqual(stage.main(words, say=said.append, root=root), 0)
             self.assertEqual(len(said), 1)
             self.assertIn("a quick stage formed no samples under framework/weighted_threshold_filter", said[0])
             self.assertFalse((units / "framework-100" / "job" / "ota_100mhz" / "decide").exists())
