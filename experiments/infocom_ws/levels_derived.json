@@ -164,6 +164,86 @@
           "us": 213.60125
         }
       }
+    },
+    "spark-ecf8:full_device:gnb_of_record": {
+      "demo_20mhz": {
+        "radio_allowance": {
+          "boundary": "the PUSCH service time of the gNB of record, from the grid of a slot as the ingress wrote it to the result of its decode, over every arm of every launch of the unit",
+          "files": 22,
+          "lines_left_out": 0,
+          "lines_read": 69000,
+          "margin": 1.25,
+          "max_us": 1329.71,
+          "median_us": 249.267,
+          "quantile": 0.99,
+          "quantile_us": 698.278,
+          "samples": 69000,
+          "state": "derived",
+          "us": 872.8475000000001
+        }
+      },
+      "ota_100mhz": {
+        "radio_allowance": {
+          "boundary": "the PUSCH service time of the gNB of record, from the grid of a slot as the ingress wrote it to the result of its decode, over every arm of every launch of the unit",
+          "files": 26,
+          "lines_left_out": 0,
+          "lines_read": 77400,
+          "margin": 1.25,
+          "max_us": 1961.809,
+          "median_us": 342.211,
+          "quantile": 0.99,
+          "quantile_us": 1477.694,
+          "samples": 77400,
+          "state": "derived",
+          "us": 1847.1174999999998
+        },
+        "sensing_deadline": {
+          "boundary": "the post-window time of the study sensor beside the gNB of record: from the mark t_ready of the last record of a window to the decision of its first submission, for the submissions with the status ok, over every launch of the unit, its sensor-only launches among them",
+          "files": 6,
+          "lines_left_out": 2130,
+          "lines_read": 3198,
+          "margin": 1.25,
+          "max_us": 1073.258,
+          "median_us": 382.73900000000003,
+          "quantile": 0.99,
+          "quantile_us": 965.625,
+          "samples": 1068,
+          "state": "derived",
+          "us": 1207.03125
+        }
+      }
+    },
+    "spark-ecf8:full_device:staged_harness": {
+      "demo_20mhz": {
+        "radio_allowance": {
+          "boundary": "the PUSCH service time of the staged harness on the resident CUDA path, from the start of a decode to its callback, without the first use of the processor, over every arm of every launch of the unit",
+          "files": 40,
+          "lines_left_out": 0,
+          "lines_read": 15360,
+          "margin": 1.25,
+          "max_us": 504.324,
+          "median_us": 179.538,
+          "quantile": 0.99,
+          "quantile_us": 299.426,
+          "samples": 15360,
+          "state": "derived",
+          "us": 374.28249999999997
+        },
+        "sensing_deadline": {
+          "boundary": "the post-window time of the study sensor beside the staged harness: from the mark t_ready of the last record of a window to the decision of its first submission, for the submissions with the status ok, over every launch of the unit, its sensor-only and warm-up launches among them",
+          "files": 20,
+          "lines_left_out": 3456,
+          "lines_read": 5856,
+          "margin": 1.25,
+          "max_us": 537.909,
+          "median_us": 145.954,
+          "quantile": 0.99,
+          "quantile_us": 223.01,
+          "samples": 2400,
+          "state": "derived",
+          "us": 278.7625
+        }
+      }
     }
   },
   "note": "Derived from the validation runs of the rehearsal by the rule above. A derived level is reported beside the declared ones and grades and ranks nothing.",
@@ -187,5 +267,5 @@
   },
   "schema": "ws-levels/v1",
   "status": "derived",
-  "written_utc": "2026-12-13T08:47:04Z"
+  "written_utc": "2026-12-13T17:33:03Z"
 }
