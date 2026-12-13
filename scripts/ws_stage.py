@@ -79,6 +79,9 @@ SEAMS = {
     "m3_session": (),
 }
 BASELINE_SCHEMA, BASELINE_RECORD = "ws-baseline-unit/v1", "baseline.json"
+# The share of the occasions of a group whose time of arrival may come from the other backend of the pin, where the
+# forced device path produced no estimate. Beyond it the SRS record of the run is not one to fill.
+TOA_FALLBACK_SHARE = 0.01
 RUNTIME_SCHEMA, RUNTIME_RECORD, RUNTIME_TIMEOUT_S = "ws-runtime-pair/v1", "runtime.json", 3600
 # The record of the stage export of scripts/stage_matrix.py in a kept job of I-06: its deployed artifact and engine.
 KEPT_EXPORT = "runtime_parity.json"
@@ -647,6 +650,10 @@ def adapt_baseline(run, tools=baseline_tools):
     if not tool.Sdk(study).python.is_file():
         raise StageError(f"the environment {study['sdk']['environment']} is not made: make baseline-env")
     source = run.units / run.step["source_of"] / "job"
+    # A replay of this run may hold an occasion of which the forced device path produced no estimate. The pin's other
+    # backend estimated the same grid: its time of arrival stands in, counted, up to a declared share of a group.
+    tool.TOA_FALLBACK = True
+    share = float(run.step.get("toa_fallback_share", TOA_FALLBACK_SHARE))
     tool.ensure_verified(study, run.job, run.say)
     point = frozen_record(kept / tool.RECORDS["point"], sb.sha256_of, "the record of at_point of I-08")
     kept_detect, swept_detect = read_json(kept / tool.RECORDS["detect"]), read_json(swept / sweep.RECORDS["detect"])
@@ -663,7 +670,19 @@ def adapt_baseline(run, tools=baseline_tools):
         out.mkdir(parents=True, exist_ok=True)
         began, of_kept = time.monotonic(), role == "validation" and not run.quick
         try:
-            run_stages(run, tool, cell, ["export", "trace", "shipped"], cell.record, lambda stage: tool.RUNNERS[stage](cell))
+            run_stages(run, tool, cell, ["export"], cell.record, lambda stage: tool.RUNNERS[stage](cell))
+            arrival = read_json(cell.record("export")).get("time_of_arrival") or {}
+            filled = arrival.get("from_the_other_backend") or {}
+            if filled.get("occasions"):
+                run.say(f"ws_stage: {run.cell} {role}: the backend {arrival.get('backend')} produced no estimate of "
+                        f"{filled['occasions']} of {filled['of']} occasions, {', '.join(filled['first'][:4])} among them: "
+                        f"their time of arrival is that of the backend {filled['backend']} of the pin on the same grid")
+                if filled["occasions"] > share * filled["of"]:
+                    raise StageError(f"{run.cell} {role}: the device path produced no estimate of {filled['occasions']} of "
+                                     f"{filled['of']} occasions of the SRS unit of this run, more than the share "
+                                     f"{share:g} that the time of arrival of the other backend may fill: the SRS record of "
+                                     f"the unit {run.step['source_of']} is replayed again before it is read")
+            run_stages(run, tool, cell, ["trace", "shipped"], cell.record, lambda stage: tool.RUNNERS[stage](cell))
             shipped = read_json(cell.record("shipped"))
             arms = {"as_shipped": {"state": shipped["state"], "reason": shipped["reason"], "detection": shipped["detection"],
                                    "interval": shipped["interval"]}}
@@ -744,6 +763,7 @@ def adapt_baseline(run, tools=baseline_tools):
             "entries": run.entries, "protocol_seal": run.seal, "quick": run.quick, "plan_sha256": plan["sha256"],
             "set": cell.item["set"], "source": {"unit": run.step["source_of"]}, "sdk": dict(plan["sdk"]),
             "kept": {"baseline": str(kept.relative_to(ROOT)), "sweep": str(swept.relative_to(ROOT))},
+            "time_of_arrival": arrival,
             "arms": arms, "points": {"shipped_file": beside}, "controls": controls, "intervals": entries, "chain": chain,
             "counts_that_differ_from_the_kept_job": differ,
             "searched": False, "seconds": time.monotonic() - began, "host": platform.node(), "utc": utc_now(),

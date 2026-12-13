@@ -204,8 +204,14 @@ def occasions_sha256(keys):
     return hashlib.sha256(json.dumps(sorted(keys), separators=(",", ":")).encode("ascii")).hexdigest()
 
 
-def export(source, rows, directory, study, resource, backend, made_of):
+def export(source, rows, directory, study, resource, backend, made_of, fallback=None):
     """Write the export of some entries of a cell, one directory for each member of the pair. Returns its record.
+
+    fallback names the other backend of the replay. Where the executing backend produced no
+    estimate of an occasion, which its forced device path returns empty, the time of arrival and
+    the measurements of that record are those that the other backend of the pin produced for
+    the same grid, and the record of the export counts and names such occasions. Without a
+    fallback such an occasion is refused, as the job of I-08 refuses it.
 
     rows are entries of one group. Every record is one occasion: the stored grid of its SRS
     symbol on every antenna. A member holds the occasions of one interval, on the clock of the
@@ -222,6 +228,7 @@ def export(source, rows, directory, study, resource, backend, made_of):
     frames = resource["carrier"]["slots_per_frame"]
     control = {"occasions": 0, "o2_elements": 0, "o2_differ": 0, "occasions_that_differ": 0}
     square, count, cases, keys = 0.0, 0, {}, []
+    other = {"backend": fallback, "occasions": 0, "first": []}
     for case in sorted(episodes.CASES):
         where = directory / CASE_NAMES[case]
         where.mkdir(parents=True)
@@ -254,8 +261,16 @@ def export(source, rows, directory, study, resource, backend, made_of):
                     estimate = part.lines[number]["estimates"].get(backend) or {}
                     if trace["time_of_arrival"] == "pin":
                         if estimate.get("produced") is not True:
-                            raise ExportError(f"the backend {backend} produced no estimate of the occasion "
-                                              f"{item['opportunity_id']}: its record would hold no time of arrival")
+                            beside = (part.lines[number]["estimates"].get(fallback) or {}) if fallback else {}
+                            if beside.get("produced") is not True:
+                                raise ExportError(f"the backend {backend} produced no estimate of the occasion "
+                                                  f"{item['opportunity_id']}"
+                                                  + (f", and neither did the backend {fallback}" if fallback else "")
+                                                  + ": its record would hold no time of arrival")
+                            estimate = beside
+                            other["occasions"] += 1
+                            if len(other["first"]) < 32:
+                                other["first"].append(item["opportunity_id"])
                         toa = float(estimate["time_alignment_s"])
                     else:
                         toa = 0.0
@@ -297,7 +312,12 @@ def export(source, rows, directory, study, resource, backend, made_of):
               "occasions": {"members": 2 * len(rows), "records": len(keys), "sha256": occasions_sha256(keys),
                             "what": "SHA-256 over the sorted [entry, member of the pair, occasion, SHA-256 of its grid]"},
               "time_of_arrival": {"source": trace["time_of_arrival"],
-                                  "backend": backend if trace["time_of_arrival"] == "pin" else None},
+                                  "backend": backend if trace["time_of_arrival"] == "pin" else None,
+                                  "from_the_other_backend": None if fallback is None else dict(
+                                      other, of=len(keys),
+                                      what=f"occasions of which the backend {backend} produced no estimate: their time of "
+                                           f"arrival and measurements are those of the backend {fallback} of the pin on "
+                                           "the same grid")},
               "parts": dict(sorted(source.verified.items())), "cases": {}}
     for case, found in cases.items():
         where = directory / CASE_NAMES[case]

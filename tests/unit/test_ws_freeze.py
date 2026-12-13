@@ -980,6 +980,7 @@ class Baseline(unittest.TestCase):
     """The unit of the released SRS chain: the frozen values of the kept jobs, with nothing searched, for each group."""
 
     CELL = "ota_100mhz"
+    dropped = 0     # the occasions of a group of which the device path of the stand-in produced no estimate
 
     @staticmethod
     def hashed(record):
@@ -1046,8 +1047,10 @@ class Baseline(unittest.TestCase):
         def stage_of(name):
             def runner(cell):
                 calls.append((name, cell.plan["group"], cell.source_dir.parent.name))
-                cell.record(name).write_text(json.dumps({"state": "decided", "reason": None, "detection": counts,
-                                                         "interval": {"occasions": 256}}))
+                cell.record(name).write_text(json.dumps({
+                    "state": "decided", "reason": None, "detection": counts, "interval": {"occasions": 256},
+                    "time_of_arrival": {"source": "pin", "backend": "cuda", "from_the_other_backend": {
+                        "backend": "host", "occasions": self.dropped, "of": 4096, "first": ["rz-1.0000"]}}}))
             return runner
 
         def both_cases(cell, group, name, pfa, extra=()):
@@ -1181,6 +1184,31 @@ class Baseline(unittest.TestCase):
             scores = json.loads((run.job / summary["artifacts"][3]["file"]).read_text())
             self.assertEqual((scores["window"], scores["target"], scores["occasions"]), ("i8", "common", 8))
 
+    def test_an_occasion_that_the_device_dropped_is_filled_counted_and_bounded_by_a_share_of_its_group(self):
+        # The second rehearsal of the Spark stopped at the export of baseline-100: the forced device path had produced
+        # no estimate of an occasion of the SRS unit, where the kept job of I-07 had dropped none.
+        import unittest.mock as mock
+        with tempfile.TemporaryDirectory() as scratch:
+            self.dropped = 3
+            said = []
+            run, tools, calls = self.tree(scratch)
+            run.say = said.append
+            with mock.patch.object(stage, "ROOT", Path(scratch)):
+                stage.adapt_baseline(run, tools)
+            self.assertTrue(tools()[0].TOA_FALLBACK)
+            record = json.loads((run.job / "validation" / self.CELL / stage.BASELINE_RECORD).read_text())
+            self.assertEqual(record["time_of_arrival"]["from_the_other_backend"]["occasions"], 3)
+            self.assertTrue(any("produced no estimate of 3 of 4096 occasions" in text and "backend host" in text
+                                for text in said))
+        with tempfile.TemporaryDirectory() as scratch:
+            self.dropped = 41            # one more than a hundredth of 4,096
+            run, tools, calls = self.tree(scratch)
+            with mock.patch.object(stage, "ROOT", Path(scratch)):
+                with self.assertRaisesRegex(stage.StageError, "41 of 4096 occasions .* more than the share 0.01"):
+                    stage.adapt_baseline(run, tools)
+            self.assertNotIn(("trace", "validation", "srs-100"), calls)
+            self.assertFalse((run.job / "validation" / self.CELL / stage.BASELINE_RECORD).exists())
+
     def test_the_units_are_built_and_realize_f4_and_the_srs_cell_of_f3(self):
         lists = cp.load_json(RECORDS / cp.LISTS_FILE)
         cells = [json.loads(line) for line in (RECORDS / ws.CELLS_FILE).read_text().splitlines()]
@@ -1193,6 +1221,74 @@ class Baseline(unittest.TestCase):
             self.assertEqual(len(mine), 10)
             self.assertIn(f"f3-{short}-srs", mine)
             self.assertIn(f"f4-{short}-sdk-as_shipped", mine)
+
+
+class Arrival(unittest.TestCase):
+    """The export of I-08 on a replay whose device path dropped an estimate: refused as it was, or filled and counted."""
+
+    def export(self, scratch, dropped, fallback, host=True):
+        import numpy as np
+        from ocudu_cuda_isac.episodes import srs_baseline as evaluator
+        from ocudu_cuda_isac.episodes import stage_views as views
+
+        resource = {"cell": "demo_20mhz", "antennas": 2, "carrier": {"subcarriers": 24, "slots_per_frame": 20},
+                    "srs": {"first_subcarrier": 0, "comb_size": 2, "pilots": 12, "period_slots": 10}}
+        study = {"interval": {"occasions": 2},
+                 "trace": {"time_of_arrival": "pin", "gap_intervals": 1, "rms": 1.0, "first_ns": 0, "imsi": "1", "rnti": 1,
+                           "round_trip_records": 2}}
+        reference = np.ones(12, dtype="<c8")
+        random = np.random.default_rng(7)
+        grids = (random.standard_normal((4, 2, 1, 24)) + 1j * random.standard_normal((4, 2, 1, 24))).astype("<c8")
+        comb = evaluator.comb_of(resource)
+        squares = [views.least_squares(grid[:, :, comb], reference.reshape(1, 12)[None, :, :])[0] for grid in grids]
+
+        def estimate(seconds, produced=True):
+            return {"produced": True, "time_alignment_s": seconds, "rsrp_db": -3.0, "noise_variance": 0.1} if produced \
+                else {"produced": False}
+        lines = [{"estimates": {"cuda": estimate(1e-9 * (number + 1), number not in dropped),
+                                "host": estimate(1e-9 * (number + 1) + 5e-10, host)}} for number in range(4)]
+        part = types.SimpleNamespace(o1=grids, o2=squares, lines=lines, directory=Path("validation-00"))
+        at = {("ra", 0): 0, ("ra", 1): 1, ("rb", 0): 2, ("rb", 1): 3}
+        source = types.SimpleNamespace(
+            reference=lambda: reference, verified={},
+            occasions=lambda row, case: [(index, part, at[(row["realizations"][case], index)],
+                                          {"sfn": 0, "slot": 10 * index, "opportunity_id": f"rz-{case}.{index:04d}"})
+                                         for index in range(2)])
+        rows = [{"episode_id": "rz", "opportunities": 2, "realizations": {"a": "ra", "b": "rb"}, "group": "validation",
+                 "trajectory": "t1", "condition": {"index": 0}}]
+        record = evaluator.export(source, rows, Path(scratch) / "export", study, resource, "cuda", {"set": "ws_srs_20"},
+                                  fallback)
+        occasions = [json.loads(line) for line in
+                     (Path(scratch) / "export" / "positives" / evaluator.OCCASIONS_FILE).read_text().splitlines()]
+        return record, occasions
+
+    def test_without_a_fallback_a_dropped_occasion_is_refused_as_the_job_of_i08_refuses_it(self):
+        from ocudu_cuda_isac.episodes import srs_baseline as evaluator
+        with tempfile.TemporaryDirectory() as scratch:
+            with self.assertRaisesRegex(evaluator.ExportError, "the backend cuda produced no estimate of the occasion "
+                                                               "rz-b.0000: its record would hold no time of arrival"):
+                self.export(scratch, {2}, None)
+        with tempfile.TemporaryDirectory() as scratch:
+            record, _ = self.export(scratch, set(), None)
+            self.assertIsNone(record["time_of_arrival"]["from_the_other_backend"])
+
+    def test_with_the_other_backend_the_occasion_takes_its_time_of_arrival_and_is_counted_and_named(self):
+        from ocudu_cuda_isac.episodes import srs_baseline as evaluator
+        with tempfile.TemporaryDirectory() as scratch:
+            record, occasions = self.export(scratch, {2}, "host")
+            filled = record["time_of_arrival"]["from_the_other_backend"]
+            self.assertEqual((filled["backend"], filled["occasions"], filled["of"], filled["first"]),
+                             ("host", 1, 4, ["rz-b.0000"]))
+            # The record of the dropped occasion holds the time of the other backend, and its neighbour that of its own.
+            self.assertAlmostEqual(occasions[0]["toa_s"], 3e-9 + 5e-10)
+            self.assertAlmostEqual(occasions[1]["toa_s"], 4e-9)
+            self.assertEqual(record["time_of_arrival"]["backend"], "cuda")
+        with tempfile.TemporaryDirectory() as scratch:
+            record, _ = self.export(scratch, set(), "host")
+            self.assertEqual(record["time_of_arrival"]["from_the_other_backend"]["occasions"], 0)
+        with tempfile.TemporaryDirectory() as scratch:
+            with self.assertRaisesRegex(evaluator.ExportError, "and neither did the backend host"):
+                self.export(scratch, {2}, "host", host=False)
 
 
 class Runtime(unittest.TestCase):

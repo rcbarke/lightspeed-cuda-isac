@@ -74,6 +74,10 @@ RECORDS = {"export": "export.json", "trace": "trace.json", "shipped": "as_shippe
 VERIFY_FILE, RECORD_FILE, REGISTRY_FILE = "verify.json", "srs_baseline.json", "registry.json"
 CASES = ("negatives", "positives")
 SIZING = "sizing"
+# The job of this step refuses an occasion of which the executing backend produced no estimate: its kept job of
+# I-07 dropped none. A unit of the campaign (I-15) replays the occasions again and sets this, so that such an
+# occasion takes its time of arrival from the other backend of the replay and is counted in the export.
+TOA_FALLBACK = False
 RESULTS = "observations.json"
 IGNORED = ("__pycache__", ".pytest_cache")
 SKIPPED = re.compile(r"(\d+) snapshots skipped")
@@ -523,9 +527,10 @@ def stage_export(cell):
                        "estimate of it")
     try:
         path, sequence = cell.source().sequence()
+        beside = next((name for name in sorted(backend) if name != executing), None) if TOA_FALLBACK else None
         record = evaluator.export(cell.source(), rows, out / "export", cell.study, cell.resource, executing,
                                   {"index": sb.SOURCE_INDEX, "plan_sha256_16": cell.plan["source"]["plan_sha256_16"],
-                                   "job": shown(cell.source_dir), "set": cell.item["set"]})
+                                   "job": shown(cell.source_dir), "set": cell.item["set"]}, beside)
     except evaluator.ExportError as error:
         raise JobError(f"{cell.name}: {error}") from None
     record.update(index=sb.INDEX, mode=cell.plan["mode"], plan_sha256=cell.plan["sha256"], set=cell.item["set"],
