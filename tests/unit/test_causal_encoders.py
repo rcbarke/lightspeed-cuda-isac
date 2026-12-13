@@ -20,6 +20,7 @@ checked on values whose answer can be worked out by hand, as the card of the ste
 NumPy and PyTorch are needed, and the ONNX packages for the case of the exported graph.
 """
 
+import ast
 import contextlib
 import inspect
 import io
@@ -46,7 +47,7 @@ if np is not None:
     from ocudu_cuda_isac.sensing import causal, conditioning, cusense, obs  # noqa: E402
     from ocudu_cuda_isac.sensing.causal import CausalError  # noqa: E402
     from ocudu_cuda_isac.sensing.conditioning import ConditioningError  # noqa: E402
-    from ocudu_cuda_isac.sensing.models import gru  # noqa: E402
+    from ocudu_cuda_isac.sensing.models import cusense_cnn, gru  # noqa: E402
     from ocudu_cuda_isac.sensing.models.cusense_cnn import ModelError  # noqa: E402
     import causal_encoders_double as double  # noqa: E402
     import train_context  # noqa: E402
@@ -573,6 +574,42 @@ class EncoderTests(unittest.TestCase):
         source = Path(gru.__file__).read_text(encoding="ascii")
         for word in ("torch.matmul", "torch.bmm", "torch.einsum", " @ "):
             self.assertNotIn(word, source.split('"""', 2)[2])
+
+    def test_the_modules_of_the_step_read_their_libraries_in_the_functions_that_use_them(self):
+        # Every module of the sensing package outside the reference chains imports on a host without NumPy and on
+        # one without PyTorch: the rule of tests/unit/test_core_imports.py, a frozen module, which the hosted checks
+        # run on such hosts and tests/unit/test_template_control.py holds on every host. Here it is read in the
+        # source of the three modules of this step: no library and no reference chain at the top of a file.
+        late = ("numpy", "torch", "onnx", "onnxruntime", "features", "presence", "cusense", "cusense_cnn", "export",
+                "runtime")
+        for module in (causal, conditioning, gru):
+            tree = ast.parse(Path(module.__file__).read_text(encoding="ascii"))
+            found = []
+            for node in tree.body:
+                if isinstance(node, ast.Import):
+                    found += [alias.name.split(".")[0] for alias in node.names]
+                elif isinstance(node, ast.ImportFrom):
+                    found += (node.module or "").split(".") + [alias.name for alias in node.names]
+                elif isinstance(node, ast.ClassDef):
+                    # A class that is written at the top of a file is made when the file is read.
+                    self.assertEqual([ast.unparse(base) for base in node.bases if "nn." in ast.unparse(base)], [],
+                                     f"{module.__name__}.{node.name}")
+            self.assertEqual(sorted(set(found) & set(late)), [], module.__name__)
+        # What is written out in place of an import is what the front end holds.
+        self.assertEqual((causal.MODEL_FILE, causal.TEMPLATE_FILE, causal.TEMPLATE_COUNT_FILE, causal.WEIGHTS_FILE),
+                         (cusense.MODEL_FILE, cusense.TEMPLATE_FILE, cusense.TEMPLATE_COUNT_FILE, cusense.WEIGHTS_FILE))
+        self.assertEqual(causal.ARTIFACT_FILES, cusense.ARTIFACT_FILES)
+        self.assertEqual((causal.EPSILON, causal.OPTIMIZER_SETTINGS), (cusense.EPSILON, cusense.OPTIMIZER_SETTINGS))
+        # The class of the network is made when a model is first built, and it is one class behind it.
+        config = gru.declared_config(2, 3, 11)
+        first, second = gru.CausalGRU(config), gru.CausalGRU(config)
+        self.assertIs(type(first), type(second))
+        self.assertEqual(type(first).__name__, "CausalGRU")
+        self.assertIsInstance(first, torch.nn.Module)
+        # The weight file is that of the reference entry: its functions, called and not copied.
+        self.assertEqual(gru.pack(first), cusense_cnn.pack(first))
+        self.assertEqual([name for name, _ in gru.tensors_of(first)], [name for name, _ in cusense_cnn.tensors_of(first)])
+        self.assertEqual(gru.parameters_of(first), cusense_cnn.parameters_of(first))
 
     def test_a_small_fit_on_the_cpu_moves_its_weights_and_repeats_with_its_seed(self):
         spec = double.small_spec()

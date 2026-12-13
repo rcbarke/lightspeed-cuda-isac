@@ -13,7 +13,8 @@
     "tests/unit/test_causal_encoders.py",
     "tests/unit/test_context_matrix.py",
     "tests/unit/test_causal_encoders_driver.py",
-    "tests/unit/test_ws_protocol.py"
+    "tests/unit/test_ws_protocol.py",
+    "tests/unit/test_template_control.py"
   ],
   "documents": true,
   "build": [],

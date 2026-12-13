@@ -187,15 +187,16 @@ The quick check measures and the owner approves. What is known before it:
 
 ## Unit
 
-Five modules, 106 cases, none skipped where NumPy and PyTorch are installed.
+Six modules, 120 cases, none skipped where NumPy and PyTorch are installed.
 
 | Module | Cases | Holds |
 |---|---|---|
 | `tests/unit/test_context_matrix.py` | 24 | The ranges, the patterns and their counts, the study, the rows, the pair checker with its four refusals, the floor and the matrix |
-| `tests/unit/test_causal_encoders.py` | 29 | The conditioning input, the admission by time mark, the history stream, the refusal of a held-out pattern, the invariances of both arms, a tiny fit that moves the weights and repeats with its seed, the artifact and the ONNX graph |
+| `tests/unit/test_causal_encoders.py` | 30 | The import rule of the package in the source of the three modules of the step, with the names that are written out in place of an import. The conditioning input, the admission by time mark, the history stream, the refusal of a held-out pattern, the invariances of both arms, a tiny fit that moves the weights and repeats with its seed, the artifact and the ONNX graph |
 | `tests/unit/test_allocation_patterns.py` | 12 | The real grants of every range at `demo_20mhz`, the plans under each pattern and the place of a record |
 | `tests/unit/test_causal_encoders_driver.py` | 17 | The configurations, the gate file, the approval, the job on the stand-in from its fit to its matrix, the cost with and without a kept job to hold it against, the checks of the driver and a seeded alteration of each record |
 | `tests/unit/test_ws_protocol.py` | 24 | Amended: the axis `conditioning`, the family F12 and one new case |
+| `tests/unit/test_template_control.py` | 13 | A module of I-06.5, named here since 2026-12-13: it holds the import rule of the sensing package on every host, and this step adds three modules to that package |
 
 **What the stand-in switches off.** `tests/unit/causal_encoders_double.py` replaces three things, and no unit case reaches behind them:
 
@@ -260,6 +261,28 @@ The case now names the stand-in of the kept job, which holds no replay. A second
 
 The study declared that the quick job replays its training entries as one run of three entries and one of one. A run holds the entries of one grid gain, so on the sets of I-03 the four training entries fell into runs of one, one and two entries and the three validation entries into runs of one and two. The cost was separated on two sizes as rule 23 asks, and the sentence was wrong. It is corrected in the study before the job runs, since the study is not edited behind it (rule 17). The study has another hash with it, so `approve` refuses the cost of the first check with the two hashes, and the cost of the next check is the one to approve.
 
+## What the hosted checks answered
+
+The second quick check passed on the Spark on 2026-12-13 at 00:22 UTC, run `i14-check-spark-ecf8-20261213T002257Z`: 117 unit cases with none skipped, 5 of 5 cases and 44 of 44 checks of the driver, and a cost of about 5.0 h and 53.3 GB. The owner approved that cost, committed the step and started the job, plan `a4f9efc71553cedb`. The push of that commit failed all six jobs of the hosted workflow: the twin suite and the demonstration suite, each on Python 3.11, 3.12 and 3.13.
+
+**The cause is one rule, and three modules of this step broke it.** Every module of `ocudu_cuda_isac.sensing` outside the two reference chains imports on a host without NumPy, and on a host with NumPy and without PyTorch. The rule is that of `tests/unit/test_core_imports.py`, a frozen module of the demonstration suite, which imports every module of the package in a new interpreter and leaves out six modules by name on the first host and four on the second. Its lists do not grow. The first patch wrote `sensing/conditioning.py`, `sensing/causal.py` and `sensing/models/gru.py` with NumPy, PyTorch and the reference chains imported at the top of each file, and the class of the network at the top of the third.
+
+| Job | Host | What fails there |
+|---|---|---|
+| The demonstration suite on 3.11 and 3.13 | No NumPy | The frozen case imports the three modules, and each ends with `No module named 'numpy'` |
+| The demonstration suite on 3.12 | The pinned NumPy and no PyTorch | The same case, with `No module named 'torch'` |
+| The twin suite on all three | The same hosts | `tests/unit/test_template_control.py`, which holds the same rule on every host by refusing the libraries in a new interpreter |
+
+**Why no run before the push showed it.** The Spark holds both libraries, so the frozen case imports everything there and passes. The case of `test_template_control.py` fails on every host, in a quarter of a second, and it is a module of the twin suite that the gate file of this step did not name: the lean gate runs the unit modules of a step alone, and the agent had run those and no more. The twin suite takes 80 s on the Spark. It was first run on this tree by the hosted workflow, which is what that workflow is for, and it found the fault on its first run.
+
+**How it was read.** Without the logs of the workflow. The twin suite was run in an environment made as the workflow makes it, `make env` on Python 3.13: 1,117 cases, 303 skipped, and one failure, the case above with the three modules by name. The same case fails on the delivered tree where both libraries are installed. The demonstration suite was not run by the agent: its rule was read in the frozen module and asked of both trees by a diagnostic on the three interpreters of the workflow, which found the three modules and no other on each, and none on the corrected tree. Whether a second case of that suite fails on those hosts is answered by the workflow alone.
+
+**The correction (2026-12-13).** The three modules import their libraries and the reference chains in the functions that use them, as `template_control.py` and `windows.py` do, and the class of the network is made when a model is first built and then kept. Six names of the front end that `causal.py` read at its top, the four files of an artifact, the epsilon of the z-score and the settings of the optimizer, are written out, with a unit case that holds each equal to its source, as `template_control.py` writes out the runtime. Nothing of the arithmetic is touched: on one fixed problem the tree before and the tree after give the same sample tensors, the same weights of both arms from one seed on the CPU, the same template, normalizer and threshold, the same logits and the same bytes of the exported graph. `scripts/train_context.py` imports PyTorch itself, where it had read it through the module. The gate file of the step names `tests/unit/test_template_control.py`, so that the gate holds the rule, and [rule 48](../dev/TESTING.md#the-rules) says so for the steps behind this one.
+
+**What was run on the corrected tree.** The steps of the hosted job that runs the twin suite, in an environment made by `make env` for each of its interpreters, on the commit of the owner with the approval in it: the verification of the core profile, the twin suite and the replay fixture. The twin suite passes on each, 1,118 cases: 304 skipped on 3.11 and on 3.13, which hold no NumPy, 208 on 3.12 with the pinned NumPy, and 22 where both libraries are installed. The check of the pins was not run, since the copy of the agent holds no commits of the pinned sources, and the patch touches no pin. The demonstration suite was not run: the workflow answers for its three jobs.
+
+**The job is not disturbed by it.** The patch is applied when the job has finished. A fit is a process of its own that reads `scripts/train_context.py` and the three modules when it starts, and its `freeze.json` names the hash of each: a tree that changes between two fits gives one job two sets of hashes. The arithmetic of both is the same, and nothing compares those hashes, but a job is of one tree. The gate then runs on the corrected commit and reads the job of the commit before it, which it names.
+
 ## Decided with the step, to confirm
 
 The card left these open, the study holds them as its readings, and the owner confirms or changes them before the job runs. A changed study is another plan and another approval.
@@ -304,4 +327,4 @@ The Transformer and the size sweep of each encoder, the heads beyond presence, t
 
 ## State
 
-Built on 2026-12-12 and not accepted. Every stage of the job has run on the Spark at the size of a quick check, and the check failed on one unit case, which a second patch corrects (2026-12-13). The quick check on the corrected tree, the approval of its cost, the job and the gate are owed on the Spark, in [that order](#the-order-on-the-spark). The twelve readings above are to be confirmed before the job runs.
+Built on 2026-12-12 and not accepted. The quick check passed on the Spark on its second run, the cost was approved and the job is running since 2026-12-13, plan `a4f9efc71553cedb`. A third patch corrects the import rule of the sensing package, which the hosted checks found: it is applied when the job has finished, and the gate, `make accept-i14`, runs behind it.

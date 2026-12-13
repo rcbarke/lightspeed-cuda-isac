@@ -33,16 +33,15 @@ episode. The registry names the fields that are read, and a field outside it can
 input.
 
 NumPy on the CPU. This module imports the readers of the sensing package and nothing of a host,
-a simulator or an episode.
+a simulator or an episode. NumPy and the front end, which is written in it, are imported by the
+functions that use them, so that the module imports on a host without NumPy, as every module of
+the package outside the reference chains does: the registry, the names and the admission rule
+need neither.
 """
 
 import hashlib
 import json
 
-import numpy as np
-
-from . import cusense
-from . import features
 from . import native_estimate
 from . import obs
 from . import pilot_ls as estimator
@@ -147,6 +146,8 @@ def validity_bits(record, spec):
     These are the bits that the receiver set, and no rule of a front end: an element whose bit
     is set and whose value is zero is a sampled element here.
     """
+    import numpy as np
+
     header, shape = record.header, tuple(record.shape)
     elements = int(np.prod(shape))
     if len(record.mask) != (elements + 7) // 8:
@@ -167,6 +168,10 @@ def sampling_mask(record, spec):
     The record is placed at the offset of its allocation, as the front end places it, and the
     rest of the frame is not sampled.
     """
+    import numpy as np
+
+    from . import cusense
+
     support = spec["support"]
     positions = support["subcarriers"]
     bits = validity_bits(record, spec)
@@ -186,6 +191,9 @@ def window_end(spec, record):
     The window is the uplink slots of one TDD period, and a decision is made when it ends,
     whether or not its last slot held a grant. The last DM-RS symbol is that of the record.
     """
+    from . import cusense
+    from . import features
+
     scs, period_slots = spec["radio"]["scs_khz"], spec["radio"]["period_slots"]
     period = record.header["absolute_slot"] // period_slots
     last = period * period_slots + spec["window"]["slots_in_period"][-1]
@@ -195,6 +203,8 @@ def window_end(spec, record):
 
 def period_units(spec):
     """The length of one TDD period in the time unit of a record of this specification."""
+    from . import features
+
     return features.period_tc(spec["radio"]["scs_khz"], spec["radio"]["period_slots"])
 
 
@@ -247,6 +257,8 @@ def form(records, spec, previous_first_sample=None):
     Every record is admitted by its time mark against the last record of the window. This is the
     input under mask_time_state; apply() gives the one of an entry.
     """
+    import numpy as np
+
     if not records:
         raise ConditioningError("a window without a record has no conditioning input")
     ready = records[-1].header["t_ready_ns"]
@@ -262,6 +274,8 @@ def form(records, spec, previous_first_sample=None):
 
 def apply(entry, mask, context):
     """The tensors that an arm of the axis conditioning reads: those given under mask_time_state, zeros under none."""
+    import numpy as np
+
     check_entry(entry)
     mask, context = np.asarray(mask, dtype=np.float32), np.asarray(context, dtype=np.float32)
     if entry == "none":

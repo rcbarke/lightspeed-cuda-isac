@@ -121,6 +121,7 @@ def manifest_of(role, sets, facts):
 def train(training_paths, validation_paths, spec, settings, output_dir):
     """Run the six steps of this script. Returns the freeze record."""
     import numpy as np
+    import torch
 
     from ocudu_cuda_isac.sensing import causal, cusense, presence
     from ocudu_cuda_isac.sensing.causal import CausalError
@@ -261,7 +262,7 @@ def train(training_paths, validation_paths, spec, settings, output_dir):
               "reload": {"largest_logit_difference": reload, "tolerance": RELOAD_TOLERANCE, "device": "cpu",
                          "rows": checked, "training_stride": stride},
               "test_access": TEST_ACCESS, "frozen_utc": utc_now(), "frozen_monotonic_ns": time.monotonic_ns(),
-              "software": {"python": platform.python_version(), "torch": causal.torch.__version__,
+              "software": {"python": platform.python_version(), "torch": torch.__version__,
                            "numpy": np.__version__, "machine": platform.machine(),
                            "script_sha256": sha256_file(__file__), "module_sha256": sha256_file(causal.__file__),
                            "model_sha256": sha256_file(gru.__file__)}}

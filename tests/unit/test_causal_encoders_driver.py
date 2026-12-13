@@ -84,6 +84,9 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(gate["accepts"], "BUILD ACCEPTED")
         self.assertIn("tests/unit/test_causal_encoders_driver.py", gate["unit"])
         self.assertIn("tests/unit/test_ws_protocol.py", gate["unit"])
+        # The step adds modules to the sensing package, so its gate runs the module that holds the import rule of
+        # that package on every host: the frozen test of the rule answers only on a host without the libraries.
+        self.assertIn("tests/unit/test_template_control.py", gate["unit"])
         for name in gate["unit"] + [gate["driver"]["script"], gate["driver"]["config"], gate["driver"]["check_config"]]:
             self.assertTrue((ROOT / name).is_file(), name)
         self.assertEqual((gate["driver"]["output"], gate["driver"]["holds_host"], gate["build"]),

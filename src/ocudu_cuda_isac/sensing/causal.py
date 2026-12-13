@@ -29,7 +29,11 @@ place on the frame, the subtraction of the background and the z-score are those 
 ocudu_cuda_isac.sensing.cusense, and the threshold is frozen by
 ocudu_cuda_isac.sensing.presence.calibrate_threshold.
 
-NumPy and PyTorch. This module imports nothing of a host, a simulator or an episode.
+NumPy and PyTorch. This module imports nothing of a host, a simulator or an episode. The two
+libraries and the reference chains, which are written in them, are imported by the functions
+that use them, so that the module imports on a host without NumPy and on one without PyTorch,
+as every module of the package outside the reference chains does. Such a host reads the names
+of the records and of the files, and forms no history.
 """
 
 import hashlib
@@ -40,30 +44,29 @@ from pathlib import Path
 import tempfile
 import time
 
-import numpy as np
-import torch
-
-from . import conditioning, cusense, presence
+from . import conditioning
 from .models import gru
-from .models.cusense_cnn import ModelError
 
 HISTORY_SCHEMA = "context-history/v1"
 SAMPLE_SCHEMA = "context-sample/v1"
 ARTIFACT_SCHEMA = "context-artifact/v1"
 SETTINGS_SCHEMA = "context-train-config/v1"
-MODEL_FILE, TEMPLATE_FILE, TEMPLATE_COUNT_FILE, WEIGHTS_FILE = (cusense.MODEL_FILE, cusense.TEMPLATE_FILE,
-                                                               cusense.TEMPLATE_COUNT_FILE, cusense.WEIGHTS_FILE)
+# The files of an artifact, the epsilon of the z-score and the settings of the optimizer are those of the accepted
+# front end, ocudu_cuda_isac.sensing.cusense, written out: the front end is not imported when this file is read.
+# tests/unit/test_causal_encoders.py holds each equal to the one it is written from.
+MODEL_FILE, TEMPLATE_FILE, TEMPLATE_COUNT_FILE, WEIGHTS_FILE = ("model.json", "template.c64", "template.count.u4",
+                                                               "weights.f32")
 ARTIFACT_FILES = (MODEL_FILE, TEMPLATE_FILE, TEMPLATE_COUNT_FILE, WEIGHTS_FILE)
 ANSWERS = ("ok", "gap", "invalid")      # what the window stream of Sprint 3.5 answers on the same records
 SPLITS = ("training", "validation")
-EPSILON = cusense.EPSILON
+EPSILON = 1e-8
 TENSORS = (("values", "<c8"), ("valid", "u1"), ("mask", "<f4"), ("context", "<f4"), ("present", "u1"))
 SAMPLE_FIELDS = ("schema", "window", "episode", "split", "scene", "pair", "label", "pattern", "held_out", "period",
                  "records", "slots", "accepted", "spec_sha256", "elements", "producer_steps", "shape", "context", "index",
                  "sha256")
 SETTINGS_FIELDS = ("schema", "model_id", "conditioning", "model", "optimizer", "seed", "device", "min_per_class",
                    "threshold")
-OPTIMIZER_SETTINGS = cusense.OPTIMIZER_SETTINGS
+OPTIMIZER_SETTINGS = ("entry", "learning_rate", "batch_size", "epochs", "weight_decay")
 ARTIFACT_FIELDS = ("schema", "model_id", "entry", "conditioning", "input", "template", "normalizer", "model", "weights",
                    "threshold", "fitted_under", "output", "sha256")
 OUTPUT = {"frame": "X_t[a, k] = (the mean over the DM-RS symbols of |H_t[a, k, s]| - |H_B[a, k, s]| - mean) / (scale + "
@@ -95,6 +98,8 @@ def history_slots(spec):
 
 def history_shape(spec):
     """[T, A, K, S] of the history of a specification: slots, array elements, positions and DM-RS symbols."""
+    from . import cusense
+
     return [history_slots(spec)] + cusense.shape_of(spec)
 
 
@@ -125,6 +130,8 @@ class HistoryStream:
     """
 
     def __init__(self, spec):
+        from . import cusense
+
         self.spec = cusense.check_spec(spec)
         self.sha256 = cusense.spec_sha256(spec)
         self.slots = spec["window"]["slots_in_period"]
@@ -143,6 +150,8 @@ class HistoryStream:
 
     def _close(self):
         """The history of the records held, or nothing where they are of two arrays or two chains of steps."""
+        import numpy as np
+
         held, self.held = self.held, []
         period, self.period = self.period, None
         if not held:
@@ -192,6 +201,8 @@ class HistoryStream:
 
     def push(self, record):
         """Take the next record of the ring. Returns the histories that it closes, oldest first."""
+        from . import cusense
+
         self.counts["records"] += 1
         problem = cusense.refusal(record, self.spec)
         if problem is not None:
@@ -260,6 +271,8 @@ def tensor_shapes(shape, width):
 
 def row_sha256(tensors, index):
     """The hash of the tensors of one history: SHA-256 over their bytes, in the order of TENSORS."""
+    import numpy as np
+
     hasher = hashlib.sha256()
     for name, kind in TENSORS:
         hasher.update(np.ascontiguousarray(tensors[name][index], dtype=kind).tobytes())
@@ -268,6 +281,8 @@ def row_sha256(tensors, index):
 
 def check_sample(row):
     """Check one context-sample/v1 row and return it."""
+    from . import presence
+
     _fields(row, SAMPLE_FIELDS, "a sample")
     if row["schema"] != SAMPLE_SCHEMA or row["split"] not in presence.SPLITS or type(row["label"]) is not int \
             or row["label"] not in (0, 1):
@@ -303,6 +318,8 @@ def write_samples(path, parts):
     order of the rows. The rows are numbered through the parts, each must name the hash of its
     tensors, and no file may exist. The files appear when the set is complete.
     """
+    import numpy as np
+
     names = sample_files(path)
     if any(name.exists() for name in names):
         raise CausalError(f"{names[0]} or one of its tensor files already exists. A sample set is never overwritten.")
@@ -361,6 +378,8 @@ def read_samples(path):
 
     The tensors stay on the disk and are read where they are used.
     """
+    import numpy as np
+
     names = sample_files(path)
     try:
         rows = [json.loads(text) for text in names[0].read_text(encoding="ascii").splitlines() if text.strip()]
@@ -445,6 +464,8 @@ def _only(rows, split, purpose):
 
 
 def _fitted_on(rows):
+    from . import cusense
+
     return {"split": "training", "windows": len(rows), "windows_sha256": cusense.ids_sha256(row["window"] for row in rows)}
 
 
@@ -456,6 +477,8 @@ def fit_template(sets):
     count of those records as uint32. It is the coherent mean of the accepted front end over
     the calibration records, taken record by record. A row of another split is refused.
     """
+    import numpy as np
+
     total = count = None
     used = []
     for rows, tensors in sets:
@@ -487,6 +510,8 @@ def differences_of(values, valid, template):
     part. This is cusense.background_subtract on each record, with the count of a record 1
     where it is valid.
     """
+    import numpy as np
+
     values = np.asarray(values).astype(np.complex128)
     usable = np.asarray(valid).astype(bool) & (np.asarray(template["count"]) > 0)
     stored = np.asarray(template["values"]).astype(np.complex128)
@@ -523,12 +548,16 @@ def fit_normalizer(sets, template):
 
 def frames_of(values, valid, template, normalizer):
     """The frames of some histories: float32 [N, T, A, K]. A position that does not take part is 0."""
+    from . import cusense
+
     d, taking = differences_of(values, valid, template)
     return cusense.zscore(d, taking, normalizer["mean"], normalizer["scale"], normalizer["epsilon"])
 
 
 def frames_of_set(tensors, template, normalizer):
     """The frames of every history of a sample set, formed some histories at a time."""
+    import numpy as np
+
     count = tensors["values"].shape[0]
     made = np.zeros(tensors["values"].shape[:4], dtype=np.float32)
     for start in range(0, count, CHUNK):
@@ -575,11 +604,15 @@ def check_settings(settings):
 
 
 def settings_sha256(settings):
+    from . import cusense
+
     return _sha256(cusense.canonical(settings))
 
 
 def model_config(settings, antennas, history, width):
     """The configuration of the model that a training configuration asks for, on an array, a history and an input."""
+    from .models.cusense_cnn import ModelError
+
     try:
         return gru.declared_config(antennas, history, width, settings["model"])
     except ModelError as error:
@@ -588,6 +621,8 @@ def model_config(settings, antennas, history, width):
 
 def training_device(settings):
     """The device a fit runs on: the one the configuration names, or a CUDA device when PyTorch reaches one."""
+    from . import presence
+
     name = presence.default_device() if settings["device"] == "auto" else settings["device"]
     try:
         return presence.device_of(name)
@@ -606,6 +641,8 @@ def conditioned(entry, mask, context):
 # ---------------------------------------------------------------- the fit
 def measure_loss(net, data, labels, batch_size=256):
     """The loss of a model on some histories, in evaluation mode, in nats per history."""
+    import torch
+
     was_training = net.training
     net.eval()
     total = 0.0
@@ -629,6 +666,11 @@ def fit_model(rows, frames, mask, context, present, settings, device="cpu", moni
     epoch: no sample of another split selects them. monitor, (rows, frames, mask, context,
     present) of the validation split, is measured after every epoch and changes nothing.
     """
+    import numpy as np
+    import torch
+
+    from . import presence
+
     _only(rows, "training", "the fit of the weights")
     check_settings(settings)
     labels = [row["label"] for row in rows]
@@ -706,11 +748,17 @@ def fit_model(rows, frames, mask, context, present, settings, device="cpu", moni
 
 # ---------------------------------------------------------------- the artifact
 def normalizer_sha256(normalizer):
+    from . import cusense
+
     return cusense.normalizer_sha256(normalizer)
 
 
 def check_manifest(manifest):
     """Check a context-artifact/v1 object and return it. The three binary files are checked by open_artifact."""
+    from . import cusense
+    from . import presence
+    from .models.cusense_cnn import ModelError
+
     _fields(manifest, ARTIFACT_FIELDS, "an artifact")
     if manifest["schema"] != ARTIFACT_SCHEMA or manifest["entry"] != gru.ENTRY:
         raise CausalError(f"the artifact is no {ARTIFACT_SCHEMA} object of the entry {gru.ENTRY}")
@@ -815,6 +863,11 @@ def write_artifact(directory, model_id, entry, spec, elements, producer_steps, t
     names of the allocation patterns of the training rows. The directory appears when it is
     complete.
     """
+    import numpy as np
+
+    from . import cusense
+    from .models.cusense_cnn import ModelError
+
     directory = Path(directory)
     if directory.exists():
         raise CausalError(f"{directory} already exists. An artifact is never overwritten.")
@@ -872,6 +925,8 @@ def write_artifact(directory, model_id, entry, spec, elements, producer_steps, t
 
 def open_artifact(directory, sha256=None):
     """Verify an artifact and return it. With sha256 it must be the one that a freeze record names."""
+    import numpy as np
+
     directory = Path(directory)
     try:
         manifest = json.loads((directory / MODEL_FILE).read_text(encoding="ascii"))
@@ -908,6 +963,11 @@ class Scorer:
     """The arithmetic of a model on one device: one history at a time, as float32."""
 
     def __init__(self, config, data, layout, device="cpu"):
+        import torch
+
+        from . import presence
+        from .models.cusense_cnn import ModelError
+
         try:
             self.device = presence.device_of(device) if not isinstance(device, torch.device) else device
             net = gru.unpack(gru.CausalGRU(config), data, layout)
@@ -918,6 +978,11 @@ class Scorer:
     def predict(self, frames, mask, context, present):
         """Score one history. Returns (logit, time in ns), the time from the tensors in host memory to the logit there."""
         # A copy of each tensor: a history that is read from a file is not writable, and a tensor is.
+        import numpy as np
+        import torch
+
+        from .models.cusense_cnn import ModelError
+
         arrays = [np.array(array, dtype=np.float32, order="C") for array in (frames, mask, context, present)]
         if any(not np.isfinite(array).all() for array in arrays):
             raise CausalError("the history holds a value that is not finite")
@@ -950,6 +1015,8 @@ class Model:
 
     def prepare(self, values, valid):
         """The frames of one history from its records: float32 [1, T, A, K]."""
+        import numpy as np
+
         values, valid = np.asarray(values), np.asarray(valid)
         if list(values.shape) != self.shape or values.shape != valid.shape:
             raise CausalError(f"the history has the shape {list(values.shape)}, and the model was fitted on {self.shape}")
@@ -965,6 +1032,8 @@ class Model:
         decides what is read of them: under none they are replaced by zeros here, whatever they
         hold. No row, no label and no later record is an argument.
         """
+        import numpy as np
+
         started = time.perf_counter_ns()
         frames = self.prepare(values, valid)
         mask, context = np.asarray(mask, dtype=np.float32), np.asarray(context, dtype=np.float32)
@@ -985,6 +1054,8 @@ class Model:
 
 def scores_of(model, tensors, indices=None):
     """The logit of some histories of a sample set as a frozen model computes them: one history at a time."""
+    import numpy as np
+
     chosen = range(tensors["values"].shape[0]) if indices is None else indices
     return [model.score(tensors["values"][index], np.asarray(tensors["valid"][index]).astype(bool), tensors["mask"][index],
                         tensors["context"][index], tensors["present"][index])["logit"] for index in chosen]
