@@ -18,9 +18,11 @@ The vectors are those of the Unit field of the step that need the runner:
 """
 
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
+import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -74,11 +76,47 @@ class Case(unittest.TestCase):
                             "2026-12-14T00:00:00Z", "2026-12-14T00:00:30Z", 30.0, "d", {}, [])
                  for item in order]
         rehearsal = cp.rehearsal_record(found, session, order, lines, [], "2026-12-14T01:00:00Z")
+        # The levels that the rehearsal derived are in the tree before the freeze, which binds them by hash.
+        levels = cp.derived_levels(records.levels, protocol[ws.CAMPAIGN_FIELD]["derivation"], {
+            "unit-a:full_device:staged_harness": {"demo_20mhz": {"radio_allowance": {"state": "derived", "us": 1.0}}}},
+            "2026-12-14T01:30:00Z")
+        path = self.root / double.RECORDS / cp.DERIVED_FILE
+        path.write_text(json.dumps(levels, indent=2, sort_keys=True) + "\n")
         frozen, cells, record = cp.freeze(records, lists, [rehearsal], {}, {"scripts/run_workshop.py": "0" * 64},
                                           cp.file_sha256(self.root / double.RECORDS / cp.LISTS_FILE), "Unit Gate",
-                                          "2026-12-14T02:00:00Z")
+                                          "2026-12-14T02:00:00Z", derived={"sha256": cp.file_sha256(path), "record": levels})
         runner.write_frozen(self.root / double.RECORDS, frozen, cells, record)
+        self.rehearsal = rehearsal
         return record["seal"]
+
+
+class Levels(Case):
+    """The derived levels at the freeze: bound by hash, asked of every host that timed a unit, and held by the campaign."""
+
+    def test_the_freeze_binds_the_derived_levels_and_a_campaign_holds_them(self):
+        seal = self.campaign()
+        field = json.loads((self.root / double.RECORDS / ws.PROTOCOL_FILE).read_text())[ws.CAMPAIGN_FIELD]
+        path = self.root / double.RECORDS / cp.DERIVED_FILE
+        self.assertEqual(field["derived_levels"]["sha256"], cp.file_sha256(path))
+        self.assertEqual(field["derived_levels"]["hosts"], ["unit-a:full_device:staged_harness"])
+        ws.check_records(ws.Records(self.root / double.RECORDS))
+        self.assertIsNone(ws.draft_of(json.loads((self.root / double.RECORDS / ws.PROTOCOL_FILE).read_text()))
+                          [ws.CAMPAIGN_FIELD].get("derived_levels"))
+        path.write_text(path.read_text().replace('"us": 1.0', '"us": 2.0'))
+        with self.assertRaisesRegex(cp.CampaignError, "is not the record that the frozen protocol binds"):
+            self.run_all("held_out", given=seal[:16])
+
+    def test_a_host_that_timed_a_unit_and_derived_no_level_stops_the_freeze(self):
+        self.campaign()
+        levels = cp.load_json(self.root / double.RECORDS / cp.DERIVED_FILE)
+        with self.assertRaisesRegex(cp.CampaignError, "is not in the tree, and 1 rehearsal"):
+            cp.bound_levels([self.rehearsal], None)
+        other = dict(levels, hosts={"unit-b:full_device:staged_harness": levels["hosts"]["unit-a:full_device:staged_harness"]})
+        with self.assertRaisesRegex(cp.CampaignError, "holds no level of the host unit-a in the state full_device"):
+            cp.bound_levels([self.rehearsal], {"sha256": "0" * 64, "record": other})
+        dataset = dict(self.rehearsal, units={name: unit for name, unit in self.rehearsal["units"].items()
+                                              if unit["list"] == "dataset"})
+        self.assertIsNone(cp.bound_levels([dataset], None))
 
 
 class Order(Case):
@@ -283,6 +321,160 @@ class Again(Case):
         many, more = cp.failed_lines("\n".join(f"FAIL  check {index}" for index in range(9)))
         self.assertEqual((len(many), more), (cp.FAILED_LINES, 3))
         self.assertEqual(cp.failed_lines("nothing of that kind\nRun artifacts: /a/b"), ([], 0))
+
+
+class Long(Case):
+    """What keeps a session of hours going: a fault of the runner is one attempt, and the space is asked before the start."""
+
+    def test_a_fault_of_the_runner_is_a_failed_attempt_with_its_trace_and_the_session_goes_on(self):
+        order = cp.attempts_of(cp.session_units(self.context().lists, "spark", "full_device", "timed"),
+                               self.context().protocol["resampling"]["seed"], True)
+        name = [item["unit"] for item in order if item["sample"]][0]
+        self.site.raising = {name: OSError(28, "No space left on device")}
+        lines, _, status = self.run_all(which="timed", retries=0)
+        self.assertEqual(status, 1)
+        mine = [line for line in lines if line["unit"] == name]
+        self.assertTrue(mine and all(line["outcome"] == "failed" for line in mine))
+        self.assertIn("a fault of the runner itself, OSError", mine[0]["reason"])
+        self.assertIn("No space left on device", mine[0]["reason"])
+        trace = self.root / mine[0]["directory"] / runner.FAULT_FILE
+        self.assertIn("OSError", trace.read_text())
+        others = [line for line in lines if line["unit"] != name and line["sample"]]
+        self.assertTrue(others and all(line["outcome"] == "executed" for line in others))
+        # The next start numbers its attempt behind the failed one, and a host that is well again runs it.
+        lines, _, status = self.run_all(site=double.Site(), which="timed")
+        self.assertEqual(status, 0)
+        self.assertEqual([line["attempt"] for line in lines if line["unit"] == name][-1], 2)
+
+    def test_an_interrupt_is_no_fault_and_ends_the_session(self):
+        name = self.context().lists["units"][0]["id"]
+        self.site.raising = {name: KeyboardInterrupt()}
+        with self.assertRaises(KeyboardInterrupt):
+            self.run_all()
+        lines = cp.read_lines(self.context().host_dir("validation") / cp.CAMPAIGN_FILE)
+        self.assertEqual([line["outcome"] for line in lines], ["interrupted"])
+
+    def kept_lists(self):
+        path = self.root / double.RECORDS / cp.LISTS_FILE
+        lists = cp.load_json(path)
+        lists["kept"] = {"k": {"index": "I-06", "directory": "results/runs/kept-k", "record": "job.json", "host": "spark"}}
+        unit = lists["units"][0]
+        unit["steps"][0]["cell"] = "demo_20mhz"
+        unit["inputs"] = dict(unit["inputs"], kept=["k"])
+        cp.check_lists(lists)
+        path.write_text(json.dumps(lists, indent=1) + "\n")
+        (self.root / "results/runs/kept-k/demo_20mhz").mkdir(parents=True)
+        (self.root / "results/runs/kept-k/job.json").write_text("{}\n")
+        return unit["id"]
+
+    def test_a_session_does_not_start_where_the_space_is_short_of_what_its_units_wrote_before(self):
+        name = self.kept_lists()
+        self.site.kept_bytes, self.site.space = 40 * 10 ** 9, 30 * 10 ** 9
+        with self.assertRaisesRegex(cp.CampaignError, "30 GB are free .* about 40 GB.*run out of space"):
+            self.run_all()
+        self.assertEqual(self.site.launched, [])
+        # The timed list writes little, and is asked for the floor alone.
+        self.assertEqual(self.run_all(which="timed")[2], 0)
+        self.site.space = 50 * 10 ** 9
+        self.assertEqual(self.run_all()[2], 0)
+        self.assertTrue(any("50 GB are free" in text and "about 40 GB" in text for text in self.said))
+        # A unit that has its job directory has written: it is asked for no space again.
+        found = runner.space_of(self.context(), None, "validation")
+        self.assertEqual((found["units"], found["estimate_bytes"], found["factor"]), ({}, 0, 1.0))
+        self.assertTrue(runner.job_dir(self.context().host_dir("validation"), name).is_dir())
+
+    def test_no_session_starts_below_the_floor_and_the_campaign_is_taken_to_write_more(self):
+        self.site.space = 10 ** 9
+        with self.assertRaisesRegex(cp.CampaignError, "1 GB are free"):
+            self.run_all(which="timed")
+        self.site.space = None     # a file system that cannot be read is no reason
+        self.assertEqual(self.run_all(which="timed")[2], 0)
+        self.assertEqual(runner.SPACE_FACTOR, {"rehearsal": 1.0, "campaign": 1.5})
+
+
+class Stop(unittest.TestCase):
+    """A command that runs out of its time: asked first, so that it restores what it changed, then killed with its own."""
+
+    def site(self, grace):
+        site = runner.Site()
+        site.grace_s = grace
+        return site
+
+    def run_script(self, text, timeout, grace):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        root = Path(scratch.name)
+        (root / "tool.py").write_text(text)
+        status, last = self.site(grace).run([sys.executable, root / "tool.py", root], root / "step.log", timeout, root,
+                                            env=dict(os.environ))
+        return root, status, last
+
+    def test_a_driver_that_is_stopped_restores_what_it_changed_and_its_launches_are_gone(self):
+        root, status, last = self.run_script(
+            "import subprocess, sys, time\n"
+            "from pathlib import Path\n"
+            "root = Path(sys.argv[1])\n"
+            "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)'])\n"
+            "(root / 'child.pid').write_text(str(child.pid))\n"
+            "try:\n"
+            "    time.sleep(600)\n"
+            "finally:\n"
+            "    (root / 'restored.txt').write_text('the default state')\n", timeout=2, grace=20)
+        self.assertEqual(status, 124)
+        self.assertIn("stopped after 2 s: it ended within 20 s of the interrupt it was sent", last)
+        self.assertEqual((root / "restored.txt").read_text(), "the default state")
+        self.assertFalse(self.alive(int((root / "child.pid").read_text())))
+
+    def test_a_command_that_does_not_answer_is_killed_with_what_it_started(self):
+        root, status, last = self.run_script(
+            "import signal, subprocess, sys, time\n"
+            "from pathlib import Path\n"
+            "root = Path(sys.argv[1])\n"
+            "signal.signal(signal.SIGINT, signal.SIG_IGN)\n"
+            "code = 'import signal, time; signal.signal(signal.SIGINT, signal.SIG_IGN); time.sleep(600)'\n"
+            "child = subprocess.Popen([sys.executable, '-c', code])\n"
+            "(root / 'child.pid').write_text(str(child.pid))\n"
+            "time.sleep(600)\n", timeout=2, grace=1)
+        self.assertEqual(status, 124)
+        self.assertIn("it did not end within 1 s", last)
+        self.assertIn("2 process(es) of it were killed", last)
+        self.assertFalse(self.alive(int((root / "child.pid").read_text())))
+
+    def test_a_command_that_the_interrupt_of_its_session_reached_is_given_its_time_first(self):
+        import subprocess
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        done = Path(scratch.name) / "restored.txt"
+        # What a driver does behind an interrupt from the terminal: it restores, which takes a moment, and ends.
+        code = f"import time; time.sleep(1.5); open({str(done)!r}, 'w').write('the default state')"
+        process = subprocess.Popen([sys.executable, "-c", code])
+        said = runner.stop_tree(process, grace=20, asked=True)
+        self.assertIn("it ended within 20 s", said)
+        self.assertIn("nothing of it was left to kill", said)
+        self.assertEqual((process.returncode, done.read_text()), (0, "the default state"))
+
+    def test_a_command_that_ends_in_its_time_is_left_as_it_was(self):
+        root, status, last = self.run_script("print('PASS  all of it')\nprint('Run artifacts: here')\n", timeout=60, grace=5)
+        self.assertEqual((status, last), (0, "Run artifacts: here"))
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        status, last = self.site(1).run(["no-such-tool-of-the-unit-gate"], Path(scratch.name) / "step.log", 5, scratch.name,
+                                        env=dict(os.environ))
+        self.assertEqual(status, 127)
+        self.assertIn("FileNotFoundError", last)
+
+    @staticmethod
+    def alive(pid):
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            try:
+                state = (Path("/proc") / str(pid) / "stat").read_text().rsplit(")", 1)[1].split()[0]
+            except OSError:
+                return False
+            if state == "Z":
+                return False
+            time.sleep(0.1)
+        return True
 
 
 class Refusals(Case):
@@ -674,6 +866,35 @@ class Copy(Case):
         log = next((self.root / "results" / "infocom_ws" / "w1" / "hosts" / "unit-a" / "units").glob("*/attempts/*/step-1.log"))
         log.write_text("changed after the record\n")
         self.assertEqual(runner.main(["take", "--host", "unit-a"], site=self.site, root=self.root, say=self.said.append), 2)
+
+    def test_the_rehearsal_of_a_second_host_is_copied_and_taken_before_the_freeze(self):
+        # The copy of I-16, on the files of a rehearsal and under the draft: the second host records its files, its
+        # directory is copied to the same place on the reference host, and the reference host verifies and merges.
+        import shutil
+        self.run_all()
+        double.profile(self.root, "unit-b")
+        other = double.Site("unit-b")
+        theirs, _, status = self.run_all(site=other)
+        self.assertEqual(status, 0)
+        self.assertEqual(runner.main(["files", "--entries", "validation"], site=other, root=self.root,
+                                     say=self.said.append), 0)
+        stage = self.root / "results" / "infocom_ws" / "rehearsal"
+        self.assertTrue((stage / "hosts" / "unit-b" / cp.FILES_FILE).is_file())
+        self.assertTrue(any("rsync -a" in text and "unit-b" in text and "rehearsal/hosts/unit-b" in text
+                            for text in self.said))
+        self.assertTrue(any("take --host unit-b --entries validation" in text for text in self.said))
+        with tempfile.TemporaryDirectory() as away:
+            # What rsync does: the directory leaves the reference host and comes back whole.
+            shutil.move(str(stage / "hosts" / "unit-b"), str(Path(away) / "unit-b"))
+            self.assertEqual(runner.main(["take", "--host", "unit-b", "--entries", "validation"], site=self.site,
+                                         root=self.root, say=self.said.append), 2)
+            shutil.copytree(Path(away) / "unit-b", stage / "hosts" / "unit-b")
+        self.assertEqual(runner.main(["take", "--host", "unit-b", "--entries", "validation"], site=self.site,
+                                     root=self.root, say=self.said.append), 0)
+        merged = cp.read_lines(stage / cp.CAMPAIGN_FILE)
+        self.assertEqual({line["host"] for line in merged}, {"unit-a", "unit-b"})
+        self.assertEqual(len(merged), len(cp.read_lines(stage / "hosts" / "unit-a" / cp.CAMPAIGN_FILE)) + len(theirs))
+        self.assertEqual(ws.Records(self.root / double.RECORDS).protocol["status"], "draft")
 
     def test_the_index_of_the_dataset_is_written_from_the_executed_units(self):
         path = self.root / double.RECORDS / cp.LISTS_FILE

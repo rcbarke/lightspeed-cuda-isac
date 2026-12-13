@@ -187,6 +187,8 @@ def o3_view(record, base):
     record by their array elements. A pilot outside the allocation of the estimate is refused.
     """
     header, wanted = record.header, base.header
+    if obs.LAYOUTS.get(header["layout"]) == VIEW_LAYOUT:
+        return viewed_estimate(record, base)
     if obs.LAYOUTS.get(header["layout"]) != o3_reference.LAYOUT or header["rank"] != 4:
         raise StageViewError("the record is not the receiver's estimate in the layout ocudu_o3_fp16")
     if (header["episode"], header["opportunity"], header["absolute_slot"]) \
@@ -211,6 +213,32 @@ def o3_view(record, base):
         raise StageViewError("the two records were not taken on one array")
     order = [mine.index(element) for element in theirs]
     values, valid = values[order][:, :, columns], valid[order][:, :, columns]
+    valid = valid & np.isfinite(values.real) & np.isfinite(values.imag)
+    return np.where(valid, values, 0).astype("<c8"), valid
+
+
+def viewed_estimate(record, base):
+    """An executed estimate that lies on the pilot support of its O2 record already: (values, valid).
+
+    The import of a second receiver writes its filtered estimate so, in the layout of the
+    observer, where the estimate of DeepSig-OCUDU covers every subcarrier of its allocation. It
+    is read here as that one is read: the record of the same opportunity, on the same pilots and
+    the same array, with its planes in the order of the O2 record.
+    """
+    header, wanted = record.header, base.header
+    if (header["episode"], header["opportunity"], header["absolute_slot"]) \
+            != (wanted["episode"], wanted["opportunity"], wanted["absolute_slot"]):
+        raise StageViewError("the two records are not of one opportunity")
+    same = ("first_subcarrier", "subcarrier_step", "subcarrier_count", "dmrs_symbols", "rx_count")
+    if tuple(record.shape) != tuple(base.shape) or any(header[name] != wanted[name] for name in same):
+        raise StageViewError("an estimate on the pilot support does not lie on the pilots of its O2 record")
+    rx = header["rx_count"]
+    mine, theirs = list(header["antenna_map"][:rx]), list(wanted["antenna_map"][:rx])
+    if sorted(mine) != sorted(theirs):
+        raise StageViewError("the two records were not taken on one array")
+    values, valid = o2_view(record)
+    order = [mine.index(element) for element in theirs]
+    values, valid = values[order], valid[order]
     valid = valid & np.isfinite(values.real) & np.isfinite(values.imag)
     return np.where(valid, values, 0).astype("<c8"), valid
 

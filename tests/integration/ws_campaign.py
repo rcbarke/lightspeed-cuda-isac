@@ -160,7 +160,8 @@ def run_records(setup, grader):
                  + "; the hosts and their states: " + "; ".join(f"{name} {', '.join(states)}"
                                                                for name, states in made["lists"]["hosts"].items()))
     grader.check(case, "coverage", not cover["without_a_unit"] and not cover["to_block"],
-                 f"{cover['realized']} cells are realized by a built unit, {cover['blocked']} are blocked with the reason "
+                 f"{cover['realized']} cells are realized by a built unit, {cover['withdrawn']} are withdrawn from this "
+                 f"version by a dated decision, {cover['blocked']} are blocked with the reason "
                  f"that a run showed and {len(cover['unit_not_built'])} are of a unit that is not built; none is without "
                  "a unit, and no rule of the lists is left to write" if not cover["without_a_unit"] and not cover["to_block"]
                  else f"planned cells without a unit: {cover['without_a_unit'][:4]}; cells that a rule blocks and that are "
@@ -366,11 +367,14 @@ def run_freeze(setup, grader):
     record = cp.load_json(directory / cp.FREEZE_FILE)
     planned = [cell for cell in cells if cell["status"] == "planned"]
     blocked = [cell for cell in cells if cell["status"] == "blocked"]
+    withdrawn = [cell for cell in cells if cell["status"] == "withdrawn"]
     grader.check(case, "record", record.get("schema") == cp.FREEZE_SCHEMA and record["seal"] == setup["seal"]
-                 and record["cells"] == {"cells": len(cells), "planned": len(planned), "blocked": len(blocked)}
+                 and record["cells"] == {"cells": len(cells), "planned": len(planned), "blocked": len(blocked),
+                                         "withdrawn": len(withdrawn)}
                  and record["tag"] == expect["tag"],
                  f"{cp.FREEZE_FILE}: frozen by {record['by']} at {record['utc']} as {record['seal'][:16]}, with "
-                 f"{len(planned)} planned and {len(blocked)} blocked cells and {record['artifacts']} artifacts by hash")
+                 f"{len(planned)} planned, {len(blocked)} blocked and {len(withdrawn)} withdrawn cells and "
+                 f"{record['artifacts']} artifacts by hash")
     found = cp.comparisons_of(protocol, cells, lists["comparisons"].get("scopes"))
     counted = cp.count_comparisons(found)
     endpoint = protocol["primary_endpoint"]
@@ -389,6 +393,15 @@ def run_freeze(setup, grader):
     grader.check(case, "blocked", not unreasoned, f"each of the {len(blocked)} blocked cells carries the reason that a run "
                  "showed, and none is blocked for lack of time" if not unreasoned else
                  f"blocked without a reason that a run showed: {', '.join(unreasoned[:4])}")
+    undated = [cell["id"] for cell in withdrawn if "decided 20" not in str(cell.get("reason") or "")]
+    grader.check(case, "withdrawn", not undated, f"each of the {len(withdrawn)} withdrawn cells carries the decision that "
+                 "withdrew it from this version and its day: none of them is in a comparison, and none is a blocked cell"
+                 if not undated else f"withdrawn without a dated decision: {', '.join(undated[:4])}")
+    levels, bound = directory / cp.DERIVED_FILE, protocol[ws.CAMPAIGN_FIELD].get("derived_levels")
+    grader.check(case, "levels", bound is None or (levels.is_file() and cp.file_sha256(levels) == bound["sha256"]),
+                 "no rehearsal executed a timed unit, and the freeze binds no derived level" if bound is None else
+                 f"{cp.DERIVED_FILE} is the record that the freeze binds by the hash {bound['sha256'][:16]}, with the levels "
+                 f"of {len(bound['hosts'])} host, state and receiver: they are reported and rank nothing")
     slots = made_slots(protocol)
     grader.check(case, "hashes", not slots["empty"],
                  "every hash of the protocol record is filled but the two slots that say until when they stay open: "

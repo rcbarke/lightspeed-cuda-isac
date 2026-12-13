@@ -125,7 +125,9 @@ OPEN_GROUPS = ("training", "validation")
 OTA_PATHS = ("acar_replay", "rusim", "ota", "twin_only")
 TWIN_ONLY = "twin_only"
 TRUTH_STAGE = "o0_reference"
-CELL_STATES = ("planned", "blocked")
+# A withdrawn cell is one that version 1 does not collect, by a decision that is written before the freeze with its
+# reason and its date. It is no blocked cell: no pin, host or release refused it (rule 9).
+CELL_STATES = ("planned", "blocked", "withdrawn")
 PROTOCOL_STATES = ("draft", "frozen")
 # A slot of a frozen protocol that a later step fills without a new version: the reduction of I-17 is built
 # behind the collection, so its slot says until when it stays open, and the seal does not hold its path or hash.
@@ -359,8 +361,9 @@ def check_cell(cell, families=None):
             raise WorkshopError(f"{where}: {name} names another cell or is null")
     if cell["status"] not in CELL_STATES:
         raise WorkshopError(f"{where} has the status {cell['status']!r}: a cell is " + " or ".join(CELL_STATES))
-    if (cell["status"] == "blocked") != _text(cell["reason"]) or (cell["status"] == "planned" and cell["reason"] is not None):
-        raise WorkshopError(f"{where}: a blocked cell carries its reason, and a planned cell none (rule 9)")
+    if (cell["status"] != "planned") != _text(cell["reason"]) or (cell["status"] == "planned" and cell["reason"] is not None):
+        raise WorkshopError(f"{where}: a blocked cell carries its reason, a withdrawn cell the decision that withdrew it, "
+                            "and a planned cell none (rule 9)")
     labels = cell.get("labels") or []
     if not isinstance(labels, list) or len(set(labels)) != len(labels) \
             or any(not isinstance(label, str) or not NAME.match(label) for label in labels):
@@ -501,7 +504,8 @@ def check_cells(cells, protocol):
             raise WorkshopError(f"the family {name} varies {_some(family['vary'])} and holds no pair")
     paths = {path: sum(path in cell["ota_path"] for cell in cells) for path in OTA_PATHS}
     return {"cells": len(cells), "planned": sum(cell["status"] == "planned" for cell in cells),
-            "blocked": sum(cell["status"] == "blocked" for cell in cells), "pairs": len(pairs),
+            "blocked": sum(cell["status"] == "blocked" for cell in cells),
+            "withdrawn": sum(cell["status"] == "withdrawn" for cell in cells), "pairs": len(pairs),
             "shared_runs": sum(cell.get("shares_run_with") is not None for cell in cells),
             "varied": {key: sum(1 for _, _, found in pairs if found == key) for key in sorted({p[2] for p in pairs})},
             "by_family": counts, "by_path": paths,
@@ -586,7 +590,7 @@ def draft_of(protocol):
     field = made.get(CAMPAIGN_FIELD)
     if isinstance(field, dict):
         field["lists"] = dict(field["lists"], sha256=None)
-        for name in ("rehearsal", "comparisons", "frozen_utc", "cut"):
+        for name in ("rehearsal", "comparisons", "frozen_utc", "cut", "derived_levels"):
             field.pop(name, None)
     return made
 
@@ -1012,7 +1016,8 @@ def main(argv=None):
     print(f"PASS  protocol {made['protocol']['protocol']} version {made['protocol']['version']}, "
           f"{made['protocol']['status']}: {made['protocol']['families']} families, {made['protocol']['empty_slots']} empty "
           "slots")
-    print(f"PASS  {cells['cells']} cells, {cells['planned']} planned and {cells['blocked']} blocked, {cells['pairs']} pairs "
+    print(f"PASS  {cells['cells']} cells, {cells['planned']} planned, {cells['blocked']} blocked and {cells['withdrawn']} "
+          f"withdrawn, {cells['pairs']} pairs "
           f"that each differ in one key; {cells['by_path'][TWIN_ONLY]} stay in the twin")
     print(f"PASS  levels {levels['status']}: allowance {levels['radio_allowance_us']} us, d_slot {levels['d_slot_us']} us, "
           f"d_period {levels['d_period_us']} us, target {levels['false_alarm_target']} on "

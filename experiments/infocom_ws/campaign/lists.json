@@ -735,9 +735,9 @@
    "states": [
     "full_device"
    ],
-   "built": false,
+   "built": true,
    "built_in": "I-15",
-   "title": "the released SRS chain at demo_20mhz at its frozen operating points, at intervals of 16 and 32 occasions, and the frozen heads of this project's chain on the same occasions, intervals and search region",
+   "title": "the released SRS chain at demo_20mhz on the occasions of srs-20, for each group that is decided on: the SDK's own writer and command in its own environment, as shipped and at the values of cfar.pfa that the kept jobs of I-08 and I-08.5 froze, at intervals of 4, 8, 16 and 32 occasions, with nothing searched; and the frozen heads of this project's chain on the same occasions, intervals and search region",
    "covers": [
     {
      "family": [
@@ -762,16 +762,118 @@
    ],
    "repetitions": 1,
    "lock": "runner",
-   "steps": [],
+   "steps": [
+    {
+     "kind": "stage",
+     "adapter": "baseline",
+     "cell": "demo_20mhz",
+     "stages": [
+      "export",
+      "trace",
+      "shipped",
+      "frozen"
+     ],
+     "source_of": "srs-20",
+     "kept": "i08",
+     "sweep": "i085",
+     "what": "the stages export, trace and shipped of scripts/run_srs_baseline.py, as I-08 accepted them, for each group that is decided on; then the arm at_point at the frozen value of I-08, the shipped detection file at that interval and the two controls of the SDK's timing correction at the values that job holds for them, and every further interval at the two frozen values of I-08.5 with its counts by condition, by the functions of those tools; and the windows of this project's chain by the function of its evaluator"
+    },
+    {
+     "kind": "decide",
+     "adapter": "linear_srs",
+     "cell": "demo_20mhz",
+     "kept": "i08",
+     "sweep": "i085",
+     "samples_of": "baseline-20",
+     "what": "the frozen heads of I-08, at 32 and at 8 occasions, and of the sweep of I-08.5, at 4, 8 and 16, each at the thresholds that its kept job froze, on the windows of its interval"
+    }
+   ],
    "inputs": {
     "kept": [
-     "i07",
      "i08",
      "i085"
+    ],
+    "files": [
+     "experiments/infocom_ws/baseline/baseline.json",
+     "experiments/infocom_ws/baseline/sweep.json"
     ]
    },
-   "timeout_s": 21600,
-   "owed": "the export of the occasions of every group of this run to the SDK's trace writer, the SDK's own command at the frozen record of at_point of each interval with no search, and the windows of this project's chain for the frozen heads i32, w8 and those of the sweep: the tools of I-08 and I-08.5 read one group that their study fixes to validation and search their operating point on it, so the unit is a module of its own, in the next patch of this step"
+   "timeout_s": 28800,
+   "owed": null,
+   "records": [
+    {
+     "glob": "*/demo_20mhz/trace/*/srs_iq.trace",
+     "keys": {
+      "set": "ws_srs_20",
+      "cell": "demo_20mhz",
+      "source": "srs",
+      "pattern": null,
+      "stage": "o1_grid",
+      "receiver": "aerial_isac_sdk",
+      "kind": "trace of the SDK's writer"
+     }
+    },
+    {
+     "glob": "*/demo_20mhz/runs/*/*/out/*",
+     "keys": {
+      "set": "ws_srs_20",
+      "cell": "demo_20mhz",
+      "source": "srs",
+      "pattern": null,
+      "stage": "o1_grid",
+      "receiver": "aerial_isac_sdk",
+      "kind": "results document of the SDK"
+     }
+    },
+    {
+     "glob": "*/demo_20mhz/decisions/*.jsonl",
+     "keys": {
+      "set": "ws_srs_20",
+      "cell": "demo_20mhz",
+      "source": "srs",
+      "pattern": null,
+      "stage": "o1_grid",
+      "receiver": "aerial_isac_sdk",
+      "kind": "decisions of the released chain"
+     }
+    },
+    {
+     "glob": "*/demo_20mhz/chain/samples/*/*",
+     "keys": {
+      "set": "ws_srs_20",
+      "cell": "demo_20mhz",
+      "source": "srs",
+      "pattern": null,
+      "stage": "o1_grid",
+      "receiver": "deepsig_ocudu",
+      "kind": "sample set"
+     }
+    },
+    {
+     "glob": "*/demo_20mhz/baseline.json",
+     "keys": {
+      "set": "ws_srs_20",
+      "cell": "demo_20mhz",
+      "source": "srs",
+      "pattern": null,
+      "stage": null,
+      "receiver": "both chains",
+      "kind": "record of the unit for one group"
+     }
+    },
+    {
+     "glob": "demo_20mhz/decide/*/*.json",
+     "keys": {
+      "set": "ws_srs_20",
+      "cell": "demo_20mhz",
+      "source": "srs",
+      "pattern": null,
+      "stage": "o1_grid",
+      "receiver": "deepsig_ocudu",
+      "kind": "scores"
+     }
+    }
+   ]
   },
   {
    "id": "sources-20",
@@ -947,9 +1049,9 @@
    "states": [
     "full_device"
    ],
-   "built": false,
+   "built": true,
    "built_in": "I-15",
-   "title": "the released SRS chain at ota_100mhz at its frozen operating points, at intervals of 16 and 32 occasions, and the frozen heads of this project's chain on the same occasions, intervals and search region",
+   "title": "the released SRS chain at ota_100mhz on the occasions of srs-100, for each group that is decided on: the SDK's own writer and command in its own environment, as shipped and at the values of cfar.pfa that the kept jobs of I-08 and I-08.5 froze, at intervals of 4, 8, 16 and 32 occasions, with nothing searched; and the frozen heads of this project's chain on the same occasions, intervals and search region",
    "covers": [
     {
      "family": [
@@ -974,16 +1076,118 @@
    ],
    "repetitions": 1,
    "lock": "runner",
-   "steps": [],
+   "steps": [
+    {
+     "kind": "stage",
+     "adapter": "baseline",
+     "cell": "ota_100mhz",
+     "stages": [
+      "export",
+      "trace",
+      "shipped",
+      "frozen"
+     ],
+     "source_of": "srs-100",
+     "kept": "i08",
+     "sweep": "i085",
+     "what": "the stages export, trace and shipped of scripts/run_srs_baseline.py, as I-08 accepted them, for each group that is decided on; then the arm at_point at the frozen value of I-08, the shipped detection file at that interval and the two controls of the SDK's timing correction at the values that job holds for them, and every further interval at the two frozen values of I-08.5 with its counts by condition, by the functions of those tools; and the windows of this project's chain by the function of its evaluator"
+    },
+    {
+     "kind": "decide",
+     "adapter": "linear_srs",
+     "cell": "ota_100mhz",
+     "kept": "i08",
+     "sweep": "i085",
+     "samples_of": "baseline-100",
+     "what": "the frozen heads of I-08, at 32 and at 8 occasions, and of the sweep of I-08.5, at 4, 8 and 16, each at the thresholds that its kept job froze, on the windows of its interval"
+    }
+   ],
    "inputs": {
     "kept": [
-     "i07",
      "i08",
      "i085"
+    ],
+    "files": [
+     "experiments/infocom_ws/baseline/baseline.json",
+     "experiments/infocom_ws/baseline/sweep.json"
     ]
    },
-   "timeout_s": 21600,
-   "owed": "the export of the occasions of every group of this run to the SDK's trace writer, the SDK's own command at the frozen record of at_point of each interval with no search, and the windows of this project's chain for the frozen heads i32, w8 and those of the sweep: the tools of I-08 and I-08.5 read one group that their study fixes to validation and search their operating point on it, so the unit is a module of its own, in the next patch of this step"
+   "timeout_s": 28800,
+   "owed": null,
+   "records": [
+    {
+     "glob": "*/ota_100mhz/trace/*/srs_iq.trace",
+     "keys": {
+      "set": "ws_srs_100",
+      "cell": "ota_100mhz",
+      "source": "srs",
+      "pattern": null,
+      "stage": "o1_grid",
+      "receiver": "aerial_isac_sdk",
+      "kind": "trace of the SDK's writer"
+     }
+    },
+    {
+     "glob": "*/ota_100mhz/runs/*/*/out/*",
+     "keys": {
+      "set": "ws_srs_100",
+      "cell": "ota_100mhz",
+      "source": "srs",
+      "pattern": null,
+      "stage": "o1_grid",
+      "receiver": "aerial_isac_sdk",
+      "kind": "results document of the SDK"
+     }
+    },
+    {
+     "glob": "*/ota_100mhz/decisions/*.jsonl",
+     "keys": {
+      "set": "ws_srs_100",
+      "cell": "ota_100mhz",
+      "source": "srs",
+      "pattern": null,
+      "stage": "o1_grid",
+      "receiver": "aerial_isac_sdk",
+      "kind": "decisions of the released chain"
+     }
+    },
+    {
+     "glob": "*/ota_100mhz/chain/samples/*/*",
+     "keys": {
+      "set": "ws_srs_100",
+      "cell": "ota_100mhz",
+      "source": "srs",
+      "pattern": null,
+      "stage": "o1_grid",
+      "receiver": "deepsig_ocudu",
+      "kind": "sample set"
+     }
+    },
+    {
+     "glob": "*/ota_100mhz/baseline.json",
+     "keys": {
+      "set": "ws_srs_100",
+      "cell": "ota_100mhz",
+      "source": "srs",
+      "pattern": null,
+      "stage": null,
+      "receiver": "both chains",
+      "kind": "record of the unit for one group"
+     }
+    },
+    {
+     "glob": "ota_100mhz/decide/*/*.json",
+     "keys": {
+      "set": "ws_srs_100",
+      "cell": "ota_100mhz",
+      "source": "srs",
+      "pattern": null,
+      "stage": "o1_grid",
+      "receiver": "deepsig_ocudu",
+      "kind": "scores"
+     }
+    }
+   ]
   },
   {
    "id": "sources-100",
@@ -1096,9 +1300,9 @@
    "states": [
     "full_device"
    ],
-   "built": false,
+   "built": true,
    "built_in": "I-15",
-   "title": "the PUSCH set of demo_20mhz under the eight allocation patterns, the histories of the cuSense-like window, and the frozen arms of family F12 with the reference row deciding on them",
+   "title": "the PUSCH set of demo_20mhz under the allocation patterns of I-14, the histories of the cuSense-like window, and the frozen arms of family F12 with the reference row deciding on them: the four seen patterns for every group, and the four held-out patterns for the group held_out alone",
    "covers": [
     {
      "family": [
@@ -1112,19 +1316,447 @@
    "needs": [],
    "repetitions": 1,
    "lock": "runner",
-   "steps": [],
+   "steps": [
+    {
+     "kind": "stage",
+     "adapter": "context_matrix",
+     "cell": "demo_20mhz",
+     "stages": [
+      "grants",
+      "replay"
+     ],
+     "what": "the stages grants and replay of scripts/context_matrix.py, as I-14 accepted them, for the groups of this run: a training and a validation entry under the four seen patterns, an entry of held_out under all eight"
+    },
+    {
+     "kind": "decide",
+     "adapter": "context",
+     "cell": "demo_20mhz",
+     "kept": "i14",
+     "reference": "i06",
+     "samples_of": "context-20",
+     "what": "the seven frozen fits of I-14, both arms on three seeds and the second fit of one seed, each at the threshold that its fit froze, and the three fits of the reference row of I-06, on the histories of every pattern that the run replayed, with nothing fitted"
+    }
+   ],
    "inputs": {
     "sets": [
      "ws_pusch_20"
     ],
     "kept": [
      "i06",
-     "i065",
      "i14"
+    ],
+    "files": [
+     "experiments/infocom_ws/allocation/context.json",
+     "experiments/infocom_ws/allocation/patterns/full.json",
+     "experiments/infocom_ws/allocation/patterns/inner.json",
+     "experiments/infocom_ws/allocation/patterns/full_inner.json",
+     "experiments/infocom_ws/allocation/patterns/full_skip2.json",
+     "experiments/infocom_ws/allocation/patterns/low_high.json",
+     "experiments/infocom_ws/allocation/patterns/narrow.json",
+     "experiments/infocom_ws/allocation/patterns/inner_skip1.json",
+     "experiments/infocom_ws/allocation/patterns/random.json"
     ]
    },
    "timeout_s": 21600,
-   "owed": "the replay of every group of this run under the patterns that it may be replayed under, the seen patterns for every group and the held-out patterns for the group held_out alone, and the seven frozen fits of the registry of I-14 with the three of the reference row: the stage replay of scripts/context_matrix.py loops over the seen patterns alone, so the unit is a module of its own, in the next patch of this step"
+   "owed": null,
+   "records": [
+    {
+     "glob": "demo_20mhz/records/*-full/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o2_pilot_ls",
+      "pattern": "full",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-full/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "full",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-full/capture.json",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": null,
+      "pattern": "full",
+      "kind": "capture record with the radio outcome"
+     }
+    },
+    {
+     "glob": "demo_20mhz/samples/*/full.*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "full",
+      "kind": "sample set of histories"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-inner/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o2_pilot_ls",
+      "pattern": "inner",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-inner/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "inner",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-inner/capture.json",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": null,
+      "pattern": "inner",
+      "kind": "capture record with the radio outcome"
+     }
+    },
+    {
+     "glob": "demo_20mhz/samples/*/inner.*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "inner",
+      "kind": "sample set of histories"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-full_inner/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o2_pilot_ls",
+      "pattern": "full_inner",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-full_inner/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "full_inner",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-full_inner/capture.json",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": null,
+      "pattern": "full_inner",
+      "kind": "capture record with the radio outcome"
+     }
+    },
+    {
+     "glob": "demo_20mhz/samples/*/full_inner.*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "full_inner",
+      "kind": "sample set of histories"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-full_skip2/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o2_pilot_ls",
+      "pattern": "full_skip2",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-full_skip2/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "full_skip2",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-full_skip2/capture.json",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": null,
+      "pattern": "full_skip2",
+      "kind": "capture record with the radio outcome"
+     }
+    },
+    {
+     "glob": "demo_20mhz/samples/*/full_skip2.*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "full_skip2",
+      "kind": "sample set of histories"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-low_high/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o2_pilot_ls",
+      "pattern": "low_high",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-low_high/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "low_high",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-low_high/capture.json",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": null,
+      "pattern": "low_high",
+      "kind": "capture record with the radio outcome"
+     }
+    },
+    {
+     "glob": "demo_20mhz/samples/*/low_high.*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "low_high",
+      "kind": "sample set of histories"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-narrow/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o2_pilot_ls",
+      "pattern": "narrow",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-narrow/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "narrow",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-narrow/capture.json",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": null,
+      "pattern": "narrow",
+      "kind": "capture record with the radio outcome"
+     }
+    },
+    {
+     "glob": "demo_20mhz/samples/*/narrow.*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "narrow",
+      "kind": "sample set of histories"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-inner_skip1/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o2_pilot_ls",
+      "pattern": "inner_skip1",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-inner_skip1/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "inner_skip1",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-inner_skip1/capture.json",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": null,
+      "pattern": "inner_skip1",
+      "kind": "capture record with the radio outcome"
+     }
+    },
+    {
+     "glob": "demo_20mhz/samples/*/inner_skip1.*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "inner_skip1",
+      "kind": "sample set of histories"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-random/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o2_pilot_ls",
+      "pattern": "random",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-random/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "random",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "demo_20mhz/records/*-random/capture.json",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": null,
+      "pattern": "random",
+      "kind": "capture record with the radio outcome"
+     }
+    },
+    {
+     "glob": "demo_20mhz/samples/*/random.*",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "random",
+      "kind": "sample set of histories"
+     }
+    },
+    {
+     "glob": "demo_20mhz/decide/context/*.json",
+     "keys": {
+      "set": "ws_pusch_20",
+      "cell": "demo_20mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "by file",
+      "kind": "scores"
+     }
+    }
+   ]
   },
   {
    "id": "context-100",
@@ -1133,9 +1765,9 @@
    "states": [
     "full_device"
    ],
-   "built": false,
+   "built": true,
    "built_in": "I-15",
-   "title": "the PUSCH set of ota_100mhz under the eight allocation patterns, the histories of the cuSense-like window, and the frozen arms of family F12 with the reference row deciding on them",
+   "title": "the PUSCH set of ota_100mhz under the allocation patterns of I-14, the histories of the cuSense-like window, and the frozen arms of family F12 with the reference row deciding on them: the four seen patterns for every group, and the four held-out patterns for the group held_out alone",
    "covers": [
     {
      "family": [
@@ -1149,19 +1781,447 @@
    "needs": [],
    "repetitions": 1,
    "lock": "runner",
-   "steps": [],
+   "steps": [
+    {
+     "kind": "stage",
+     "adapter": "context_matrix",
+     "cell": "ota_100mhz",
+     "stages": [
+      "grants",
+      "replay"
+     ],
+     "what": "the stages grants and replay of scripts/context_matrix.py, as I-14 accepted them, for the groups of this run: a training and a validation entry under the four seen patterns, an entry of held_out under all eight"
+    },
+    {
+     "kind": "decide",
+     "adapter": "context",
+     "cell": "ota_100mhz",
+     "kept": "i14",
+     "reference": "i06",
+     "samples_of": "context-100",
+     "what": "the seven frozen fits of I-14, both arms on three seeds and the second fit of one seed, each at the threshold that its fit froze, and the three fits of the reference row of I-06, on the histories of every pattern that the run replayed, with nothing fitted"
+    }
+   ],
    "inputs": {
     "sets": [
      "ws_pusch_100"
     ],
     "kept": [
      "i06",
-     "i065",
      "i14"
+    ],
+    "files": [
+     "experiments/infocom_ws/allocation/context.json",
+     "experiments/infocom_ws/allocation/patterns/full.json",
+     "experiments/infocom_ws/allocation/patterns/inner.json",
+     "experiments/infocom_ws/allocation/patterns/full_inner.json",
+     "experiments/infocom_ws/allocation/patterns/full_skip2.json",
+     "experiments/infocom_ws/allocation/patterns/low_high.json",
+     "experiments/infocom_ws/allocation/patterns/narrow.json",
+     "experiments/infocom_ws/allocation/patterns/inner_skip1.json",
+     "experiments/infocom_ws/allocation/patterns/random.json"
     ]
    },
    "timeout_s": 21600,
-   "owed": "the replay of every group of this run under the patterns that it may be replayed under, the seen patterns for every group and the held-out patterns for the group held_out alone, and the seven frozen fits of the registry of I-14 with the three of the reference row: the stage replay of scripts/context_matrix.py loops over the seen patterns alone, so the unit is a module of its own, in the next patch of this step"
+   "owed": null,
+   "records": [
+    {
+     "glob": "ota_100mhz/records/*-full/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o2_pilot_ls",
+      "pattern": "full",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-full/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "full",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-full/capture.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": null,
+      "pattern": "full",
+      "kind": "capture record with the radio outcome"
+     }
+    },
+    {
+     "glob": "ota_100mhz/samples/*/full.*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "full",
+      "kind": "sample set of histories"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-inner/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o2_pilot_ls",
+      "pattern": "inner",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-inner/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "inner",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-inner/capture.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": null,
+      "pattern": "inner",
+      "kind": "capture record with the radio outcome"
+     }
+    },
+    {
+     "glob": "ota_100mhz/samples/*/inner.*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "inner",
+      "kind": "sample set of histories"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-full_inner/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o2_pilot_ls",
+      "pattern": "full_inner",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-full_inner/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "full_inner",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-full_inner/capture.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": null,
+      "pattern": "full_inner",
+      "kind": "capture record with the radio outcome"
+     }
+    },
+    {
+     "glob": "ota_100mhz/samples/*/full_inner.*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "full_inner",
+      "kind": "sample set of histories"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-full_skip2/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o2_pilot_ls",
+      "pattern": "full_skip2",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-full_skip2/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "full_skip2",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-full_skip2/capture.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": null,
+      "pattern": "full_skip2",
+      "kind": "capture record with the radio outcome"
+     }
+    },
+    {
+     "glob": "ota_100mhz/samples/*/full_skip2.*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "full_skip2",
+      "kind": "sample set of histories"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-low_high/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o2_pilot_ls",
+      "pattern": "low_high",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-low_high/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "low_high",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-low_high/capture.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": null,
+      "pattern": "low_high",
+      "kind": "capture record with the radio outcome"
+     }
+    },
+    {
+     "glob": "ota_100mhz/samples/*/low_high.*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "low_high",
+      "kind": "sample set of histories"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-narrow/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o2_pilot_ls",
+      "pattern": "narrow",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-narrow/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "narrow",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-narrow/capture.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": null,
+      "pattern": "narrow",
+      "kind": "capture record with the radio outcome"
+     }
+    },
+    {
+     "glob": "ota_100mhz/samples/*/narrow.*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "narrow",
+      "kind": "sample set of histories"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-inner_skip1/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o2_pilot_ls",
+      "pattern": "inner_skip1",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-inner_skip1/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "inner_skip1",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-inner_skip1/capture.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": null,
+      "pattern": "inner_skip1",
+      "kind": "capture record with the radio outcome"
+     }
+    },
+    {
+     "glob": "ota_100mhz/samples/*/inner_skip1.*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "inner_skip1",
+      "kind": "sample set of histories"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-random/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o2_pilot_ls",
+      "pattern": "random",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-random/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "random",
+      "kind": "observation archive"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*-random/capture.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": null,
+      "pattern": "random",
+      "kind": "capture record with the radio outcome"
+     }
+    },
+    {
+     "glob": "ota_100mhz/samples/*/random.*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "random",
+      "kind": "sample set of histories"
+     }
+    },
+    {
+     "glob": "ota_100mhz/decide/context/*.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "deepsig_ocudu",
+      "stage": "o3_executed",
+      "pattern": "by file",
+      "kind": "scores"
+     }
+    }
+   ]
   },
   {
    "id": "framework-100",
@@ -1170,9 +2230,9 @@
    "states": [
     "full_device"
    ],
-   "built": false,
+   "built": true,
    "built_in": "I-15",
-   "title": "the PUSCH set of ota_100mhz through the receiver of the pinned Aerial Framework under each of its three channel filters, from the grids of pusch-100, and the frozen chain of F9 with the frozen entries of F13 and F14 on its estimates",
+   "title": "the PUSCH set of ota_100mhz through the receiver of the pinned Aerial Framework under each of its three channel filters, from the grids of the captures of pusch-100, and the frozen artifacts of DeepSig-OCUDU deciding on its estimates: the CNN of I-06 for F9 and F14, the heads of I-06.5 for F13 and the statistics of its templates for F14. The rows of DeepSig-OCUDU in F9 are those of pusch-100 on the same windows",
    "covers": [
     {
      "family": [
@@ -1194,12 +2254,189 @@
     }
    ],
    "needs": [
-    "pusch-100",
-    "controls-100"
+    "pusch-100"
    ],
    "repetitions": 1,
    "lock": "runner",
-   "steps": [],
+   "steps": [
+    {
+     "kind": "stage",
+     "adapter": "framework_replay",
+     "cell": "ota_100mhz",
+     "stages": [
+      "replay"
+     ],
+     "source_of": "pusch-100",
+     "filters": [
+      "free_energy_filter",
+      "weighted_threshold_filter",
+      "identity_filter"
+     ],
+     "what": "every capture of pusch-100 of a group that is decided on, through the receiver of the pinned Aerial Framework under each channel filter, as the command research of scripts/framework_replay.py replays one, and the windows of both chains on its estimates, formed by capture_windows of I-06 and scan_capture of I-06.5 on the arms o2 and o3"
+    },
+    {
+     "cell": "ota_100mhz",
+     "samples_of": "framework-100",
+     "below": "framework/free_energy_filter",
+     "arms": [
+      "o2",
+      "o3"
+     ],
+     "label": "free_energy_filter",
+     "tags": {
+      "receiver": "aerial_framework",
+      "channel_filter": "free_energy_filter"
+     },
+     "kind": "decide",
+     "adapter": "cnn",
+     "kept": "i06",
+     "what": "every frozen CNN of I-06 on the arms o2 and o3 of the Framework's estimates under free_energy_filter, at the thresholds that the kept job holds for DeepSig-OCUDU: the rows of F9 and the CNN rows of F14"
+    },
+    {
+     "cell": "ota_100mhz",
+     "samples_of": "framework-100",
+     "below": "framework/free_energy_filter",
+     "arms": [
+      "o2",
+      "o3"
+     ],
+     "label": "free_energy_filter",
+     "tags": {
+      "receiver": "aerial_framework",
+      "channel_filter": "free_energy_filter"
+     },
+     "kind": "decide",
+     "adapter": "linear",
+     "kept": "i065",
+     "what": "every frozen head of I-06.5 on the windows of its entry, formed on the Framework's estimates under free_energy_filter: the rows of F13"
+    },
+    {
+     "cell": "ota_100mhz",
+     "samples_of": "framework-100",
+     "below": "framework/free_energy_filter",
+     "arms": [
+      "o2",
+      "o3"
+     ],
+     "label": "free_energy_filter",
+     "tags": {
+      "receiver": "aerial_framework",
+      "channel_filter": "free_energy_filter"
+     },
+     "kind": "decide",
+     "adapter": "statistics",
+     "kept": "i065",
+     "what": "the three statistics of the frozen templates of I-06.5 on the Framework's estimates under free_energy_filter: the statistic rows of F14"
+    },
+    {
+     "cell": "ota_100mhz",
+     "samples_of": "framework-100",
+     "below": "framework/weighted_threshold_filter",
+     "arms": [
+      "o2",
+      "o3"
+     ],
+     "label": "weighted_threshold_filter",
+     "tags": {
+      "receiver": "aerial_framework",
+      "channel_filter": "weighted_threshold_filter"
+     },
+     "kind": "decide",
+     "adapter": "cnn",
+     "kept": "i06",
+     "what": "every frozen CNN of I-06 on the arms o2 and o3 of the Framework's estimates under weighted_threshold_filter, at the thresholds that the kept job holds for DeepSig-OCUDU: the rows of F9 and the CNN rows of F14"
+    },
+    {
+     "cell": "ota_100mhz",
+     "samples_of": "framework-100",
+     "below": "framework/weighted_threshold_filter",
+     "arms": [
+      "o2",
+      "o3"
+     ],
+     "label": "weighted_threshold_filter",
+     "tags": {
+      "receiver": "aerial_framework",
+      "channel_filter": "weighted_threshold_filter"
+     },
+     "kind": "decide",
+     "adapter": "linear",
+     "kept": "i065",
+     "what": "every frozen head of I-06.5 on the windows of its entry, formed on the Framework's estimates under weighted_threshold_filter: the rows of F13"
+    },
+    {
+     "cell": "ota_100mhz",
+     "samples_of": "framework-100",
+     "below": "framework/weighted_threshold_filter",
+     "arms": [
+      "o2",
+      "o3"
+     ],
+     "label": "weighted_threshold_filter",
+     "tags": {
+      "receiver": "aerial_framework",
+      "channel_filter": "weighted_threshold_filter"
+     },
+     "kind": "decide",
+     "adapter": "statistics",
+     "kept": "i065",
+     "what": "the three statistics of the frozen templates of I-06.5 on the Framework's estimates under weighted_threshold_filter: the statistic rows of F14"
+    },
+    {
+     "cell": "ota_100mhz",
+     "samples_of": "framework-100",
+     "below": "framework/identity_filter",
+     "arms": [
+      "o2",
+      "o3"
+     ],
+     "label": "identity_filter",
+     "tags": {
+      "receiver": "aerial_framework",
+      "channel_filter": "identity_filter"
+     },
+     "kind": "decide",
+     "adapter": "cnn",
+     "kept": "i06",
+     "what": "every frozen CNN of I-06 on the arms o2 and o3 of the Framework's estimates under identity_filter, at the thresholds that the kept job holds for DeepSig-OCUDU: the rows of F9 and the CNN rows of F14"
+    },
+    {
+     "cell": "ota_100mhz",
+     "samples_of": "framework-100",
+     "below": "framework/identity_filter",
+     "arms": [
+      "o2",
+      "o3"
+     ],
+     "label": "identity_filter",
+     "tags": {
+      "receiver": "aerial_framework",
+      "channel_filter": "identity_filter"
+     },
+     "kind": "decide",
+     "adapter": "linear",
+     "kept": "i065",
+     "what": "every frozen head of I-06.5 on the windows of its entry, formed on the Framework's estimates under identity_filter: the rows of F13"
+    },
+    {
+     "cell": "ota_100mhz",
+     "samples_of": "framework-100",
+     "below": "framework/identity_filter",
+     "arms": [
+      "o2",
+      "o3"
+     ],
+     "label": "identity_filter",
+     "tags": {
+      "receiver": "aerial_framework",
+      "channel_filter": "identity_filter"
+     },
+     "kind": "decide",
+     "adapter": "statistics",
+     "kept": "i065",
+     "what": "the three statistics of the frozen templates of I-06.5 on the Framework's estimates under identity_filter: the statistic rows of F14"
+    }
+   ],
    "inputs": {
     "sets": [
      "ws_pusch_100"
@@ -1207,10 +2444,173 @@
     "kept": [
      "i06",
      "i065"
+    ],
+    "files": [
+     "experiments/infocom_ws/framework/framework.json",
+     "experiments/infocom_ws/matrix/matrix.json",
+     "experiments/infocom_ws/matrix/controls.json"
     ]
    },
-   "timeout_s": 21600,
-   "owed": "the command research of scripts/framework_replay.py forms the comparison of the estimates on a kept capture and stopped in its part of the frozen chain at a fault of its own code (I-11, 2026-12-12). Its log is asked for before a correction is written, and the rows of the frozen chain, of F13 and of F14 on the Framework's estimates are formed by the deciders of this step on the records that the command imports: the next patch"
+   "timeout_s": 43200,
+   "owed": null,
+   "records": [
+    {
+     "glob": "ota_100mhz/records/*/import/free_energy_filter/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "o2_pilot_ls",
+      "kind": "observation archive, free_energy_filter"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*/import/free_energy_filter/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "o3_executed",
+      "kind": "observation archive, free_energy_filter"
+     }
+    },
+    {
+     "glob": "ota_100mhz/framework/free_energy_filter/samples/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "by arm",
+      "kind": "sample set, free_energy_filter"
+     }
+    },
+    {
+     "glob": "ota_100mhz/decide/*-free_energy_filter/*.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "by arm",
+      "kind": "scores, free_energy_filter"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*/import/weighted_threshold_filter/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "o2_pilot_ls",
+      "kind": "observation archive, weighted_threshold_filter"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*/import/weighted_threshold_filter/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "o3_executed",
+      "kind": "observation archive, weighted_threshold_filter"
+     }
+    },
+    {
+     "glob": "ota_100mhz/framework/weighted_threshold_filter/samples/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "by arm",
+      "kind": "sample set, weighted_threshold_filter"
+     }
+    },
+    {
+     "glob": "ota_100mhz/decide/*-weighted_threshold_filter/*.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "by arm",
+      "kind": "scores, weighted_threshold_filter"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*/import/identity_filter/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "o2_pilot_ls",
+      "kind": "observation archive, identity_filter"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*/import/identity_filter/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "o3_executed",
+      "kind": "observation archive, identity_filter"
+     }
+    },
+    {
+     "glob": "ota_100mhz/framework/identity_filter/samples/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "by arm",
+      "kind": "sample set, identity_filter"
+     }
+    },
+    {
+     "glob": "ota_100mhz/decide/*-identity_filter/*.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "by arm",
+      "kind": "scores, identity_filter"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*/capture.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": null,
+      "kind": "capture record with the comparison of the receivers"
+     }
+    }
+   ]
   },
   {
    "id": "spark-staged-20",
@@ -1339,52 +2739,15 @@
    ]
   },
   {
-   "id": "spark-staged-100",
-   "list": "timed",
-   "host": "spark",
-   "states": [
-    "full_device"
-   ],
-   "built": false,
-   "built_in": "I-15",
-   "title": "the sharing cells of I-05 on the staged harness at ota_100mhz, with the engine of I-06",
-   "covers": [
-    {
-     "family": [
-      "F7"
-     ],
-     "axes": {
-      "cell": "ota_100mhz",
-      "split": "staged_harness",
-      "placement": "one_spark"
-     },
-     "not_axes": {
-      "gpu_sharing": "mps_static_sm"
-     }
-    }
-   ],
-   "needs": [],
-   "repetitions": 3,
-   "lock": "runner",
-   "steps": [],
-   "inputs": {
-    "kept": [
-     "i06"
-    ]
-   },
-   "timeout_s": 21600,
-   "owed": "the pacing driver of Sprint 4.1 on a configuration of its own at ota_100mhz, with the deployed artifact and the engine of I-06: the card of I-05 leaves these cells to this step, and no step has launched the paced staged harness at 273 blocks. To decide by the owner before it is built: by rule 11 the families of execution are reported on the gNB of record at each cell, which spark-gnb launches at both"
-  },
-  {
    "id": "spark-runtime",
    "list": "timed",
    "host": "spark",
    "states": [
     "full_device"
    ],
-   "built": false,
+   "built": true,
    "built_in": "I-15",
-   "title": "the sensor alone, native core against the Python reference, at both cells (family F5)",
+   "title": "the deployed sensor of I-06 alone on the device, through the native core and through the Python reference, at both cells: every capture of the PUSCH unit of this run, for the groups that are decided on, published on a ring at the pace of its slots, for each runtime in turn (family F5)",
    "covers": [
     {
      "family": [
@@ -1392,17 +2755,46 @@
      ]
     }
    ],
-   "needs": [],
+   "needs": [
+    "pusch-20",
+    "pusch-100"
+   ],
    "repetitions": 3,
    "lock": "runner",
-   "steps": [],
+   "steps": [
+    {
+     "kind": "stage",
+     "adapter": "runtime",
+     "cell": "demo_20mhz",
+     "stages": [
+      "live"
+     ],
+     "source_of": "pusch-20",
+     "kept": "i06",
+     "what": "the live case of Sprint 3.6 at demo_20mhz, on the records of the stage o3 that pusch-20 left: sense_host with the engine of the kept job of I-06, then the reference sensor, each fed by sense_feed on the same offered schedule, with the three latency definitions of each"
+    },
+    {
+     "kind": "stage",
+     "adapter": "runtime",
+     "cell": "ota_100mhz",
+     "stages": [
+      "live"
+     ],
+     "source_of": "pusch-100",
+     "kept": "i06",
+     "what": "the live case of Sprint 3.6 at ota_100mhz, on the records of the stage o3 that pusch-100 left: sense_host with the engine of the kept job of I-06, then the reference sensor, each fed by sense_feed on the same offered schedule, with the three latency definitions of each"
+    }
+   ],
    "inputs": {
     "kept": [
      "i06"
+    ],
+    "files": [
+     "experiments/infocom_ws/matrix/matrix.json"
     ]
    },
-   "timeout_s": 21600,
-   "owed": "the timed sensor alone on the records of this run through both runtimes at both cells: the stage export of scripts/stage_matrix.py measures the native core alone on validation archives and is the model for it. In the next patch of this step"
+   "timeout_s": 7200,
+   "owed": null
   },
   {
    "id": "station-mig_off",
@@ -1535,38 +2927,6 @@
     "radio_allowance",
     "sensing_deadline"
    ]
-  },
-  {
-   "id": "station-staged-100",
-   "list": "timed",
-   "host": "station",
-   "states": [
-    "mig_off",
-    "mig_on"
-   ],
-   "built": false,
-   "built_in": "I-15",
-   "title": "the staged harness at ota_100mhz on the station, in both states",
-   "covers": [
-    {
-     "family": [
-      "F11"
-     ],
-     "axes": {
-      "placement": "gb300_instances",
-      "host": "deepsig_ocudu",
-      "split": "staged_harness",
-      "cell": "ota_100mhz"
-     }
-    }
-   ],
-   "needs": [],
-   "repetitions": 3,
-   "lock": "runner",
-   "steps": [],
-   "inputs": {},
-   "timeout_s": 21600,
-   "owed": "the same driver as spark-staged-100, on the station: I-13 launched the staged harness at demo_20mhz, where I-05 accepted it. The same decision of the owner settles both"
   }
  ],
  "blocked": [
@@ -1598,6 +2958,27 @@
    "reason": "the entry mps_static_sm is not offered by the release of the control daemon on this host: nvidia-cuda-mps-control -d -S of the driver 580.178.04 answered 'Unrecognized option' and started no daemon, on the staged harness and beside the gNB of record alike. No cell of the entry was launched, and none is approximated from another entry",
    "shown_by": "the accepted runs i05-spark-ecf8-20261210T194045Z of I-05 and i11-spark-ecf8-20261212T054455Z of I-11",
    "written_by": "I-15"
+  }
+ ],
+ "withdrawn": [
+  {
+   "select": {
+    "family": [
+     "F6",
+     "F7",
+     "F8",
+     "F11"
+    ],
+    "axes": {
+     "cell": "ota_100mhz",
+     "split": "staged_harness",
+     "host": "deepsig_ocudu"
+    }
+   },
+   "reason": "withdrawn from version 1: no step of the study built a driver that launches the paced staged harness at ota_100mhz. The driver of I-05 launches the pacing driver of Sprint 4.1, which takes its artifact, its engine, its front end, its head, its split and its episodes from the accepted runs of Sprints 3.4 to 3.6 of the demonstration at demo_20mhz, and holds its control case to those runs; the card of I-05 left the second cell to this step, and no launch of the paced staged harness at 273 blocks exists to rehearse. A driver of its own is a build step with its own acceptance and is not built behind a rehearsal. This is no blocked cell: no pin, host or release refused it",
+   "decided": "2026-12-13",
+   "written_by": "I-15",
+   "reported_as": "the families F6, F7, F8 and F11 at ota_100mhz on the gNB of record, by the cells of spark-gnb and of the sessions of the station (rule 11). The pair of F8 at ota_100mhz, the staged harness against the gNB of record, is not formed in version 1"
   }
  ],
  "levels": [

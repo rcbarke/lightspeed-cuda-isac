@@ -290,7 +290,8 @@ class Lists(unittest.TestCase):
         self.assertEqual(cover["without_a_unit"], [])
         self.assertEqual(cover["to_block"], [])
         self.assertEqual(cover["cells"], len(self.records.cells))
-        self.assertEqual(cover["realized"] + cover["blocked"] + len(cover["unit_not_built"]), cover["cells"])
+        self.assertEqual(cover["realized"] + cover["blocked"] + cover["withdrawn"] + len(cover["unit_not_built"]),
+                         cover["cells"])
 
     def test_a_unit_that_is_not_built_says_what_is_owed_and_stops_a_freeze(self):
         owing = [unit for unit in self.lists["units"] if not unit["built"]]

@@ -314,7 +314,7 @@ def check_lists(lists):
     """The two lists of the campaign. Returns the counts. Raises CampaignError with the unit and the rule."""
     required = ("schema", "index", "protocol", "decided", "results_root", "hosts", "preflight", "kept", "units",
                 "blocked", "levels", "tolerances", "comparisons")
-    _fields(lists, required, ("note", "readings"), "the lists")
+    _fields(lists, required, ("note", "readings", "withdrawn"), "the lists")
     if lists["schema"] != LISTS_SCHEMA or lists["index"] != INDEX or lists["protocol"] != ws.PROTOCOL_NAME:
         raise CampaignError(f"the lists are a {LISTS_SCHEMA} object of {INDEX} for protocol {ws.PROTOCOL_NAME}")
     if lists["results_root"] != RESULTS_ROOT:
@@ -399,6 +399,14 @@ def check_lists(lists):
         if not _text(rule["reason"]) or not _text(rule["shown_by"]) or not ws.STEP.match(str(rule["written_by"])):
             raise CampaignError("a blocked cell carries the reason that a run showed, the run or the page that showed it "
                                 "and the step that wrote it (rule 9)")
+    for rule in lists.get("withdrawn") or []:
+        _fields(rule, ("select", "reason", "decided", "written_by"), ("note", "reported_as"),
+                "a rule of the withdrawn cells")
+        _selector(rule["select"], "the selector of a rule of the withdrawn cells")
+        if not _text(rule["reason"]) or not re.match(r"^\d{4}-\d\d-\d\d$", str(rule["decided"])) \
+                or not ws.STEP.match(str(rule["written_by"])):
+            raise CampaignError("a withdrawn cell carries the decision that withdrew it from this version, the day it was "
+                                "decided and the step that wrote it: it is no blocked cell, which a run showed (rule 9)")
     for reader in lists["levels"]:
         check_reader(reader)
     tolerances = lists["tolerances"]
@@ -436,7 +444,7 @@ def coverage(lists, cells):
                 raise CampaignError(f"the cell {cell['id']} shares the run of {shared} and is selected by the unit {name}, "
                                     f"where {shared} is realized by {direct[shared]}")
             name, via = direct[shared] if direct[shared] is not None else name, shared
-        blocked = cell["status"] == "blocked"
+        blocked = cell["status"] != "planned"
         made[cell["id"]] = {"unit": None if blocked else name, "via": via, "status": cell["status"],
                             "built": bool(not blocked and name is not None and units[name]["built"]),
                             "family": cell["family"]}
@@ -459,25 +467,34 @@ def cells_of_units(found):
     return made
 
 
-def blocked_by_rules(lists, cells):
-    """The planned cells that a rule of the lists writes as blocked: [(cell id, reason)]."""
-    made = []
+def states_by_rules(lists, cells):
+    """The planned cells that a rule of the lists writes as blocked or as withdrawn: {cell id: (status, reason)}."""
+    rules = [("blocked", rule, f"{rule['reason']} ({rule['shown_by']})") for rule in lists["blocked"]]
+    rules += [("withdrawn", rule, f"{rule['reason']} (decided {rule['decided']}, written by {rule['written_by']})")
+              for rule in lists.get("withdrawn") or []]
+    made = {}
     for cell in cells:
         if cell["status"] != "planned":
             continue
-        rules = [rule for rule in lists["blocked"] if selects(rule["select"], cell)]
-        if len(rules) > 1:
-            raise CampaignError(f"two rules of the blocked cells select the cell {cell['id']}")
-        if rules:
-            made.append((cell["id"], f"{rules[0]['reason']} ({rules[0]['shown_by']})"))
+        mine = [(status, reason) for status, rule, reason in rules if selects(rule["select"], cell)]
+        if len(mine) > 1:
+            raise CampaignError(f"two rules of the blocked or withdrawn cells select the cell {cell['id']}")
+        if mine:
+            made[cell["id"]] = mine[0]
     return made
 
 
+def blocked_by_rules(lists, cells):
+    """The planned cells that a rule of the lists writes as blocked or as withdrawn: [(cell id, reason)]."""
+    return [(name, reason) for name, (_, reason) in states_by_rules(lists, cells).items()]
+
+
 def apply_blocked(lists, cells):
-    """The cell list with the cells of every rule written as blocked. Returns (cells, the ids that changed)."""
-    reasons = dict(blocked_by_rules(lists, cells))
-    made = [dict(cell, status="blocked", reason=reasons[cell["id"]]) if cell["id"] in reasons else cell for cell in cells]
-    return made, sorted(reasons)
+    """The cell list with the cells of every rule written in the state of the rule. Returns (cells, the ids that changed)."""
+    found = states_by_rules(lists, cells)
+    made = [dict(cell, status=found[cell["id"]][0], reason=found[cell["id"]][1]) if cell["id"] in found else cell
+            for cell in cells]
+    return made, sorted(found)
 
 
 def cells_text(cells):
@@ -968,14 +985,14 @@ def comparisons_of(protocol, cells, scopes=None):
     A pair of the list is one comparison in each scope that its family declares, and where its
     cells report a latency it is stated at both deadlines of the levels: neither is the primary
     one. A family that varies the arms of a cell compares each arm with the first. A blocked
-    cell enters no comparison.
+    or a withdrawn cell enters no comparison.
     """
     families = ws.families_of(protocol)
     by_id = {cell["id"]: cell for cell in cells}
     scopes = scopes or {}
     made = []
     for cell in cells:
-        if cell["status"] == "blocked":
+        if cell["status"] != "planned":
             continue
         family = families[cell["family"]]
         timed = "latency" in cell["reports"]
@@ -987,7 +1004,7 @@ def comparisons_of(protocol, cells, scopes=None):
                              "arms": [arm, cell["arms"][0]], "scopes": ["set"], "deadlines": deadlines})
             continue
         other = cell["paired_with"]
-        if other is None or by_id[other]["status"] == "blocked":
+        if other is None or by_id[other]["status"] != "planned":
             continue
         key = ws.check_pair(cell, by_id[other], family["vary"])
         wanted = scopes.get(cell["family"], {})
@@ -1056,7 +1073,7 @@ def check_campaign_field(protocol):
     """What I-15 wrote into the protocol for the campaign: the lists, the rule of a derived level and three rules."""
     found = protocol.get(ws.CAMPAIGN_FIELD)
     _fields(found, ("lists", "results_root", "derivation", "tie", "spread", "collection"),
-            ("rehearsal", "comparisons", "frozen_utc", "cut", "note", "registries"),
+            ("rehearsal", "comparisons", "frozen_utc", "cut", "note", "registries", "derived_levels"),
             f"the field {ws.CAMPAIGN_FIELD} of the protocol")
     if found["results_root"] != RESULTS_ROOT or (found["lists"] or {}).get("path") != f"experiments/infocom_ws/{LISTS_FILE}":
         raise CampaignError(f"the protocol names the lists experiments/infocom_ws/{LISTS_FILE} and the root {RESULTS_ROOT}")
@@ -1067,7 +1084,33 @@ def check_campaign_field(protocol):
     return found
 
 
-def freeze(records, lists, rehearsals, registries, runner_files, lists_sha256, by, utc, commit=None, cut=None, scopes=None):
+def bound_levels(rehearsals, derived):
+    """The derived levels as the freeze binds them. derived is {"sha256", "record"} of levels_derived.json, or None.
+
+    A rehearsal that executed a timed unit has its levels in that record, for its host and
+    state, before the freeze: a level that is derived behind the freeze was derived from no
+    rehearsal of the protocol that was frozen.
+    """
+    timed = [record for record in rehearsals
+             if any(unit["executed"] and unit["list"] == "timed" for unit in record["units"].values())]
+    if not timed:
+        return None
+    if derived is None:
+        raise CampaignError(f"{DERIVED_FILE} is not in the tree, and {len(timed)} rehearsal(s) executed timed units: derive "
+                            "the levels on each host first, python scripts/run_workshop.py derive --write, and commit them")
+    hosts = sorted(check_derived(derived["record"])["hosts"])
+    for record in timed:
+        mine = f"{record['host']}:{record['state']}:"
+        if not any(name.startswith(mine) for name in hosts):
+            raise CampaignError(f"{DERIVED_FILE} holds no level of the host {record['host']} in the state {record['state']}, "
+                                "whose rehearsal executed timed units: python scripts/run_workshop.py derive --write there")
+    return {"path": f"experiments/infocom_ws/{DERIVED_FILE}", "sha256": derived["sha256"], "status": DERIVED_STATE,
+            "hosts": hosts, "written_utc": derived["record"]["written_utc"],
+            "said": "reported beside the declared levels for its host and cell: it grades and ranks nothing"}
+
+
+def freeze(records, lists, rehearsals, registries, runner_files, lists_sha256, by, utc, commit=None, cut=None, scopes=None,
+           derived=None):
     """The frozen records of protocol W from its draft. Returns (protocol, cells, the ws-freeze/v1 record).
 
     records is ws.Records of the draft. rehearsals are the ws-rehearsal/v1 records of the hosts,
@@ -1089,8 +1132,8 @@ def freeze(records, lists, rehearsals, registries, runner_files, lists_sha256, b
     field = check_campaign_field(protocol)
     open_rules = blocked_by_rules(lists, cells)
     if open_rules:
-        raise CampaignError(f"the cell {open_rules[0][0]} is planned, and a rule of the lists says that it is blocked: "
-                            "write the blocked cells first, python scripts/run_workshop.py block --write")
+        raise CampaignError(f"the cell {open_rules[0][0]} is planned, and a rule of the lists says that it is blocked or "
+                            "withdrawn: write those cells first, python scripts/run_workshop.py block --write")
     found = coverage(lists, cells)
     none, owed = uncovered(found)
     if none:
@@ -1113,6 +1156,7 @@ def freeze(records, lists, rehearsals, registries, runner_files, lists_sha256, b
             problem = parity_problem(entry, lists)
             if problem:
                 raise CampaignError(f"the rehearsal of {record['host']}: {problem}")
+    levels = bound_levels(rehearsals, derived)
     # The seconds that a repetition took in the rehearsal, for every cell of a unit.
     by_unit = cells_of_units(found)
     for cell in cells:
@@ -1151,6 +1195,8 @@ def freeze(records, lists, rehearsals, registries, runner_files, lists_sha256, b
                  rehearsal={f"{record['host']}:{record['state']}": {
                      "sha256": sha256_of(record), "units": sorted(record["units"]), "whole": record["whole"],
                      "seconds": record["seconds"]} for record in rehearsals})
+    if levels is not None:
+        field["derived_levels"] = levels
     text = cells_text(cells)
     protocol["records"]["cells"]["sha256"] = hashlib.sha256(text.encode("ascii")).hexdigest()
     protocol["records"]["levels"]["sha256"] = file_sha256(records.directory / ws.LEVELS_FILE)
@@ -1167,16 +1213,18 @@ def freeze(records, lists, rehearsals, registries, runner_files, lists_sha256, b
     seal = ws.protocol_sha256(protocol)
     protocol["seal"] = {"sha256": seal, "utc": utc, "by": by, "tag": tag, "commit_before": commit}
     blocked = [{"id": cell["id"], "reason": cell["reason"]} for cell in cells if cell["status"] == "blocked"]
+    withdrawn = [{"id": cell["id"], "reason": cell["reason"]} for cell in cells if cell["status"] == "withdrawn"]
     record = {"schema": FREEZE_SCHEMA, "index": INDEX, "protocol": protocol["protocol"], "version": protocol["version"],
               "seal": seal, "tag": tag, "utc": utc, "by": by, "commit_before": commit,
               "records": {ws.CELLS_FILE: protocol["records"]["cells"]["sha256"],
                           ws.LEVELS_FILE: protocol["records"]["levels"]["sha256"]},
               "lists_sha256": lists_sha256, "runner": protocol["runner"],
               "cells": {"cells": len(cells), "planned": sum(cell["status"] == "planned" for cell in cells),
-                        "blocked": len(blocked)},
-              "blocked": blocked, "artifacts": len(protocol["artifacts"]), "comparisons": field["comparisons"],
+                        "blocked": len(blocked), "withdrawn": len(withdrawn)},
+              "blocked": blocked, "withdrawn": withdrawn, "artifacts": len(protocol["artifacts"]),
+              "comparisons": field["comparisons"],
               "units": {name: by_unit.get(name, []) for name in used},
-              "rehearsal": field["rehearsal"], "cut": field["cut"]}
+              "rehearsal": field["rehearsal"], "cut": field["cut"], "derived_levels": levels}
     return protocol, cells, record
 
 
@@ -1270,6 +1318,7 @@ def check_all(directory):
     none, owed = uncovered(found)
     made["coverage"] = {"cells": len(found), "realized": sum(item["built"] for item in found.values()),
                         "blocked": sum(item["status"] == "blocked" for item in found.values()),
+                        "withdrawn": sum(item["status"] == "withdrawn" for item in found.values()),
                         "without_a_unit": none, "unit_not_built": owed,
                         "to_block": [name for name, _ in blocked_by_rules(lists, records.cells)]}
     for unit in lists["units"]:
@@ -1295,7 +1344,8 @@ def main(argv=None):
     print(f"PASS  {lists['units']} units: " + ", ".join(
         f"{item['built']} of {item['units']} of the {name} list built" for name, item in lists["by_list"].items()))
     print(f"PASS  {cover['cells']} cells: {cover['realized']} realized by a built unit, {cover['blocked']} blocked, "
-          f"{len(cover['unit_not_built'])} of a unit that is not built, {len(cover['without_a_unit'])} without a unit")
+          f"{cover['withdrawn']} withdrawn, {len(cover['unit_not_built'])} of a unit that is not built, "
+          f"{len(cover['without_a_unit'])} without a unit")
     print(f"PASS  {made['comparisons']['comparisons']} comparisons, stated {made['comparisons']['stated']} times over "
           "their scopes and deadlines")
     return 0

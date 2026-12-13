@@ -753,9 +753,7 @@ def command_status(plan, args):
 
 def command_research(plan, args):
     """One kept capture of the matrix of I-06 through the Framework, with the frozen chain. By hand; accepts nothing."""
-    from ocudu_cuda_isac.episodes import aerial_stimulus as stimuli
     from ocudu_cuda_isac.episodes import framework_pusch as importer
-    from ocudu_cuda_isac.evaluation import receivers
 
     capture_dir, out = Path(args.capture).resolve(), Path(args.output).resolve()
     if out.exists():
@@ -768,18 +766,49 @@ def command_research(plan, args):
               "labels": study["labels"], "rows": [], "pairs": [], "frozen": None,
               "timing": "untimed: this run supports no latency statement"}
     with Host("framework-research", args.host_held, out.parent / f"{out.name}-lock.log"):
-        stimulus_dir = out / "stimulus"
-        out.mkdir(parents=True)
-        stimuli.export(capture.channel, stimulus_dir, f"research-{capture_dir.name}", study["cell"], args.limit or None)
-        stimulus = importer.stimulus_of(stimulus_dir)
-        channel = importer.Channel(capture.channel)
-        o2, o3 = capture.archives["o2"].records, capture.archives["o3"].records
-        by_o2 = {record.header["opportunity"]: record for record in o2}
-        executed = [importer.views.view_record(by_o2[record.header["opportunity"]],
-                                               *importer.views.o3_view(record, by_o2[record.header["opportunity"]]),
-                                               importer.views.steps_of(record))
-                    for record in o3 if record.header["opportunity"] in by_o2]
-        imports = {}
+        imports, result["pairs"], o2, executed = replay_capture(plan, capture, f"research-{capture_dir.name}", out, filters,
+                                                                 args.limit)
+        try:
+            result["frozen"] = frozen_rows(plan, cell_dir, capture, capture_dir, {"deepsig_ocudu": {"o2": o2, "o3": executed}},
+                                           imports, out, result["rows"])
+        except Exception as error:  # noqa: BLE001 - the comparison of the estimates stands without the chain
+            import traceback
+            (out / "frozen-error.txt").write_text(traceback.format_exc())
+            result["frozen"] = {"problem": f"{type(error).__name__}: {error}", "trace": "frozen-error.txt"}
+    write_json(out / "research.json", result)
+    print(f"framework_replay: {len(result['pairs'])} pair(s) and {len(result['rows'])} row(s) of F9 on "
+          f"{shown(capture_dir)}; it accepts nothing ({shown(out / 'research.json')})")
+    return 0
+
+
+def replay_capture(plan, capture, stimulus_id, out, filters, limit=0):
+    """One kept capture of DeepSig-OCUDU through the Framework under some channel filters, into a new directory.
+
+    capture is the framework_pusch.Capture of the kept replay. The grids of its opportunities
+    are exported as one stimulus, replayed through the engine of each filter and imported as
+    observation records. Returns (imports, pairs, o2, executed): the two archives of the import
+    of each filter, the comparison of each estimate with that of DeepSig-OCUDU with its fidelity
+    against the stored channel, and the two estimates of DeepSig-OCUDU, the executed one as a
+    view on the O2 record of its opportunity. limit keeps the first opportunities of the capture.
+    """
+    from ocudu_cuda_isac.episodes import aerial_stimulus as stimuli
+    from ocudu_cuda_isac.episodes import framework_pusch as importer
+    from ocudu_cuda_isac.evaluation import receivers
+
+    study, out = plan["study"], Path(out)
+    stimulus_dir = out / "stimulus"
+    out.mkdir(parents=True)
+    stimuli.export(capture.channel, stimulus_dir, stimulus_id, study["cell"], limit or None)
+    stimulus = importer.stimulus_of(stimulus_dir)
+    channel = importer.Channel(capture.channel)
+    o2, o3 = capture.archives["o2"].records, capture.archives["o3"].records
+    by_o2 = {record.header["opportunity"]: record for record in o2}
+    executed = [importer.views.view_record(by_o2[record.header["opportunity"]],
+                                           *importer.views.o3_view(record, by_o2[record.header["opportunity"]]),
+                                           importer.views.steps_of(record))
+                for record in o3 if record.header["opportunity"] in by_o2]
+    imports, pairs = {}, []
+    try:
         for name in filters:
             lower(plan, stimulus_dir, name, out / f"lower-{name}.log")
             replay(plan, stimulus_dir, name, out / "replay" / name, out / f"replay-{name}.log")
@@ -790,22 +819,13 @@ def command_research(plan, args):
             for estimate, mine, theirs in (("o2", imports[name]["o2"].records, o2), ("o3", imports[name]["o3"].records,
                                                                                     executed)):
                 found = receivers.parity(mine, theirs, study["tolerance"]["control"] if estimate == "o2" else None)
-                result["pairs"].append(dict(found, id=f"{name}-{estimate}", rows=[
+                pairs.append(dict(found, id=f"{name}-{estimate}", rows=[
                     receivers.cell_id("aerial_framework", estimate, name), receivers.cell_id("deepsig_ocudu", estimate)],
                     fidelity=receivers.fidelity(mine, channel, capture.lattices,
                                                 lambda record: grant_of[record.header["grant"]])))
-        try:
-            result["frozen"] = frozen_rows(plan, cell_dir, capture, capture_dir, {"deepsig_ocudu": {"o2": o2, "o3": executed}},
-                                           imports, out, result["rows"])
-        except Exception as error:  # noqa: BLE001 - the comparison of the estimates stands without the chain
-            import traceback
-            (out / "frozen-error.txt").write_text(traceback.format_exc())
-            result["frozen"] = {"problem": f"{type(error).__name__}: {error}", "trace": "frozen-error.txt"}
+    finally:
         channel.close()
-    write_json(out / "research.json", result)
-    print(f"framework_replay: {len(result['pairs'])} pair(s) and {len(result['rows'])} row(s) of F9 on "
-          f"{shown(capture_dir)}; it accepts nothing ({shown(out / 'research.json')})")
-    return 0
+    return imports, pairs, o2, executed
 
 
 def frozen_rows(plan, cell_dir, capture, capture_dir, deepsig, imports, out, rows):

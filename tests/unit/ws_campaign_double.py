@@ -126,6 +126,8 @@ class Site(runner.Site):
         self.dirty, self.head = [], "c0ffee" * 6 + "c0ff"
         self.failing, self.stop_at, self.samples = set(), None, {}
         self.failing_times, self.says, self.grades = {}, {}, {}   # launches that fail first, log lines, grade records
+        self.raising = {}                                         # units at which the runner itself meets a fault
+        self.space, self.kept_bytes = 10 ** 12, None              # free space, and the size of a kept job where asked
         self.launched, self.held, self.ticks = [], [], 0
 
     def host(self):
@@ -161,6 +163,12 @@ class Site(runner.Site):
     def host_state(self, root, directory, phy_cpus):
         return self.recorded, self.quiet, "quiet" if self.quiet else "the governor is powersave"
 
+    def free_bytes(self, path):
+        return self.space
+
+    def tree_bytes(self, path):
+        return self.kept_bytes
+
     def run(self, command, log, timeout, root, env=None):
         Path(log).parent.mkdir(parents=True, exist_ok=True)
         Path(log).write_text(" ".join(str(word) for word in command) + "\n")
@@ -170,6 +178,8 @@ class Site(runner.Site):
             return 127, f"the site of the unit gate answers no command {command[0]}"
         unit, out = command[1], Path(command[2])
         self.launched.append(unit)
+        if unit in self.raising:
+            raise self.raising[unit]
         if self.stop_at is not None and len(self.launched) > self.stop_at:
             raise Interrupted()
         if unit in self.says:

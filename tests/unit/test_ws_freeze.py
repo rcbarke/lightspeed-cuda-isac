@@ -14,6 +14,11 @@ The vectors are those of the Unit field of the step that need a frozen protocol:
   * the freeze fills every hash but the two slots that say until when they stay open, states
     every timed comparison at both deadlines with neither as the primary one, and says its count;
   * a planned cell without a built and rehearsed unit stops the freeze, with the cell named.
+
+The unit of family F12 adds three: an entry of an open group is replayed under the four seen
+allocation patterns and one of held_out under all eight; a held-out pattern is refused for a
+validation entry with its name; and the frozen fits of I-14 decide with the reference row on
+the histories of every pattern that a run replayed, a validation score beside its kept one.
 """
 
 import copy
@@ -39,8 +44,8 @@ RECORDS = ROOT / "experiments/infocom_ws"
 THREE = ("training", "validation", "held_out")
 
 
-class Frozen(unittest.TestCase):
-    """One freeze of a copy of the tree's records, read by every case of the class."""
+class Tree(unittest.TestCase):
+    """One freeze of a copy of the tree's records, read by every case of a class."""
 
     @classmethod
     def setUpClass(cls):
@@ -59,6 +64,10 @@ class Frozen(unittest.TestCase):
         import shutil
         shutil.copytree(self.directory, directory)
         return directory
+
+
+class Frozen(Tree):
+    """The frozen records: what the freeze fills, what stays open, and what holds behind the seal."""
 
     def test_the_frozen_records_validate_and_the_seal_reads_back(self):
         records = ws.Records(self.directory)
@@ -94,9 +103,11 @@ class Frozen(unittest.TestCase):
     def test_the_duration_of_a_repetition_is_that_of_the_rehearsal(self):
         planned = [cell for cell in self.cells if cell["status"] == "planned"]
         self.assertTrue(all(cell["duration"]["seconds"] == 60.0 for cell in planned))
+        withdrawn = [cell for cell in self.cells if cell["status"] == "withdrawn"]
         self.assertEqual(self.record["cells"], {"cells": len(self.cells), "planned": len(planned),
-                                               "blocked": len(self.cells) - len(planned)})
-        self.assertEqual(len(self.record["blocked"]), len(self.cells) - len(planned))
+                                               "blocked": len(self.cells) - len(planned) - len(withdrawn),
+                                               "withdrawn": len(withdrawn)})
+        self.assertEqual(len(self.record["blocked"]) + len(self.record["withdrawn"]), len(self.cells) - len(planned))
 
     def test_the_held_out_group_is_read_under_the_seal_and_under_nothing_else(self):
         with self.assertRaises(ws.WorkshopError):
@@ -201,12 +212,50 @@ class Refused(unittest.TestCase):
         lists = copy.deepcopy(self.lists)
         lists["blocked"] = [{"select": {"family": ["F6"]}, "reason": "a run showed that it does not launch",
                              "shown_by": "the run of the unit case", "written_by": "I-15"}]
-        with self.assertRaisesRegex(cp.CampaignError, "write the blocked cells first"):
+        with self.assertRaisesRegex(cp.CampaignError, "write those cells first"):
             self.freeze(lists)
         cells, changed = cp.apply_blocked(lists, self.records.cells)
         self.assertTrue(changed)
         self.assertTrue(all(cell["status"] == "blocked" and "a run showed" in cell["reason"]
                             for cell in cells if cell["id"] in changed))
+
+    def test_a_withdrawn_cell_carries_a_dated_decision_enters_no_comparison_and_is_no_blocked_cell(self):
+        lists = copy.deepcopy(self.lists)
+        lists["withdrawn"] = [{"select": {"family": ["F8"], "axes": {"split": "monolithic"}}, "decided": "2026-12-13",
+                               "reason": "withdrawn from version 1: no step built its driver", "written_by": "I-15"}]
+        cp.check_lists(lists)
+        with self.assertRaisesRegex(cp.CampaignError, "blocked or withdrawn: write those cells first"):
+            self.freeze(lists)
+        cells, changed = cp.apply_blocked(lists, self.records.cells)
+        mine = [cell for cell in cells if cell["id"] in changed]
+        self.assertTrue(mine and all(cell["status"] == "withdrawn" and "decided 2026-12-13" in cell["reason"]
+                                     for cell in mine))
+        for cell in mine:
+            ws.check_cell(cell)
+        with self.assertRaisesRegex(ws.WorkshopError, "a withdrawn cell the decision that withdrew it"):
+            ws.check_cell(dict(mine[0], reason=None))
+        found = cp.coverage(lists, cells)
+        self.assertTrue(all(found[name]["unit"] is None and not found[name]["built"] for name in changed))
+        named = {name for item in cp.comparisons_of(self.records.protocol, cells) for name in (item["row"], item["control"])}
+        self.assertFalse(named & set(changed))
+        bad = copy.deepcopy(lists)
+        bad["withdrawn"][0]["decided"] = "soon"
+        with self.assertRaisesRegex(cp.CampaignError, "the day it was decided"):
+            cp.check_lists(bad)
+
+    def test_the_staged_harness_at_the_second_cell_is_withdrawn_from_version_1_and_reported_on_the_gnb(self):
+        lists = cp.load_json(RECORDS / cp.LISTS_FILE)
+        cells = [json.loads(line) for line in (RECORDS / ws.CELLS_FILE).read_text().splitlines()]
+        withdrawn = [cell for cell in cells if cell["status"] == "withdrawn"]
+        self.assertEqual(len(withdrawn), 10)
+        self.assertTrue(all(cell["run"]["axes"]["cell"] == "ota_100mhz" and cell["run"]["axes"]["split"] == "staged_harness"
+                            and cell["family"] in ("F6", "F7", "F8", "F11") for cell in withdrawn))
+        self.assertEqual(cp.states_by_rules(lists, cells), {})
+        planned = [cell for cell in cells if cell["status"] == "planned" and cell["run"]["axes"]["cell"] == "ota_100mhz"
+                   and cell["run"]["axes"]["split"] == "monolithic"]
+        self.assertTrue({"F7", "F8", "F11"} <= {cell["family"] for cell in planned})
+        self.assertEqual(cp.uncovered(cp.coverage(lists, cells)), ([], []))
+        self.assertTrue(all(unit["built"] for unit in lists["units"]))
 
     def test_an_artifact_under_two_hashes_stops_the_freeze_and_a_new_one_is_added_by_hash(self):
         held = self.records.protocol["artifacts"][0]
@@ -451,6 +500,743 @@ class Stage(unittest.TestCase):
         self.assertEqual(stage.Run.held(run, "an-artifact-the-protocol-does-not-hold", "b" * 64), "b" * 64)
         with self.assertRaisesRegex(stage.StageError, "a unit decides with the artifacts of the protocol"):
             stage.Run.held(run, held["id"], "b" * 64)
+
+
+class Context(Tree):
+    """The unit of family F12: the patterns of each group, and the frozen fits of I-14 deciding on their histories."""
+
+    SEEN = ("full", "inner", "full_inner", "full_skip2")
+    HELD = ("low_high", "narrow", "inner_skip1", "random")
+
+    def test_an_open_group_holds_the_seen_patterns_and_held_out_all_eight(self):
+        from ocudu_cuda_isac.evaluation import context_matrix as cm
+        self.assertEqual((cm.SEEN, cm.HELD_OUT), (self.SEEN, self.HELD))
+        held = stage.patterns_by_group(THREE, cm.SEEN, cm.PATTERNS)
+        self.assertEqual(held, {"training": list(self.SEEN), "validation": list(self.SEEN),
+                                "held_out": list(self.SEEN + self.HELD)})
+        self.assertEqual(stage.patterns_by_group(ws.OPEN_GROUPS, cm.SEEN, cm.PATTERNS),
+                         {"training": list(self.SEEN), "validation": list(self.SEEN)})
+
+    def test_the_tool_of_i14_replays_a_group_under_the_patterns_named_for_it(self):
+        import context_matrix as tool
+        self.addCleanup(setattr, tool, "PATTERNS_OF", tool.PATTERNS_OF)
+        self.assertEqual(tool.PATTERNS_OF, {})
+        for role in THREE:
+            self.assertEqual(tool.patterns_for(role), self.SEEN, role)
+        tool.PATTERNS_OF = {"held_out": tuple(reversed(self.SEEN + self.HELD))}
+        self.assertEqual(tool.patterns_for("held_out"), self.SEEN + self.HELD)
+        self.assertEqual(tool.patterns_for("validation"), self.SEEN)
+        tool.PATTERNS_OF = {"held_out": ("full", "sideways")}
+        with self.assertRaisesRegex(tool.JobError, "'sideways' is no pattern of the study"):
+            tool.patterns_for("held_out")
+
+    def test_a_held_out_pattern_is_refused_for_an_open_group_and_read_under_the_seal(self):
+        import context_matrix as tool
+        from ocudu_cuda_isac.evaluation import context_matrix as cm
+        patterns = tool.patterns_of(cm.check_study(json.loads((ROOT / tool.STUDY).read_text())))
+        for name in self.HELD:
+            for group in ws.OPEN_GROUPS:
+                with self.assertRaisesRegex(cm.DomainError, f"the pattern {name} is held out"):
+                    cm.check_use(patterns[name], group, self.protocol, self.seal)
+            with self.assertRaises(cm.DomainError):
+                cm.check_use(patterns[name], "held_out", self.draft)
+            with self.assertRaises(cm.DomainError):
+                cm.check_use(patterns[name], "held_out", self.protocol, "0" * 64)
+            cm.check_use(patterns[name], "held_out", self.protocol, self.seal)
+            with self.assertRaises(cm.DomainError):
+                cm.check_use(patterns[name], "reserve", self.protocol, self.seal)
+        for name in self.SEEN:
+            cm.check_use(patterns[name], "validation", self.draft)
+            cm.check_use(patterns[name], "held_out", self.protocol, self.seal)
+
+    def test_the_stage_names_the_patterns_on_the_tool_and_in_the_plan_of_its_job(self):
+        import context_matrix as tool
+        from ocudu_cuda_isac.evaluation import domain_matrix as dm
+        seen = {}
+
+        class Cell:
+            def __init__(self, plan, study, protocol, name, job, references, say):
+                self.name, self.directory = name, Path(job) / name
+
+            def record(self, name):
+                return self.directory / f"{name}.json"
+
+        def stage_of(name):
+            def runner(cell):
+                seen[name] = {role: tool.patterns_for(role) for role in THREE}
+                cell.record(name).write_text("{}")
+            return runner
+
+        plan = {"mode": "context", "take": None, "cells": {"demo_20mhz": {}}}
+        plan["sha256"] = dm.sha256_of(plan)
+        for name, value in (("resolve", lambda study, quick: (dict(plan), {}, {})), ("Cell", Cell),
+                            ("RUNNERS", {name: stage_of(name) for name in ("grants", "replay")})):
+            self.addCleanup(setattr, tool, name, getattr(tool, name))
+            setattr(tool, name, value)
+        self.addCleanup(setattr, tool, "PATTERNS_OF", tool.PATTERNS_OF)
+        with tempfile.TemporaryDirectory() as scratch:
+            said = []
+            run = types.SimpleNamespace(quick=False, roles=THREE, cell="demo_20mhz", job=Path(scratch) / "job",
+                                        step={"stages": ["grants", "replay"]}, say=said.append,
+                                        facts=lambda: {"unit": "context-20", "groups": list(THREE)})
+            stage.adapt_context_matrix(run)
+            every = self.SEEN + self.HELD
+            self.assertEqual(seen["replay"], {"training": self.SEEN, "validation": self.SEEN, "held_out": every})
+            self.assertEqual(sorted(seen), ["grants", "replay"])
+            kept = json.loads((run.job / stage.JOB_FILE).read_text())["plan"]
+            self.assertEqual(kept["patterns_by_group"]["held_out"], list(every))
+            self.assertEqual(kept["patterns_by_group"]["validation"], list(self.SEEN))
+            self.assertEqual(kept["sha256"], dm.sha256_of({key: value for key, value in kept.items() if key != "sha256"}))
+            self.assertNotEqual(kept["sha256"], plan["sha256"])
+            # A rehearsal replays no entry under a held-out pattern, and its job is another plan than that of the campaign.
+            rehearsal = types.SimpleNamespace(quick=False, roles=ws.OPEN_GROUPS, cell="demo_20mhz",
+                                              job=Path(scratch) / "rehearsal", step={"stages": ["replay"]},
+                                              say=said.append,
+                                              facts=lambda: {"unit": "context-20", "groups": list(ws.OPEN_GROUPS)})
+            stage.adapt_context_matrix(rehearsal)
+            self.assertEqual(tool.PATTERNS_OF, {"training": self.SEEN, "validation": self.SEEN})
+            self.assertTrue(all(found == self.SEEN for found in seen["replay"].values()))
+            run.roles = ws.OPEN_GROUPS
+            with self.assertRaisesRegex(stage.StageError, "holds the job of the plan"):
+                stage.adapt_context_matrix(run)
+
+    def context_run(self, scratch, quick=False, decided=("validation", "held_out"), scores=None):
+        """A run of the unit context-20 on a job that holds the samples of a replay, beside two kept jobs of files alone."""
+        from ocudu_cuda_isac.evaluation import context_matrix as cm
+        scratch, cell = Path(scratch), "demo_20mhz"
+        kept, source, here = scratch / "i14" / cell, scratch / "i06" / cell, scratch / "units" / "context-20" / "job" / cell
+        every = self.SEEN + self.HELD
+        scores = scores or (lambda name, pattern, count: [0.25 * index for index in range(count)])
+        fits = [{"id": f"ws-20-gru-{entry}-{label}", "directory": f"fits/{entry}/{label}", "artifact_sha256": mark * 64,
+                 "conditioning": entry, "label": label, "role": role, "seed": seed, "trained_on": "o3_executed",
+                 "threshold": {"logit": 0.5}}
+                for entry, label, role, seed, mark in (("none", "seed-1", "arm", 1, "a"),
+                                                       ("mask_time_state", "seed-1", "arm", 1, "b"),
+                                                       ("mask_time_state", "seed-1-again", "spread", 1, "c"))]
+        reference = [{"id": f"ws-20-cnn-s{seed}", "directory": f"fits/cnn/seed-{seed}", "artifact_sha256": mark * 64,
+                      "chain": cm.REFERENCE_CHAIN, "arm": arm, "seed": seed, "trained_on": "o3_executed",
+                      "threshold": {"logit": 0.75}}
+                     for seed, mark, arm in ((9, "e", cm.REFERENCE_ARM), (7, "d", cm.REFERENCE_ARM), (7, "f", "o2-paired"))]
+        windows = {name: [f"{name}/w{index}" for index in range(4)] for name in every}
+        for path, value in ((kept / "fits.json", {"fits": fits}), (source / "fits.json", {"fits": reference}),
+                            (here / "split.json", {"set_id": "ws_pusch_20", "episodes": []}),
+                            (here / "replay.json", {"samples": {
+                                "training": {name: {"file": f"samples/training/{name}.jsonl"} for name in self.SEEN},
+                                "validation": {name: {"file": f"samples/validation/{name}.jsonl"} for name in self.SEEN},
+                                "held_out": {name: {"file": f"samples/held_out/{name}.jsonl"} for name in every}}})):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(value))
+        for name, fit, is_reference in stage.context_models(fits, reference[:2]):
+            path = kept / "scores" / (cm.REFERENCE_LABEL if is_reference else fit["conditioning"]) \
+                / (f"seed-{fit['seed']}.json" if is_reference else f"{fit['label']}.json")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"threshold": {"logit": 0.5001}, "patterns": {
+                pattern: {"windows": windows[pattern], "logits": scores(name, pattern, 4)} for pattern in self.SEEN}}))
+        opened = []
+
+        def read_samples(path):
+            pattern, role = Path(path).stem, Path(path).parent.name
+            opened.append((role, pattern))
+            return types.SimpleNamespace(pattern=pattern, rows=[
+                {"window": window, "label": index % 2, "pair": f"p{index // 2}", "records": 3, "accepted": "ok",
+                 "period": index} for index, window in enumerate(windows[pattern])])
+
+        import context_matrix as tool
+        model = lambda artifact, device: types.SimpleNamespace(name=artifact, device=device)  # noqa: E731
+        causal = types.SimpleNamespace(read_samples=read_samples, Model=model,
+                                       open_artifact=lambda directory, sha256: f"gru:{sha256[:1]}")
+        cusense = types.SimpleNamespace(Model=model, open_artifact=lambda directory, sha256: f"cnn:{sha256[:1]}")
+        evaluator = types.SimpleNamespace(
+            score_arm=lambda model, samples: scores(model.name, samples.pattern, len(samples.rows)),
+            score_reference=lambda model, samples: scores(model.name, samples.pattern, len(samples.rows)),
+            expected_windows=lambda table, role, pattern: [None] * (6 if pattern["held_out"] else 4))
+        held = []
+        run = types.SimpleNamespace(
+            job=here.parent, cell=cell, lists=cp.load_json(RECORDS / cp.LISTS_FILE), unit={"id": "context-20"},
+            entries="held_out" if "held_out" in decided else "validation", found={"graded": "held_out" in decided},
+            seal=self.seal if "held_out" in decided else None, quick=quick, decided=decided, say=lambda text: None,
+            step={"kept": "i14", "reference": "i06"}, kept=lambda name=None: scratch / (name or "i14"),
+            left_by=lambda name=None: here.parent, held=lambda identifier, sha256: held.append(identifier))
+        return run, lambda: (tool, evaluator, causal, cusense), opened, held
+
+    def test_the_frozen_fits_of_f12_decide_in_their_order_and_a_quick_step_takes_the_first_of_each(self):
+        fits = [{"conditioning": "none", "label": "seed-1"}, {"conditioning": "mask_time_state", "label": "seed-1"}]
+        reference = [{"seed": 9}, {"seed": 7}]
+        self.assertEqual([name for name, _, _ in stage.context_models(fits, reference)],
+                         ["none-seed-1", "mask_time_state-seed-1", "reference-seed-7", "reference-seed-9"])
+        self.assertEqual([(name, last) for name, _, last in stage.context_models(fits, reference, True)],
+                         [("none-seed-1", False), ("reference-seed-7", True)])
+        with self.assertRaisesRegex(stage.StageError, "would write one file of scores: none-seed-1"):
+            stage.context_models(fits + fits[:1], reference)
+
+    def test_validation_is_decided_under_the_seen_patterns_and_held_out_under_all_eight(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            run, tools, opened, held = self.context_run(scratch)
+            stage.decide_context(run, tools)
+            directory = run.job / run.cell / "decide" / "context"
+            summary = json.loads((directory / stage.SUMMARY_FILE).read_text())
+            self.assertEqual(len(summary["artifacts"]), 5 * (4 + 8))
+            self.assertEqual(summary["patterns"], {"validation": list(self.SEEN), "held_out": list(self.SEEN + self.HELD)})
+            self.assertEqual(sorted(set(opened)), sorted([("validation", name) for name in self.SEEN]
+                                                         + [("held_out", name) for name in self.SEEN + self.HELD]))
+            self.assertFalse(any(role == "training" for role, _ in opened))
+            self.assertEqual(len(held), 5)
+            self.assertEqual((summary["parity"]["compared"], summary["parity"]["beyond"]), (5 * 4, 0))
+            self.assertEqual(summary["parity"]["largest_difference"], 0.0)
+            self.assertEqual(summary["expected"]["held_out"]["narrow"], {"eligible_windows": 6, "histories": 4})
+            self.assertEqual(summary["expected"]["validation"]["full"], {"eligible_windows": 4, "histories": 4})
+            arm = json.loads((directory / "mask_time_state-seed-1-low_high-held_out.json").read_text())
+            self.assertEqual((arm["arm"], arm["group"], arm["graded"], arm["pattern_held_out"]),
+                             ("low_high", "held_out", True, True))
+            self.assertEqual((arm["threshold"], arm["threshold_scored"], arm["eligible_windows"]), (0.5, 0.5001, 6))
+            self.assertEqual((arm["artifact"]["conditioning"], arm["artifact"]["role"], arm["protocol_seal"]),
+                             ("mask_time_state", "arm", self.seal))
+            self.assertEqual(arm["decisions"]["windows"], 4)
+            self.assertIn("decisions_scored", arm)
+            again = json.loads((directory / "mask_time_state-seed-1-again-full-validation.json").read_text())
+            self.assertEqual((again["artifact"]["role"], again["graded"], again["pattern_held_out"]), ("spread", False, False))
+            row = json.loads((directory / "reference-seed-7-narrow-held_out.json").read_text())
+            self.assertEqual((row["threshold"], row["artifact"]["role"], row["artifact"]["conditioning"]),
+                             (0.75, "reference", None))
+            self.assertNotIn("threshold_scored", row)
+            self.assertEqual((row["accepted"], row["records"]), (["ok"] * 4, [3] * 4))
+            self.assertFalse(list(directory.glob("*-training.json")))
+            self.assertFalse(list(directory.glob("*-low_high-validation.json")))
+            self.assertFalse(list(directory.glob("reference-seed-7-o2*")))
+            stage.decide_context(run, lambda: self.fail("a decided step opens nothing again"))
+
+    def test_a_rehearsal_decides_on_validation_alone_and_a_quick_step_with_one_fit_of_each(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            run, tools, opened, _ = self.context_run(scratch, quick=True, decided=("validation",))
+            stage.decide_context(run, tools)
+            summary = json.loads((run.job / run.cell / "decide" / "context" / stage.SUMMARY_FILE).read_text())
+            self.assertEqual(len(summary["artifacts"]), 2 * 4)
+            self.assertEqual({line["role"] for line in summary["artifacts"]}, {"validation"})
+            self.assertEqual(sorted(set(opened)), sorted(("validation", name) for name in self.SEEN))
+            self.assertFalse(any(line["arm"] in self.HELD for line in summary["artifacts"]))
+
+    def test_a_validation_score_that_left_its_kept_one_is_recorded_by_pattern(self):
+        moved = {"count": 0}
+
+        def scores(name, pattern, count):
+            # The kept files are written first, five fits on four patterns: what is scored behind them lies 0.01 away.
+            moved["count"] += 1
+            return [0.25 * index + (0.01 if moved["count"] > 20 and pattern == "inner" else 0.0) for index in range(count)]
+
+        with tempfile.TemporaryDirectory() as scratch:
+            run, tools, _, _ = self.context_run(scratch, decided=("validation",), scores=scores)
+            stage.decide_context(run, tools)
+            summary = json.loads((run.job / run.cell / "decide" / "context" / stage.SUMMARY_FILE).read_text())
+            beyond = [row for row in summary["parity"]["rows"] if not row["within"]]
+            self.assertEqual((summary["parity"]["compared"], len(beyond)), (20, 5))
+            self.assertEqual({row["arm"] for row in beyond}, {"inner"})
+            self.assertAlmostEqual(summary["parity"]["largest_difference"], 0.01)
+
+
+class Framework(unittest.TestCase):
+    """The unit of the second receiver: which captures it replays, where its samples lie, and how a decider reads them."""
+
+    FILTERS = ["free_energy_filter", "weighted_threshold_filter", "identity_filter"]
+
+    def test_the_second_receiver_replays_the_captures_that_are_decided_on_and_no_training_entry(self):
+        captures = [{"name": f"{role}-{index:02d}", "role": role} for role in THREE for index in range(2)]
+        names = [item["name"] for item in stage.framework_captures(captures, ("validation", "held_out"), False)]
+        self.assertEqual(names, ["validation-00", "validation-01", "held_out-00", "held_out-01"])
+        self.assertEqual([item["name"] for item in stage.framework_captures(captures, ("validation",), True)],
+                         ["validation-00"])
+        self.assertEqual(stage.framework_captures(captures, ("reserve",), False), [])
+
+    def test_a_decider_reads_the_samples_of_the_second_receiver_below_the_unit_and_on_its_arms(self):
+        units = Path("/units")
+        step = {"below": "framework/identity_filter", "arms": ["o2", "o3"], "label": "identity_filter",
+                "tags": {"receiver": "aerial_framework", "channel_filter": "identity_filter"}}
+        theirs = types.SimpleNamespace(cell="ota_100mhz", step=step, left_by=lambda name=None: units / "framework-100" / "job")
+        mine = types.SimpleNamespace(cell="ota_100mhz", step={}, left_by=lambda name=None: units / "pusch-100" / "job")
+        self.assertEqual(stage.place_of(theirs), units / "framework-100/job/ota_100mhz/framework/identity_filter")
+        self.assertEqual(stage.place_of(mine), units / "pusch-100/job/ota_100mhz")
+        every = ["o0", "o1", "o2", "o3", "o3-deployed"]
+        self.assertEqual((stage.arms_of(theirs, every), stage.arms_of(mine, every)), (["o2", "o3"], every))
+        self.assertEqual((stage.of_the_kept_job(theirs), stage.of_the_kept_job(mine)), (False, True))
+
+    def test_its_scores_carry_its_name_and_stand_beside_no_kept_score(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            lists = cp.load_json(RECORDS / cp.LISTS_FILE)
+            step = {"label": "identity_filter", "tags": {"receiver": "aerial_framework", "channel_filter": "identity_filter"}}
+            run = types.SimpleNamespace(job=Path(scratch) / "job", cell="ota_100mhz", lists=lists, step=step,
+                                        unit={"id": "framework-100"}, entries="validation", found={"graded": False},
+                                        seal=None, quick=False, decided=("validation",), say=lambda text: None)
+            made = stage.Decision(run, "cnn")
+            self.assertEqual(made.directory, run.job / "ota_100mhz" / "decide" / "cnn-identity_filter")
+            made.add("ws-100-cnn-o2-s1", {"id": "ws-100-cnn-o2-s1", "sha256": "a" * 64}, "o2", "validation", ["w1", "w2"],
+                     [0, 1], ["p1", "p1"], [0.2, 3.0], 1.0, "the threshold that the fit froze on this arm",
+                     {"windows": ["w1", "w2"], "scores": [9.0, 9.0]})
+            made.close()
+            summary = json.loads((made.directory / stage.SUMMARY_FILE).read_text())
+            self.assertEqual((summary["parity"]["compared"], summary["label"]), (0, "identity_filter"))
+            scores = json.loads((run.job / summary["artifacts"][0]["file"]).read_text())
+            self.assertEqual((scores["receiver"], scores["channel_filter"]), ("aerial_framework", "identity_filter"))
+            self.assertEqual(cp.parity_entry("framework-100", summary)["compared"], 0)
+
+    def tree(self, scratch, quick=False, decided=("validation",)):
+        """A PUSCH unit of files alone, and stand-ins for every tool that the stage of the second receiver calls."""
+        from ocudu_cuda_isac.evaluation import domain_matrix as dm
+        from ocudu_cuda_isac.evaluation import stage_controls as sc
+        scratch, cell = Path(scratch), "ota_100mhz"
+        source = scratch / "units" / "pusch-100" / "job"
+        plan = {"mode": "probe" if quick else "matrix", "cells": {cell: {"specs": {"cusense_like": {}, "delay_doppler": {}}}}}
+        plan["sha256"] = dm.sha256_of(plan)
+        captures = [{"name": f"{role}-{index:02d}", "role": role, "episodes": [f"{role}{index}"], "opportunities": 1200}
+                    for role in THREE for index in range(2)]
+        for path, value in ((source / stage.JOB_FILE, {"plan": plan}),
+                            (source / cell / "replay.json", {"captures": captures, "set": {"set_id": "ws_pusch_100"}}),
+                            (source / cell / "split.json", {"set_id": "ws_pusch_100"})):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(value))
+        for arm in ("o0", "o1", "o2", "o3"):
+            (source / cell / "specs").mkdir(exist_ok=True)
+            (source / cell / "specs" / f"delay_doppler-{arm}.json").write_text("{}")
+        calls = []
+
+        def replay_capture(plan_, held, stimulus_id, where, filters, limit):
+            calls.append((Path(where).name, tuple(filters), limit))
+            for chosen in filters:
+                (Path(where) / "replay" / chosen / "est").mkdir(parents=True)
+                (Path(where) / "import" / chosen).mkdir(parents=True)
+            (Path(where) / "stimulus" / "grids").mkdir(parents=True)
+            records = [None] * (limit or 1200)
+            return {chosen: {"o2": types.SimpleNamespace(records=records), "o3": types.SimpleNamespace(records=records)}
+                    for chosen in filters}, [{"id": f"{chosen}-o2", "within": True} for chosen in filters], None, None
+
+        def capture_windows(context, archives, specs, table, role, keys, tolerance, directory, arms=None):
+            Path(directory).mkdir(parents=True)
+            for arm in arms:
+                (Path(directory) / f"cusense_like-{arm}.jsonl").write_text(json.dumps({"window": f"{role}/{arm}"}) + "\n")
+            return {"windows": {"w1": {}, "w2": {}}, "same_windows": True, "control": {}, "accounts": {}}
+
+        def merge_parts(directories, chain, arm):
+            rows = [json.loads(line) for directory in directories
+                    for line in (Path(directory) / f"{chain}-{arm}.jsonl").read_text().splitlines()]
+            return rows, "means", "counts"
+
+        def write_rows(path, rows, *unused):
+            Path(path).parent.mkdir(parents=True, exist_ok=True)
+            Path(path).write_text("".join(json.dumps(row) + "\n" for row in rows))
+            return Path(path)
+
+        tools = (
+            types.SimpleNamespace(STUDY=RECORDS / "framework/framework.json", shown=str, digest=lambda path: "0" * 64,
+                                  resolve=lambda study: {"study": {"cell": cell, "filters": list(self.FILTERS),
+                                                                   "default_filter": self.FILTERS[0],
+                                                                   "labels": ["functional"]}},
+                                  replay_capture=replay_capture),
+            types.SimpleNamespace(STUDY="experiments/infocom_ws/matrix/controls.json", shown=str, digest=lambda path: "1" * 64,
+                                  plan_of=lambda *unused: {"cells": {cell: {"specs": {tag: {} for tag in sc.ENTRIES}}}}),
+            types.SimpleNamespace(load=lambda name: {"pusch": {"dmrs": {"symbols": [2, 11]}}}),
+            types.SimpleNamespace(Replay=lambda channel, plan_: types.SimpleNamespace(close=lambda: None),
+                                  capture_windows=capture_windows, merge_parts=merge_parts),
+            types.SimpleNamespace(Capture=lambda *paths: types.SimpleNamespace(channel={}, plan={})),
+            types.SimpleNamespace(PLAN="plan.json", CHANNEL_PLAN="channel-plan.json", keys_of=lambda channel: ["key"]),
+            types.SimpleNamespace(ARMS=("o0", "o1", "o2", "o3"), new_state=dict, fidelity_record=lambda state: {"sums": 1},
+                                  scan_capture=lambda context, archives, keys, role, *unused: {
+                                      "rows": {tag: {arm: [{"window": f"{role}/{tag}/{arm}"}] if tag != "p8" else []
+                                                     for arm in ("o0", "o1", "o2", "o3")} for tag in sc.ENTRIES}}),
+            types.SimpleNamespace(write_samples=write_rows, sample_files=lambda path: (Path(path),)),
+            types.SimpleNamespace(write_samples=write_rows, read_samples=lambda path: [
+                json.loads(line) for line in Path(path).read_text().splitlines()]))
+        protocol = {"protocol": "W", "version": 1, "resampling": {"seed": 1, "count": 2}}
+        run = types.SimpleNamespace(cell=cell, units=scratch / "units", job=scratch / "units" / "framework-100" / "job",
+                                    step={"source_of": "pusch-100", "filters": list(self.FILTERS)}, protocol=protocol,
+                                    quick=quick, decided=decided, unit={"id": "framework-100"}, say=lambda text: None,
+                                    facts=lambda: {"unit": "framework-100", "groups": list(decided), "quick": quick})
+        return run, (lambda: tools), calls
+
+    def test_the_stage_replays_each_capture_under_each_filter_and_leaves_the_samples_of_both_chains(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            run, tools, calls = self.tree(scratch, decided=("validation", "held_out"))
+            stage.adapt_framework_replay(run, tools)
+            out = run.job / run.cell
+            record = json.loads((out / stage.FRAMEWORK_RECORD).read_text())
+            self.assertEqual([name for name, _, _ in calls], ["validation-00", "validation-01", "held_out-00", "held_out-01"])
+            self.assertTrue(all(filters == tuple(self.FILTERS) and limit == 0 for _, filters, limit in calls))
+            self.assertEqual((record["filters"], record["arms"], record["groups"]),
+                             (self.FILTERS, ["o2", "o3"], ["validation", "held_out"]))
+            for chosen in self.FILTERS:
+                base = out / "framework" / chosen / "samples"
+                for arm in ("o2", "o3"):
+                    for role in ("validation", "held_out"):
+                        rows = (base / "cusense_like" / arm / f"{role}.jsonl").read_text().splitlines()
+                        self.assertEqual(len(rows), 2, (chosen, arm, role))
+                        first = base / "delay_doppler" / "p1" / arm / f"{role}.jsonl"
+                        self.assertEqual(len(first.read_text().splitlines()), 2)
+                        self.assertFalse((base / "delay_doppler" / "p8" / arm / f"{role}.jsonl").exists())
+                self.assertFalse((base / "cusense_like" / "o0").exists())
+                self.assertEqual(record["samples"][chosen]["delay_doppler"]["p8"]["o2"]["validation"]["windows"], 0)
+                self.assertFalse((out / "records" / "validation-00" / "replay" / chosen / "est").exists())
+                self.assertTrue((out / "records" / "validation-00" / "import" / chosen).is_dir())
+            self.assertFalse((out / "records" / "training-00").exists())
+            self.assertFalse((out / "parts").exists())
+            self.assertEqual(json.loads((run.job / stage.JOB_FILE).read_text())["plan"]["source"]["unit"], "pusch-100")
+            stage.adapt_framework_replay(run, tools)
+            self.assertEqual(len(calls), 4)
+
+    def test_a_stage_that_was_stopped_goes_on_behind_its_last_whole_capture_and_a_quick_one_is_small(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            run, tools, calls = self.tree(scratch)
+            real = tools()[0].replay_capture
+
+            def stopped(plan_, held, stimulus_id, where, filters, limit):
+                if Path(where).name == "validation-01":
+                    raise RuntimeError("the container was stopped")
+                return real(plan_, held, stimulus_id, where, filters, limit)
+            tools()[0].replay_capture = stopped
+            with self.assertRaisesRegex(RuntimeError, "the container was stopped"):
+                stage.adapt_framework_replay(run, tools)
+            out = run.job / run.cell
+            self.assertTrue((out / "records" / "validation-00" / "capture.json").is_file())
+            self.assertFalse((out / stage.FRAMEWORK_RECORD).exists())
+            tools()[0].replay_capture = real
+            stage.adapt_framework_replay(run, tools)
+            self.assertEqual([name for name, _, _ in calls], ["validation-00", "validation-01"])
+            self.assertTrue((out / stage.FRAMEWORK_RECORD).is_file())
+        with tempfile.TemporaryDirectory() as scratch:
+            run, tools, calls = self.tree(scratch, quick=True)
+            stage.adapt_framework_replay(run, tools)
+            self.assertEqual(calls, [("validation-00", (self.FILTERS[0],), stage.QUICK_OPPORTUNITIES)])
+            run.cell = "demo_20mhz"
+            with self.assertRaisesRegex(stage.StageError, "declared at ota_100mhz"):
+                stage.adapt_framework_replay(run, tools)
+
+
+class Baseline(unittest.TestCase):
+    """The unit of the released SRS chain: the frozen values of the kept jobs, with nothing searched, for each group."""
+
+    CELL = "ota_100mhz"
+
+    @staticmethod
+    def hashed(record):
+        return dict(record, sha256=cp.sha256_of(record))
+
+    def tree(self, scratch, quick=False, decided=("validation",), met=True, state="decided"):
+        scratch, cell = Path(scratch), self.CELL
+        kept, swept = scratch / "kept" / "i08", scratch / "kept" / "i085"
+        counts = {"target_present": {"detected": 3, "eligible": 4}, "target_absent": {"alerts": 1, "eligible": 4}}
+        point = self.hashed({"state": state, "reason": None if state == "decided" else "the rule is not met",
+                             "search": {"pfa": "1e-3", "steps": [{"pfa": "1e-4"}]}})
+        entry = self.hashed({"state": "decided", "pfa": {"entry": "2e-3", "common": "4e-3"},
+                             "operating_points": {"entry": {"met": True}, "common": {"met": met}}})
+        head = {"id": "ws-100-dd-srs-i32-abc", "window": "i32", "directory": "chain/fits/i32/head", "occasions": 32,
+                "artifact_sha256": "a" * 64, "trained_on": "o1_grid", "threshold": {"logit": 0.5},
+                "scores": {"file": "chain/scores/i32.json"}}
+        other = dict(head, id="ws-100-dd-srs-i8-def", window="i8", directory="chain/fits/i8/head", occasions=8,
+                     thresholds={"entry": {"logit": 0.25}, "common": {"logit": 1.5}}, kept=False,
+                     scores={"file": "chain/scores/i8.json"})
+        other.pop("threshold")
+        kept_scores = {"windows": ["validation/w0", "validation/w1"], "logits": [0.0, 1.0]}
+        files = {
+            kept / cell / "at_point.json": point,
+            kept / cell / "detect.json": {
+                "arms": {"at_point": {"detection": counts}}, "points": {"shipped_file": {"detection": counts}},
+                "controls": {"ta_none": {"operating_point": {"met": True, "pfa": "5e-3"}, "detection": dict(counts, more=2)},
+                             "ta_window_median": {"operating_point": {"met": False, "pfa": None}}}},
+            kept / cell / "chain.json": {"heads": [head]},
+            kept / cell / "chain/scores/i32.json": kept_scores,
+            swept / cell / "point.json": {"entries": {"i8": {"state": "decided", "reason": None,
+                                                             "record": {"sha256": entry["sha256"]}},
+                                                      "i4": {"state": "blocked", "reason": "the SDK formed no interval",
+                                                             "record": {"sha256": "c" * 64}}}},
+            swept / cell / "detect.json": {"entries": {"i8": {"targets": {"entry": {"detection": counts}}}}},
+            swept / cell / "entries/i8/at_point.json": entry,
+            swept / cell / "chain.json": {"heads": [other, dict(head, kept=True)]},
+            swept / cell / "chain/scores/i8.json": kept_scores}
+        for path, value in files.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(value))
+        calls = []
+
+        class Cell:
+            def __init__(self, plan, study, name, job, source, say):
+                self.plan, self.name, self.directory, self.say = plan, name, Path(job) / name, say
+                self.item, self.resource, self.region = plan["cells"][name], {"carrier": {"carrier_hz": 3.5e9}}, {}
+                self.sdk, self.source_dir = "sdk", Path(source)
+
+            def record(self, stage):
+                return self.directory / f"{stage}.json"
+
+            def rows(self, group):
+                return [{"group": group}]
+
+            def source(self):
+                return "source"
+
+            def exported(self, case):
+                return {"members": [case]}, [0]
+
+            def close(self):
+                calls.append(("close", self.plan["group"]))
+
+        def stage_of(name):
+            def runner(cell):
+                calls.append((name, cell.plan["group"], cell.source_dir.parent.name))
+                cell.record(name).write_text(json.dumps({"state": "decided", "reason": None, "detection": counts,
+                                                         "interval": {"occasions": 256}}))
+            return runner
+
+        def both_cases(cell, group, name, pfa, extra=()):
+            calls.append((name, cell.plan["group"], pfa) + ((tuple(extra),) if extra else ()))
+            return {"pfa": pfa, "detection": counts if cell.plan["group"] == "validation" else dict(counts, more=1)}
+
+        def decided_at(runs, entry, record, name):
+            calls.append((entry["tag"], runs.cell.plan["group"], name, record["pfa"][name], str(runs.capture("negatives"))))
+            return [{"alert": True}], ["--pfa", record["pfa"][name]], {
+                case: {"status": 0, "seconds": 1.0, "log": "sdk.log", "results": None} for case in ("negatives", "positives")}
+
+        def write_lines(path, lines):
+            Path(path).parent.mkdir(parents=True, exist_ok=True)
+            Path(path).write_text("".join(json.dumps(line) + "\n" for line in lines))
+            return Path(path)
+
+        def windows(source, rows, specs, resource, name, stage_):
+            group = rows[0]["group"]
+            made = {tag: [{"window": f"{group}/w{index}", "label": index, "pair": "p", "tag": tag} for index in range(2)]
+                    for tag in specs}
+            return made, {tag: {"windows": 2} for tag in specs}, {}
+
+        plan = {"mode": "probe" if quick else "job", "take": None, "sdk": {"commit": "abc"},
+                "cells": {cell: {"set": "ws_srs_100", "specs": {"o1_grid": {"i32": {}, "w8": {}}}}}}
+        sweep_plan = {"cells": {cell: {"member": {"occasions": 32}, "entries": {
+            "i4": {"tag": "i4", "occasions": 4, "kept": False, "spec": {}},
+            "i8": {"tag": "i8", "occasions": 8, "kept": False, "spec": {}},
+            "i32": {"tag": "i32", "occasions": 32, "kept": True, "spec": {}}}}}}
+        records = {"point": "at_point.json", "detect": "detect.json", "chain": "chain.json"}
+        tools = (
+            types.SimpleNamespace(resolve=lambda path, probe: (dict(plan), {
+                "sdk": {"environment": "isac-sdk"}, "points": {"shipped_file": "the shipped file at the interval"},
+                "controls": [{"id": "ta_none", "flags": ["--ta-mode", "none"], "what": "no timing correction"},
+                             {"id": "ta_window_median", "flags": ["--ta-mode", "window_median"], "what": "the median"}]}, {}),
+                                  Sdk=lambda study: types.SimpleNamespace(python=Path(__file__)), JOB_SCHEMA="ws-baseline-job/v1",
+                                  ensure_verified=lambda study, job, say: calls.append(("verify",)), RECORDS=records,
+                                  RUNNERS={name: stage_of(name) for name in ("export", "trace", "shipped")}, Cell=Cell,
+                                  both_cases=both_cases, __name__="run_srs_baseline"),
+            types.SimpleNamespace(resolve=lambda path, source, probe: (sweep_plan, {}, {}, source, True),
+                                  RECORDS={"point": "point.json", "detect": "detect.json", "chain": "chain.json"},
+                                  ENTRY_FILE="at_point.json", decided_at=decided_at, write_lines=write_lines,
+                                  condition_counts=lambda runs, decisions: {"10": [1, 1, 0, 1]}),
+            types.SimpleNamespace(windows=windows),
+            types.SimpleNamespace(sha256_of=cp.sha256_of, STAGE="o1_grid", CHAIN_PROJECT="delay_doppler"),
+            types.SimpleNamespace(TARGETS=("entry", "common"), counts_of=lambda decisions: counts),
+            types.SimpleNamespace(write_samples=write_lines, open_artifact=lambda directory, sha256: "head",
+                                  read_samples=lambda path: [json.loads(line) for line in Path(path).read_text().splitlines()]),
+            types.SimpleNamespace(score_dd=lambda head, samples: [float(row["label"]) for row in samples]))
+        lists = cp.load_json(RECORDS / cp.LISTS_FILE)
+        run = types.SimpleNamespace(
+            cell=cell, units=scratch / "units", job=scratch / "units" / "baseline-100" / "job", quick=quick, lists=lists,
+            step={"source_of": "srs-100", "kept": "i08", "sweep": "i085", "samples_of": "baseline-100"}, decided=decided,
+            entries="validation", unit={"id": "baseline-100"}, say=lambda text: None, seal=None, found={"graded": False},
+            roles=("training",) + tuple(decided), kept=lambda name=None: swept if name == "i085" else kept,
+            held=lambda identifier, sha256: sha256, left_by=lambda name=None: scratch / "units" / "baseline-100" / "job",
+            facts=lambda: {"unit": "baseline-100", "groups": list(decided), "quick": quick})
+        return run, (lambda: tools), calls
+
+    def test_each_group_runs_the_stages_of_i08_and_the_frozen_values_and_nothing_is_searched(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            import unittest.mock as mock
+            run, tools, calls = self.tree(scratch, decided=("validation", "held_out"), met=False)
+            with mock.patch.object(stage, "ROOT", Path(scratch)):
+                stage.adapt_baseline(run, tools)
+            self.assertEqual([call for call in calls if call[0] != "close"], [
+                ("verify",),
+                ("export", "validation", "srs-100"), ("trace", "validation", "srs-100"), ("shipped", "validation", "srs-100"),
+                ("at_point", "validation", "1e-3"), ("shipped_file", "validation", "1e-4"),
+                ("ta_none", "validation", "5e-3", ("--ta-mode", "none")),
+                ("i8", "validation", "entry", "2e-3", str(run.job / "validation" / self.CELL / "trace/negatives/srs_iq.trace")),
+                ("export", "held_out", "srs-100"), ("trace", "held_out", "srs-100"), ("shipped", "held_out", "srs-100"),
+                ("at_point", "held_out", "1e-3"), ("shipped_file", "held_out", "1e-4"),
+                ("ta_none", "held_out", "5e-3", ("--ta-mode", "none")),
+                ("i8", "held_out", "entry", "2e-3", str(run.job / "held_out" / self.CELL / "trace/negatives/srs_iq.trace"))])
+            first = json.loads((run.job / "validation" / self.CELL / stage.BASELINE_RECORD).read_text())
+            second = json.loads((run.job / "held_out" / self.CELL / stage.BASELINE_RECORD).read_text())
+            self.assertEqual((first["searched"], first["group"], second["group"]), (False, "validation", "held_out"))
+            self.assertTrue(first["arms"]["at_point"]["kept_counts"]["same"])
+            self.assertIsNone(second["arms"]["at_point"]["kept_counts"])
+            self.assertEqual(first["intervals"]["i4"]["state"], "blocked")
+            self.assertEqual(first["intervals"]["i4"]["reason"], "the SDK formed no interval")
+            self.assertIsNone(first["intervals"]["i8"]["targets"]["common"])
+            self.assertTrue(first["intervals"]["i8"]["targets"]["entry"]["kept_counts"]["same"])
+            self.assertEqual(sorted(first["chain"]), ["i32", "i4", "i8", "w8"])
+            self.assertEqual(first["counts_that_differ_from_the_kept_job"], ["ta_none"])
+            self.assertTrue(first["points"]["shipped_file"]["kept_counts"]["same"])
+            self.assertEqual((first["controls"]["ta_none"]["state"], first["controls"]["ta_none"]["arm_of_a_pair"],
+                              first["controls"]["ta_none"]["added_flags"]), ("decided", False, ["--ta-mode", "none"]))
+            self.assertEqual(first["controls"]["ta_window_median"]["state"], "blocked")
+            self.assertIsNone(second["controls"]["ta_none"]["kept_counts"])
+            self.assertEqual(first["intervals"]["i8"]["targets"]["entry"]["by_condition"], {"10": [1, 1, 0, 1]})
+            rows = (run.job / "held_out" / self.CELL / "chain/samples/i8/held_out.jsonl").read_text().splitlines()
+            self.assertEqual(len(rows), 2)
+            before = len(calls)
+            with mock.patch.object(stage, "ROOT", Path(scratch)):
+                stage.adapt_baseline(run, tools)
+            self.assertEqual([call for call in calls[before:] if call[0] != "close"], [("verify",)])
+
+    def test_a_record_that_lost_its_hash_stops_the_step_and_a_blocked_arm_stays_blocked(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            import unittest.mock as mock
+            run, tools, calls = self.tree(scratch, state="blocked")
+            with mock.patch.object(stage, "ROOT", Path(scratch)):
+                stage.adapt_baseline(run, tools)
+            record = json.loads((run.job / "validation" / self.CELL / stage.BASELINE_RECORD).read_text())
+            self.assertEqual((record["arms"]["at_point"]["state"], record["arms"]["at_point"]["reason"]),
+                             ("blocked", "the rule is not met"))
+            self.assertNotIn(("at_point", "validation", "1e-3"), calls)
+            self.assertIn(("shipped_file", "validation", "1e-4"), calls)
+        with tempfile.TemporaryDirectory() as scratch:
+            run, tools, calls = self.tree(scratch)
+            path = Path(scratch) / "kept" / "i08" / self.CELL / "at_point.json"
+            path.write_text(json.dumps(dict(json.loads(path.read_text()), search={"pfa": "9e-1"})))
+            with self.assertRaisesRegex(stage.StageError, "does not have the hash it names"):
+                stage.adapt_baseline(run, tools)
+
+    def test_the_frozen_heads_decide_at_the_thresholds_of_their_kept_jobs_a_head_of_the_sweep_at_both(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            import unittest.mock as mock
+            run, tools, calls = self.tree(scratch, decided=("validation", "held_out"))
+            with mock.patch.object(stage, "ROOT", Path(scratch)):
+                stage.adapt_baseline(run, tools)
+                stage.decide_linear_srs(run, tools)
+            summary = json.loads((run.job / self.CELL / "decide" / "linear_srs" / stage.SUMMARY_FILE).read_text())
+            rows = [(Path(line["file"]).name, line["threshold"], line["detected"]) for line in summary["artifacts"]]
+            self.assertEqual(rows, [
+                ("i32-entry-o2-validation.json", 0.5, 1), ("i32-entry-o2-held_out.json", 0.5, 1),
+                ("i8-entry-o2-validation.json", 0.25, 1), ("i8-common-o2-validation.json", 1.5, 0),
+                ("i8-entry-o2-held_out.json", 0.25, 1), ("i8-common-o2-held_out.json", 1.5, 0)])
+            self.assertEqual((summary["parity"]["compared"], summary["parity"]["beyond"]), (2, 0))
+            scores = json.loads((run.job / summary["artifacts"][3]["file"]).read_text())
+            self.assertEqual((scores["window"], scores["target"], scores["occasions"]), ("i8", "common", 8))
+
+    def test_the_units_are_built_and_realize_f4_and_the_srs_cell_of_f3(self):
+        lists = cp.load_json(RECORDS / cp.LISTS_FILE)
+        cells = [json.loads(line) for line in (RECORDS / ws.CELLS_FILE).read_text().splitlines()]
+        found = cp.coverage(lists, cells)
+        for short in ("20", "100"):
+            unit = next(item for item in lists["units"] if item["id"] == f"baseline-{short}")
+            self.assertEqual((unit["built"], unit["needs"], [step["adapter"] for step in unit["steps"]]),
+                             (True, [f"srs-{short}"], ["baseline", "linear_srs"]))
+            mine = sorted(name for name, item in found.items() if item["unit"] == unit["id"])
+            self.assertEqual(len(mine), 10)
+            self.assertIn(f"f3-{short}-srs", mine)
+            self.assertIn(f"f4-{short}-sdk-as_shipped", mine)
+
+
+class Runtime(unittest.TestCase):
+    """The runtime pair of F5: both runtimes on every capture that is decided on, and what a runtime that fails leaves."""
+
+    def tree(self, scratch, quick=False, decided=("validation",), failing=()):
+        scratch, cell = Path(scratch), "ota_100mhz"
+        source, kept = scratch / "units" / "pusch-100" / "job", scratch / "kept"
+        captures = [{"name": f"{role}-{index:02d}", "role": role} for role in THREE for index in range(2)]
+        for path, value in ((source / stage.JOB_FILE, {"plan": {"cells": {cell: {"slot_us": 500}}}}),
+                            (source / cell / "replay.json", {"captures": captures}),
+                            (kept / cell / stage.KEPT_EXPORT, {
+                                "artifact": {"id": "ws-100-cnn-o3-deployed-s1", "sha256": "a" * 64, "directory": "fit/d"},
+                                "engine": {"sha256": "b" * 64, "directory": "export/engine/engine"}})):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(value))
+        calls = []
+
+        def live(command, feed, ready, log, feed_log, timeout_ms, env=None):
+            runtime = Path(log).stem
+            calls.append((Path(log).parent.name, runtime, [str(word) for word in command], [str(word) for word in feed]))
+            if (Path(log).parent.name, runtime) in failing:
+                return 1, 0
+            Path(feed_log).write_text('sense_feed: attached\n{"published": 9, "dropped": 0}\n')
+            return 0, 0
+
+        def latency(output, rows, clock_map):
+            median = 100.0 if rows is None else 2000.0
+            return {"runtime": "native" if rows is None else "python", "cusense_boundary": {"p50_us": median,
+                                                                                         "p99_us": 2 * median},
+                    "post_window": {"p50_us": median, "p99_us": 2 * median},
+                    "end_to_end": {"p50_us": median, "p99_us": 2 * median}}
+
+        def speedup(native, reference):
+            first, second = native["cusense_boundary"]["p50_us"], reference["cusense_boundary"]["p50_us"]
+            return {"cusense_boundary": {"p50_us": {"native": first, "reference": second,
+                                                    "reference_over_native": second / first}}}
+
+        tools = (
+            types.SimpleNamespace(verified_receipt=lambda path: {
+                "tensorrt": True, "executables": {name: {"path": f"/core/{name}"} for name in ("sense_host", "sense_feed")}}),
+            types.SimpleNamespace(latency=latency, speedup=speedup, DEFINITIONS={"cusense_boundary": "..."},
+                                  SenseCoreError=ValueError),
+            types.SimpleNamespace(open_artifact=lambda directory, sha256: None, CuSenseError=ValueError,
+                                  open_output=lambda directory: types.SimpleNamespace(scored=[1, 2, 3], report={})),
+            types.SimpleNamespace(ObsError=ValueError, open_archive=lambda path: types.SimpleNamespace(
+                records=list(range(600)), report={"records": []})))
+        run = types.SimpleNamespace(cell=cell, units=scratch / "units", job=scratch / "attempt" / "out", quick=quick,
+                                    step={"source_of": "pusch-100", "kept": "i06"}, decided=decided, entries="validation",
+                                    unit={"id": "spark-runtime"}, say=lambda text: None, kept=lambda name=None: kept,
+                                    held=lambda identifier, sha256: sha256)
+        return run, (lambda: tools), live, calls
+
+    def test_both_runtimes_read_every_capture_that_is_decided_on_from_the_same_offered_schedule(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            run, tools, live, calls = self.tree(scratch, decided=("validation", "held_out"))
+            stage.adapt_runtime(run, tools, live)
+            self.assertEqual([(name, runtime) for name, runtime, _, _ in calls],
+                             [(name, runtime) for name in ("validation-00", "validation-01", "held_out-00", "held_out-01")
+                              for runtime in ("native", "reference")])
+            native, reference = calls[0], calls[1]
+            self.assertEqual(native[3], reference[3])
+            self.assertIn("--pace", native[3])
+            self.assertEqual(native[3][native[3].index("--slot-us") + 1], "500")
+            self.assertEqual(native[2][0], "/core/sense_host")
+            self.assertEqual(native[2][native[2].index("--engine-dir") + 1],
+                             str(Path(scratch) / "kept" / "ota_100mhz" / "export/engine/engine"))
+            self.assertEqual(native[2][native[2].index("--capacity") + 1], str(600 * 3 + 64))
+            self.assertIn("follow", reference[2])
+            record = json.loads((run.job / run.cell / stage.RUNTIME_RECORD).read_text())
+            self.assertEqual((record["schema"], record["groups"], record["problems"], record["graded"]),
+                             (stage.RUNTIME_SCHEMA, ["validation", "held_out"], [], False))
+            self.assertEqual([(item["capture"], item["role"], item["offered"]) for item in record["captures"]][0],
+                             ("validation-00", "validation", 1800))
+            first = record["captures"][0]
+            self.assertEqual(first["comparison"]["cusense_boundary"]["p50_us"]["reference_over_native"], 20.0)
+            self.assertEqual(first["native"]["feed"], {"published": 9, "dropped": 0})
+            self.assertEqual(record["offered"]["slot_us"], 500)
+            stage.adapt_runtime(run, tools, live)
+            self.assertEqual(len(calls), 8)
+
+    def test_a_runtime_that_does_not_run_is_written_with_what_it_said_and_fails_the_step(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            run, tools, live, calls = self.tree(scratch, failing={("validation-01", "reference")})
+            with self.assertRaisesRegex(stage.StageError, "validation-01 reference: the sensor ended with status 1"):
+                stage.adapt_runtime(run, tools, live)
+            record = json.loads((run.job / run.cell / stage.RUNTIME_RECORD).read_text())
+            self.assertEqual(len(record["problems"]), 1)
+            second = record["captures"][1]
+            self.assertIn("problem", second["reference"])
+            self.assertEqual((second["comparison"], second["native"]["windows"]), (None, 3))
+            self.assertIsNotNone(record["captures"][0]["comparison"])
+        with tempfile.TemporaryDirectory() as scratch:
+            run, tools, live, calls = self.tree(scratch, quick=True, decided=("validation", "held_out"))
+            stage.adapt_runtime(run, tools, live)
+            self.assertEqual([(name, runtime) for name, runtime, _, _ in calls],
+                             [("validation-00", "native"), ("validation-00", "reference")])
+            run.decided = ("reserve",)
+            run.job = Path(scratch) / "other"
+            with self.assertRaisesRegex(stage.StageError, "holds no capture of the groups reserve"):
+                stage.adapt_runtime(run, tools, live)
+
+    def test_the_unit_is_timed_reads_both_pusch_units_and_realizes_the_four_cells_of_f5(self):
+        lists = cp.load_json(RECORDS / cp.LISTS_FILE)
+        unit = next(item for item in lists["units"] if item["id"] == "spark-runtime")
+        self.assertEqual((unit["list"], unit["built"], unit["needs"], unit["repetitions"]),
+                         ("timed", True, ["pusch-20", "pusch-100"], 3))
+        self.assertEqual([(step["adapter"], step["cell"], step["source_of"]) for step in unit["steps"]],
+                         [("runtime", "demo_20mhz", "pusch-20"), ("runtime", "ota_100mhz", "pusch-100")])
+        cells = [json.loads(line) for line in (RECORDS / ws.CELLS_FILE).read_text().splitlines()]
+        found = cp.coverage(lists, cells)
+        self.assertEqual(sorted(name for name, item in found.items() if item["unit"] == "spark-runtime"),
+                         ["f5-100-native", "f5-100-reference", "f5-20-native", "f5-20-reference"])
 
 
 class Groups(unittest.TestCase):

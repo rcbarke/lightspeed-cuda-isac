@@ -84,6 +84,10 @@ RECORDS = {"grants": "grants.json", "replay": "replay.json", "function": "functi
            "export": "export.json", "score": "context_matrix.json"}
 REGISTRY_FILE = "model_registry.json"
 ROLES = ws.OPEN_GROUPS
+# The patterns that the entries of a group are replayed under. A job of this step replays every group under the
+# seen patterns, and holds nothing here. The campaign of I-15 names all eight for the group held_out and for no
+# other: cm.check_use holds every pattern against its group, and against the frozen protocol, before an entry is read.
+PATTERNS_OF = {}
 TOOLS = ("pilot_ls", "obs_tail", "grant_fixture")
 ENGINE_TIMEOUT_S = 1800
 ENGINE_WORKSPACE = 1 << 30
@@ -98,6 +102,15 @@ run_logged, python_env, load_script, Host = matrix.run_logged, matrix.python_env
 
 
 # ---------------------------------------------------------------- the patterns of the study
+def patterns_for(role):
+    """The patterns that the entries of one group are replayed under, in the order of the study."""
+    named = PATTERNS_OF.get(role, cm.SEEN)
+    unknown = [name for name in named if name not in cm.PATTERNS]
+    if unknown:
+        raise JobError(f"{unknown[0]!r} is no pattern of the study: " + ", ".join(cm.PATTERNS))
+    return tuple(name for name in cm.PATTERNS if name in named)
+
+
 def pattern_path(name, root=ROOT):
     return Path(root) / PATTERNS_DIR / f"{name}.json"
 
@@ -492,7 +505,7 @@ def stage_replay(cell):
     backends, parts = list(rp.BACKENDS), []
     for role in ROLES:
         for index, rows in enumerate(presence_head.chunks(table, role, cell.plan["entries_per_run"])):
-            for chosen in cm.SEEN:
+            for chosen in patterns_for(role):
                 pattern = cell.patterns[chosen]
                 # A held-out pattern is in no training and no validation entry: refused here with its name.
                 cm.check_use(pattern, role, cell.protocol)
@@ -558,7 +571,7 @@ def close_replay(cell, table, parts, facts, started):
             windows[identifier] = dict(known, role=part["role"])
     for role in ROLES:
         samples[role] = {}
-        for chosen in cm.SEEN:
+        for chosen in patterns_for(role):
             held = [part for part in parts if part["role"] == role and part["pattern"] == chosen]
             path = cell.samples(role, chosen)
             try:
@@ -580,7 +593,8 @@ def close_replay(cell, table, parts, facts, started):
         "plan_sha256": cell.plan["sha256"],
         "set": {"set_id": table["set_id"], "manifest_sha256": item["set_manifest_sha256"],
                 "assignment_sha256": table["assignment_sha256"], "entries": table["counts"]},
-        "patterns": {name: cell.plan["patterns"][name] for name in cm.SEEN},
+        "patterns": {name: cell.plan["patterns"][name] for name in cm.PATTERNS
+                     if any(name in patterns_for(role) for role in ROLES)},
         "inputs": {role: evaluator.inputs_of(table, item["set_manifest_sha256"], role) for role in ROLES},
         "captures": [{key: part[key] for key in ("name", "role", "pattern", "episodes", "opportunities", "decodes",
                                                  "records", "records_o2", "histories", "eligible", "placement",

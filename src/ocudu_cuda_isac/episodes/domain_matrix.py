@@ -258,18 +258,26 @@ class _Features:
         self.report = {"counts": dict(stream.counts)}
 
 
-def capture_windows(context, archives, specs, table, role, keys, tolerance, directory):
+def capture_windows(context, archives, specs, table, role, keys, tolerance, directory, arms=None):
     """Every record of one capture through the streams of both chains, once per arm. Returns a domain-capture/v1 part.
 
     archives maps "o2" and "o3" to the verified archives of the capture, and specs is specs_of().
     The samples of each arm are written into directory, which must not exist. The control of the
     step is taken here on every opportunity: the least squares of the grid at ingress against the
-    record of the observer, on the pilot support.
+    record of the observer, on the pilot support. arms names the arms that are formed, where
+    the records of a capture do not hold every one: the estimates that a second receiver formed
+    lie on the pilot support, and hold no arm on every subcarrier. The arm of the observer is
+    among them.
     """
     directory = Path(directory)
     if directory.exists():
         raise DomainMatrixError(f"{directory} already exists. The samples of a capture are never overwritten.")
     names = arm_names()
+    if arms is not None:
+        unknown = [arm for arm in arms if arm not in [name for name, _, _ in names["cusense_like"]]]
+        if unknown or REFERENCE_ARM not in arms:
+            raise DomainMatrixError(f"the arms {list(arms)} are not arms of a cell that hold the arm {REFERENCE_ARM}")
+        names = {chain: [item for item in found if item[0] in arms] for chain, found in names.items()}
     stage_of = {arm: stage for arm, stage, _ in names["cusense_like"]}
     cnn = {arm: cusense.WindowStream(specs["cusense_like"][arm]) for arm in stage_of}
     dd = {arm: features.Stream(specs["delay_doppler"][arm]) for arm, _, _ in names["delay_doppler"]}

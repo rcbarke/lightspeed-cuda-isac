@@ -63,10 +63,12 @@ from pathlib import Path
 import platform
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 import time
+import traceback
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -82,6 +84,88 @@ STAGE_TOOL = "scripts/ws_stage.py"
 RUNNER_FILES = ("scripts/run_workshop.py", STAGE_TOOL, "src/ocudu_cuda_isac/evaluation/campaign.py",
                 "src/ocudu_cuda_isac/evaluation/workshop.py")
 SESSION_FILE, BEGAN_FILE, UNIT_FILE = "session.json", "began.json", "unit.json"
+FAULT_FILE = "runner-fault.txt"
+GRACE_S = 90        # what a command that is stopped is given to restore what it changed, before it is killed
+SPACE_FACTOR = {"rehearsal": 1.0, "campaign": 1.5}   # the output of a dataset unit against its kept job, by stage
+
+
+# ---------------------------------------------------------------- stopping a command with what it started
+def below(pid):
+    """The processes below one process, by /proc: {pid: its start time in clock ticks}. Empty where /proc is not read."""
+    parents, started = {}, {}
+    try:
+        entries = [entry for entry in Path("/proc").iterdir() if entry.name.isdigit()]
+    except OSError:
+        return {}
+    for entry in entries:
+        try:
+            fields = (entry / "stat").read_text().rsplit(")", 1)[1].split()
+            parents.setdefault(int(fields[1]), []).append(int(entry.name))
+            started[int(entry.name)] = int(fields[19])
+        except (OSError, ValueError, IndexError):
+            continue
+    made, queue = {}, [pid]
+    while queue:
+        for child in parents.get(queue.pop(0), []):
+            if child not in made:
+                made[child] = started.get(child)
+                queue.append(child)
+    return made
+
+
+def start_of(pid):
+    try:
+        return int((Path("/proc") / str(pid) / "stat").read_text().rsplit(")", 1)[1].split()[19])
+    except (OSError, ValueError, IndexError):
+        return None
+
+
+def stop_tree(process, grace=GRACE_S, asked=False):
+    """Stop a command that ran out of its time, or whose session is stopped by hand. Returns what it did, in words.
+
+    The command is asked first, with the signal of an interrupt: an accepted driver then restores
+    what it changed, the sharing state of the GPU above all, and ends its own launches. What is
+    left of it after the grace, and of the processes that it started, is killed. A process is
+    killed only where it is still the one that was seen below the command: by its start time.
+    asked says that the interrupt of the session has reached the command already, as one from
+    the terminal does: it is given its time before it is asked again, since a second interrupt
+    would cut short what the first one started.
+    """
+    seen, ended = below(process.pid), False
+    if asked:
+        try:
+            process.wait(timeout=grace)
+            ended = True
+        except subprocess.TimeoutExpired:
+            pass
+    if not ended:
+        try:
+            process.send_signal(signal.SIGINT)
+        except OSError:
+            pass
+        try:
+            process.wait(timeout=grace)
+            ended = True
+        except subprocess.TimeoutExpired:
+            pass
+    seen.update(below(process.pid))
+    killed = 0
+    if not ended:
+        process.kill()
+        killed += 1
+    for pid, started in sorted(seen.items()):
+        if started is not None and start_of(pid) == started:
+            try:
+                os.kill(pid, signal.SIGKILL)
+                killed += 1
+            except OSError:
+                pass
+    try:
+        process.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        pass
+    return (("it ended within" if ended else "it did not end within") + f" {grace} s of the interrupt it was sent"
+            + (f"; {killed} process(es) of it were killed" if killed else "; nothing of it was left to kill"))
 
 
 # ---------------------------------------------------------------- the host, behind one seam
@@ -117,16 +201,52 @@ class Site:
             stream.write((shlex.join(command) + "\n").encode())
             stream.flush()
             try:
-                status = subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout, cwd=str(root),
-                                        env=env or self.environment(root), check=False).returncode
-            except subprocess.TimeoutExpired:
-                stream.write(f"run_workshop: stopped after {timeout} s\n".encode())
-                status = 124
+                process = subprocess.Popen(command, stdout=stream, stderr=subprocess.STDOUT, cwd=str(root),
+                                           env=env or self.environment(root))
             except OSError as error:
                 stream.write(f"{type(error).__name__}: {error}\n".encode())
-                status = 127
+                process, status = None, 127
+            if process is not None:
+                try:
+                    status = process.wait(timeout=timeout)
+                except subprocess.TimeoutExpired:
+                    said = stop_tree(process, self.grace_s)
+                    stream.write(f"run_workshop: stopped after {timeout} s: {said}\n".encode())
+                    status = 124
+                except BaseException:
+                    # The session is stopped by hand, or the runner fails: the command is not left behind, and it is
+                    # given its time to restore what it changed.
+                    said = stop_tree(process, self.grace_s, asked=True)
+                    stream.write(f"run_workshop: stopped with its session: {said}\n".encode())
+                    raise
         text = Path(log).read_text(errors="replace").strip().splitlines()
         return status, cp.printable(text[-1] if len(text) > 1 else "")
+
+    grace_s = GRACE_S
+
+    def free_bytes(self, path):
+        """The free space of the file system that holds a path, or None where it cannot be read."""
+        path = Path(path)
+        while not path.exists() and path != path.parent:
+            path = path.parent
+        try:
+            return shutil.disk_usage(path).free
+        except OSError:
+            return None
+
+    def tree_bytes(self, path):
+        """The bytes of every file below a directory, or None where it is not on this host."""
+        path = Path(path)
+        if not path.is_dir():
+            return None
+        total = 0
+        for directory, _, names in os.walk(path):
+            for name in names:
+                try:
+                    total += os.lstat(os.path.join(directory, name)).st_size
+                except OSError:
+                    continue
+        return total
 
     def git(self, root, *words):
         if not (Path(root) / ".git").exists():
@@ -283,22 +403,46 @@ def step_command(ctx, unit, number, step, out, entries, seal, quick, run=""):
 
 
 def run_unit(ctx, found, session, item, unit, lines, entries, seal, quick, record_path):
-    """One attempt of one unit, as one line of the record. Returns the line."""
+    """One attempt of one unit, as one line of the record. Returns the line.
+
+    A fault of this tool itself while it runs an attempt is a failed attempt, with the fault as
+    its reason and its trace beside it: a session of hours does not end at one unit.
+    """
     site, host_dir = ctx.site, ctx.host_dir(entries)
     cells = ctx.cells_of.get(unit["id"], [])
     number = cp.next_attempt(lines, unit["id"], item["repetition"])
     attempt = host_dir / "units" / unit["id"] / "attempts" / f"r{item['repetition']}-a{number}"
-    began, clock = site.now(), site.clock()
+    began, clock, written = site.now(), site.clock(), []
 
     def line(outcome, reason, inputs=None, steps=None, note=None):
         made = cp.line_of(found, session, item, unit, cells, number, outcome, reason, began, site.now(),
                           round(site.clock() - clock, 3), ctx.shown(attempt), inputs, steps)
         if note:
             made["note"] = cp.printable(note, 1200)
-        return cp.append_line(record_path, made)
+        written.append(cp.append_line(record_path, made))
+        return written[-1]
 
     if attempt.exists():
         raise CampaignError(f"{ctx.shown(attempt)} already exists. Evidence is never overwritten.")
+    try:
+        return attempt_unit(ctx, session, item, unit, lines, entries, seal, quick, host_dir, number, attempt, began, line)
+    except KeyboardInterrupt:
+        raise
+    except Exception as error:  # noqa: BLE001 - whatever it is, it is one attempt and not the session
+        if written:
+            return written[-1]
+        try:
+            attempt.mkdir(parents=True, exist_ok=True)
+            (attempt / FAULT_FILE).write_text(traceback.format_exc(), encoding="ascii", errors="replace")
+        except OSError:
+            pass
+        return line("failed", f"a fault of the runner itself, {type(error).__name__}: {error} "
+                              f"({ctx.shown(attempt / FAULT_FILE)})")
+
+
+def attempt_unit(ctx, session, item, unit, lines, entries, seal, quick, host_dir, number, attempt, began, line):
+    """What one attempt does: its inputs, its lock, its steps and its line."""
+    site = ctx.site
     try:
         inputs = cp.inputs_of(unit, ctx.lists, ctx.protocol, ctx.root, DATA_ROOT)
     except CampaignError as error:
@@ -403,6 +547,44 @@ def close_interrupted(ctx, found, session, units, lines, entries, record_path):
 
 
 # ---------------------------------------------------------------- the preflight of a session
+SPACE_FLOOR = 5 * 10 ** 9     # below this much free space no session starts
+
+
+def space_of(ctx, which, entries):
+    """The free space for the results, against what the units of the dataset of this host are taken to write.
+
+    A unit of the dataset forms again what the job of its build step formed, for the groups of
+    its run. What that job holds for the cell of the unit, on this host, is the measure: once
+    for a rehearsal, and one and a half times for the campaign, which adds a group. A unit that
+    has a job directory here already has written, and is left out. Returns {"free_bytes",
+    "estimate_bytes", "factor", "units": {unit: bytes of its kept job}}.
+    """
+    site = ctx.site
+    stage = cp.entries_of(entries)["stage"] if entries in cp.ENTRIES else "rehearsal"
+    made = {"free_bytes": site.free_bytes(ctx.results), "estimate_bytes": 0, "factor": SPACE_FACTOR[stage], "units": {}}
+    if which == "timed":
+        return made
+    try:
+        host_dir = ctx.host_dir(entries)
+    except (CampaignError, KeyError):
+        host_dir = None
+    for unit in ctx.lists["units"]:
+        if not unit["built"] or unit["list"] != "dataset" or unit["host"] != ctx.protocol_host:
+            continue
+        if host_dir is not None and job_dir(host_dir, unit["id"]).exists():
+            continue
+        kept = [step["kept"] for step in unit["steps"] if step["kind"] == "decide" and step.get("kept")] \
+            or list(unit["inputs"].get("kept") or [])
+        cell = next((step["cell"] for step in unit["steps"] if step.get("cell")), None)
+        if not kept or cell is None or kept[-1] not in ctx.lists["kept"]:
+            continue
+        size = site.tree_bytes(ctx.root / ctx.lists["kept"][kept[-1]]["directory"] / cell)
+        if size:
+            made["units"][unit["id"]] = size
+    made["estimate_bytes"] = int(made["factor"] * sum(made["units"].values()))
+    return made
+
+
 def preflight(ctx, directory, which, entries):
     """What is checked before the first unit of a session. Returns (problems that stop it, notes, facts)."""
     site, problems, notes, facts = ctx.site, [], [], {"checks": {}}
@@ -433,6 +615,18 @@ def preflight(ctx, directory, which, entries):
     elif wrong:
         problems.append(f"the engine of {wrong[0]} in the protocol was built on another device than {device}, the GPU of "
                         "this host by its profile")
+    space = space_of(ctx, which, entries)
+    facts["space"] = space
+    if space["free_bytes"] is not None:
+        need = space["estimate_bytes"]
+        text = (f"{space['free_bytes'] / 1e9:.0f} GB are free for {ctx.shown(ctx.results)}"
+                + (f"; the {len(space['units'])} unit(s) of the dataset that have no job directory here yet are taken to "
+                   f"write about {need / 1e9:.0f} GB, {space['factor']:g} times what the kept jobs of their build steps hold"
+                   if need else ""))
+        if space["free_bytes"] < max(need, SPACE_FLOOR):
+            problems.append(text + ": a session would run out of space after hours. Free space first")
+        else:
+            notes.append(text)
     recorded, quiet, said = site.host_state(ctx.root, directory, (ctx.profile.get("cpus") or {}).get("phy"))
     facts["host_state"] = {"recorded": recorded, "quiet": quiet, "said": said}
     if not recorded:
@@ -461,7 +655,14 @@ def run_session(ctx, entries, which=None, only=None, stop=False, uncommitted=Fal
     host_dir = ctx.host_dir(entries)   # a quick run on held-out entries is refused here, before anything is read
     seal = ctx.named(entries, given)
     found = cp.check_entries(entries, ctx.protocol, seal)
-    cp.check_campaign_field(ctx.protocol)
+    bound = cp.check_campaign_field(ctx.protocol).get("derived_levels")
+    if found["stage"] != "rehearsal" and bound:
+        # The levels that the freeze bound are those that this collection is reported beside.
+        levels = ctx.records_dir / cp.DERIVED_FILE
+        if not levels.is_file() or cp.file_sha256(levels) != bound["sha256"]:
+            raise CampaignError(f"{ctx.shown(levels)} is not the record that the frozen protocol binds by the hash "
+                                f"{bound['sha256'][:16]}: the derived levels are those of the rehearsal, and a level that "
+                                "is derived behind the freeze is of no version of the protocol")
     state = site.state(ctx.protocol_host, ctx.lists)
     units = cp.session_units(ctx.lists, ctx.protocol_host, state, which, only)
     rehearsal = found["stage"] == "rehearsal"
@@ -545,8 +746,9 @@ def cmd_plan(ctx, args):
             ctx.say(f"           owed: {unit['owed']}")
     cover = made["coverage"]
     ctx.say(f"  {cover['cells']} cells: {cover['realized']} realized by a built unit, {cover['blocked']} blocked, "
-            f"{len(cover['unit_not_built'])} of a unit that is not built, {len(cover['without_a_unit'])} without a unit, "
-            f"{len(cover['to_block'])} that a rule writes as blocked and that are still planned")
+            f"{cover['withdrawn']} withdrawn, {len(cover['unit_not_built'])} of a unit that is not built, "
+            f"{len(cover['without_a_unit'])} without a unit, {len(cover['to_block'])} that a rule writes as blocked or as "
+            "withdrawn and that are still planned")
     for name in cover["without_a_unit"][:8]:
         ctx.say(f"    without a unit: {name}")
     units = cp.session_units(ctx.lists, ctx.protocol_host, state, args.list, args.unit)
@@ -567,15 +769,18 @@ def cmd_plan(ctx, args):
 def cmd_block(ctx, args):
     found = cp.blocked_by_rules(ctx.lists, ctx.cells)
     if ctx.protocol["status"] != "draft" and found:
-        raise CampaignError("the protocol is frozen: a cell is written as blocked before the freeze")
+        raise CampaignError("the protocol is frozen: a cell is written as blocked or as withdrawn before the freeze")
     for name, reason in found:
         ctx.say(f"  {name}: {reason[:200]}")
     if args.write and found:
         made, changed = cp.apply_blocked(ctx.lists, ctx.cells)
         (ctx.records_dir / ws.CELLS_FILE).write_text(cp.cells_text(made), encoding="ascii")
-        ctx.say(f"run_workshop: {len(changed)} cell(s) written as blocked in {ctx.shown(ctx.records_dir / ws.CELLS_FILE)}")
+        states = cp.states_by_rules(ctx.lists, ctx.cells)
+        ctx.say(f"run_workshop: {len(changed)} cell(s) written in {ctx.shown(ctx.records_dir / ws.CELLS_FILE)}: "
+                + ", ".join(f"{sum(status == name for status, _ in states.values())} as {name}"
+                            for name in ("blocked", "withdrawn")))
     else:
-        ctx.say(f"run_workshop: {len(found)} planned cell(s) are blocked by a rule of the lists"
+        ctx.say(f"run_workshop: {len(found)} planned cell(s) are blocked or withdrawn by a rule of the lists"
                 + ("" if not found else ": write them with --write"))
     return 0
 
@@ -802,11 +1007,14 @@ def cmd_freeze(ctx, args):
     rehearsals = [cp.load_json(path) for path in sorted(directory.glob("*.json"))] if directory.is_dir() else []
     runner = {name: cp.file_sha256(ctx.root / name) for name in RUNNER_FILES}
     lists_sha256 = cp.file_sha256(ctx.records_dir / cp.LISTS_FILE)
+    levels = ctx.records_dir / cp.DERIVED_FILE
+    derived = {"sha256": cp.file_sha256(levels), "record": cp.load_json(levels)} if levels.is_file() else None
     protocol, cells, record = cp.freeze(ctx.records, ctx.lists, rehearsals, registries_of(ctx), runner, lists_sha256,
                                         args.by.strip(), ctx.site.now(), ctx.site.commit(ctx.root), args.cut,
-                                        ctx.lists["comparisons"].get("scopes"))
+                                        ctx.lists["comparisons"].get("scopes"), derived)
     ctx.say(f"run_workshop: protocol {protocol['protocol']} version {protocol['version']} freezes as {record['seal'][:16]}: "
-            f"{record['cells']['planned']} planned and {record['cells']['blocked']} blocked cells, {record['artifacts']} "
+            f"{record['cells']['planned']} planned, {record['cells']['blocked']} blocked and "
+            f"{record['cells']['withdrawn']} withdrawn cells, {record['artifacts']} "
             f"artifacts by hash, {record['comparisons']['comparisons']} comparisons stated "
             f"{record['comparisons']['stated']} times, {len(rehearsals)} rehearsal record(s)")
     # The frozen records are written beside a copy of the tree's records first, and held there by both validators:
