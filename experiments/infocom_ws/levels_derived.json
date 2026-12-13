@@ -5,6 +5,86 @@
     "radio_allowance_us": 500
   },
   "hosts": {
+    "ai-ran-foundry:mig_off:gnb_of_record": {
+      "demo_20mhz": {
+        "radio_allowance": {
+          "boundary": "the PUSCH service time of the gNB of record, from the grid of a slot as the ingress wrote it to the result of its decode, over every arm of every launch of the unit",
+          "files": 15,
+          "lines_left_out": 0,
+          "lines_read": 45000,
+          "margin": 1.25,
+          "max_us": 1395.2730000000001,
+          "median_us": 282.561,
+          "quantile": 0.99,
+          "quantile_us": 720.069,
+          "samples": 45000,
+          "state": "derived",
+          "us": 900.08625
+        }
+      },
+      "ota_100mhz": {
+        "radio_allowance": {
+          "boundary": "the PUSCH service time of the gNB of record, from the grid of a slot as the ingress wrote it to the result of its decode, over every arm of every launch of the unit",
+          "files": 15,
+          "lines_left_out": 0,
+          "lines_read": 45000,
+          "margin": 1.25,
+          "max_us": 1848.748,
+          "median_us": 376.547,
+          "quantile": 0.99,
+          "quantile_us": 1242.824,
+          "samples": 45000,
+          "state": "derived",
+          "us": 1553.5300000000002
+        },
+        "sensing_deadline": {
+          "boundary": "the post-window time of the study sensor beside the gNB of record: from the mark t_ready of the last record of a window to the decision of its first submission, for the submissions with the status ok, over every launch of the unit, its sensor-only launches among them",
+          "files": 5,
+          "lines_left_out": 1497,
+          "lines_read": 2714,
+          "margin": 1.25,
+          "max_us": 729.0600000000001,
+          "median_us": 244.034,
+          "quantile": 0.99,
+          "quantile_us": 644.58,
+          "samples": 1217,
+          "state": "derived",
+          "us": 805.725
+        }
+      }
+    },
+    "ai-ran-foundry:mig_off:staged_harness": {
+      "demo_20mhz": {
+        "radio_allowance": {
+          "boundary": "the PUSCH service time of the staged harness on the resident CUDA path, from the start of a decode to its callback, without the first use of the processor, over every arm of every launch of the unit",
+          "files": 20,
+          "lines_left_out": 0,
+          "lines_read": 7680,
+          "margin": 1.25,
+          "max_us": 650.852,
+          "median_us": 208.673,
+          "quantile": 0.99,
+          "quantile_us": 633.956,
+          "samples": 7680,
+          "state": "derived",
+          "us": 792.445
+        },
+        "sensing_deadline": {
+          "boundary": "the post-window time of the study sensor beside the staged harness: from the mark t_ready of the last record of a window to the decision of its first submission, for the submissions with the status ok, over every launch of the unit, its sensor-only and warm-up launches among them",
+          "files": 10,
+          "lines_left_out": 1344,
+          "lines_read": 2528,
+          "margin": 1.25,
+          "max_us": 437.891,
+          "median_us": 175.298,
+          "quantile": 0.99,
+          "quantile_us": 435.363,
+          "samples": 1184,
+          "state": "derived",
+          "us": 544.20375
+        }
+      }
+    },
     "ai-ran-foundry:mig_on:gnb_of_record": {
       "demo_20mhz": {
         "radio_allowance": {
@@ -36,6 +116,20 @@
           "samples": 27000,
           "state": "derived",
           "us": 1506.76875
+        },
+        "sensing_deadline": {
+          "boundary": "the post-window time of the study sensor beside the gNB of record: from the mark t_ready of the last record of a window to the decision of its first submission, for the submissions with the status ok, over every launch of the unit, its sensor-only launches among them",
+          "files": 3,
+          "lines_left_out": 378,
+          "lines_read": 757,
+          "margin": 1.25,
+          "max_us": 600.899,
+          "median_us": 230.786,
+          "quantile": 0.99,
+          "quantile_us": 540.643,
+          "samples": 379,
+          "state": "derived",
+          "us": 675.80375
         }
       }
     },
@@ -54,6 +148,20 @@
           "samples": 4608,
           "state": "derived",
           "us": 267.4025
+        },
+        "sensing_deadline": {
+          "boundary": "the post-window time of the study sensor beside the staged harness: from the mark t_ready of the last record of a window to the decision of its first submission, for the submissions with the status ok, over every launch of the unit, its sensor-only and warm-up launches among them",
+          "files": 6,
+          "lines_left_out": 672,
+          "lines_read": 1376,
+          "margin": 1.25,
+          "max_us": 225.217,
+          "median_us": 161.889,
+          "quantile": 0.99,
+          "quantile_us": 170.881,
+          "samples": 704,
+          "state": "derived",
+          "us": 213.60125
         }
       }
     }
@@ -79,5 +187,5 @@
   },
   "schema": "ws-levels/v1",
   "status": "derived",
-  "written_utc": "2026-12-13T07:19:27Z"
+  "written_utc": "2026-12-13T08:47:04Z"
 }

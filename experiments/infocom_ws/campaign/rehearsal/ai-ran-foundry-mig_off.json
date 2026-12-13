@@ -1,0 +1,44 @@
+{
+  "began_utc": "2026-12-13T07:36:15Z",
+  "graded": false,
+  "host": "ai-ran-foundry",
+  "index": "I-15",
+  "lines": 2,
+  "parity": [],
+  "protocol": {
+    "protocol": "W",
+    "sha256": "f7425142115e60c77ccadabfe198091162697d8b15ed84ab9470b83668570858",
+    "status": "draft",
+    "version": 1
+  },
+  "protocol_host": "station",
+  "schema": "ws-rehearsal/v1",
+  "seconds": {
+    "dataset": 0,
+    "timed": 515.029
+  },
+  "state": "mig_off",
+  "ties": [],
+  "units": {
+    "station-mig_off": {
+      "attempts": 2,
+      "cells": [
+        "f11-100-station-monolithic-mps",
+        "f11-100-station-monolithic-time_slicing",
+        "f11-20-station-monolithic-mps",
+        "f11-20-station-monolithic-time_slicing",
+        "f11-20-station-mps",
+        "f11-20-station-time_slicing"
+      ],
+      "commit": "481d4f3f63cac4ebf3bbb3683574642a0e679ed3",
+      "committed": true,
+      "executed": true,
+      "list": "timed",
+      "outcome": "executed",
+      "reason": null,
+      "seconds": 515.029
+    }
+  },
+  "whole": true,
+  "written_utc": "2026-12-13T08:46:42Z"
+}
