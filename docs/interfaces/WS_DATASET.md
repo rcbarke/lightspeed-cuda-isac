@@ -33,16 +33,18 @@ A job directory holds more than its unit declares: fixtures, logs and the launch
 
 ## What was published
 
-Four datasets of the account `rcbarke`, at `https://www.kaggle.com/datasets/rcbarke/<slug>`. A slug begins with the name of the project, which this page does not write, and `-isac-ws-`. Its ending is in the table, and the whole address of each is in the record of the publication, [`publication.json`](#behind-the-upload).
+Four datasets of the account `rcbarke`, gathered in one collection: [the collection of the study on Kaggle](https://www.kaggle.com/work/collections/19845607).
 
-| Dataset | Slug ends with | Uploaded | Size |
+| Dataset | Address | Uploaded | Size |
 |---|---|---|---|
-| The records of protocol W version 1, with the timed sessions and the frozen models | `protocol-1-publish` | Thirteen archives of units with a list of hashes each, `models.tar` with `models.sha256`, `timed-spark-ecf8.tar`, `timed-ai-ran-foundry.tar`, `srs-launches-set-aside.tar`, `protocol.tar`, `campaign.jsonl`, `campaign_summary.json`, `dataset_index.jsonl` and `MANIFEST.sha256` | 124 GiB of archives by `du`. Kaggle states version 1 at 131.03 GB |
-| The research sets of the cell `demo_20mhz` | `research-cfrs-20-mhz` | `ws_pusch_20.tar`, `ws_srs_20.tar`, `ws_sources_20.tar`, `set-manifests.sha256`, `MANIFEST.sha256` | 43 GiB |
-| The research sets of the cell `ota_100mhz`, PUSCH and SRS | `research-cfrs-100-mhz-pusch-srs` | `ws_pusch_100.tar`, `ws_srs_100.tar`, `set-manifests.sha256`, `MANIFEST.sha256` | 112 GiB |
-| The research set of the cell `ota_100mhz`, the further sources | `research-cfrs-100-mhz-misc` | `ws_sources_100.tar`, `set-manifests.sha256`, `MANIFEST.sha256` | 119 GiB |
+| The records of protocol W version 1, with the timed sessions and the frozen models | <https://www.kaggle.com/datasets/rcbarke/lightspeed-isac-ws-protocol-1-publish> | Thirteen archives of units with a list of hashes each, `models.tar` with `models.sha256`, `timed-spark-ecf8.tar`, `timed-ai-ran-foundry.tar`, `srs-launches-set-aside.tar`, `protocol.tar`, `campaign.jsonl`, `campaign_summary.json`, `dataset_index.jsonl` and `MANIFEST.sha256` | 124 GiB of archives by `du`. Kaggle states version 1 at 131.03 GB |
+| The research sets of the cell `demo_20mhz` | <https://www.kaggle.com/datasets/rcbarke/lightspeed-isac-ws-research-cfrs-20-mhz> | `ws_pusch_20.tar`, `ws_srs_20.tar`, `ws_sources_20.tar`, `set-manifests.sha256`, `MANIFEST.sha256` | 43 GiB |
+| The research sets of the cell `ota_100mhz`, PUSCH and SRS | <https://www.kaggle.com/datasets/rcbarke/lightspeed-isac-ws-research-cfrs-100-mhz-pusch-srs> | `ws_pusch_100.tar`, `ws_srs_100.tar`, `set-manifests.sha256`, `MANIFEST.sha256` | 112 GiB |
+| The research set of the cell `ota_100mhz`, the further sources | <https://www.kaggle.com/datasets/rcbarke/lightspeed-isac-ws-research-cfrs-100-mhz-misc> | `ws_sources_100.tar`, `set-manifests.sha256`, `MANIFEST.sha256` | 119 GiB |
 
-The first footnote of the manuscript prints the address of the first dataset, and the page of that dataset links the other three. Each page carries a description, a subtitle, its provenance and one notebook that reads the dataset in place. The slug of the first dataset ends in `publish` because Kaggle formed it from the name of the directory that was uploaded: the title of a dataset can be changed on its page, and its address is the one that it was created with.
+The first footnote of the manuscript prints the address of the first dataset, and the page of that dataset links the other three. Each page carries a description, a subtitle and its provenance. One notebook reads the first dataset in place, from the index to one file of scores and one model: <https://www.kaggle.com/code/rcbarke/lightspeed-protocol-1-walkthrough>. The slug of the first dataset ends in `publish` because Kaggle formed it from the name of the directory that was uploaded: the title of a dataset can be changed on its page, and its address is the one that it was created with.
+
+**The name of the project on this page.** The addresses hold it, and the owner allowed it here on 2026-12-14, as an exception to the rule that keeps it in the first line of the top-level README. It stands in the addresses of this section and nowhere else on the page.
 
 **Decided by the owner with the upload.** Nothing of the index was left out: the sample sets of histories are in. The frozen models were added. The research sets were published the same day, whole, with the group `reserve`. **Not stated on this page**, because the owner has not said it here: the licence of each dataset, and whether each is public.
 
