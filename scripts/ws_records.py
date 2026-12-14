@@ -169,6 +169,14 @@ class Site:
         self.read.setdefault(name, self.seal())
         self.touch(name)
 
+    def note_line(self, path, part, line):
+        """Remember one line of a page by its hash. A page of the tree is edited around the line that a number rests
+        on, and the hash of the whole page would make every such edit a change of the reduction."""
+        name = self.shown(path) + "#" + part
+        self.read.setdefault(name, hashlib.sha256(line.strip().encode("utf-8")).hexdigest())
+        self.touch(name)
+        return name
+
     def touch(self, name):
         """A file that was read before is used again: the reader that is being followed rests on it too."""
         if self.used is not None and name in self.read:

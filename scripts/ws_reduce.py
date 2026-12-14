@@ -493,6 +493,9 @@ def _summed(settings_by_rep):
                 sensor_median_us=_repetitions(pick("sensor.cusense_boundary.median_us")),
                 sensor_longest_us=_repetitions(pick("sensor.cusense_boundary.longest_us")),
                 sensor_samples=pick("sensor.cusense_boundary.samples"),
+                on_device_p99_us=_repetitions(pick("sensor.on_device.p99_us")),
+                on_device_median_us=_repetitions(pick("sensor.on_device.median_us")),
+                on_device_samples=pick("sensor.on_device.samples"),
                 submission_p99_us=_repetitions(pick("sensor.submission.p99_us")),
                 submission_median_us=_repetitions(pick("sensor.submission.median_us")),
                 submission_samples=pick("sensor.submission.samples"),
@@ -738,7 +741,8 @@ def _computed(ctx, name):
     if name == "repository_address":
         for line in (ctx.root / "README.md").read_text(encoding="utf-8").splitlines()[:12]:
             if "**Repository:**" in line:
-                return "https://github.com/rcbarke/{repository}", "README.md"
+                return "https://github.com/rcbarke/{repository}", ctx.site.note_line(ctx.root / "README.md", "repository",
+                                                                                     line)
         raise RecordError("README.md names no repository in its head")
     if name in ("target_sigma_cells",) or name.startswith("cnn_"):
         matrix, file = _matrix(ctx)
@@ -807,7 +811,7 @@ def read_constants(ctx, entry, found):
             continue
         if Path(file).name == ws.PROTOCOL_FILE:
             ctx.site.note_protocol()
-        else:
+        elif "#" not in file:               # a line of a page is remembered by the reader that found it
             ctx.site.note(ctx.root / file)
         files.add(file)
         found.put(number["key"], value, source=file)
@@ -905,6 +909,12 @@ def _pages(ctx, accepted):
     return stated, [figure for figure in accepted.get("figures") or [] if figure not in stated]
 
 
+# The steps of a build acceptance whose gate left no kept job, with the run of record that the plan document names for
+# each. The ledger names such a step by its index, and the reduction binds its run where this host holds it.
+RUNS_OF_RECORD = {"i03": "i03-spark-ecf8-20261210T125139Z", "i10": "i10-spark-ecf8-20261212T024328Z",
+                  "i12": "i12-ai-ran-foundry-20261212T191044Z"}
+
+
 def _bind_runs(ctx, accepted, found):
     """The runs of a build acceptance, by the hash of the record that each left on this host."""
     for name in accepted.get("runs") or []:
@@ -913,6 +923,7 @@ def _bind_runs(ctx, accepted, found):
             path = ctx.site.kept(name) / job["record"]
             label = f"{job['index']}, {Path(job['directory']).name}"
         else:
+            name = RUNS_OF_RECORD.get(name, name)
             path = ctx.site.runs / name / "summary.txt"
             label = name
         if path.is_file():
@@ -934,7 +945,8 @@ def read_acceptance(ctx, entry, found):
                    + (f"; not stated there as the draft prints it: {', '.join(missing)}" if missing else "")
     for number in entry["numbers"]:
         found.put(number["key"], verdict="kept", reason="a figure of a build acceptance, bound to its run")
-    found.said.append("pages: " + ", ".join(accepted.get("pages") or []) + "; runs: " + ", ".join(accepted.get("runs") or []))
+    found.said.append("pages: " + ", ".join(accepted.get("pages") or []) + "; runs: "
+                      + ", ".join(RUNS_OF_RECORD.get(name, name) for name in accepted.get("runs") or []))
 
 
 def read_service(ctx, entry, found):
@@ -1161,7 +1173,13 @@ def read_noise_levels(ctx, entry, found):
     found.put("Q11.negatives_10db", held["negatives"], before["negatives"])
     found.put("Q11.rate_10db_percent", held["rate"]["most"], before["rate"]["most"],
               said="the largest alert rate of an arm at the lowest noise level")
-    found.said.append(f"held-out: {held}; validation: {before}")
+    for word, group in (("held-out", held), ("validation", before)):
+        rate = group["rate"]
+        found.said.append(
+            f"{word}: on {group['all_at_lowest']} of {group['arms']} arms every alert lies among the {group['negatives']} "
+            "negatives of the lowest noise level; the alert rate of an arm there is "
+            + ("not formed" if rate["median"] is None else
+               f"{rate['least']:.2f} to {rate['most']:.2f} percent, {rate['median']:.2f} in the median"))
 
 
 def read_position(ctx, entry, found):
@@ -1183,7 +1201,11 @@ def read_position(ctx, entry, found):
               [made["validation"]["least"], made["validation"]["most"]] if made["validation"]["count"] else None)
     found.put("Q12.fixed_centre_percent", verdict="kept",
               reason="the predictor of a fixed centre is a figure of the accepted run of I-06.5")
-    found.said.append(f"the share of the positions within 1 m over the diagonal arms and seeds: {made}")
+    for word, group in (("held-out", made["held_out"]), ("validation", made["validation"])):
+        if group["count"]:
+            found.said.append(f"{word}: the share of the positions within 1 m over the {group['count']} diagonal arms and "
+                              f"seeds is {group['least']:.2f} to {group['most']:.2f} percent, {group['median']:.2f} in the "
+                              "median")
 
 
 def _sdk_counts(item):
@@ -1201,9 +1223,10 @@ def read_srs_pair(ctx, entry, found):
             held, before = _sdk_counts(sdk.get("held_out") or {}), _sdk_counts(sdk.get("validation") or {})
             found.put(f"Q14.sdk.{short}", held[0], before[0], of=held[1], alerts=held[2], absent=held[3],
                       reason=None if held[0] is not None else "the arm at_point holds no count on held-out entries")
+            mine = "; ".join(f"{item['detected']} of {item['target_present']} detected and {item['alerts']} of "
+                             f"{item['target_absent']} alerts" for item in rows["held_out"]) or "no row on held-out entries"
             found.said.append(f"{rec.CELLS[short]}: the released chain at 32 occasions, held-out: {held[0]} of {held[1]} "
-                              f"detected and {held[2]} of {held[3]} alerts; this project's chain: "
-                              f"{[(item['detected'], item['target_present'], item['alerts']) for item in rows['held_out']]}")
+                              f"detected and {held[2]} of {held[3]} alerts; this project's chain: {mine}")
         return
     rows = srs["20"]["project"].get("i16.entry") or {"held_out": [], "validation": []}
     sdk = srs["20"]["sdk"].get("i16.entry") or {}
@@ -1240,9 +1263,11 @@ def read_srs_configurations(ctx, entry, found):
             found.said.append(f"{cell}: {name} is blocked: {str(reason)[:300]}")
         for name, by in sorted(srs[short]["sdk"].items()):
             held = _sdk_counts(by.get("held_out") or {})
+            both = (by.get("held_out") or {}).get("detected_whose_absent_partner_alerts")
             found.said.append(f"{cell}: {name} decided on held-out entries: {held[0]} of {held[1]} detected, {held[2]} of "
-                              f"{held[3]} alerts, with {(by.get('held_out') or {}).get('detected_whose_absent_partner_alerts')} "
-                              "detected windows whose target-absent partner alerts as well")
+                              f"{held[3]} alerts"
+                              + ("" if both is None else f", with {both} detected windows whose target-absent partner "
+                                                         "alerts as well"))
         for name, by in sorted(srs[short]["controls"].items()):
             held = _sdk_counts(by.get("held_out") or {})
             found.said.append(f"{cell}: the control {name} of the timing correction: {held[0]} of {held[1]} detected, "
@@ -1294,8 +1319,10 @@ def read_fidelity(ctx, entry, found):
         motion = rec.at(held[short], "motion.target_present") or {}
         inside.append(rec.at(motion, "inside_one_period.median_db"))
         across.append(rec.at(motion, "across_the_periods_of_an_entry.median_db"))
-        found.said.append(f"{rec.CELLS[short]}: the median share that moves is {inside[-1]} dB inside one period and "
-                          f"{across[-1]} dB across the periods of an entry")
+        found.said.append(f"{rec.CELLS[short]}: the median share that moves is "
+                          + " and ".join("not formed " + where if value is None else f"{value:.2f} dB {where}"
+                                         for value, where in ((inside[-1], "inside one period"),
+                                                              (across[-1], "across the periods of an entry"))))
     found.put("Q8.one_period_db", [min(inside), max(inside)] if None not in inside else None, rebased=False)
     found.put("Q8.eight_periods_db", [min(across), max(across)] if None not in across else None, rebased=False)
 
@@ -1519,8 +1546,10 @@ def read_runtime(ctx, entry, found):
             f"{rec.CELLS[short]}: over {len(runtime[short]['captures'])} captures of three repetitions the native core "
             f"takes {native['processing_p50_us']['least']} to {native['processing_p50_us']['most']} us in the median of a "
             f"capture and the reference {reference['processing_p50_us']['least']} to "
-            f"{reference['processing_p50_us']['most']} us; the two runtimes agree on {parity['same']} of {parity['of']} "
-            f"windows of the first repetition, and differ on {parity['differ']}")
+            f"{reference['processing_p50_us']['most']} us; the 99th percentile of a capture of the native core is "
+            f"{native['processing_p99_us']['least']} to {native['processing_p99_us']['most']} us, and the value above is "
+            f"the median over the captures; the two runtimes agree on {parity['same']} of {parity['of']} windows of the "
+            "first repetition" + (f", and differ on {parity['differ']}" if parity["differ"] else ""))
 
 
 def _timed(found, key, item, name, scale=1.0):
@@ -1586,31 +1615,48 @@ def read_station(ctx, entry, found):
         found.change.append("Each cell is the median of three repetitions of its session, each against the receiver-only "
                             "control of the same session; the caption says three repetitions.")
     elif identifier in ("G2C", "A4", "X11"):
+        # One submission is stated on the device, from its submission to the completion of its engine: the mark
+        # on_device of the sensor's times, which the accepted drivers of I-05 and of I-11 print as "one submission" and
+        # from which the page of I-13 holds the figures of the draft. The time to its decision, the mark submission,
+        # ends behind the detector and is some tens of microseconds longer: it is stated beside, and is no figure of
+        # the draft.
         figure = {}
         for policy in ("slice", "mps", "mig"):
             item = settings.get(f"g100.{policy}.F4") or {}
-            figure[policy] = {name: item.get(name) for name in ("submission_median_us", "submission_p99_us",
-                                                                "submission_samples", "sensor_p99_us", "status", "reason")}
+            figure[policy] = {name: item.get(name) for name in
+                              ("on_device_median_us", "on_device_p99_us", "on_device_samples", "submission_median_us",
+                               "submission_p99_us", "submission_samples", "sensor_p99_us", "status", "reason")}
             if identifier == "G2C":
-                _timed(found, f"G2C.{policy}.median_us", item, "submission_median_us")
-                _timed(found, f"G2C.{policy}.p99_us", item, "submission_p99_us")
-                samples = item.get("submission_samples") or []
+                _timed(found, f"G2C.{policy}.median_us", item, "on_device_median_us")
+                _timed(found, f"G2C.{policy}.p99_us", item, "on_device_p99_us")
+                samples = item.get("on_device_samples") or []
                 found.put(f"G2C.{policy}.n", rd.middle(samples), by_repetition=samples)
         ctx.blocks["figure_2c"] = figure
         if identifier == "A4":
-            _timed(found, "A4.slice_p99_us", settings.get("g100.slice.F4"), "submission_p99_us")
-            _timed(found, "A4.mig_p99_us", settings.get("g100.mig.F4"), "submission_p99_us")
+            _timed(found, "A4.slice_p99_us", settings.get("g100.slice.F4"), "on_device_p99_us")
+            _timed(found, "A4.mig_p99_us", settings.get("g100.mig.F4"), "on_device_p99_us")
         if identifier == "X11":
-            tails = [(settings.get(f"g100.mig.{load}") or {}).get("submission_p99_us", {}).get("value")
+            tails = [(settings.get(f"g100.mig.{load}") or {}).get("on_device_p99_us", {}).get("value")
                      for load in ("T1", "F1", "F4")]
             found.put("X11.mig_p99_us", [min(tails), max(tails)] if None not in tails else None)
             for policy in ("mps", "slice"):
-                _timed(found, f"X11.{policy}_p99_us", settings.get(f"g100.{policy}.F4"), "submission_p99_us")
+                _timed(found, f"X11.{policy}_p99_us", settings.get(f"g100.{policy}.F4"), "on_device_p99_us")
             for policy in ("mig", "mps", "slice"):
                 item = settings.get(f"g100.{policy}.F4") or {}
-                samples = item.get("submission_samples") or []
+                samples = item.get("on_device_samples") or []
                 found.put(f"X11.{policy}_n", rd.middle(samples), by_repetition=samples)
                 _timed(found, f"X11.{policy}_window_p99_us", item, "sensor_p99_us")
+        words = {"slice": "time slicing", "mps": "MPS", "mig": "two instances"}
+        for policy in ("slice", "mps", "mig"):
+            held = figure[policy]
+            device = [(held.get(name) or {}).get("value") for name in ("on_device_median_us", "on_device_p99_us")]
+            decided = [(held.get(name) or {}).get("value") for name in ("submission_median_us", "submission_p99_us")]
+            if None not in device:
+                found.said.append(
+                    f"{words[policy]}: one submission on the device, from its submission to the completion of its engine, "
+                    f"{device[0]:.1f} us in the median and {device[1]:.1f} us at the 99th percentile"
+                    + (f"; to its decision {decided[0]:.1f} and {decided[1]:.1f} us, which is no figure of the draft"
+                       if None not in decided else ""))
     elif identifier == "X9":
         for key, name in (("X9.slice_g20_percent", "g20.slice.F4"), ("X9.slice_g100_percent", "g100.slice.F4")):
             ratio = _station_ratio(settings, name)
@@ -1648,8 +1694,9 @@ def read_station_layout(ctx, entry, found):
 
 def read_settings(ctx, entry, found):
     spark, station = block(ctx, "spark")["settings"], block(ctx, "station")["settings"]
-    both = {**spark, **station}
-    executed = [item for item in both.values() if item["status"] == "executed"]
+    by_host = {name: [item for item in settings.values() if item["status"] == "executed"]
+               for name, settings in (("the Spark", spark), ("the station", station))}
+    executed = by_host["the Spark"] + by_host["the station"]
     overlap = [item for item in executed if (item.get("overlap_percent") or {}).get("value")]
     blocked = [cell["id"] for cell in ctx.site.cells if cell["family"] == "F7" and cell["status"] == "blocked"]
     drawn = sum(1 for column in COLUMNS for policy, load in SPARK_ROWS if f"{column}.{policy}.{load}" in spark
@@ -1662,8 +1709,10 @@ def read_settings(ctx, entry, found):
         found.put("X5.settings", len(executed), in_the_table=drawn)
         found.put("X5.with_overlap", len(overlap))
         found.put("X5.blocked_static", len(blocked))
-    found.said.append(f"{len(executed)} executed settings over both hosts, {len(overlap)} with a median overlap that is not "
-                      f"zero; the blocked cells of the static assignment: {', '.join(blocked)}")
+    found.said.append(f"{len(executed)} executed settings, {len(by_host['the Spark'])} on the Spark and "
+                      f"{len(by_host['the station'])} on the station, of which {drawn} are cells of Table V; {len(overlap)} "
+                      f"with a median overlap that is not zero; the blocked cells of the static assignment: "
+                      f"{', '.join(blocked)}")
 
 
 def read_no_ranking(ctx, entry, found):
@@ -2235,7 +2284,8 @@ def reduce(ctx, index=None):
             item = found.numbers.get(number["key"])
             verdict, why = rd.number_verdict(entry["kind"], number, item)
             verdicts.append(verdict)
-            numbers[number["key"]] = dict(item or {}, draft=number["draft"], form=number["form"], verdict=verdict,
+            numbers[number["key"]] = dict(item or {}, draft=number["draft"], form=number["form"],
+                                          rounding=number["rounding"], verdict=verdict,
                                           reason=why or (item or {}).get("reason") or problem)
         verdict = rd.entry_verdict(entry, verdicts, found.verdict)
         if entry.get("open_item") in rd.OWNERS and verdict is None:
@@ -2431,11 +2481,13 @@ def cmd_draw(ctx, args):
 
 # ---------------------------------------------------------------- the notes for the manuscript
 def _shown(found, form):
-    value = found.get("value")
-    places = {"auc": 4, "percent": 2, "points": 2, "ratio": 3, "us": 1, "ms": 3, "db": 2}.get(form)
-    if isinstance(value, float) and form in ("value", "count") and value != int(value):
-        return f"{value:.4g}"
-    return rd.shown(value, form, places)
+    """What a record gives for a number of the ledger, as the text takes it."""
+    return rd.shown_measured(found.get("value"), form, found.get("rounding"))
+
+
+def _of(found, form):
+    """The denominator of a count, where its reader formed one."""
+    return f" of {found['of']:,}" if form == "count" and isinstance(found.get("of"), int) else ""
 
 
 def notes_text(ctx, metrics, verdicts, findings):
@@ -2470,10 +2522,10 @@ def notes_text(ctx, metrics, verdicts, findings):
             if found.get("verdict") not in moved:
                 continue
             count += 1
-            of = f" of {found['of']:,}" if isinstance(found.get("of"), int) else ""
-            write = _shown(found, number["form"]) + of if found.get("value") is not None else "withdrawn"
+            write = _shown(found, number["form"]) + _of(found, number["form"]) if found.get("value") is not None \
+                else "withdrawn"
             lines.append(f"| `{number['key']}` | {entry['id']} | {entry['section']} | "
-                         f"{rd.shown(number['draft'], number['form'])} | {write} | {found['verdict']} |")
+                         f"{rd.shown_draft(number)} | {write} | {found['verdict']} |")
     if not count:
         lines.append("| (none) | | | | | |")
     lines += ["", "## The sentences, cells and captions to change, in the order of the draft", ""]
@@ -2497,13 +2549,12 @@ def notes_text(ctx, metrics, verdicts, findings):
             lines += ["", "| Number | Draft | The record gives | Validation, like for like | Verdict |", "|---|---|---|---|---|"]
             for number in entry["numbers"]:
                 found = numbers.get(number["key"]) or {}
-                of = f" of {found['of']:,}" if isinstance(found.get("of"), int) else ""
-                given = _shown(found, number["form"]) + of if found.get("value") is not None else "--"
-                before = rd.shown(found.get("validation"), number["form"],
-                                  {"auc": 4, "percent": 2, "points": 2}.get(number["form"])) \
+                given = _shown(found, number["form"]) + _of(found, number["form"]) if found.get("value") is not None \
+                    else "--"
+                before = rd.shown_measured(found["validation"], number["form"], number["rounding"]) \
                     if found.get("validation") is not None else ""
                 why = f" ({found['reason']})" if found.get("reason") and found.get("verdict") in (None, "kept") else ""
-                lines.append(f"| `{number['key']}` | {rd.shown(number['draft'], number['form'])} | {given} | {before} | "
+                lines.append(f"| `{number['key']}` | {rd.shown_draft(number)} | {given} | {before} | "
                              f"{found.get('verdict') or 'none'}{why} |")
         if item["said"]:
             lines += [""] + [f"- {text}" for text in item["said"]]
@@ -2511,7 +2562,9 @@ def notes_text(ctx, metrics, verdicts, findings):
             lines += ["", "**To change in the text:**"] + [f"- {text}" for text in item["change"]]
     lines += ["", "## The findings: the comparisons of the frozen protocol", "",
               f"{findings['formed']['comparisons']} of {findings['declared']['comparisons']} comparisons, stated "
-              f"{findings['formed']['stated']} times of {findings['declared']['stated']}: "
+              f"{findings['formed']['stated']} times of {findings['declared']['stated']}. The table holds "
+              f"{len(findings['findings'])} rows, one for each scope of a comparison, and a row that names a deadline is "
+              "stated at each of its deadlines. By the decision of a row: "
               + ", ".join(f"{count} {name}" for name, count in sorted(findings["formed"]["by_decision"].items())) + ".", "",
               "| Comparison | Scope | Effect on the detected share | Interval, by seed | Decision | Why |", "|---|---|---|---|---|---|"]
     for item in findings["findings"]:
@@ -2533,8 +2586,8 @@ def macro_numbers(metrics):
             continue
         made[key] = _shown(found, found.get("form") or "value")
         if found.get("validation") is not None:
-            made[key + ".validation"] = rd.shown(found["validation"], found.get("form") or "value",
-                                                 {"auc": 4, "percent": 2, "points": 2}.get(found.get("form")))
+            made[key + ".validation"] = rd.shown_measured(found["validation"], found.get("form") or "value",
+                                                          found.get("rounding"))
     return made
 
 

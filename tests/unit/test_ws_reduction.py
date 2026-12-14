@@ -362,6 +362,31 @@ class LedgerTests(unittest.TestCase):
         self.assertIn("\\expandafter\\def\\csname ws@T1.20.o3.o2\\endcsname{346}", lines)
         self.assertIn("\\%", [line for line in lines if "A2.share" in line][0])
         self.assertTrue(all(line.isascii() for line in lines))
+        # The rounding of the ledger is half a unit of the last digit that the draft prints.
+        self.assertEqual([rd.places_of(value) for value in (0.5, 0.05, 0.005, 0.0005, 0.00005, 0.006, 1.0, 1.5)],
+                         [0, 1, 2, 3, 4, 2, 0, 0])
+        self.assertEqual([rd.places_of(value) for value in (0, 1e-9, 1e-12, None)], [None, None, None, None])
+        for number, text in (({"draft": 1.484, "form": "ms", "rounding": 0.0005}, "1.484"),
+                             ({"draft": 764, "form": "us", "rounding": 0.5}, "764"),
+                             ({"draft": 0.24, "form": "us", "rounding": 0.005}, "0.24"),
+                             ({"draft": [0.01, 0.012], "form": "db", "rounding": 0.0005}, "0.010--0.012"),
+                             ({"draft": -60, "form": "db", "rounding": 1.5}, "-60"),
+                             ({"draft": 0.99881, "form": "value", "rounding": 5e-06}, "0.99881"),
+                             ({"draft": 0.001, "form": "value", "rounding": 1e-12}, "0.001"),
+                             ({"draft": 4608, "form": "count", "rounding": 0}, "4,608"),
+                             ({"draft": "27e84cb3", "form": "text", "rounding": 0}, "27e84cb3")):
+            self.assertEqual(rd.shown_draft(number), text, number)
+        # What a record gives keeps the places of its form, and those of the draft where the draft prints more.
+        self.assertEqual(rd.shown_measured(795.492, "us", 0.5), "795.5")
+        self.assertEqual(rd.shown_measured([0.0031, 0.0042], "db", 0.0005), "0.003--0.004")
+        self.assertEqual(rd.shown_measured(1.6, "ms", 0.0005), "1.600")
+        self.assertEqual(rd.shown_measured(67.682304, "value", 0.05), "67.68")
+        self.assertEqual(rd.shown_measured(46, "count"), "46")
+        self.assertEqual(rd.shown_measured(None, "us", 0.5), "--")
+        # Two dashes before a minus sign print as one long dash without it: a range with a negative end takes a word.
+        self.assertEqual(rd.shown_measured([-59.56, -58.77], "db", 1.5), "-59.56 to -58.77")
+        self.assertEqual(rd.shown([-0.74, 0.17], "points"), "-0.74 to 0.17")
+        self.assertNotIn("---", rd.shown([-33.0, -31.4], "db"))
 
     def test_a_pointer_of_the_large_file_store_is_no_index(self):
         self.assertTrue(rd.is_lfs_pointer("version https://git-lfs.github.com/spec/v1\n"))
@@ -480,6 +505,68 @@ class ReductionTests(unittest.TestCase):
         for name in entries["T5B"]["inputs"]:
             self.assertNotIn("/units/pusch-", name, "a timed table rests on no file of scores")
 
+    def test_the_settings_of_two_hosts_are_counted_each_host_its_own(self):
+        # A setting of one name on the Spark and on the station is two settings: the draft counts the cells of
+        # Table V, 22 of the Spark and 24 of the station. The first reduction of record counted the names, 33.
+        blocks = self.records[rd.METRICS_FILE]["blocks"]
+        spark = [item for item in blocks["spark"]["settings"].values() if item["status"] == "executed"]
+        station = [item for item in blocks["station"]["settings"].values() if item["status"] == "executed"]
+        shared = set(blocks["spark"]["settings"]) & set(blocks["station"]["settings"])
+        self.assertEqual((len(spark), len(station)), (22, 24))
+        self.assertTrue(shared, "the two hosts hold settings of one name")
+        numbers = self.records[rd.METRICS_FILE]["numbers"]
+        self.assertEqual(numbers["A5.settings"]["value"], 46)
+        self.assertEqual(numbers["X5.settings"]["value"], 46)
+        with_overlap = sum(1 for item in spark + station if item["overlap_percent"]["value"])
+        self.assertEqual(numbers["X5.with_overlap"]["value"], with_overlap)
+        self.assertGreater(with_overlap, len(shared))
+        self.assertEqual(numbers["A5.settings"]["verdict"], "confirmed")
+        table = (self.out / tool.NOTES_DIR / "tables/table_5.tex").read_text(encoding="ascii")
+        self.assertIn("All 46 executed sharing settings", table)
+
+    def test_one_submission_is_stated_on_the_device_as_the_draft_states_it(self):
+        # The figures of the draft are of the mark on_device, from a submission to the completion of its engine. The
+        # mark submission ends at the decision and is longer: it stands beside, and is no number of the ledger.
+        numbers, blocks = self.records[rd.METRICS_FILE]["numbers"], self.records[rd.METRICS_FILE]["blocks"]
+        held = blocks["figure_2c"]["mig"]
+        self.assertEqual(held["on_device_p99_us"]["by_repetition"], [137.0, 138.0, 139.0])
+        self.assertEqual(held["submission_p99_us"]["by_repetition"], [172.0, 173.0, 174.0])
+        for key in ("G2C.mig.p99_us", "A4.mig_p99_us"):
+            self.assertEqual(numbers[key]["value"], 138.0, key)
+        self.assertEqual(numbers["G2C.mig.median_us"]["value"], 125.0)
+        self.assertEqual(numbers["X11.mig_p99_us"]["value"], [138.0, 138.0])
+        for policy in ("slice", "mps"):
+            item = blocks["figure_2c"][policy]
+            self.assertEqual(numbers[f"G2C.{policy}.p99_us"]["value"], item["on_device_p99_us"]["value"])
+            self.assertEqual(numbers[f"X11.{policy}_p99_us"]["value"], item["on_device_p99_us"]["value"])
+            self.assertLess(item["on_device_p99_us"]["value"], item["submission_p99_us"]["value"])
+        self.assertEqual(numbers["X11.mig_window_p99_us"]["value"], blocks["figure_2c"]["mig"]["sensor_p99_us"]["value"],
+                         "the decision of a window stays the cuSense boundary")
+        rows = [line.split(",") for line in (self.out / tool.NOTES_DIR / "figure_2.csv").read_text().splitlines()]
+        drawn = [row for row in rows if row[0] == "c" and row[8] == "True"]
+        beside = [row for row in rows if row[0] == "c" and row[8] == "False"]
+        self.assertEqual(({row[3] for row in drawn}, len(drawn)), ({"submission_on_device_us"}, 6))
+        self.assertEqual(({row[3] for row in beside}, len(beside)), ({"submission_to_decision_us"}, 6))
+        said = next(item for item in self.records[rd.VERDICTS_FILE]["entries"] if item["id"] == "G2C")["said"]
+        self.assertEqual(len(said), 3)
+        self.assertIn("two instances: one submission on the device, from its submission to the completion of its engine, "
+                      "125.0 us in the median and 138.0 us at the 99th percentile; to its decision 160.0 and 173.0 us",
+                      said[2])
+
+    def test_a_build_step_without_a_kept_job_is_bound_by_its_run_of_record(self):
+        entries = {item["id"]: item for item in self.records[rd.VERDICTS_FILE]["entries"]}
+        bound = json.loads((self.out / "tree" / "bound.json").read_text(encoding="ascii"))
+        self.assertIn("i03-spark-ecf8-20261210T125139Z", bound["B3"]["runs"])
+        for name in ("X12", "X13", "X14"):
+            self.assertIn("i10-spark-ecf8-20261212T024328Z", bound[name]["runs"], name)
+        self.assertTrue([name for name in bound["X12"]["inputs"] if name.endswith("i10-spark-ecf8-20261212T024328Z/summary.txt")])
+        # The run of I-12 is of the station: the Spark does not hold it, and the entry says so by its name.
+        said = " ".join(entries["X17"]["said"])
+        self.assertIn("the run i12-ai-ran-foundry-20261212T191044Z is not on this host", said)
+        every = " ".join(text for item in entries.values() for text in item["said"])
+        for step in ("i03", "i10", "i12"):
+            self.assertNotIn(f"the run {step} is not on this host", every)
+
     def test_a_sentence_without_a_number_takes_the_verdict_of_the_rows_it_rests_on(self):
         entries = {item["id"]: item for item in self.records[rd.VERDICTS_FILE]["entries"]}
         resting = [entry for entry in self.ledger["entries"] if entry["reader"] == "rests_on"]
@@ -576,6 +663,11 @@ class ReductionTests(unittest.TestCase):
                            + tuple(f"tables/table_{number}.tex" for number in range(1, 6)))
         for word in ("quiet", "edge compute", "as it was"):
             self.assertNotIn(word, exported.lower(), "the text does not discuss the state of the Spark in its session")
+        # A denominator stands behind a count and behind nothing else, and no range loses a minus sign to a dash.
+        for line in table.splitlines():
+            if ".auc` |" in line or "_us` |" in line or "_percent` |" in line:
+                self.assertNotIn(" of ", line.split("|")[5], line)
+        self.assertNotIn("---", (notes / "numbers.tex").read_text(encoding="ascii"))
         listed = (notes / "not_claimed.md").read_text(encoding="ascii")
         self.assertEqual(listed.count("\n- "), len(rd.NOT_CLAIMED) - len(rd.NOT_CLAIMED_RECORD_ONLY))
         self.assertIn(rd.NOT_CLAIMED_RECORD_ONLY[0], self.records[ws.CLAIMS_FILE]["not_claimed"])

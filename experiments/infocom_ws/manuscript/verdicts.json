@@ -1,8 +1,8 @@
 {
  "counts": {
   "closed": 1,
-  "confirmed": 20,
-  "corrected": 23,
+  "confirmed": 22,
+  "corrected": 21,
   "kept": 18,
   "open": 2,
   "qualified": 1,
@@ -592,12 +592,16 @@
     "timed"
    ],
    "numbers": {
-    "A4.mig_p99_us": "corrected",
+    "A4.mig_p99_us": "confirmed",
     "A4.slice_p99_us": "corrected"
    },
    "open_item": null,
    "reason": null,
-   "said": [],
+   "said": [
+    "time slicing: one submission on the device, from its submission to the completion of its engine, 357.5 us in the median and 763.5 us at the 99th percentile; to its decision 397.8 and 795.5 us, which is no figure of the draft",
+    "MPS: one submission on the device, from its submission to the completion of its engine, 161.5 us in the median and 322.5 us at the 99th percentile; to its decision 193.9 and 356.8 us, which is no figure of the draft",
+    "two instances: one submission on the device, from its submission to the completion of its engine, 161.4 us in the median and 170.0 us at the 99th percentile; to its decision 194.2 and 207.0 us, which is no figure of the draft"
+   ],
    "verdict": "corrected"
   },
   {
@@ -648,14 +652,14 @@
     "derived"
    ],
    "numbers": {
-    "A5.settings": "corrected"
+    "A5.settings": "confirmed"
    },
    "open_item": null,
    "reason": null,
    "said": [
-    "33 executed settings over both hosts, 19 with a median overlap that is not zero; the blocked cells of the static assignment: f7-20-mps_static_sm, f7-20-monolithic-mps_static_sm, f7-100-mps_static_sm, f7-100-monolithic-mps_static_sm"
+    "46 executed settings, 22 on the Spark and 24 on the station, of which 46 are cells of Table V; 27 with a median overlap that is not zero; the blocked cells of the static assignment: f7-20-mps_static_sm, f7-20-monolithic-mps_static_sm, f7-100-mps_static_sm, f7-100-monolithic-mps_static_sm"
    ],
-   "verdict": "corrected"
+   "verdict": "confirmed"
   },
   {
    "change": [
@@ -680,7 +684,7 @@
    "change": [],
    "id": "A7",
    "inputs": [
-    "README.md"
+    "README.md#repository"
    ],
    "kind": [
     "constant"
@@ -691,7 +695,7 @@
    "open_item": null,
    "reason": null,
    "said": [
-    "read from README.md"
+    "read from README.md#repository"
    ],
    "verdict": "confirmed"
   },
@@ -921,7 +925,8 @@
    "change": [],
    "id": "B3",
    "inputs": [
-    "docs/interfaces/RESEARCH_SETS.md"
+    "docs/interfaces/RESEARCH_SETS.md",
+    "results/runs/i03-spark-ecf8-20261210T125139Z/summary.txt"
    ],
    "kind": [
     "constant"
@@ -935,8 +940,7 @@
    "open_item": null,
    "reason": "a figure of a build acceptance, which no unit of the lists measures again: its page states 2,300, 111,808, 292.13",
    "said": [
-    "the run i03 is not on this host (results/runs/i03/summary.txt): the figure stays that of its page",
-    "pages: docs/interfaces/RESEARCH_SETS.md; runs: i03"
+    "pages: docs/interfaces/RESEARCH_SETS.md; runs: i03-spark-ecf8-20261210T125139Z"
    ],
    "verdict": "kept"
   },
@@ -1917,8 +1921,8 @@
    "open_item": null,
    "reason": null,
    "said": [
-    "demo_20mhz: the median share that moves is -59.56491585276513 dB inside one period and -32.80249780605574 dB across the periods of an entry",
-    "ota_100mhz: the median share that moves is -58.765882576725694 dB inside one period and -31.786514813345697 dB across the periods of an entry"
+    "demo_20mhz: the median share that moves is -59.56 dB inside one period and -32.80 dB across the periods of an entry",
+    "ota_100mhz: the median share that moves is -58.77 dB inside one period and -31.79 dB across the periods of an entry"
    ],
    "verdict": "corrected"
   },
@@ -2940,7 +2944,8 @@
    "open_item": null,
    "reason": null,
    "said": [
-    "held-out: {'arms': 18, 'all_at_lowest': 15, 'negatives': 192, 'rate': {'count': 18, 'least': 1.0416666666666667, 'median': 2.6041666666666665, 'most': 4.6875}}; validation: {'arms': 18, 'all_at_lowest': 15, 'negatives': 384, 'rate': {'count': 18, 'least': 2.0833333333333335, 'median': 2.8645833333333335, 'most': 2.8645833333333335}}"
+    "held-out: on 15 of 18 arms every alert lies among the 192 negatives of the lowest noise level; the alert rate of an arm there is 1.04 to 4.69 percent, 2.60 in the median",
+    "validation: on 15 of 18 arms every alert lies among the 384 negatives of the lowest noise level; the alert rate of an arm there is 2.08 to 2.86 percent, 2.86 in the median"
    ],
    "verdict": "rebased"
   },
@@ -2997,7 +3002,8 @@
    "open_item": null,
    "reason": null,
    "said": [
-    "the share of the positions within 1 m over the diagonal arms and seeds: {'held_out': {'count': 18, 'least': 21.180555555555557, 'median': 27.604166666666668, 'most': 36.111111111111114}, 'validation': {'count': 18, 'least': 26.649305555555557, 'median': 30.12152777777778, 'most': 38.541666666666664}}"
+    "held-out: the share of the positions within 1 m over the 18 diagonal arms and seeds is 21.18 to 36.11 percent, 27.60 in the median",
+    "validation: the share of the positions within 1 m over the 18 diagonal arms and seeds is 26.65 to 38.54 percent, 30.12 in the median"
    ],
    "verdict": "rebased"
   },
@@ -3083,8 +3089,8 @@
    "open_item": null,
    "reason": null,
    "said": [
-    "demo_20mhz: the released chain at 32 occasions, held-out: 64 of 64 detected and 3 of 64 alerts; this project's chain: [(64, 64, 5)]",
-    "ota_100mhz: the released chain at 32 occasions, held-out: 64 of 64 detected and 3 of 64 alerts; this project's chain: [(64, 64, 1)]"
+    "demo_20mhz: the released chain at 32 occasions, held-out: 64 of 64 detected and 3 of 64 alerts; this project's chain: 64 of 64 detected and 5 of 64 alerts",
+    "ota_100mhz: the released chain at 32 occasions, held-out: 64 of 64 detected and 3 of 64 alerts; this project's chain: 64 of 64 detected and 1 of 64 alerts"
    ],
    "verdict": "rebased"
   },
@@ -3212,7 +3218,7 @@
     "demo_20mhz: i8 is blocked: the SDK's own command, aerial-isac-sdk at c8c4f2ceaddd with the shipped detection file and an interval of 8 occasions, decided on no window of this entry and ended with status 1: 'ValueError: wrapped axis 0 has length 16, but the training window needs at least 19 samples (2 * (guard_cells + training",
     "demo_20mhz: i16.common decided on held-out entries: 120 of 128 detected, 12 of 128 alerts, with 12 detected windows whose target-absent partner alerts as well",
     "demo_20mhz: i16.entry decided on held-out entries: 118 of 128 detected, 8 of 128 alerts, with 8 detected windows whose target-absent partner alerts as well",
-    "demo_20mhz: i32.at_point decided on held-out entries: 64 of 64 detected, 3 of 64 alerts, with None detected windows whose target-absent partner alerts as well",
+    "demo_20mhz: i32.at_point decided on held-out entries: 64 of 64 detected, 3 of 64 alerts",
     "demo_20mhz: the control ta_none of the timing correction: 63 of 64 detected, 4 of 64 alerts",
     "demo_20mhz: the control ta_window_median of the timing correction: 64 of 64 detected, 3 of 64 alerts",
     "ota_100mhz: as_shipped is blocked: the SDK's own command, as shipped, decided on no interval of this trace and ended with status 1: 'no uniformly sampled CPI of 128 slots in the selection'. It asks for intervals of 128 occasions, and a member holds 32",
@@ -3220,7 +3226,7 @@
     "ota_100mhz: i8 is blocked: the SDK's own command, aerial-isac-sdk at c8c4f2ceaddd with the shipped detection file and an interval of 8 occasions, decided on no window of this entry and ended with status 1: 'ValueError: wrapped axis 0 has length 16, but the training window needs at least 19 samples (2 * (guard_cells + training",
     "ota_100mhz: i16.common decided on held-out entries: 128 of 128 detected, 2 of 128 alerts, with 2 detected windows whose target-absent partner alerts as well",
     "ota_100mhz: i16.entry decided on held-out entries: 128 of 128 detected, 2 of 128 alerts, with 2 detected windows whose target-absent partner alerts as well",
-    "ota_100mhz: i32.at_point decided on held-out entries: 64 of 64 detected, 3 of 64 alerts, with None detected windows whose target-absent partner alerts as well",
+    "ota_100mhz: i32.at_point decided on held-out entries: 64 of 64 detected, 3 of 64 alerts",
     "ota_100mhz: the control ta_none of the timing correction: 64 of 64 detected, 4 of 64 alerts",
     "ota_100mhz: the control ta_window_median of the timing correction: 64 of 64 detected, 3 of 64 alerts"
    ],
@@ -5051,8 +5057,8 @@
    "open_item": null,
    "reason": null,
    "said": [
-    "demo_20mhz: over 27 captures of three repetitions the native core takes 128.05 to 141.297 us in the median of a capture and the reference 616.805 to 671.526 us; the two runtimes agree on 3456 of 3456 windows of the first repetition, and differ on []",
-    "ota_100mhz: over 27 captures of three repetitions the native core takes 210.994 to 259.731 us in the median of a capture and the reference 1210.953 to 1479.981 us; the two runtimes agree on 3456 of 3456 windows of the first repetition, and differ on []"
+    "demo_20mhz: over 27 captures of three repetitions the native core takes 128.05 to 141.297 us in the median of a capture and the reference 616.805 to 671.526 us; the 99th percentile of a capture of the native core is 132.129 to 154.337 us, and the value above is the median over the captures; the two runtimes agree on 3456 of 3456 windows of the first repetition",
+    "ota_100mhz: over 27 captures of three repetitions the native core takes 210.994 to 259.731 us in the median of a capture and the reference 1210.953 to 1479.981 us; the 99th percentile of a capture of the native core is 220.45 to 301.859 us, and the value above is the median over the captures; the two runtimes agree on 3456 of 3456 windows of the first repetition"
    ],
    "verdict": "corrected"
   },
@@ -5297,15 +5303,15 @@
    ],
    "numbers": {
     "X5.blocked_static": "confirmed",
-    "X5.settings": "corrected",
-    "X5.with_overlap": "corrected"
+    "X5.settings": "confirmed",
+    "X5.with_overlap": "confirmed"
    },
    "open_item": null,
    "reason": null,
    "said": [
-    "33 executed settings over both hosts, 19 with a median overlap that is not zero; the blocked cells of the static assignment: f7-20-mps_static_sm, f7-20-monolithic-mps_static_sm, f7-100-mps_static_sm, f7-100-monolithic-mps_static_sm"
+    "46 executed settings, 22 on the Spark and 24 on the station, of which 46 are cells of Table V; 27 with a median overlap that is not zero; the blocked cells of the static assignment: f7-20-mps_static_sm, f7-20-monolithic-mps_static_sm, f7-100-mps_static_sm, f7-100-monolithic-mps_static_sm"
    ],
-   "verdict": "corrected"
+   "verdict": "confirmed"
   },
   {
    "change": [],
@@ -5523,7 +5529,7 @@
    ],
    "numbers": {
     "X11.mig_n": "confirmed",
-    "X11.mig_p99_us": "corrected",
+    "X11.mig_p99_us": "confirmed",
     "X11.mig_window_p99_us": "corrected",
     "X11.mps_n": "confirmed",
     "X11.mps_p99_us": "corrected",
@@ -5534,7 +5540,11 @@
    },
    "open_item": null,
    "reason": null,
-   "said": [],
+   "said": [
+    "time slicing: one submission on the device, from its submission to the completion of its engine, 357.5 us in the median and 763.5 us at the 99th percentile; to its decision 397.8 and 795.5 us, which is no figure of the draft",
+    "MPS: one submission on the device, from its submission to the completion of its engine, 161.5 us in the median and 322.5 us at the 99th percentile; to its decision 193.9 and 356.8 us, which is no figure of the draft",
+    "two instances: one submission on the device, from its submission to the completion of its engine, 161.4 us in the median and 170.0 us at the 99th percentile; to its decision 194.2 and 207.0 us, which is no figure of the draft"
+   ],
    "verdict": "corrected"
   },
   {
@@ -5688,6 +5698,7 @@
     "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o3-s20261215-o3-held_out.json",
     "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o3-s20261215-o3-validation.json",
     "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/split.json",
+    "results/runs/i10-spark-ecf8-20261212T024328Z/summary.txt",
     "unit:framework-100"
    ],
    "kind": [
@@ -5703,8 +5714,7 @@
    "open_item": null,
    "reason": "a figure of a build acceptance, which no unit of the lists measures again: its page states 0.99881, 628,992, 48 of 48, 60 of 60",
    "said": [
-    "the run i10 is not on this host (results/runs/i10/summary.txt): the figure stays that of its page",
-    "pages: docs/interfaces/FRAMEWORK_PUSCH.md; runs: i10",
+    "pages: docs/interfaces/FRAMEWORK_PUSCH.md; runs: i10-spark-ecf8-20261212T024328Z",
     "beside, in the record of framework-100: by_capture.held_out-00.filters.free_energy_filter.accounts.cusense_like.o2.counts.records = 1152; by_capture.held_out-00.filters.free_energy_filter.accounts.cusense_like.o3.counts.records = 1152; by_capture.held_out-00.filters.free_energy_filter.accounts.delay_doppler.o2.counts.records = 1152; by_capture.held_out-00.filters.free_energy_filter.accounts.delay_doppler.o3.counts.records = 1152; by_capture.held_out-00.filters.free_energy_filter.control.elements = 15095808; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.all.elements = 15095808; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.all.o2_pilot_ls.error_db = -17.132638543609065; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.all.o3_executed.error_db = -27.467059638024537; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.clutter=c1_cabinet.elements = 15095808; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.clutter=c1_cabinet.o2_pilot_ls.error_db = -17.132638543609065; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.clutter=c1_cabinet.o3_executed.error_db = -27.467059638024537; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.clutter=c1_cabinet/snr_db=10.0.elements = 5031936; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.clutter=c1_cabinet/snr_db=10.0.o2_pilot_ls.error_db = -12.848188352435926; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.clutter=c1_cabinet/snr_db=10.0.o3_executed.error_db = -24.24743820910018; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.clutter=c1_cabinet/snr_db=20.0.elements = 5031936; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.clutter=c1_cabinet/snr_db=20.0.o2_pilot_ls.error_db = -22.8425275111023"
    ],
    "verdict": "kept"
@@ -5863,6 +5873,7 @@
     "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o3-s20261215-o3-held_out.json",
     "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o3-s20261215-o3-validation.json",
     "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/split.json",
+    "results/runs/i10-spark-ecf8-20261212T024328Z/summary.txt",
     "unit:framework-100"
    ],
    "kind": [
@@ -5878,8 +5889,7 @@
    "open_item": null,
    "reason": "a figure of a build acceptance, which no unit of the lists measures again: its page states -33.0",
    "said": [
-    "the run i10 is not on this host (results/runs/i10/summary.txt): the figure stays that of its page",
-    "pages: docs/interfaces/FRAMEWORK_PUSCH.md, docs/interfaces/DOMAIN_MATRIX.md; runs: i10",
+    "pages: docs/interfaces/FRAMEWORK_PUSCH.md, docs/interfaces/DOMAIN_MATRIX.md; runs: i10-spark-ecf8-20261212T024328Z",
     "beside, in the record of framework-100: by_capture.held_out-00.filters.free_energy_filter.accounts.cusense_like.o2.counts.records = 1152; by_capture.held_out-00.filters.free_energy_filter.accounts.cusense_like.o3.counts.records = 1152; by_capture.held_out-00.filters.free_energy_filter.accounts.delay_doppler.o2.counts.records = 1152; by_capture.held_out-00.filters.free_energy_filter.accounts.delay_doppler.o3.counts.records = 1152; by_capture.held_out-00.filters.free_energy_filter.control.elements = 15095808; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.all.elements = 15095808; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.all.o2_pilot_ls.error_db = -17.132638543609065; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.all.o3_executed.error_db = -27.467059638024537; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.clutter=c1_cabinet.elements = 15095808; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.clutter=c1_cabinet.o2_pilot_ls.error_db = -17.132638543609065; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.clutter=c1_cabinet.o3_executed.error_db = -27.467059638024537; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.clutter=c1_cabinet/snr_db=10.0.elements = 5031936; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.clutter=c1_cabinet/snr_db=10.0.o2_pilot_ls.error_db = -12.848188352435926; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.clutter=c1_cabinet/snr_db=10.0.o3_executed.error_db = -24.24743820910018; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.clutter=c1_cabinet/snr_db=20.0.elements = 5031936; by_capture.held_out-00.filters.free_energy_filter.fidelity.by.clutter=c1_cabinet/snr_db=20.0.o2_pilot_ls.error_db = -22.8425275111023",
     "beside, the stages of DeepSig-OCUDU at 30 dB at ota_100mhz in the collection: -32.804524902607135 dB for the pilot least squares and -40.27971180660305 dB for its estimate"
    ],
@@ -5889,7 +5899,8 @@
    "change": [],
    "id": "X14",
    "inputs": [
-    "docs/interfaces/FRAMEWORK_PUSCH.md"
+    "docs/interfaces/FRAMEWORK_PUSCH.md",
+    "results/runs/i10-spark-ecf8-20261212T024328Z/summary.txt"
    ],
    "kind": [
     "acceptance"
@@ -5902,8 +5913,7 @@
    "open_item": null,
    "reason": "a figure of a build acceptance, which no unit of the lists measures again: its page states 363.2, 20 calls",
    "said": [
-    "the run i10 is not on this host (results/runs/i10/summary.txt): the figure stays that of its page",
-    "pages: docs/interfaces/FRAMEWORK_PUSCH.md; runs: i10"
+    "pages: docs/interfaces/FRAMEWORK_PUSCH.md; runs: i10-spark-ecf8-20261212T024328Z"
    ],
    "verdict": "kept"
   },
@@ -6111,8 +6121,8 @@
    "open_item": null,
    "reason": "a figure of a build acceptance, which no unit of the lists measures again: its page states 781",
    "said": [
-    "the run i12 is not on this host (results/runs/i12/summary.txt): the figure stays that of its page",
-    "pages: docs/interfaces/HOST_CHAIN.md; runs: i12"
+    "the run i12-ai-ran-foundry-20261212T191044Z is not on this host (results/runs/i12-ai-ran-foundry-20261212T191044Z/summary.txt): the figure stays that of its page",
+    "pages: docs/interfaces/HOST_CHAIN.md; runs: i12-ai-ran-foundry-20261212T191044Z"
    ],
    "verdict": "kept"
   },
@@ -6698,8 +6708,8 @@
    "numbers": {
     "G2C.mig.median_us": "corrected",
     "G2C.mig.n": "confirmed",
-    "G2C.mig.p99_us": "corrected",
-    "G2C.mps.median_us": "corrected",
+    "G2C.mig.p99_us": "confirmed",
+    "G2C.mps.median_us": "confirmed",
     "G2C.mps.n": "confirmed",
     "G2C.mps.p99_us": "corrected",
     "G2C.slice.median_us": "corrected",
@@ -6708,7 +6718,11 @@
    },
    "open_item": "TD6",
    "reason": null,
-   "said": [],
+   "said": [
+    "time slicing: one submission on the device, from its submission to the completion of its engine, 357.5 us in the median and 763.5 us at the 99th percentile; to its decision 397.8 and 795.5 us, which is no figure of the draft",
+    "MPS: one submission on the device, from its submission to the completion of its engine, 161.5 us in the median and 322.5 us at the 99th percentile; to its decision 193.9 and 356.8 us, which is no figure of the draft",
+    "two instances: one submission on the device, from its submission to the completion of its engine, 161.4 us in the median and 170.0 us at the 99th percentile; to its decision 194.2 and 207.0 us, which is no figure of the draft"
+   ],
    "verdict": "corrected"
   },
   {
@@ -6765,7 +6779,7 @@
     "A2": "rebased",
     "A3": "rebased",
     "A4": "corrected",
-    "A5": "corrected",
+    "A5": "confirmed",
     "A6": "corrected"
    },
    "id": "TD1",

@@ -364,6 +364,21 @@ def run_claims(setup, grader):
 
 
 # ---------------------------------------------------------------- the rebuild
+REBUILD_NAME = (Path(rd.MANUSCRIPT_DIR) / rd.REBUILD_FILE).as_posix()
+HELD = ("src/", "scripts/", "figures/", "configs/", rec.RECORDS + "/")   # the code, its settings and the records
+FREE = (REBUILD_NAME, rec.RECORDS + "/README.md")
+
+
+def rests_on_the_reduction(changed, read):
+    """The names of a list of changed files that a reduction rests on: a file that it read, by the binding, a file of
+    its code or of a configuration, and a record of the study. A page that it did not read is none of them, so a
+    commit of documents behind the rebuild leaves the rebuild standing; a file bound by one of its lines or by a seal
+    is held by that line, which the reduction of the tree is checked against."""
+    whole = {name for name in read if "#" not in name}
+    return sorted(name for name in changed
+                  if name not in FREE and (name in whole or name.startswith(HELD)))
+
+
 def run_rebuild(setup, grader):
     ctx, asks, root = setup["ctx"], setup["asks"], setup["root"]
     path = ctx.manuscript / rd.REBUILD_FILE
@@ -372,16 +387,21 @@ def run_rebuild(setup, grader):
         return
     record = rec.load(path)
     _, head = asks(root, "rev-parse", "HEAD")
-    _, between = asks(root, "diff", "--name-only", record["commit"], "HEAD")
-    changed = [name for name in between.splitlines() if name.strip()]
-    only = (Path(rd.MANUSCRIPT_DIR) / rd.REBUILD_FILE).as_posix()
-    at_commit = record["commit"] == head.strip() or changed in ([], [only])
+    status, between = asks(root, "diff", "--name-only", record["commit"], "HEAD")
+    changed = [name.strip() for name in between.splitlines() if name.strip()]
+    binding = rec.load_or_none(ctx.manuscript / rd.BINDING_FILE) or {}
+    moved = rests_on_the_reduction(changed, binding.get("files") or {})
+    at_commit = status == 0 and not moved
+    behind = len(changed) - (1 if REBUILD_NAME in changed else 0)
     grader.check("rebuild", "the record of the rebuild", record.get("same") is True and at_commit,
                  f"every record of the tree was formed again in a clean checkout of {record['commit'][:12]} with the same "
-                 f"bytes: {', '.join(sorted(record['compared']))}; this commit adds the record of the rebuild alone"
+                 f"bytes: {', '.join(sorted(record['compared']))}; "
+                 + ("this commit adds the record of the rebuild alone" if not behind else
+                    f"{behind} files changed behind it, and none is a file that the reduction read, a file of its "
+                    "code or a record of the study")
                  if record.get("same") is True and at_commit else
                  f"the rebuild is of {record['commit'][:12]} and differs in {some(record.get('differ') or [])}; changed "
-                 f"behind it: {some(changed)}")
+                 f"behind it: {some(moved or changed)}")
 
 
 CASES = {"tree": run_tree, "index": run_index, "readers": run_readers, "reduction": run_reduction, "figures": run_figures,

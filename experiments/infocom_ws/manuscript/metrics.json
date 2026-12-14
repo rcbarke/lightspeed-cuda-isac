@@ -32642,6 +32642,31 @@
   },
   "figure_2c": {
    "mig": {
+    "on_device_median_us": {
+     "by_repetition": [
+      161.442,
+      160.833,
+      163.905
+     ],
+     "least": 160.833,
+     "most": 163.905,
+     "value": 161.442
+    },
+    "on_device_p99_us": {
+     "by_repetition": [
+      168.418,
+      169.986,
+      172.354
+     ],
+     "least": 168.418,
+     "most": 172.354,
+     "value": 169.986
+    },
+    "on_device_samples": [
+     996,
+     996,
+     508
+    ],
     "reason": null,
     "sensor_p99_us": {
      "by_repetition": [
@@ -32681,6 +32706,31 @@
     ]
    },
    "mps": {
+    "on_device_median_us": {
+     "by_repetition": [
+      161.505,
+      160.352,
+      163.138
+     ],
+     "least": 160.352,
+     "most": 163.138,
+     "value": 161.505
+    },
+    "on_device_p99_us": {
+     "by_repetition": [
+      334.306,
+      322.53,
+      321.731
+     ],
+     "least": 321.731,
+     "most": 334.306,
+     "value": 322.53
+    },
+    "on_device_samples": [
+     984,
+     996,
+     996
+    ],
     "reason": null,
     "sensor_p99_us": {
      "by_repetition": [
@@ -32720,6 +32770,31 @@
     ]
    },
    "slice": {
+    "on_device_median_us": {
+     "by_repetition": [
+      355.972,
+      363.523,
+      357.475
+     ],
+     "least": 355.972,
+     "most": 363.523,
+     "value": 357.475
+    },
+    "on_device_p99_us": {
+     "by_repetition": [
+      762.408,
+      763.493,
+      765.062
+     ],
+     "least": 762.408,
+     "most": 765.062,
+     "value": 763.493
+    },
+    "on_device_samples": [
+     504,
+     1000,
+     996
+    ],
     "reason": null,
     "sensor_p99_us": {
      "by_repetition": [
@@ -56381,6 +56456,31 @@
      "ids": [
       "f7-100-monolithic-mps_default-first-x1"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       293.539,
+       302.116,
+       291.044
+      ],
+      "least": 291.044,
+      "most": 302.116,
+      "value": 293.539
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       362.373,
+       382.213,
+       383.588
+      ],
+      "least": 362.373,
+      "most": 383.588,
+      "value": 382.213
+     },
+     "on_device_samples": [
+      247,
+      216,
+      247
+     ],
      "overlap_counts": [
       [
        226,
@@ -56618,6 +56718,31 @@
      "host": "spark",
      "ids": [
       "f7-100-monolithic-mps_default-first-x4"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       249.059,
+       244.772,
+       240.13
+      ],
+      "least": 240.13,
+      "most": 249.059,
+      "value": 244.772
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       353.171,
+       415.717,
+       368.356
+      ],
+      "least": 353.171,
+      "most": 415.717,
+      "value": 368.356
+     },
+     "on_device_samples": [
+      768,
+      744,
+      512
      ],
      "overlap_counts": [
       [
@@ -56857,6 +56982,31 @@
      "ids": [
       "f7-100-monolithic-mps_default-third-x1"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       293.123,
+       290.547,
+       294.578
+      ],
+      "least": 290.547,
+      "most": 294.578,
+      "value": 293.123
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       317.891,
+       358.821,
+       361.156
+      ],
+      "least": 317.891,
+      "most": 361.156,
+      "value": 358.821
+     },
+     "on_device_samples": [
+      217,
+      241,
+      242
+     ],
      "overlap_counts": [
       [
        0,
@@ -57094,6 +57244,31 @@
      "host": "spark",
      "ids": [
       "f7-100-monolithic-mps_thread_pct-first-x4"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       294.387,
+       290.083,
+       295.459
+      ],
+      "least": 290.083,
+      "most": 295.459,
+      "value": 294.387
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       386.917,
+       366.181,
+       375.715
+      ],
+      "least": 366.181,
+      "most": 386.917,
+      "value": 375.715
+     },
+     "on_device_samples": [
+      616,
+      984,
+      748
      ],
      "overlap_counts": [
       [
@@ -57333,6 +57508,31 @@
      "ids": [
       "f7-100-monolithic-mps_priority-first-x4"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       264.707,
+       244.195,
+       241.73
+      ],
+      "least": 241.73,
+      "most": 264.707,
+      "value": 244.195
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       410.34,
+       333.044,
+       319.539
+      ],
+      "least": 319.539,
+      "most": 410.34,
+      "value": 333.044
+     },
+     "on_device_samples": [
+      920,
+      872,
+      528
+     ],
      "overlap_counts": [
       [
        768,
@@ -57570,6 +57770,31 @@
      "host": "spark",
      "ids": [
       "f7-100-monolithic-time_slicing-first-x4"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       364.869,
+       371.766,
+       356.516
+      ],
+      "least": 356.516,
+      "most": 371.766,
+      "value": 364.869
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       731.319,
+       729.112,
+       735.446
+      ],
+      "least": 729.112,
+      "most": 735.446,
+      "value": 731.319
+     },
+     "on_device_samples": [
+      788,
+      504,
+      944
      ],
      "overlap_counts": [
       [
@@ -57825,6 +58050,31 @@
      "ids": [
       "f7-20-monolithic-mps_default-first-x1"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       127.266,
+       120.738,
+       120.481
+      ],
+      "least": 120.481,
+      "most": 127.266,
+      "value": 120.738
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       262.466,
+       239.941,
+       244.323
+      ],
+      "least": 239.941,
+      "most": 262.466,
+      "value": 244.323
+     },
+     "on_device_samples": [
+      190,
+      134,
+      250
+     ],
      "overlap_counts": [
       [
        27,
@@ -58062,6 +58312,31 @@
      "host": "spark",
      "ids": [
       "f7-20-monolithic-mps_default-first-x4"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       121.378,
+       120.61,
+       120.13
+      ],
+      "least": 120.13,
+      "most": 121.378,
+      "value": 120.61
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       218.482,
+       200.931,
+       199.314
+      ],
+      "least": 199.314,
+      "most": 218.482,
+      "value": 200.931
+     },
+     "on_device_samples": [
+      960,
+      528,
+      972
      ],
      "overlap_counts": [
       [
@@ -58301,6 +58576,31 @@
      "ids": [
       "f7-20-monolithic-mps_default-third-x1"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       120.691,
+       119.842,
+       156.115
+      ],
+      "least": 119.842,
+      "most": 156.115,
+      "value": 120.691
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       248.1,
+       239.556,
+       238.289
+      ],
+      "least": 238.289,
+      "most": 248.1,
+      "value": 239.556
+     },
+     "on_device_samples": [
+      185,
+      249,
+      249
+     ],
      "overlap_counts": [
       [
        0,
@@ -58538,6 +58838,31 @@
      "host": "spark",
      "ids": [
       "f7-20-monolithic-mps_thread_pct-first-x4"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       135.777,
+       131.601,
+       132.833
+      ],
+      "least": 131.601,
+      "most": 135.777,
+      "value": 132.833
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       247.954,
+       243.22,
+       216.482
+      ],
+      "least": 216.482,
+      "most": 247.954,
+      "value": 243.22
+     },
+     "on_device_samples": [
+      996,
+      972,
+      996
      ],
      "overlap_counts": [
       [
@@ -58777,6 +59102,31 @@
      "ids": [
       "f7-20-monolithic-mps_priority-first-x4"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       119.249,
+       120.403,
+       119.825
+      ],
+      "least": 119.249,
+      "most": 120.403,
+      "value": 119.825
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       200.883,
+       266.659,
+       195.857
+      ],
+      "least": 195.857,
+      "most": 266.659,
+      "value": 200.883
+     },
+     "on_device_samples": [
+      844,
+      928,
+      956
+     ],
      "overlap_counts": [
       [
        484,
@@ -59014,6 +59364,31 @@
      "host": "spark",
      "ids": [
       "f7-20-monolithic-time_slicing-first-x4"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       188.673,
+       189.89,
+       189.698
+      ],
+      "least": 188.673,
+      "most": 189.89,
+      "value": 189.698
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       601.605,
+       580.104,
+       595.382
+      ],
+      "least": 580.104,
+      "most": 601.605,
+      "value": 595.382
+     },
+     "on_device_samples": [
+      972,
+      1000,
+      844
      ],
      "overlap_counts": [
       [
@@ -59269,6 +59644,31 @@
      "ids": [
       "f7-20-mps_default-first-x1"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       120.721,
+       121.825,
+       121.665
+      ],
+      "least": 120.721,
+      "most": 121.825,
+      "value": 121.665
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       131.762,
+       161.537,
+       129.938
+      ],
+      "least": 129.938,
+      "most": 161.537,
+      "value": 131.762
+     },
+     "on_device_samples": [
+      112,
+      112,
+      112
+     ],
      "overlap_counts": [
       [
        0,
@@ -59506,6 +59906,31 @@
      "host": "spark",
      "ids": [
       "f7-20-mps_default-first-x4"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       122.913,
+       122.321,
+       126.385
+      ],
+      "least": 122.321,
+      "most": 126.385,
+      "value": 122.913
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       250.403,
+       270.498,
+       203.378
+      ],
+      "least": 203.378,
+      "most": 270.498,
+      "value": 250.403
+     },
+     "on_device_samples": [
+      448,
+      448,
+      448
      ],
      "overlap_counts": [
       [
@@ -59745,6 +60170,31 @@
      "ids": [
       "f7-20-mps_default-third-x1"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       121.217,
+       122.545,
+       121.682
+      ],
+      "least": 121.217,
+      "most": 122.545,
+      "value": 121.682
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       229.266,
+       139.665,
+       164.897
+      ],
+      "least": 139.665,
+      "most": 229.266,
+      "value": 164.897
+     },
+     "on_device_samples": [
+      128,
+      128,
+      128
+     ],
      "overlap_counts": [
       [
        0,
@@ -59982,6 +60432,31 @@
      "host": "spark",
      "ids": [
       "f7-20-mps_default-third-x4"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       119.777,
+       119.553,
+       119.681
+      ],
+      "least": 119.553,
+      "most": 119.777,
+      "value": 119.681
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       198.738,
+       124.994,
+       132.561
+      ],
+      "least": 124.994,
+      "most": 198.738,
+      "value": 132.561
+     },
+     "on_device_samples": [
+      512,
+      512,
+      512
      ],
      "overlap_counts": [
       [
@@ -60221,6 +60696,31 @@
      "ids": [
       "f7-20-mps_thread_pct-first-x4"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       132.722,
+       132.403,
+       132.529
+      ],
+      "least": 132.403,
+      "most": 132.722,
+      "value": 132.529
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       276.45,
+       274.724,
+       270.866
+      ],
+      "least": 270.866,
+      "most": 276.45,
+      "value": 274.724
+     },
+     "on_device_samples": [
+      448,
+      448,
+      448
+     ],
      "overlap_counts": [
       [
        216,
@@ -60458,6 +60958,31 @@
      "host": "spark",
      "ids": [
       "f7-20-mps_thread_pct-third-x1"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       133.681,
+       135.857,
+       132.721
+      ],
+      "least": 132.721,
+      "most": 135.857,
+      "value": 133.681
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       200.178,
+       154.146,
+       155.746
+      ],
+      "least": 154.146,
+      "most": 200.178,
+      "value": 155.746
+     },
+     "on_device_samples": [
+      128,
+      128,
+      128
      ],
      "overlap_counts": [
       [
@@ -60697,6 +61222,31 @@
      "ids": [
       "f7-20-mps_priority-first-x4"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       121.617,
+       160.242,
+       121.617
+      ],
+      "least": 121.617,
+      "most": 160.242,
+      "value": 121.617
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       270.163,
+       209.554,
+       271.474
+      ],
+      "least": 209.554,
+      "most": 271.474,
+      "value": 270.163
+     },
+     "on_device_samples": [
+      448,
+      448,
+      448
+     ],
      "overlap_counts": [
       [
        200,
@@ -60934,6 +61484,31 @@
      "host": "spark",
      "ids": [
       "f7-20-mps_priority-third-x1"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       121.361,
+       126.321,
+       121.377
+      ],
+      "least": 121.361,
+      "most": 126.321,
+      "value": 121.377
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       142.53,
+       142.097,
+       142.001
+      ],
+      "least": 142.001,
+      "most": 142.53,
+      "value": 142.097
+     },
+     "on_device_samples": [
+      128,
+      128,
+      128
      ],
      "overlap_counts": [
       [
@@ -61173,6 +61748,31 @@
      "ids": [
       "f7-20-time_slicing-first-x4"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       216.834,
+       207.026,
+       196.529
+      ],
+      "least": 196.529,
+      "most": 216.834,
+      "value": 207.026
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       313.829,
+       310.917,
+       312.26
+      ],
+      "least": 310.917,
+      "most": 313.829,
+      "value": 312.26
+     },
+     "on_device_samples": [
+      448,
+      448,
+      448
+     ],
      "overlap_counts": [
       [
        338,
@@ -61410,6 +62010,31 @@
      "host": "spark",
      "ids": [
       "f7-20-time_slicing-third-x1"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       191.441,
+       191.698,
+       191.074
+      ],
+      "least": 191.074,
+      "most": 191.698,
+      "value": 191.441
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       263.586,
+       217.49,
+       215.714
+      ],
+      "least": 215.714,
+      "most": 263.586,
+      "value": 217.49
+     },
+     "on_device_samples": [
+      128,
+      128,
+      128
      ],
      "overlap_counts": [
       [
@@ -65307,6 +65932,31 @@
      "ids": [
       "f11-100-station-monolithic-mig-first-x1"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       164.033,
+       160.513,
+       162.37
+      ],
+      "least": 160.513,
+      "most": 164.033,
+      "value": 162.37
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       169.505,
+       172.353,
+       172.322
+      ],
+      "least": 169.505,
+      "most": 172.353,
+      "value": 172.322
+     },
+     "on_device_samples": [
+      250,
+      239,
+      127
+     ],
      "overlap_counts": [
       [
        59,
@@ -65487,6 +66137,31 @@
      "host": "station",
      "ids": [
       "f11-100-station-monolithic-mig-first-x4"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       161.442,
+       160.833,
+       163.905
+      ],
+      "least": 160.833,
+      "most": 163.905,
+      "value": 161.442
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       168.418,
+       169.986,
+       172.354
+      ],
+      "least": 168.418,
+      "most": 172.354,
+      "value": 169.986
+     },
+     "on_device_samples": [
+      996,
+      996,
+      508
      ],
      "overlap_counts": [
       [
@@ -65669,6 +66344,31 @@
      "ids": [
       "f11-100-station-monolithic-mig-third-x1"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       157.282,
+       159.937,
+       162.53
+      ],
+      "least": 157.282,
+      "most": 162.53,
+      "value": 159.937
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       167.841,
+       169.89,
+       172.705
+      ],
+      "least": 167.841,
+      "most": 172.705,
+      "value": 169.89
+     },
+     "on_device_samples": [
+      126,
+      245,
+      126
+     ],
      "overlap_counts": [
       [
        0,
@@ -65849,6 +66549,31 @@
      "host": "station",
      "ids": [
       "f11-100-station-monolithic-mps-first-x1"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       167.298,
+       157.89,
+       171.105
+      ],
+      "least": 157.89,
+      "most": 171.105,
+      "value": 167.298
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       194.818,
+       216.546,
+       201.314
+      ],
+      "least": 194.818,
+      "most": 216.546,
+      "value": 201.314
+     },
+     "on_device_samples": [
+      249,
+      246,
+      127
      ],
      "overlap_counts": [
       [
@@ -66031,6 +66756,31 @@
      "ids": [
       "f11-100-station-monolithic-mps-first-x4"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       161.505,
+       160.352,
+       163.138
+      ],
+      "least": 160.352,
+      "most": 163.138,
+      "value": 161.505
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       334.306,
+       322.53,
+       321.731
+      ],
+      "least": 321.731,
+      "most": 334.306,
+      "value": 322.53
+     },
+     "on_device_samples": [
+      984,
+      996,
+      996
+     ],
      "overlap_counts": [
       [
        648,
@@ -66211,6 +66961,31 @@
      "host": "station",
      "ids": [
       "f11-100-station-monolithic-mps-third-x1"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       166.882,
+       158.753,
+       162.851
+      ],
+      "least": 158.753,
+      "most": 166.882,
+      "value": 162.851
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       177.986,
+       168.994,
+       173.826
+      ],
+      "least": 168.994,
+      "most": 177.986,
+      "value": 173.826
+     },
+     "on_device_samples": [
+      248,
+      249,
+      249
      ],
      "overlap_counts": [
       [
@@ -66393,6 +67168,31 @@
      "ids": [
       "f11-100-station-monolithic-time_slicing-first-x4"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       355.972,
+       363.523,
+       357.475
+      ],
+      "least": 355.972,
+      "most": 363.523,
+      "value": 357.475
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       762.408,
+       763.493,
+       765.062
+      ],
+      "least": 762.408,
+      "most": 765.062,
+      "value": 763.493
+     },
+     "on_device_samples": [
+      504,
+      1000,
+      996
+     ],
      "overlap_counts": [
       [
        443,
@@ -66573,6 +67373,31 @@
      "host": "station",
      "ids": [
       "f11-100-station-monolithic-time_slicing-third-x1"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       252.961,
+       260.77,
+       260.45
+      ],
+      "least": 252.961,
+      "most": 260.77,
+      "value": 260.45
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       265.282,
+       272.194,
+       271.138
+      ],
+      "least": 265.282,
+      "most": 272.194,
+      "value": 271.138
+     },
+     "on_device_samples": [
+      241,
+      126,
+      126
      ],
      "overlap_counts": [
       [
@@ -66755,6 +67580,31 @@
      "ids": [
       "f11-20-station-monolithic-mig-first-x1"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       136.034,
+       135.456,
+       136.482
+      ],
+      "least": 135.456,
+      "most": 136.482,
+      "value": 136.034
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       140.898,
+       139.905,
+       138.882
+      ],
+      "least": 138.882,
+      "most": 140.898,
+      "value": 139.905
+     },
+     "on_device_samples": [
+      127,
+      250,
+      249
+     ],
      "overlap_counts": [
       [
        19,
@@ -66935,6 +67785,31 @@
      "host": "station",
      "ids": [
       "f11-20-station-monolithic-mig-first-x4"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       136.481,
+       136.321,
+       136.45
+      ],
+      "least": 136.321,
+      "most": 136.481,
+      "value": 136.45
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       140.129,
+       139.009,
+       138.945
+      ],
+      "least": 138.945,
+      "most": 140.129,
+      "value": 139.009
+     },
+     "on_device_samples": [
+      536,
+      928,
+      984
      ],
      "overlap_counts": [
       [
@@ -67117,6 +67992,31 @@
      "ids": [
       "f11-20-station-monolithic-mig-third-x1"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       135.234,
+       136.482,
+       136.738
+      ],
+      "least": 135.234,
+      "most": 136.738,
+      "value": 136.482
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       138.69,
+       139.329,
+       139.297
+      ],
+      "least": 138.69,
+      "most": 139.329,
+      "value": 139.297
+     },
+     "on_device_samples": [
+      225,
+      250,
+      249
+     ],
      "overlap_counts": [
       [
        0,
@@ -67297,6 +68197,31 @@
      "host": "station",
      "ids": [
       "f11-20-station-monolithic-mps-first-x1"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       152.193,
+       150.945,
+       150.242
+      ],
+      "least": 150.242,
+      "most": 152.193,
+      "value": 150.945
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       175.042,
+       175.426,
+       176.898
+      ],
+      "least": 175.042,
+      "most": 176.898,
+      "value": 175.426
+     },
+     "on_device_samples": [
+      250,
+      250,
+      249
      ],
      "overlap_counts": [
       [
@@ -67479,6 +68404,31 @@
      "ids": [
       "f11-20-station-monolithic-mps-first-x4"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       150.785,
+       150.978,
+       151.49
+      ],
+      "least": 150.785,
+      "most": 151.49,
+      "value": 150.978
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       188.674,
+       180.034,
+       190.113
+      ],
+      "least": 180.034,
+      "most": 190.113,
+      "value": 188.674
+     },
+     "on_device_samples": [
+      508,
+      872,
+      508
+     ],
      "overlap_counts": [
       [
        314,
@@ -67659,6 +68609,31 @@
      "host": "station",
      "ids": [
       "f11-20-station-monolithic-mps-third-x1"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       150.497,
+       150.626,
+       150.37
+      ],
+      "least": 150.37,
+      "most": 150.626,
+      "value": 150.497
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       164.993,
+       162.528,
+       158.498
+      ],
+      "least": 158.498,
+      "most": 164.993,
+      "value": 162.528
+     },
+     "on_device_samples": [
+      126,
+      126,
+      222
      ],
      "overlap_counts": [
       [
@@ -67841,6 +68816,31 @@
      "ids": [
       "f11-20-station-monolithic-time_slicing-first-x4"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       305.218,
+       304.386,
+       303.588
+      ],
+      "least": 303.588,
+      "most": 305.218,
+      "value": 304.386
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       727.236,
+       648.131,
+       647.525
+      ],
+      "least": 647.525,
+      "most": 727.236,
+      "value": 648.131
+     },
+     "on_device_samples": [
+      528,
+      972,
+      1000
+     ],
      "overlap_counts": [
       [
        451,
@@ -68021,6 +69021,31 @@
      "host": "station",
      "ids": [
       "f11-20-station-monolithic-time_slicing-third-x1"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       245.314,
+       244.993,
+       245.57
+      ],
+      "least": 244.993,
+      "most": 245.57,
+      "value": 245.314
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       253.25,
+       251.522,
+       249.026
+      ],
+      "least": 249.026,
+      "most": 253.25,
+      "value": 251.522
+     },
+     "on_device_samples": [
+      250,
+      126,
+      249
      ],
      "overlap_counts": [
       [
@@ -68203,6 +69228,31 @@
      "ids": [
       "f11-20-station-mig-first-x1"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       137.474,
+       136.481,
+       138.209
+      ],
+      "least": 136.481,
+      "most": 138.209,
+      "value": 137.474
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       146.529,
+       139.361,
+       139.681
+      ],
+      "least": 139.361,
+      "most": 146.529,
+      "value": 139.681
+     },
+     "on_device_samples": [
+      112,
+      112,
+      112
+     ],
      "overlap_counts": [
       [
        0,
@@ -68383,6 +69433,31 @@
      "host": "station",
      "ids": [
       "f11-20-station-mig-first-x4"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       137.729,
+       136.257,
+       137.569
+      ],
+      "least": 136.257,
+      "most": 137.729,
+      "value": 137.569
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       141.12,
+       139.681,
+       140.93
+      ],
+      "least": 139.681,
+      "most": 141.12,
+      "value": 140.93
+     },
+     "on_device_samples": [
+      448,
+      448,
+      448
      ],
      "overlap_counts": [
       [
@@ -68565,6 +69640,31 @@
      "ids": [
       "f11-20-station-mig-third-x1"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       137.409,
+       136.193,
+       137.794
+      ],
+      "least": 136.193,
+      "most": 137.794,
+      "value": 137.409
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       139.489,
+       139.393,
+       139.425
+      ],
+      "least": 139.393,
+      "most": 139.489,
+      "value": 139.425
+     },
+     "on_device_samples": [
+      128,
+      128,
+      128
+     ],
      "overlap_counts": [
       [
        0,
@@ -68745,6 +69845,31 @@
      "host": "station",
      "ids": [
       "f11-20-station-mps-first-x1"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       150.69,
+       151.137,
+       150.625
+      ],
+      "least": 150.625,
+      "most": 151.137,
+      "value": 150.69
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       160.194,
+       158.978,
+       155.97
+      ],
+      "least": 155.97,
+      "most": 160.194,
+      "value": 158.978
+     },
+     "on_device_samples": [
+      112,
+      112,
+      112
      ],
      "overlap_counts": [
       [
@@ -68927,6 +70052,31 @@
      "ids": [
       "f11-20-station-mps-first-x4"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       150.816,
+       150.369,
+       150.818
+      ],
+      "least": 150.369,
+      "most": 150.818,
+      "value": 150.816
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       205.538,
+       207.458,
+       206.275
+      ],
+      "least": 205.538,
+      "most": 207.458,
+      "value": 206.275
+     },
+     "on_device_samples": [
+      448,
+      448,
+      448
+     ],
      "overlap_counts": [
       [
        224,
@@ -69107,6 +70257,31 @@
      "host": "station",
      "ids": [
       "f11-20-station-mps-third-x1"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       150.722,
+       150.562,
+       150.722
+      ],
+      "least": 150.562,
+      "most": 150.722,
+      "value": 150.722
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       153.217,
+       153.377,
+       159.202
+      ],
+      "least": 153.217,
+      "most": 159.202,
+      "value": 153.377
+     },
+     "on_device_samples": [
+      128,
+      128,
+      128
      ],
      "overlap_counts": [
       [
@@ -69289,6 +70464,31 @@
      "ids": [
       "f11-20-station-time_slicing-first-x4"
      ],
+     "on_device_median_us": {
+      "by_repetition": [
+       297.891,
+       300.514,
+       299.842
+      ],
+      "least": 297.891,
+      "most": 300.514,
+      "value": 299.842
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       393.794,
+       396.771,
+       396.035
+      ],
+      "least": 393.794,
+      "most": 396.771,
+      "value": 396.035
+     },
+     "on_device_samples": [
+      448,
+      448,
+      448
+     ],
      "overlap_counts": [
       [
        386,
@@ -69469,6 +70669,31 @@
      "host": "station",
      "ids": [
       "f11-20-station-time_slicing-third-x1"
+     ],
+     "on_device_median_us": {
+      "by_repetition": [
+       245.985,
+       245.25,
+       245.315
+      ],
+      "least": 245.25,
+      "most": 245.985,
+      "value": 245.315
+     },
+     "on_device_p99_us": {
+      "by_repetition": [
+       249.058,
+       249.922,
+       249.666
+      ],
+      "least": 249.058,
+      "most": 249.922,
+      "value": 249.666
+     },
+     "on_device_samples": [
+      128,
+      128,
+      128
      ],
      "overlap_counts": [
       [
@@ -73546,6 +74771,7 @@
    "draft": 2,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/protocol.json",
    "validation": null,
    "value": 2,
@@ -73555,6 +74781,7 @@
    "draft": 8,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/cells.jsonl",
    "validation": null,
    "value": 8,
@@ -73564,6 +74791,7 @@
    "draft": 4,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "src/ocudu_cuda_isac/evaluation/domain_matrix.py",
    "validation": null,
    "value": 4,
@@ -73573,6 +74801,7 @@
    "draft": 1.0,
    "form": "percent",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.5,
    "validation": 1.0416666666666667,
    "value": 1.0416666666666667,
    "verdict": "rebased"
@@ -73581,38 +74810,41 @@
    "draft": 100.0,
    "form": "percent",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.5,
    "validation": 100.0,
    "value": 100.0,
    "verdict": "rebased"
   },
   "A4.mig_p99_us": {
    "by_repetition": [
-    197.889,
-    207.009,
-    207.681
+    168.418,
+    169.986,
+    172.354
    ],
    "draft": 170,
    "form": "us",
-   "least": 197.889,
-   "most": 207.681,
+   "least": 168.418,
+   "most": 172.354,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
-   "value": 207.009,
-   "verdict": "corrected"
+   "value": 169.986,
+   "verdict": "confirmed"
   },
   "A4.slice_p99_us": {
    "by_repetition": [
-    796.872,
-    795.492,
-    794.566
+    762.408,
+    763.493,
+    765.062
    ],
    "draft": 764,
    "form": "us",
-   "least": 794.566,
-   "most": 796.872,
+   "least": 762.408,
+   "most": 765.062,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
-   "value": 795.492,
+   "value": 763.493,
    "verdict": "corrected"
   },
   "A5.settings": {
@@ -73620,15 +74852,17 @@
    "form": "count",
    "in_the_table": 46,
    "reason": null,
+   "rounding": 0,
    "validation": null,
-   "value": 33,
-   "verdict": "corrected"
+   "value": 46,
+   "verdict": "confirmed"
   },
   "A7.address": {
    "draft": "https://github.com/rcbarke/{repository}",
    "form": "text",
    "reason": null,
-   "source": "README.md",
+   "rounding": 0,
+   "source": "README.md#repository",
    "validation": null,
    "value": "https://github.com/rcbarke/{repository}",
    "verdict": "confirmed"
@@ -73637,6 +74871,7 @@
    "draft": 4,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "configs/grants/demo_51prb_4rx.json",
    "validation": null,
    "value": 4,
@@ -73646,6 +74881,7 @@
    "draft": 3.5,
    "form": "value",
    "reason": null,
+   "rounding": 1e-09,
    "source": "configs/cells/demo_20mhz.json",
    "validation": null,
    "value": 3.5,
@@ -73655,6 +74891,7 @@
    "draft": 8,
    "form": "value",
    "reason": null,
+   "rounding": 1e-09,
    "source": "configs/episodes/ws_common.json",
    "validation": null,
    "value": 8.0,
@@ -73664,6 +74901,7 @@
    "draft": 13,
    "form": "value",
    "reason": null,
+   "rounding": 1e-09,
    "source": "configs/episodes/ws_common.json",
    "validation": null,
    "value": 13.0,
@@ -73673,6 +74911,7 @@
    "draft": 3.2,
    "form": "value",
    "reason": null,
+   "rounding": 1e-09,
    "source": "configs/episodes/ws_common.json",
    "validation": null,
    "value": 3.2,
@@ -73682,6 +74921,7 @@
    "draft": "2.2.0",
    "form": "text",
    "reason": null,
+   "rounding": 0,
    "source": "ext/lock.json",
    "validation": null,
    "value": "2.2.0",
@@ -73691,6 +74931,7 @@
    "draft": 6714,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -73699,6 +74940,7 @@
    "draft": 6714,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -73707,6 +74949,7 @@
    "draft": 2236,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -73715,6 +74958,7 @@
    "draft": 2236,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -73723,6 +74967,7 @@
    "draft": 3,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "configs/episodes/ws_common.json",
    "validation": null,
    "value": 3,
@@ -73732,6 +74977,7 @@
    "draft": "10/20/30",
    "form": "text",
    "reason": null,
+   "rounding": 0,
    "source": "configs/episodes/ws_common.json",
    "validation": null,
    "value": "10/20/30",
@@ -73741,6 +74987,7 @@
    "draft": 1.5,
    "form": "value",
    "reason": null,
+   "rounding": 1e-09,
    "source": "configs/episodes/ws_common.json",
    "validation": null,
    "value": 1.5,
@@ -73750,6 +74997,7 @@
    "draft": 0.8,
    "form": "value",
    "reason": null,
+   "rounding": 1e-09,
    "source": "configs/episodes/ws_common.json",
    "validation": null,
    "value": 0.8,
@@ -73759,6 +75007,7 @@
    "draft": 20,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "configs/episodes/ws_common.json",
    "validation": null,
    "value": 20,
@@ -73768,6 +75017,7 @@
    "draft": 292.13,
    "form": "value",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -73776,6 +75026,7 @@
    "draft": 111808,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -73784,6 +75035,7 @@
    "draft": 2300,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -73792,6 +75044,7 @@
    "draft": 6,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -73800,6 +75053,7 @@
    "draft": 273,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 273,
@@ -73809,6 +75063,7 @@
    "draft": 51,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 51,
@@ -73818,6 +75073,7 @@
    "draft": 30,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/levels.json",
    "validation": null,
    "value": 30,
@@ -73827,6 +75083,7 @@
    "draft": 0.5,
    "form": "value",
    "reason": null,
+   "rounding": 1e-09,
    "source": "experiments/infocom_ws/levels.json",
    "validation": null,
    "value": 0.5,
@@ -73836,6 +75093,7 @@
    "draft": 3276,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 3276,
@@ -73845,6 +75103,7 @@
    "draft": 612,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 612,
@@ -73854,6 +75113,7 @@
    "draft": "DDDDDDSUUU",
    "form": "text",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/levels.json",
    "validation": null,
    "value": "DDDDDDSUUU",
@@ -73863,6 +75123,7 @@
    "draft": 5,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "validation": null,
    "value": 5,
    "verdict": "confirmed"
@@ -73871,6 +75132,7 @@
    "draft": 144,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "validation": null,
    "value": 144,
    "verdict": "confirmed"
@@ -73879,6 +75141,7 @@
    "draft": 4608,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "validation": null,
    "value": 4608,
    "verdict": "confirmed"
@@ -73887,6 +75150,7 @@
    "draft": 5760,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "validation": null,
    "value": 5760,
    "verdict": "confirmed"
@@ -73895,6 +75159,7 @@
    "draft": 1152,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "validation": null,
    "value": 1152,
    "verdict": "confirmed"
@@ -73903,6 +75168,7 @@
    "draft": 2304,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "validation": null,
    "value": 2304,
    "verdict": "confirmed"
@@ -73911,6 +75177,7 @@
    "draft": "27e84cb3",
    "form": "text",
    "reason": null,
+   "rounding": 0,
    "source": "ext/lock.json",
    "validation": null,
    "value": "27e84cb3",
@@ -73920,6 +75187,7 @@
    "draft": 964.8,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -73928,6 +75196,7 @@
    "draft": 397.2,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -73936,6 +75205,7 @@
    "draft": 296.3,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -73944,6 +75214,7 @@
    "draft": 239.6,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -73952,6 +75223,7 @@
    "draft": 980.3,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -73960,6 +75232,7 @@
    "draft": 334.0,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -73968,6 +75241,7 @@
    "draft": 245.2,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -73976,6 +75250,7 @@
    "draft": 183.9,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -73984,6 +75259,7 @@
    "draft": 3.26,
    "form": "ratio",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -73992,6 +75268,7 @@
    "draft": 1.66,
    "form": "ratio",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74000,6 +75277,7 @@
    "draft": 1166.4,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74008,6 +75286,7 @@
    "draft": 569.0,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74016,6 +75295,7 @@
    "draft": 234.9,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74024,6 +75304,7 @@
    "draft": 237.3,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74032,6 +75313,7 @@
    "draft": 24171,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74040,6 +75322,7 @@
    "draft": 48,
    "form": "count",
    "reason": "a figure of the inventory of a host, as the pages of the station and of the sharing controls state it and the sessions of the station record it",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74048,6 +75331,7 @@
    "draft": 152,
    "form": "count",
    "reason": "a figure of the inventory of a host, as the pages of the station and of the sharing controls state it and the sessions of the station record it",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74056,6 +75340,7 @@
    "draft": 126976,
    "form": "count",
    "reason": "a figure of the inventory of a host, as the pages of the station and of the sharing controls state it and the sessions of the station record it",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74064,6 +75349,7 @@
    "draft": 72,
    "form": "count",
    "reason": "a figure of the inventory of a host, as the pages of the station and of the sharing controls state it and the sessions of the station record it",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74072,6 +75358,7 @@
    "draft": 2,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "validation": null,
    "value": 2,
    "verdict": "confirmed"
@@ -74080,6 +75367,7 @@
    "draft": "3g.126gb",
    "form": "text",
    "reason": null,
+   "rounding": 0,
    "validation": null,
    "value": "3g.126gb",
    "verdict": "confirmed"
@@ -74088,6 +75376,7 @@
    "draft": 34,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "configs/episodes/ws_common.json",
    "validation": null,
    "value": 34,
@@ -74097,6 +75386,7 @@
    "draft": 50,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "configs/episodes/ws_common.json",
    "validation": null,
    "value": 50,
@@ -74106,6 +75396,7 @@
    "draft": 8,
    "form": "value",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/matrix/matrix.json",
    "validation": null,
    "value": 8.0,
@@ -74115,6 +75406,7 @@
    "draft": 11,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "src/ocudu_cuda_isac/sensing/conditioning.py",
    "validation": null,
    "value": 11,
@@ -74124,6 +75416,7 @@
    "draft": 0.1,
    "form": "value",
    "reason": null,
+   "rounding": 1e-09,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 0.1,
@@ -74133,6 +75426,7 @@
    "draft": 64,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 64,
@@ -74144,6 +75438,7 @@
    "least": 0.6944444444444444,
    "most": 1.3888888888888888,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.005,
    "validation": 1.0416666666666667,
    "value": 1.0416666666666667,
    "verdict": "rebased"
@@ -74154,6 +75449,7 @@
    "least": 0.3472222222222222,
    "most": 2.0833333333333335,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.005,
    "validation": 0.9548611111111112,
    "value": 0.6944444444444444,
    "verdict": "rebased"
@@ -74164,6 +75460,7 @@
    "least": 3.9930555555555554,
    "most": 7.465277777777778,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.005,
    "validation": 6.076388888888889,
    "value": 5.208333333333333,
    "verdict": "rebased"
@@ -74174,6 +75471,7 @@
    "least": 0.5208333333333334,
    "most": 4.861111111111111,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.005,
    "validation": 3.298611111111111,
    "value": 3.8194444444444446,
    "verdict": "rebased"
@@ -74184,6 +75482,7 @@
    "least": 4.513888888888889,
    "most": 6.076388888888889,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.005,
    "validation": 5.555555555555555,
    "value": 5.381944444444445,
    "verdict": "rebased"
@@ -74194,6 +75493,7 @@
    "least": 0.3472222222222222,
    "most": 2.7777777777777777,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.005,
    "validation": 3.0381944444444446,
    "value": 2.0833333333333335,
    "verdict": "rebased"
@@ -74204,6 +75504,7 @@
    "least": 100.0,
    "most": 100.0,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.005,
    "validation": 100.0,
    "value": 100.0,
    "verdict": "rebased"
@@ -74214,6 +75515,7 @@
    "least": 99.47916666666667,
    "most": 100.0,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.005,
    "validation": 100.0,
    "value": 100.0,
    "verdict": "rebased"
@@ -74222,23 +75524,25 @@
    "draft": 1152,
    "form": "count",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 1152,
    "value": 576,
    "verdict": "rebased"
   },
   "G2C.mig.median_us": {
    "by_repetition": [
-    192.097,
-    194.242,
-    196.385
+    161.442,
+    160.833,
+    163.905
    ],
    "draft": 160,
    "form": "us",
-   "least": 192.097,
-   "most": 196.385,
+   "least": 160.833,
+   "most": 163.905,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
-   "value": 194.242,
+   "value": 161.442,
    "verdict": "corrected"
   },
   "G2C.mig.n": {
@@ -74250,39 +75554,42 @@
    "draft": 996,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "validation": null,
    "value": 996,
    "verdict": "confirmed"
   },
   "G2C.mig.p99_us": {
    "by_repetition": [
-    197.889,
-    207.009,
-    207.681
+    168.418,
+    169.986,
+    172.354
    ],
    "draft": 170,
    "form": "us",
-   "least": 197.889,
-   "most": 207.681,
+   "least": 168.418,
+   "most": 172.354,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
-   "value": 207.009,
-   "verdict": "corrected"
+   "value": 169.986,
+   "verdict": "confirmed"
   },
   "G2C.mps.median_us": {
    "by_repetition": [
-    193.889,
-    192.417,
-    194.626
+    161.505,
+    160.352,
+    163.138
    ],
    "draft": 162,
    "form": "us",
-   "least": 192.417,
-   "most": 194.626,
+   "least": 160.352,
+   "most": 163.138,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
-   "value": 193.889,
-   "verdict": "corrected"
+   "value": 161.505,
+   "verdict": "confirmed"
   },
   "G2C.mps.n": {
    "by_repetition": [
@@ -74293,38 +75600,41 @@
    "draft": 996,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "validation": null,
    "value": 996,
    "verdict": "confirmed"
   },
   "G2C.mps.p99_us": {
    "by_repetition": [
-    363.458,
-    352.354,
-    356.802
+    334.306,
+    322.53,
+    321.731
    ],
    "draft": 334,
    "form": "us",
-   "least": 352.354,
-   "most": 363.458,
+   "least": 321.731,
+   "most": 334.306,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
-   "value": 356.802,
+   "value": 322.53,
    "verdict": "corrected"
   },
   "G2C.slice.median_us": {
    "by_repetition": [
-    397.796,
-    407.458,
-    393.923
+    355.972,
+    363.523,
+    357.475
    ],
    "draft": 358,
    "form": "us",
-   "least": 393.923,
-   "most": 407.458,
+   "least": 355.972,
+   "most": 363.523,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
-   "value": 397.796,
+   "value": 357.475,
    "verdict": "corrected"
   },
   "G2C.slice.n": {
@@ -74336,29 +75646,32 @@
    "draft": 960,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "validation": null,
    "value": 996,
    "verdict": "corrected"
   },
   "G2C.slice.p99_us": {
    "by_repetition": [
-    796.872,
-    795.492,
-    794.566
+    762.408,
+    763.493,
+    765.062
    ],
    "draft": 764,
    "form": "us",
-   "least": 794.566,
-   "most": 796.872,
+   "least": 762.408,
+   "most": 765.062,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
-   "value": 795.492,
+   "value": 763.493,
    "verdict": "corrected"
   },
   "L1.inner100.first": {
    "draft": 10,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 10,
@@ -74368,6 +75681,7 @@
    "draft": 137,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 137,
@@ -74377,6 +75691,7 @@
    "draft": 10,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 10,
@@ -74386,6 +75701,7 @@
    "draft": 33,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 33,
@@ -74395,6 +75711,7 @@
    "draft": 4,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 4,
@@ -74405,6 +75722,7 @@
    "form": "count",
    "reason": null,
    "rebased": false,
+   "rounding": 0,
    "validation": null,
    "value": 455616,
    "verdict": "corrected"
@@ -74416,6 +75734,7 @@
    ],
    "form": "auc",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 5e-05,
    "validation": [
     0.9972948615933642,
     1.0
@@ -74433,6 +75752,7 @@
    ],
    "form": "percent",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.05,
    "validation": [
     5.034722222222222,
     8.42013888888889
@@ -74450,6 +75770,7 @@
    ],
    "form": "percent",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.05,
    "validation": [
     1.3888888888888888,
     3.90625
@@ -74464,6 +75785,7 @@
    "draft": 0.4065,
    "form": "auc",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 5e-05,
    "validation": 0.40654688705632713,
    "value": 0.41111171392746915,
    "verdict": "rebased"
@@ -74472,6 +75794,7 @@
    "draft": 0.4755,
    "form": "auc",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 5e-05,
    "validation": 0.47553243754822533,
    "value": 0.5165201822916666,
    "verdict": "rebased"
@@ -74480,6 +75803,7 @@
    "draft": 0.5933,
    "form": "auc",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 5e-05,
    "validation": 0.5932775426793981,
    "value": 0.5712393301504629,
    "verdict": "rebased"
@@ -74491,6 +75815,7 @@
    ],
    "form": "auc",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 5e-05,
    "validation": [
     0.6871997221016589,
     0.9414175528067129
@@ -74508,6 +75833,7 @@
    ],
    "form": "percent",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.5,
    "validation": [
     99.04513888888889,
     100.0
@@ -74522,6 +75848,7 @@
    "draft": 46,
    "form": "count",
    "reason": "the validation row of the collection gives another value than the draft",
+   "rounding": 0,
    "validation": 47,
    "value": 20,
    "verdict": "rebased"
@@ -74531,6 +75858,7 @@
    "form": "count",
    "of": 2304,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 4600,
    "value": 2275,
    "verdict": "rebased"
@@ -74542,6 +75870,7 @@
    ],
    "form": "auc",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 5e-05,
    "validation": [
     0.9956393771701388,
     0.9997249650366512
@@ -74559,6 +75888,7 @@
    ],
    "form": "auc",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 5e-05,
    "validation": [
     0.9693384994695216,
     0.9964433834876543
@@ -74574,6 +75904,7 @@
    "form": "points",
    "held_out_patterns": -0.17361111111110494,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.005,
    "validation": 0.17361111111110494,
    "value": -0.737847222222221,
    "verdict": "rebased"
@@ -74583,6 +75914,7 @@
    "form": "points",
    "held_out_patterns": 0.13020833333333703,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.005,
    "validation": 0.04340277777777901,
    "value": -0.21701388888888395,
    "verdict": "rebased"
@@ -74592,6 +75924,7 @@
    "form": "points",
    "held_out_patterns": -0.6076388888888951,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.005,
    "validation": -0.846354166666663,
    "value": -1.041666666666663,
    "verdict": "rebased"
@@ -74601,6 +75934,7 @@
    "form": "points",
    "held_out_patterns": -17.491319444444443,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.005,
    "validation": -8.311631944444443,
    "value": -10.199652777777768,
    "verdict": "rebased"
@@ -74610,6 +75944,7 @@
    "form": "points",
    "held_out_patterns": 0.0,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.005,
    "validation": -2.300347222222221,
    "value": -2.256944444444442,
    "verdict": "rebased"
@@ -74619,6 +75954,7 @@
    "form": "points",
    "held_out_patterns": -2.821180555555558,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.005,
    "validation": -3.3203125,
    "value": -3.645833333333337,
    "verdict": "rebased"
@@ -74627,6 +75963,7 @@
    "draft": 4,
    "form": "count",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 4,
    "value": 4,
    "verdict": "rebased"
@@ -74636,6 +75973,7 @@
    "form": "count",
    "of": 2304,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 4025,
    "value": 1966,
    "verdict": "rebased"
@@ -74644,6 +75982,7 @@
    "draft": 0.09,
    "form": "points",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.005,
    "validation": 0.08680555555555555,
    "value": 0.1736111111111111,
    "verdict": "rebased"
@@ -74652,6 +75991,7 @@
    "draft": 9.77,
    "form": "points",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.005,
    "validation": 9.765625,
    "value": 11.197916666666666,
    "verdict": "rebased"
@@ -74660,6 +76000,7 @@
    "draft": 4475,
    "form": "count",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 4475,
    "value": 2224,
    "verdict": "rebased"
@@ -74668,6 +76009,7 @@
    "draft": 7,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74676,6 +76018,7 @@
    "draft": 0.074,
    "form": "value",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.0005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74684,6 +76027,7 @@
    "draft": 1.009,
    "form": "value",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.0005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74692,6 +76036,7 @@
    "draft": 0.059,
    "form": "value",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.0005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74700,6 +76045,7 @@
    "draft": 763,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.5,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74708,6 +76054,7 @@
    "draft": 771,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.5,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74716,6 +76063,7 @@
    "draft": 167,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.5,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74724,6 +76072,7 @@
    "draft": 172,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.5,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74732,6 +76081,7 @@
    "draft": 256,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74740,6 +76090,7 @@
    "draft": 64,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.5,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74748,6 +76099,7 @@
    "draft": 65,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.5,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74756,6 +76108,7 @@
    "draft": 63,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.5,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74764,6 +76117,7 @@
    "draft": 63,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.5,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74772,6 +76126,7 @@
    "draft": 295,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.5,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74780,6 +76135,7 @@
    "draft": 355,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.5,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74788,6 +76144,7 @@
    "draft": 169,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.5,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74796,6 +76153,7 @@
    "draft": 66,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.5,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74804,6 +76162,7 @@
    "draft": 128,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/matrix/matrix.json",
    "validation": null,
    "value": 128,
@@ -74813,6 +76172,7 @@
    "draft": 256,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/matrix/matrix.json",
    "validation": null,
    "value": 256,
@@ -74822,6 +76182,7 @@
    "draft": 512,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/matrix/matrix.json",
    "validation": null,
    "value": 512,
@@ -74831,6 +76192,7 @@
    "draft": 0.3,
    "form": "value",
    "reason": null,
+   "rounding": 1e-09,
    "source": "experiments/infocom_ws/matrix/matrix.json",
    "validation": null,
    "value": 0.3,
@@ -74840,6 +76202,7 @@
    "draft": 0.15,
    "form": "value",
    "reason": null,
+   "rounding": 1e-09,
    "source": "experiments/infocom_ws/matrix/matrix.json",
    "validation": null,
    "value": 0.15,
@@ -74849,6 +76212,7 @@
    "draft": 2.385,
    "form": "value",
    "reason": null,
+   "rounding": 0.0005,
    "source": "docs/interfaces/CUSENSE_FRONTEND.md",
    "validation": null,
    "value": 2.384933,
@@ -74858,6 +76222,7 @@
    "draft": 64,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/matrix/matrix.json",
    "validation": null,
    "value": 64,
@@ -74867,6 +76232,7 @@
    "draft": 7,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/matrix/matrix.json",
    "validation": null,
    "value": 7,
@@ -74876,6 +76242,7 @@
    "draft": 32,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 32,
@@ -74885,6 +76252,7 @@
    "draft": 64,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 64,
@@ -74894,6 +76262,7 @@
    "draft": 64,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 64,
@@ -74903,6 +76272,7 @@
    "draft": 3,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 3,
@@ -74912,6 +76282,7 @@
    "draft": 64,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 64,
@@ -74921,6 +76292,7 @@
    "draft": 32,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 32,
@@ -74930,6 +76302,7 @@
    "draft": 7,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 7,
@@ -74939,6 +76312,7 @@
    "draft": 256,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 256,
@@ -74948,6 +76322,7 @@
    "draft": 100,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 100,
@@ -74957,6 +76332,7 @@
    "draft": 0.001,
    "form": "value",
    "reason": null,
+   "rounding": 1e-12,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 0.001,
@@ -74966,6 +76342,7 @@
    "draft": 3,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 3,
@@ -74975,6 +76352,7 @@
    "draft": 16,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74983,6 +76361,7 @@
    "draft": 19584,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74991,6 +76370,7 @@
    "draft": 0.24,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -74999,6 +76379,7 @@
    "draft": 32,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -75007,6 +76388,7 @@
    "draft": 48,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -75015,6 +76397,7 @@
    "draft": 0.6,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -75023,6 +76406,7 @@
    "draft": 47,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -75031,6 +76415,7 @@
    "draft": 0.4,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -75039,6 +76424,7 @@
    "draft": 11.0,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -75050,6 +76436,7 @@
    "opportunities": 27648,
    "reason": null,
    "rebased": false,
+   "rounding": 0.05,
    "said": "over every group that was replayed: the count grows with the held-out entries",
    "validation": null,
    "value": 362.299392,
@@ -75062,6 +76449,7 @@
    "opportunities": 27648,
    "reason": null,
    "rebased": false,
+   "rounding": 0.05,
    "said": "over every group that was replayed: the count grows with the held-out entries",
    "validation": null,
    "value": 67.682304,
@@ -75072,6 +76460,7 @@
    "form": "value",
    "reason": null,
    "rebased": false,
+   "rounding": 0.5,
    "validation": null,
    "value": 7.0,
    "verdict": "confirmed"
@@ -75080,6 +76469,7 @@
    "draft": 1.0,
    "form": "auc",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 5e-05,
    "validation": 1.0,
    "value": 1.0,
    "verdict": "rebased"
@@ -75088,6 +76478,7 @@
    "draft": 0.9997,
    "form": "auc",
    "reason": "the validation row of the collection gives another value than the draft",
+   "rounding": 5e-05,
    "validation": 0.9997664086612654,
    "value": 0.9999457465277778,
    "verdict": "rebased"
@@ -75097,6 +76488,7 @@
    "form": "value",
    "reason": null,
    "rebased": false,
+   "rounding": 0.5,
    "validation": null,
    "value": 200.0,
    "verdict": "confirmed"
@@ -75105,6 +76497,7 @@
    "draft": 0.6,
    "form": "auc",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 5e-05,
    "validation": 0.5999786000192902,
    "value": 0.5350869261188271,
    "verdict": "rebased"
@@ -75113,6 +76506,7 @@
    "draft": 0.4896,
    "form": "auc",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 5e-05,
    "validation": 0.48963005160108025,
    "value": 0.4415870949074074,
    "verdict": "rebased"
@@ -75121,6 +76515,7 @@
    "draft": 0.9971,
    "form": "auc",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 5e-05,
    "validation": 0.9970966857156636,
    "value": 1.0,
    "verdict": "rebased"
@@ -75129,6 +76524,7 @@
    "draft": 0.9726,
    "form": "auc",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 5e-05,
    "validation": 0.9725688416280864,
    "value": 0.9771261332947531,
    "verdict": "rebased"
@@ -75137,6 +76533,7 @@
    "draft": 18,
    "form": "count",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 18,
    "value": 18,
    "verdict": "rebased"
@@ -75146,6 +76543,7 @@
    "form": "count",
    "of": 18,
    "reason": "the validation row of the collection gives another value than the draft",
+   "rounding": 0,
    "validation": 15,
    "value": 15,
    "verdict": "rebased"
@@ -75154,6 +76552,7 @@
    "draft": 384,
    "form": "count",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 384,
    "value": 192,
    "verdict": "rebased"
@@ -75162,6 +76561,7 @@
    "draft": 2.9,
    "form": "percent",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0.05,
    "said": "the largest alert rate of an arm at the lowest noise level",
    "validation": 2.8645833333333335,
    "value": 4.6875,
@@ -75171,6 +76571,7 @@
    "draft": 12.5,
    "form": "percent",
    "reason": "the predictor of a fixed centre is a figure of the accepted run of I-06.5",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -75182,6 +76583,7 @@
    ],
    "form": "percent",
    "reason": "the validation row of the collection gives another value than the draft",
+   "rounding": 0.5,
    "validation": [
     26.649305555555557,
     38.541666666666664
@@ -75196,6 +76598,7 @@
    "draft": 53.48,
    "form": "value",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -75204,6 +76607,7 @@
    "draft": 9.44,
    "form": "value",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -75213,6 +76617,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 128,
    "value": 64,
    "verdict": "rebased"
@@ -75222,6 +76627,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 128,
    "value": 64,
    "verdict": "rebased"
@@ -75233,6 +76639,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 128,
    "value": 64,
    "verdict": "rebased"
@@ -75244,6 +76651,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 127,
    "value": 64,
    "verdict": "rebased"
@@ -75252,6 +76660,7 @@
    "draft": 24,
    "form": "count",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 24,
    "value": 8,
    "verdict": "rebased"
@@ -75261,6 +76670,7 @@
    "form": "count",
    "of": 42,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 81,
    "value": 42,
    "verdict": "rebased"
@@ -75270,6 +76680,7 @@
    "form": "count",
    "of": 42,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 57,
    "value": 32,
    "verdict": "rebased"
@@ -75282,6 +76693,7 @@
    "form": "db",
    "reason": null,
    "rebased": false,
+   "rounding": 0.05,
    "validation": null,
    "value": [
     7.542196678065764,
@@ -75297,6 +76709,7 @@
    "form": "db",
    "reason": null,
    "rebased": false,
+   "rounding": 0.0005,
    "validation": null,
    "value": [
     0.0012481279647933354,
@@ -75309,6 +76722,7 @@
    "form": "value",
    "reason": null,
    "rebased": false,
+   "rounding": 0.0,
    "validation": null,
    "value": 0.0002198175068178624,
    "verdict": "confirmed"
@@ -75366,6 +76780,7 @@
    "of": 576,
    "reason": null,
    "reported_by": "count",
+   "rounding": 0,
    "validation": 1134,
    "validation_alerts": {
     "count": 3,
@@ -75434,6 +76849,7 @@
    "of": 576,
    "reason": null,
    "reported_by": "count",
+   "rounding": 0,
    "validation": 346,
    "validation_alerts": {
     "count": 3,
@@ -75502,6 +76918,7 @@
    "of": 576,
    "reason": null,
    "reported_by": "count",
+   "rounding": 0,
    "validation": 1119,
    "validation_alerts": {
     "count": 3,
@@ -75521,6 +76938,7 @@
    "draft": 0,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -75529,6 +76947,7 @@
    "draft": 144,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -75542,6 +76961,7 @@
    "draft": 250,
    "form": "value",
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 249.963,
    "verdict": "confirmed"
@@ -75555,6 +76975,7 @@
    "draft": 600,
    "form": "value",
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 600.205,
    "verdict": "confirmed"
@@ -75566,6 +76987,7 @@
    ],
    "form": "auc",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -75575,6 +76997,7 @@
    "form": "db",
    "reason": null,
    "rebased": false,
+   "rounding": 1.0,
    "validation": null,
    "value": [
     -32.80249780605574,
@@ -75587,6 +77010,7 @@
    "form": "db",
    "reason": null,
    "rebased": false,
+   "rounding": 1.5,
    "validation": null,
    "value": [
     -59.56491585276513,
@@ -75599,6 +77023,7 @@
    "form": "count",
    "reason": null,
    "rebased": false,
+   "rounding": 0,
    "validation": null,
    "value": 22,
    "verdict": "confirmed"
@@ -75656,6 +77081,7 @@
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
    "reported_by": "area_under_curve",
+   "rounding": 0,
    "validation": 1152,
    "validation_alerts": {
     "count": 3,
@@ -75724,6 +77150,7 @@
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
    "reported_by": "count",
+   "rounding": 0,
    "validation": 695,
    "validation_alerts": {
     "count": 3,
@@ -75792,6 +77219,7 @@
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
    "reported_by": "count",
+   "rounding": 0,
    "validation": 1149,
    "validation_alerts": {
     "count": 3,
@@ -75860,6 +77288,7 @@
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
    "reported_by": "area_under_curve",
+   "rounding": 0,
    "validation": 1152,
    "validation_alerts": {
     "count": 3,
@@ -75928,6 +77357,7 @@
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
    "reported_by": "count",
+   "rounding": 0,
    "validation": 1152,
    "validation_alerts": {
     "count": 3,
@@ -75996,6 +77426,7 @@
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
    "reported_by": "count",
+   "rounding": 0,
    "validation": 1152,
    "validation_alerts": {
     "count": 3,
@@ -76064,6 +77495,7 @@
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
    "reported_by": "area_under_curve",
+   "rounding": 0,
    "validation": 1152,
    "validation_alerts": {
     "count": 3,
@@ -76132,6 +77564,7 @@
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
    "reported_by": "count",
+   "rounding": 0,
    "validation": 965,
    "validation_alerts": {
     "count": 3,
@@ -76200,6 +77633,7 @@
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
    "reported_by": "count",
+   "rounding": 0,
    "validation": 1152,
    "validation_alerts": {
     "count": 3,
@@ -76268,6 +77702,7 @@
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
    "reported_by": "area_under_curve",
+   "rounding": 0,
    "validation": 1152,
    "validation_alerts": {
     "count": 3,
@@ -76336,6 +77771,7 @@
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
    "reported_by": "count",
+   "rounding": 0,
    "validation": 541,
    "validation_alerts": {
     "count": 3,
@@ -76404,6 +77840,7 @@
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
    "reported_by": "count",
+   "rounding": 0,
    "validation": 1025,
    "validation_alerts": {
     "count": 3,
@@ -76472,6 +77909,7 @@
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
    "reported_by": "area_under_curve",
+   "rounding": 0,
    "validation": 1151,
    "validation_alerts": {
     "count": 3,
@@ -76540,6 +77978,7 @@
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
    "reported_by": "count",
+   "rounding": 0,
    "validation": 1137,
    "validation_alerts": {
     "count": 3,
@@ -76608,6 +78047,7 @@
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
    "reported_by": "count",
+   "rounding": 0,
    "validation": 1134,
    "validation_alerts": {
     "count": 3,
@@ -76676,6 +78116,7 @@
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
    "reported_by": "area_under_curve",
+   "rounding": 0,
    "validation": 1132,
    "validation_alerts": {
     "count": 3,
@@ -76744,6 +78185,7 @@
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
    "reported_by": "count",
+   "rounding": 0,
    "validation": 346,
    "validation_alerts": {
     "count": 3,
@@ -76812,6 +78254,7 @@
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
    "reported_by": "count",
+   "rounding": 0,
    "validation": 1119,
    "validation_alerts": {
     "count": 3,
@@ -76832,6 +78275,7 @@
    "form": "count",
    "reason": "measured, where the draft states a constant",
    "rebased": false,
+   "rounding": 0,
    "validation": null,
    "value": 0,
    "verdict": "confirmed"
@@ -76841,6 +78285,7 @@
    "form": "count",
    "reason": "measured, where the draft states a constant",
    "rebased": false,
+   "rounding": 0,
    "validation": null,
    "value": [
     4,
@@ -76853,6 +78298,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 5,
    "value": 4,
    "verdict": "rebased"
@@ -76862,6 +78308,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 5,
    "value": 2,
    "verdict": "rebased"
@@ -76870,6 +78317,7 @@
    "draft": 97.92,
    "form": "value",
    "reason": "the occupied span of a source, as the pages of I-07 and I-09 state it (17.28, 97.92, 0.36, 7.20, 8.64 found there)",
+   "rounding": 0.005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -76878,6 +78326,7 @@
    "draft": 17.28,
    "form": "value",
    "reason": "the occupied span of a source, as the pages of I-07 and I-09 state it (17.28, 97.92, 0.36, 7.20, 8.64 found there)",
+   "rounding": 0.005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -76887,6 +78336,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 128,
    "value": 59,
    "verdict": "rebased"
@@ -76896,6 +78346,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 99,
    "value": 48,
    "verdict": "rebased"
@@ -76905,6 +78356,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 5,
    "value": 8,
    "verdict": "rebased"
@@ -76914,6 +78366,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 5,
    "value": 3,
    "verdict": "rebased"
@@ -76922,6 +78375,7 @@
    "draft": 8.64,
    "form": "value",
    "reason": "the occupied span of a source, as the pages of I-07 and I-09 state it (17.28, 97.92, 0.36, 7.20, 8.64 found there)",
+   "rounding": 0.005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -76930,6 +78384,7 @@
    "draft": 8.64,
    "form": "value",
    "reason": "the occupied span of a source, as the pages of I-07 and I-09 state it (17.28, 97.92, 0.36, 7.20, 8.64 found there)",
+   "rounding": 0.005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -76939,6 +78394,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 93,
    "value": 48,
    "verdict": "rebased"
@@ -76948,6 +78404,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 90,
    "value": 46,
    "verdict": "rebased"
@@ -76957,6 +78414,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 5,
    "value": 6,
    "verdict": "rebased"
@@ -76966,6 +78424,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 5,
    "value": 1,
    "verdict": "rebased"
@@ -76975,6 +78434,7 @@
    "form": "value",
    "reason": null,
    "rebased": false,
+   "rounding": 0.005,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 98.28,
@@ -76985,6 +78445,7 @@
    "form": "value",
    "reason": null,
    "rebased": false,
+   "rounding": 0.005,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 18.36,
@@ -76995,6 +78456,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 142,
    "value": 64,
    "verdict": "rebased"
@@ -77004,6 +78466,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 126,
    "value": 60,
    "verdict": "rebased"
@@ -77013,6 +78476,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 5,
    "value": 1,
    "verdict": "rebased"
@@ -77022,6 +78486,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 5,
    "value": 2,
    "verdict": "rebased"
@@ -77030,6 +78495,7 @@
    "draft": 97.92,
    "form": "value",
    "reason": "the occupied span of a source, as the pages of I-07 and I-09 state it (17.28, 97.92, 0.36, 7.20, 8.64 found there)",
+   "rounding": 0.005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -77038,6 +78504,7 @@
    "draft": 17.28,
    "form": "value",
    "reason": "the occupied span of a source, as the pages of I-07 and I-09 state it (17.28, 97.92, 0.36, 7.20, 8.64 found there)",
+   "rounding": 0.005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -77047,6 +78514,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 135,
    "value": 64,
    "verdict": "rebased"
@@ -77056,6 +78524,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 108,
    "value": 51,
    "verdict": "rebased"
@@ -77065,6 +78534,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 5,
    "value": 0,
    "verdict": "rebased"
@@ -77074,6 +78544,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 5,
    "value": 1,
    "verdict": "rebased"
@@ -77082,6 +78553,7 @@
    "draft": 0.36,
    "form": "value",
    "reason": "the occupied span of a source, as the pages of I-07 and I-09 state it (17.28, 97.92, 0.36, 7.20, 8.64 found there)",
+   "rounding": 0.005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -77090,6 +78562,7 @@
    "draft": 0.36,
    "form": "value",
    "reason": "the occupied span of a source, as the pages of I-07 and I-09 state it (17.28, 97.92, 0.36, 7.20, 8.64 found there)",
+   "rounding": 0.005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -77099,6 +78572,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 67,
    "value": 38,
    "verdict": "rebased"
@@ -77108,6 +78582,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 71,
    "value": 38,
    "verdict": "rebased"
@@ -77117,6 +78592,7 @@
    "form": "count",
    "of": 72,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 5,
    "value": 6,
    "verdict": "rebased"
@@ -77126,6 +78602,7 @@
    "form": "count",
    "of": 72,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 5,
    "value": 6,
    "verdict": "rebased"
@@ -77135,6 +78612,7 @@
    "form": "value",
    "reason": null,
    "rebased": false,
+   "rounding": 0.005,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 98.28,
@@ -77145,6 +78623,7 @@
    "form": "value",
    "reason": null,
    "rebased": false,
+   "rounding": 0.005,
    "source": "experiments/infocom_ws/allocation/context.json",
    "validation": null,
    "value": 18.36,
@@ -77155,6 +78634,7 @@
    "form": "count",
    "of": 72,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 144,
    "value": 72,
    "verdict": "rebased"
@@ -77164,6 +78644,7 @@
    "form": "count",
    "of": 72,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 144,
    "value": 72,
    "verdict": "rebased"
@@ -77173,6 +78654,7 @@
    "form": "count",
    "of": 256,
    "reason": "the validation row of the collection gives another value than the draft",
+   "rounding": 0,
    "validation": 5,
    "value": 4,
    "verdict": "rebased"
@@ -77182,6 +78664,7 @@
    "form": "count",
    "of": 256,
    "reason": "the validation row of the collection gives another value than the draft",
+   "rounding": 0,
    "validation": 5,
    "value": 6,
    "verdict": "rebased"
@@ -77190,6 +78673,7 @@
    "draft": 97.92,
    "form": "value",
    "reason": "the occupied span of a source, as the pages of I-07 and I-09 state it (17.28, 97.92, 0.36, 7.20, 8.64 found there)",
+   "rounding": 0.005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -77198,6 +78682,7 @@
    "draft": 17.28,
    "form": "value",
    "reason": "the occupied span of a source, as the pages of I-07 and I-09 state it (17.28, 97.92, 0.36, 7.20, 8.64 found there)",
+   "rounding": 0.005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -77207,6 +78692,7 @@
    "form": "count",
    "of": 256,
    "reason": "the validation row of the collection gives another value than the draft",
+   "rounding": 0,
    "validation": 499,
    "value": 254,
    "verdict": "rebased"
@@ -77216,6 +78702,7 @@
    "form": "count",
    "of": 256,
    "reason": "the validation row of the collection gives another value than the draft",
+   "rounding": 0,
    "validation": 447,
    "value": 234,
    "verdict": "rebased"
@@ -77225,6 +78712,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 5,
    "value": 0,
    "verdict": "rebased"
@@ -77234,6 +78722,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 5,
    "value": 6,
    "verdict": "rebased"
@@ -77242,6 +78731,7 @@
    "draft": 7.2,
    "form": "value",
    "reason": "the occupied span of a source, as the pages of I-07 and I-09 state it (17.28, 97.92, 0.36, 7.20, 8.64 found there)",
+   "rounding": 0.005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -77250,6 +78740,7 @@
    "draft": 7.2,
    "form": "value",
    "reason": "the occupied span of a source, as the pages of I-07 and I-09 state it (17.28, 97.92, 0.36, 7.20, 8.64 found there)",
+   "rounding": 0.005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -77259,6 +78750,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 91,
    "value": 46,
    "verdict": "rebased"
@@ -77268,6 +78760,7 @@
    "form": "count",
    "of": 64,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 86,
    "value": 43,
    "verdict": "rebased"
@@ -77277,6 +78770,7 @@
    "form": "count",
    "reason": "measured alerts at the threshold that the common target froze on validation, where the draft states the allowed alerts",
    "rebased": false,
+   "rounding": 0,
    "validation": null,
    "value": [
     29,
@@ -77288,6 +78782,7 @@
    "draft": 1152,
    "form": "count",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 1152,
    "value": 576,
    "verdict": "rebased"
@@ -77302,6 +78797,7 @@
    ],
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 478,
    "value": 289,
    "verdict": "rebased"
@@ -77316,6 +78812,7 @@
    ],
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 258,
    "value": 158,
    "verdict": "rebased"
@@ -77330,6 +78827,7 @@
    ],
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 471,
    "value": 289,
    "verdict": "rebased"
@@ -77344,6 +78842,7 @@
    ],
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 260,
    "value": 159,
    "verdict": "rebased"
@@ -77353,6 +78852,7 @@
    "form": "count",
    "reason": null,
    "rebased": false,
+   "rounding": 0,
    "validation": null,
    "value": 6,
    "verdict": "confirmed"
@@ -77362,6 +78862,7 @@
    "form": "ms",
    "reason": null,
    "rebased": false,
+   "rounding": 0.006,
    "said": "from the numerology: the first sample of the first reference symbol to the last of the last one",
    "validation": null,
    "value": 1.3544270833333334,
@@ -77372,6 +78873,7 @@
    "form": "count",
    "reason": "measured alerts at the threshold that the common target froze on validation, where the draft states the allowed alerts",
    "rebased": false,
+   "rounding": 0,
    "validation": null,
    "value": [
     8,
@@ -77383,6 +78885,7 @@
    "draft": 576,
    "form": "count",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 576,
    "value": 288,
    "verdict": "rebased"
@@ -77397,6 +78900,7 @@
    ],
    "of": 288,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 511,
    "value": 279,
    "verdict": "rebased"
@@ -77411,6 +78915,7 @@
    ],
    "of": 288,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 439,
    "value": 246,
    "verdict": "rebased"
@@ -77425,6 +78930,7 @@
    ],
    "of": 288,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 511,
    "value": 279,
    "verdict": "rebased"
@@ -77439,6 +78945,7 @@
    ],
    "of": 288,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 437,
    "value": 249,
    "verdict": "rebased"
@@ -77448,6 +78955,7 @@
    "form": "count",
    "reason": null,
    "rebased": false,
+   "rounding": 0,
    "validation": null,
    "value": 12,
    "verdict": "confirmed"
@@ -77457,6 +78965,7 @@
    "form": "ms",
    "reason": null,
    "rebased": false,
+   "rounding": 0.006,
    "said": "from the numerology: the first sample of the first reference symbol to the last of the last one",
    "validation": null,
    "value": 6.354427083333333,
@@ -77467,6 +78976,7 @@
    "form": "count",
    "reason": "measured alerts at the threshold that the common target froze on validation, where the draft states the allowed alerts",
    "rebased": false,
+   "rounding": 0,
    "validation": null,
    "value": [
     3,
@@ -77478,6 +78988,7 @@
    "draft": 288,
    "form": "count",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 288,
    "value": 144,
    "verdict": "rebased"
@@ -77492,6 +79003,7 @@
    ],
    "of": 144,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 288,
    "value": 144,
    "verdict": "rebased"
@@ -77506,6 +79018,7 @@
    ],
    "of": 144,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 262,
    "value": 140,
    "verdict": "rebased"
@@ -77520,6 +79033,7 @@
    ],
    "of": 144,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 288,
    "value": 144,
    "verdict": "rebased"
@@ -77534,6 +79048,7 @@
    ],
    "of": 144,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 266,
    "value": 141,
    "verdict": "rebased"
@@ -77543,6 +79058,7 @@
    "form": "count",
    "reason": null,
    "rebased": false,
+   "rounding": 0,
    "validation": null,
    "value": 24,
    "verdict": "confirmed"
@@ -77552,6 +79068,7 @@
    "form": "ms",
    "reason": null,
    "rebased": false,
+   "rounding": 0.006,
    "said": "from the numerology: the first sample of the first reference symbol to the last of the last one",
    "validation": null,
    "value": 16.354427083333334,
@@ -77562,6 +79079,7 @@
    "form": "count",
    "reason": "measured alerts at the threshold that the common target froze on validation, where the draft states the allowed alerts",
    "rebased": false,
+   "rounding": 0,
    "validation": null,
    "value": [
     5,
@@ -77573,6 +79091,7 @@
    "draft": 144,
    "form": "count",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 144,
    "value": 72,
    "verdict": "rebased"
@@ -77587,6 +79106,7 @@
    ],
    "of": 72,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 144,
    "value": 72,
    "verdict": "rebased"
@@ -77601,6 +79121,7 @@
    ],
    "of": 72,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 144,
    "value": 72,
    "verdict": "rebased"
@@ -77615,6 +79136,7 @@
    ],
    "of": 72,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 144,
    "value": 72,
    "verdict": "rebased"
@@ -77629,6 +79151,7 @@
    ],
    "of": 72,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 144,
    "value": 72,
    "verdict": "rebased"
@@ -77638,6 +79161,7 @@
    "form": "count",
    "reason": null,
    "rebased": false,
+   "rounding": 0,
    "validation": null,
    "value": 48,
    "verdict": "confirmed"
@@ -77647,6 +79171,7 @@
    "form": "ms",
    "reason": null,
    "rebased": false,
+   "rounding": 0.006,
    "said": "from the numerology: the first sample of the first reference symbol to the last of the last one",
    "validation": null,
    "value": 36.354427083333334,
@@ -77657,6 +79182,7 @@
    "form": "count",
    "reason": "measured alerts at the threshold that the common target froze on validation, where the draft states the allowed alerts",
    "rebased": false,
+   "rounding": 0,
    "validation": null,
    "value": [
     0,
@@ -77668,6 +79194,7 @@
    "draft": 144,
    "form": "count",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 144,
    "value": 72,
    "verdict": "rebased"
@@ -77682,6 +79209,7 @@
    ],
    "of": 72,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 143,
    "value": 72,
    "verdict": "rebased"
@@ -77696,6 +79224,7 @@
    ],
    "of": 72,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 133,
    "value": 71,
    "verdict": "rebased"
@@ -77710,6 +79239,7 @@
    ],
    "of": 72,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 143,
    "value": 72,
    "verdict": "rebased"
@@ -77724,6 +79254,7 @@
    ],
    "of": 72,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 136,
    "value": 71,
    "verdict": "rebased"
@@ -77733,6 +79264,7 @@
    "form": "count",
    "reason": null,
    "rebased": false,
+   "rounding": 0,
    "validation": null,
    "value": 8,
    "verdict": "confirmed"
@@ -77742,6 +79274,7 @@
    "form": "ms",
    "reason": null,
    "rebased": false,
+   "rounding": 0.006,
    "said": "from the numerology: the first sample of the first reference symbol to the last of the last one",
    "validation": null,
    "value": 35.03333333333333,
@@ -77752,6 +79285,7 @@
    "form": "count",
    "reason": "measured, where the draft states a constant",
    "rebased": false,
+   "rounding": 0,
    "validation": null,
    "value": [
     1,
@@ -77764,6 +79298,7 @@
    "form": "count",
    "reason": null,
    "rebased": false,
+   "rounding": 0,
    "validation": null,
    "value": 1,
    "verdict": "confirmed"
@@ -77776,6 +79311,7 @@
    "form": "count",
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": [
     1146,
     1152
@@ -77794,6 +79330,7 @@
    "form": "count",
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": [
     1103,
     1120
@@ -77809,6 +79346,7 @@
    "form": "count",
    "reason": null,
    "rebased": false,
+   "rounding": 0,
    "validation": null,
    "value": 3,
    "verdict": "confirmed"
@@ -77818,6 +79356,7 @@
    "form": "count",
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 1152,
    "value": 576,
    "verdict": "rebased"
@@ -77827,6 +79366,7 @@
    "form": "count",
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 1150,
    "value": 575,
    "verdict": "rebased"
@@ -77836,6 +79376,7 @@
    "form": "count",
    "reason": null,
    "rebased": false,
+   "rounding": 0,
    "validation": null,
    "value": 1,
    "verdict": "confirmed"
@@ -77845,6 +79386,7 @@
    "form": "count",
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 319,
    "value": 154,
    "verdict": "rebased"
@@ -77854,6 +79396,7 @@
    "form": "count",
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 177,
    "value": 79,
    "verdict": "rebased"
@@ -77862,6 +79405,7 @@
    "draft": 1152,
    "form": "count",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 1152,
    "value": 576,
    "verdict": "rebased"
@@ -77871,6 +79415,7 @@
    "form": "count",
    "reason": null,
    "rebased": false,
+   "rounding": 0,
    "validation": null,
    "value": 3,
    "verdict": "confirmed"
@@ -77880,6 +79425,7 @@
    "form": "count",
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 1140,
    "value": 576,
    "verdict": "rebased"
@@ -77889,6 +79435,7 @@
    "form": "count",
    "of": 576,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 1040,
    "value": 522,
    "verdict": "rebased"
@@ -77901,6 +79448,7 @@
    "form": "auc",
    "of": 2304,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 5e-05,
    "validation": [
     0.7956241796046127,
     0.8817622337812259
@@ -77919,6 +79467,7 @@
    "form": "count",
    "of": 2304,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": [
     1290,
     1324
@@ -77937,6 +79486,7 @@
    "form": "count",
    "of": 2304,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": [
     4604,
     4608
@@ -77955,6 +79505,7 @@
    "form": "auc",
    "of": 2304,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 5e-05,
    "validation": [
     0.9110073748930001,
     0.9875079967357494
@@ -77973,6 +79524,7 @@
    "form": "count",
    "of": 2304,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": [
     1194,
     1243
@@ -77991,6 +79543,7 @@
    "form": "count",
    "of": 2304,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": [
     4556,
     4566
@@ -78009,6 +79562,7 @@
    "form": "auc",
    "of": 2304,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 5e-05,
    "validation": [
     0.9979918680073302,
     0.9997764399022232
@@ -78024,6 +79578,7 @@
    "form": "count",
    "of": 2304,
    "reason": "the validation row of the collection gives another value than the draft",
+   "rounding": 0,
    "validation": [
     47,
     47
@@ -78042,6 +79597,7 @@
    "form": "count",
    "of": 2304,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": [
     4533,
     4600
@@ -78060,6 +79616,7 @@
    "form": "auc",
    "of": 2304,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 5e-05,
    "validation": [
     0.973772496352961,
     0.9920294019911025
@@ -78075,6 +79632,7 @@
    "form": "count",
    "of": 2304,
    "reason": "the validation row of the collection gives another value than the draft",
+   "rounding": 0,
    "validation": [
     46,
     46
@@ -78093,6 +79651,7 @@
    "form": "count",
    "of": 2304,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": [
     4025,
     4368
@@ -78111,6 +79670,7 @@
    "form": "auc",
    "of": 2304,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 5e-05,
    "validation": [
     0.999166418004919,
     0.9997711181640625
@@ -78126,6 +79686,7 @@
    "form": "count",
    "of": 2304,
    "reason": "the validation row of the collection gives another value than the draft",
+   "rounding": 0,
    "validation": [
     46,
     47
@@ -78144,6 +79705,7 @@
    "form": "count",
    "of": 2304,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": [
     4572,
     4592
@@ -78162,6 +79724,7 @@
    "form": "auc",
    "of": 2304,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 5e-05,
    "validation": [
     0.992123168191792,
     0.9979014455536266
@@ -78177,6 +79740,7 @@
    "form": "count",
    "of": 2304,
    "reason": "the validation row of the collection gives another value than the draft",
+   "rounding": 0,
    "validation": [
     46,
     46
@@ -78195,6 +79759,7 @@
    "form": "count",
    "of": 2304,
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": [
     4408,
     4498
@@ -78209,6 +79774,7 @@
    "draft": 4608,
    "form": "count",
    "reason": "the validation row of the collection gives the value of the draft",
+   "rounding": 0,
    "validation": 4608,
    "value": 2304,
    "verdict": "rebased"
@@ -78224,6 +79790,7 @@
    "least": 89.35185185185185,
    "most": 91.49797570850203,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 89.87854251012146,
    "verdict": "corrected"
@@ -78239,6 +79806,7 @@
    "least": 1472.5,
    "most": 1496.0,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 1475.6,
    "verdict": "corrected"
@@ -78254,6 +79822,7 @@
    "least": 417.715,
    "most": 470.853,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 452.771,
    "verdict": "corrected"
@@ -78269,6 +79838,7 @@
    "least": 84.375,
    "most": 86.58854166666666,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 84.94623655913979,
    "verdict": "corrected"
@@ -78284,6 +79854,7 @@
    "least": 1483.7,
    "most": 1512.5,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 1492.3,
    "verdict": "corrected"
@@ -78299,6 +79870,7 @@
    "least": 473.652,
    "most": 561.334,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 503.06,
    "verdict": "confirmed"
@@ -78314,6 +79886,7 @@
    "least": 0.0,
    "most": 0.0,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 0.0,
    "verdict": "confirmed"
@@ -78329,6 +79902,7 @@
    "least": 1479.4,
    "most": 1485.4,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 1484.2,
    "verdict": "corrected"
@@ -78344,6 +79918,7 @@
    "least": 361.795,
    "most": 412.932,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 403.508,
    "verdict": "corrected"
@@ -78359,6 +79934,7 @@
    "least": 74.73262032085562,
    "most": 77.9471544715447,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 76.78571428571429,
    "verdict": "corrected"
@@ -78374,6 +79950,7 @@
    "least": 1465.5,
    "most": 1491.7,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 1478.8,
    "verdict": "corrected"
@@ -78389,6 +79966,7 @@
    "least": 407.54,
    "most": 545.381,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 430.259,
    "verdict": "corrected"
@@ -78404,6 +79982,7 @@
    "least": 83.47826086956522,
    "most": 87.12121212121212,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 86.35321100917432,
    "verdict": "corrected"
@@ -78419,6 +79998,7 @@
    "least": 1480.2,
    "most": 1522.8,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 1499.8,
    "verdict": "corrected"
@@ -78434,6 +80014,7 @@
    "least": 411.091,
    "most": 507.3,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 413.716,
    "verdict": "corrected"
@@ -78449,6 +80030,7 @@
    "least": 82.3093220338983,
    "most": 87.89682539682539,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 84.39086294416244,
    "verdict": "corrected"
@@ -78464,6 +80046,7 @@
    "least": 1491.8,
    "most": 1555.6,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 1496.1,
    "verdict": "corrected"
@@ -78479,6 +80062,7 @@
    "least": 559.077,
    "most": 778.679,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 630.661,
    "verdict": "corrected"
@@ -78494,6 +80078,7 @@
    "least": 14.210526315789473,
    "most": 14.925373134328357,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 14.399999999999999,
    "verdict": "corrected"
@@ -78509,6 +80094,7 @@
    "least": 690.6,
    "most": 695.1,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 692.0,
    "verdict": "corrected"
@@ -78524,6 +80110,7 @@
    "least": 257.124,
    "most": 278.562,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 258.098,
    "verdict": "corrected"
@@ -78539,6 +80126,7 @@
    "least": 55.104166666666664,
    "most": 58.0246913580247,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 57.00757575757576,
    "verdict": "corrected"
@@ -78554,6 +80142,7 @@
    "least": 686.1,
    "most": 703.0,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 700.8,
    "verdict": "corrected"
@@ -78569,6 +80158,7 @@
    "least": 255.571,
    "most": 286.722,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 271.123,
    "verdict": "corrected"
@@ -78584,6 +80174,7 @@
    "least": 0.0,
    "most": 0.0,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 0.0,
    "verdict": "confirmed"
@@ -78599,6 +80190,7 @@
    "least": 681.8,
    "most": 708.5,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 697.0,
    "verdict": "corrected"
@@ -78614,6 +80206,7 @@
    "least": 254.132,
    "most": 266.147,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 254.962,
    "verdict": "corrected"
@@ -78629,6 +80222,7 @@
    "least": 64.09465020576131,
    "most": 64.35742971887551,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 64.2570281124498,
    "verdict": "corrected"
@@ -78644,6 +80238,7 @@
    "least": 705.5,
    "most": 734.4,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 709.4,
    "verdict": "corrected"
@@ -78659,6 +80254,7 @@
    "least": 261.49,
    "most": 290.884,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 268.034,
    "verdict": "corrected"
@@ -78674,6 +80270,7 @@
    "least": 56.68103448275862,
    "most": 58.89121338912135,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 57.345971563981045,
    "verdict": "corrected"
@@ -78689,6 +80286,7 @@
    "least": 690.1,
    "most": 705.9,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 705.2,
    "verdict": "corrected"
@@ -78704,6 +80302,7 @@
    "least": 257.153,
    "most": 335.892,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 266.466,
    "verdict": "corrected"
@@ -78719,6 +80318,7 @@
    "least": 71.70781893004116,
    "most": 75.3,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 73.22274881516587,
    "verdict": "corrected"
@@ -78734,6 +80334,7 @@
    "least": 798.2,
    "most": 843.4,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 841.5,
    "verdict": "corrected"
@@ -78749,6 +80350,7 @@
    "least": 335.091,
    "most": 517.319,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 392.739,
    "verdict": "corrected"
@@ -78764,6 +80366,7 @@
    "least": 0.0,
    "most": 0.0,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 0.0,
    "verdict": "confirmed"
@@ -78779,6 +80382,7 @@
    "least": 187.858,
    "most": 292.13,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 187.873,
    "verdict": "corrected"
@@ -78794,6 +80398,7 @@
    "least": 149.777,
    "most": 200.482,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 151.489,
    "verdict": "corrected"
@@ -78809,6 +80414,7 @@
    "least": 44.642857142857146,
    "most": 46.205357142857146,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 45.089285714285715,
    "verdict": "confirmed"
@@ -78824,6 +80430,7 @@
    "least": 204.065,
    "most": 205.234,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 204.129,
    "verdict": "corrected"
@@ -78839,6 +80446,7 @@
    "least": 168.769,
    "most": 184.945,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 177.394,
    "verdict": "corrected"
@@ -78854,6 +80462,7 @@
    "least": 0.0,
    "most": 0.0,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 0.0,
    "verdict": "confirmed"
@@ -78869,6 +80478,7 @@
    "least": 188.61,
    "most": 259.666,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 198.625,
    "verdict": "corrected"
@@ -78884,6 +80494,7 @@
    "least": 167.329,
    "most": 256.53,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 183.809,
    "verdict": "corrected"
@@ -78899,6 +80510,7 @@
    "least": 0.0,
    "most": 0.0,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 0.0,
    "verdict": "confirmed"
@@ -78914,6 +80526,7 @@
    "least": 191.489,
    "most": 245.778,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 195.537,
    "verdict": "corrected"
@@ -78929,6 +80542,7 @@
    "least": 164.721,
    "most": 257.762,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 169.442,
    "verdict": "corrected"
@@ -78944,6 +80558,7 @@
    "least": 45.3125,
    "most": 48.214285714285715,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 46.42857142857143,
    "verdict": "corrected"
@@ -78959,6 +80574,7 @@
    "least": 202.369,
    "most": 296.067,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 203.922,
    "verdict": "corrected"
@@ -78974,6 +80590,7 @@
    "least": 175.729,
    "most": 241.346,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 177.425,
    "verdict": "corrected"
@@ -78989,6 +80606,7 @@
    "least": 0.0,
    "most": 0.0,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 0.0,
    "verdict": "confirmed"
@@ -79004,6 +80622,7 @@
    "least": 188.321,
    "most": 264.386,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 190.914,
    "verdict": "corrected"
@@ -79019,6 +80638,7 @@
    "least": 178.513,
    "most": 225.265,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 178.529,
    "verdict": "corrected"
@@ -79034,6 +80654,7 @@
    "least": 40.625,
    "most": 50.0,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 44.642857142857146,
    "verdict": "corrected"
@@ -79049,6 +80670,7 @@
    "least": 201.489,
    "most": 209.554,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 209.074,
    "verdict": "corrected"
@@ -79064,6 +80686,7 @@
    "least": 153.265,
    "most": 322.563,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 193.953,
    "verdict": "corrected"
@@ -79079,6 +80702,7 @@
    "least": 0.0,
    "most": 0.0,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 0.0,
    "verdict": "confirmed"
@@ -79094,6 +80718,7 @@
    "least": 188.305,
    "most": 192.657,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 192.209,
    "verdict": "corrected"
@@ -79109,6 +80734,7 @@
    "least": 166.001,
    "most": 168.321,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 166.657,
    "verdict": "corrected"
@@ -79124,6 +80750,7 @@
    "least": 75.22321428571429,
    "most": 75.44642857142857,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 75.22321428571429,
    "verdict": "corrected"
@@ -79139,6 +80766,7 @@
    "least": 503.444,
    "most": 509.044,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 503.972,
    "verdict": "corrected"
@@ -79154,6 +80782,7 @@
    "least": 220.482,
    "most": 495.684,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 239.825,
    "verdict": "corrected"
@@ -79169,6 +80798,7 @@
    "least": 0.0,
    "most": 0.0,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 0.0,
    "verdict": "confirmed"
@@ -79184,6 +80814,7 @@
    "least": 260.658,
    "most": 264.098,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 264.066,
    "verdict": "corrected"
@@ -79199,6 +80830,7 @@
    "least": 238.289,
    "most": 298.77,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 242.034,
    "verdict": "corrected"
@@ -79214,6 +80846,7 @@
    "least": 23.599999999999998,
    "most": 29.288702928870293,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 25.984251968503933,
    "verdict": "corrected"
@@ -79229,6 +80862,7 @@
    "least": 0.9989282769991756,
    "most": 1.0082671957671958,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.0019022413365315,
    "verdict": "corrected"
@@ -79244,6 +80878,7 @@
    "least": 67.71653543307087,
    "most": 69.37751004016064,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 68.97590361445783,
    "verdict": "corrected"
@@ -79259,6 +80894,7 @@
    "least": 1.0000823180770497,
    "most": 1.0149650814765547,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.0052491251458089,
    "verdict": "confirmed"
@@ -79274,6 +80910,7 @@
    "least": 0.0,
    "most": 0.0,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 0.0,
    "verdict": "confirmed"
@@ -79289,6 +80926,7 @@
    "least": 1.000995602754501,
    "most": 1.0080898134389962,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.003475957957461,
    "verdict": "confirmed"
@@ -79304,6 +80942,7 @@
    "least": 29.133858267716533,
    "most": 32.52032520325203,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 32.1285140562249,
    "verdict": "corrected"
@@ -79319,6 +80958,7 @@
    "least": 1.0014433485686796,
    "most": 1.0072018125910343,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.0015264722423072,
    "verdict": "corrected"
@@ -79334,6 +80974,7 @@
    "least": 65.85365853658537,
    "most": 66.86746987951807,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 66.76706827309236,
    "verdict": "corrected"
@@ -79349,6 +80990,7 @@
    "least": 1.0095314377252704,
    "most": 1.0172371934935664,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.0164635622629328,
    "verdict": "confirmed"
@@ -79364,6 +81006,7 @@
    "least": 0.0,
    "most": 0.0,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 0.0,
    "verdict": "confirmed"
@@ -79379,6 +81022,7 @@
    "least": 0.9959154252763095,
    "most": 1.0076557337416392,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.0052999277282584,
    "verdict": "confirmed"
@@ -79394,6 +81038,7 @@
    "least": 87.75100401606426,
    "most": 88.6,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 87.89682539682539,
    "verdict": "corrected"
@@ -79409,6 +81054,7 @@
    "least": 1.0275590551181104,
    "most": 1.2993563958165728,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.2958750500600722,
    "verdict": "corrected"
@@ -79424,6 +81070,7 @@
    "least": 0.0,
    "most": 0.0,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 0.0,
    "verdict": "confirmed"
@@ -79439,6 +81086,7 @@
    "least": 1.0014389639459589,
    "most": 1.0039579967689822,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.0038603828212964,
    "verdict": "corrected"
@@ -79454,6 +81102,7 @@
    "least": 14.056224899598394,
    "most": 14.960629921259844,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 14.399999999999999,
    "verdict": "corrected"
@@ -79469,6 +81118,7 @@
    "least": 1.0133630289532294,
    "most": 1.0151537661565888,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.0137309906983611,
    "verdict": "corrected"
@@ -79484,6 +81134,7 @@
    "least": 66.46341463414635,
    "most": 69.18103448275862,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 68.09701492537313,
    "verdict": "corrected"
@@ -79499,6 +81150,7 @@
    "least": 1.003428230734834,
    "most": 1.006173746876378,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.0050288418872948,
    "verdict": "corrected"
@@ -79514,6 +81166,7 @@
    "least": 0.0,
    "most": 0.0,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 0.0,
    "verdict": "confirmed"
@@ -79529,6 +81182,7 @@
    "least": 1.0,
    "most": 1.0145667517645294,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.0054863582443654,
    "verdict": "corrected"
@@ -79544,6 +81198,7 @@
    "least": 14.000000000000002,
    "most": 14.399999999999999,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 14.056224899598394,
    "verdict": "corrected"
@@ -79559,6 +81214,7 @@
    "least": 1.005946481665015,
    "most": 1.021646254628311,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.0133522727272728,
    "verdict": "corrected"
@@ -79574,6 +81230,7 @@
    "least": 60.89449541284404,
    "most": 62.00787401574803,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 61.811023622047244,
    "verdict": "corrected"
@@ -79589,6 +81246,7 @@
    "least": 1.0111755552411938,
    "most": 1.0277063696086832,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.0115983026874116,
    "verdict": "corrected"
@@ -79604,6 +81262,7 @@
    "least": 0.0,
    "most": 0.0,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 0.0,
    "verdict": "confirmed"
@@ -79619,6 +81278,7 @@
    "least": 1.0192389305418024,
    "most": 1.028029322984045,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.0195128899017234,
    "verdict": "corrected"
@@ -79634,6 +81294,7 @@
    "least": 84.6707818930041,
    "most": 85.41666666666666,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 85.0,
    "verdict": "corrected"
@@ -79649,6 +81310,7 @@
    "least": 1.0486478752325081,
    "most": 1.2496793501496364,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.2229281377947199,
    "verdict": "corrected"
@@ -79664,6 +81326,7 @@
    "least": 0.0,
    "most": 0.0,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 0.0,
    "verdict": "confirmed"
@@ -79679,6 +81342,7 @@
    "least": 0.9980181200453001,
    "most": 1.0171533881485681,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.0051150895140666,
    "verdict": "corrected"
@@ -79694,6 +81358,7 @@
    "least": 0.0,
    "most": 0.0,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 0.0,
    "verdict": "confirmed"
@@ -79709,6 +81374,7 @@
    "least": 1.0016501572806158,
    "most": 1.0678588221746683,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.0173925372781623,
    "verdict": "corrected"
@@ -79724,6 +81390,7 @@
    "least": 74.33035714285714,
    "most": 74.55357142857143,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 74.33035714285714,
    "verdict": "corrected"
@@ -79739,6 +81406,7 @@
    "least": 1.0054224778652758,
    "most": 1.0265972437841842,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.0203721832023342,
    "verdict": "corrected"
@@ -79754,6 +81422,7 @@
    "least": 0.0,
    "most": 0.0,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 0.0,
    "verdict": "confirmed"
@@ -79769,6 +81438,7 @@
    "least": 0.9923898238461328,
    "most": 1.0287939568593285,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.0089960990367008,
    "verdict": "corrected"
@@ -79784,6 +81454,7 @@
    "least": 0.0,
    "most": 0.0,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 0.0,
    "verdict": "confirmed"
@@ -79799,6 +81470,7 @@
    "least": 1.0195169553549646,
    "most": 1.0727162773224357,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.024581766960276,
    "verdict": "corrected"
@@ -79814,6 +81486,7 @@
    "least": 50.0,
    "most": 50.0,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 50.0,
    "verdict": "confirmed"
@@ -79829,6 +81502,7 @@
    "least": 1.0645538662773293,
    "most": 1.1029490616621982,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.075264895397881,
    "verdict": "corrected"
@@ -79844,6 +81518,7 @@
    "least": 0.0,
    "most": 0.0,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 0.0,
    "verdict": "confirmed"
@@ -79859,6 +81534,7 @@
    "least": 0.991288502491822,
    "most": 1.0604928982154966,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.044004522276828,
    "verdict": "corrected"
@@ -79874,6 +81550,7 @@
    "least": 86.16071428571429,
    "most": 95.08928571428571,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 93.52678571428571,
    "verdict": "corrected"
@@ -79889,6 +81566,7 @@
    "least": 2.9649768741127445,
    "most": 3.0444275017530984,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 2.998081838476933,
    "verdict": "corrected"
@@ -79904,6 +81582,7 @@
    "least": 0.0,
    "most": 0.0,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 0.0,
    "verdict": "confirmed"
@@ -79919,6 +81598,7 @@
    "least": 1.4667277432949315,
    "most": 1.5370338943100927,
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.509685531050466,
    "verdict": "corrected"
@@ -79927,6 +81607,7 @@
    "draft": 160,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -79935,6 +81616,7 @@
    "draft": 130,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.5,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -79943,6 +81625,7 @@
    "draft": 183.4,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -79951,6 +81634,7 @@
    "draft": 624,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.5,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -79959,6 +81643,7 @@
    "draft": 1118,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.5,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -79974,6 +81659,7 @@
    "least": 1240.4,
    "most": 1252.4,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 1246.0,
    "verdict": "corrected"
@@ -79989,6 +81675,7 @@
    "least": 1278.9,
    "most": 1617.9,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 1615.1,
    "verdict": "corrected"
@@ -80002,6 +81689,7 @@
    "draft": 996,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "validation": null,
    "value": 996,
    "verdict": "confirmed"
@@ -80013,12 +81701,13 @@
    ],
    "form": "us",
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": [
-    207.009,
-    208.578
+    169.89,
+    172.322
    ],
-   "verdict": "corrected"
+   "verdict": "confirmed"
   },
   "X11.mig_window_p99_us": {
    "by_repetition": [
@@ -80031,6 +81720,7 @@
    "least": 209.377,
    "most": 218.529,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 212.929,
    "verdict": "corrected"
@@ -80044,23 +81734,25 @@
    "draft": 996,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "validation": null,
    "value": 996,
    "verdict": "confirmed"
   },
   "X11.mps_p99_us": {
    "by_repetition": [
-    363.458,
-    352.354,
-    356.802
+    334.306,
+    322.53,
+    321.731
    ],
    "draft": 334,
    "form": "us",
-   "least": 352.354,
-   "most": 363.458,
+   "least": 321.731,
+   "most": 334.306,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
-   "value": 356.802,
+   "value": 322.53,
    "verdict": "corrected"
   },
   "X11.mps_window_p99_us": {
@@ -80074,6 +81766,7 @@
    "least": 247.938,
    "most": 272.962,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 260.001,
    "verdict": "corrected"
@@ -80087,23 +81780,25 @@
    "draft": 960,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "validation": null,
    "value": 996,
    "verdict": "corrected"
   },
   "X11.slice_p99_us": {
    "by_repetition": [
-    796.872,
-    795.492,
-    794.566
+    762.408,
+    763.493,
+    765.062
    ],
    "draft": 764,
    "form": "us",
-   "least": 794.566,
-   "most": 796.872,
+   "least": 762.408,
+   "most": 765.062,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
-   "value": 795.492,
+   "value": 763.493,
    "verdict": "corrected"
   },
   "X11.slice_window_p99_us": {
@@ -80117,6 +81812,7 @@
    "least": 465.059,
    "most": 475.652,
    "reason": null,
+   "rounding": 0.5,
    "validation": null,
    "value": 467.139,
    "verdict": "corrected"
@@ -80125,6 +81821,7 @@
    "draft": 628992,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80133,6 +81830,7 @@
    "draft": 0.99881,
    "form": "value",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 5e-06,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80141,6 +81839,7 @@
    "draft": 48,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80149,6 +81848,7 @@
    "draft": 48,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80157,6 +81857,7 @@
    "draft": 60,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80165,6 +81866,7 @@
    "draft": -33.0,
    "form": "db",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80173,6 +81875,7 @@
    "draft": -31.4,
    "form": "db",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80181,6 +81884,7 @@
    "draft": -33.0,
    "form": "db",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80189,6 +81893,7 @@
    "draft": -40.4,
    "form": "db",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80197,6 +81902,7 @@
    "draft": -29.2,
    "form": "db",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80205,6 +81911,7 @@
    "draft": 20,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80213,6 +81920,7 @@
    "draft": 363.2,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80221,6 +81929,7 @@
    "draft": 6,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80229,6 +81938,7 @@
    "draft": 781,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80237,6 +81947,7 @@
    "draft": 780,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80245,6 +81956,7 @@
    "draft": 1.486,
    "form": "ms",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.0005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80253,6 +81965,7 @@
    "draft": 350,
    "form": "count",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80261,6 +81974,7 @@
    "draft": 1.34,
    "form": "ratio",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80269,6 +81983,7 @@
    "draft": 4.8,
    "form": "ratio",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80277,6 +81992,7 @@
    "draft": 1.985,
    "form": "ms",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.0005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80285,6 +82001,7 @@
    "draft": 1.426,
    "form": "ms",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.0005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80293,6 +82010,7 @@
    "draft": 81,
    "form": "percent",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.5,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80301,6 +82019,7 @@
    "draft": 187,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.5,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80309,6 +82028,7 @@
    "draft": 140.7,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80317,6 +82037,7 @@
    "draft": 1.764,
    "form": "ms",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.0005,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80325,6 +82046,7 @@
    "draft": 10.4,
    "form": "us",
    "reason": "a figure of a build acceptance, bound to its run",
+   "rounding": 0.05,
    "validation": null,
    "value": null,
    "verdict": "kept"
@@ -80333,6 +82055,7 @@
    "draft": 1.589,
    "form": "ms",
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.599613083333333,
    "verdict": "corrected"
@@ -80341,6 +82064,7 @@
    "draft": 1.484,
    "form": "ms",
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 1.4841880833333332,
    "verdict": "confirmed"
@@ -80351,6 +82075,7 @@
    "least": 210.994,
    "most": 259.731,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 245.074,
    "verdict": "corrected"
@@ -80361,6 +82086,7 @@
    "least": 128.05,
    "most": 141.297,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 129.633,
    "verdict": "corrected"
@@ -80371,6 +82097,7 @@
    "least": 220.45,
    "most": 301.859,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 256.29,
    "verdict": "corrected"
@@ -80381,6 +82108,7 @@
    "least": 132.129,
    "most": 154.337,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 137.937,
    "verdict": "corrected"
@@ -80390,6 +82118,7 @@
    "form": "count",
    "of": 3456,
    "reason": null,
+   "rounding": 0,
    "validation": null,
    "value": 3456,
    "verdict": "corrected"
@@ -80399,6 +82128,7 @@
    "form": "count",
    "of": 3456,
    "reason": null,
+   "rounding": 0,
    "validation": null,
    "value": 3456,
    "verdict": "corrected"
@@ -80407,6 +82137,7 @@
    "draft": 4,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "validation": null,
    "value": 4,
    "verdict": "confirmed"
@@ -80416,17 +82147,19 @@
    "form": "count",
    "in_the_table": 46,
    "reason": null,
+   "rounding": 0,
    "validation": null,
-   "value": 33,
-   "verdict": "corrected"
+   "value": 46,
+   "verdict": "confirmed"
   },
   "X5.with_overlap": {
    "draft": 27,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "validation": null,
-   "value": 19,
-   "verdict": "corrected"
+   "value": 27,
+   "verdict": "confirmed"
   },
   "X6.gnb100_mps_f1_percent": {
    "by_repetition": [
@@ -80439,6 +82172,7 @@
    "least": 89.35185185185185,
    "most": 91.49797570850203,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 89.87854251012146,
    "verdict": "corrected"
@@ -80454,6 +82188,7 @@
    "least": 44.642857142857146,
    "most": 46.205357142857146,
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 45.089285714285715,
    "verdict": "confirmed"
@@ -80462,6 +82197,7 @@
    "draft": 11517,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "validation": null,
    "value": 11520,
    "verdict": "corrected"
@@ -80470,6 +82206,7 @@
    "draft": 11517,
    "form": "count",
    "reason": null,
+   "rounding": 0,
    "said": "over every arm with a receiver of every setting, first repetition",
    "validation": null,
    "value": 11520,
@@ -80485,6 +82222,7 @@
    "form": "count",
    "of": 384,
    "reason": null,
+   "rounding": 0,
    "validation": null,
    "value": 0,
    "verdict": "corrected"
@@ -80493,6 +82231,7 @@
    "draft": 1.8,
    "form": "percent",
    "reason": null,
+   "rounding": 0.05,
    "said": "the largest distance of the scheduled 99th percentile from its control over the gNB settings",
    "validation": null,
    "value": 1.3730990698361145,
@@ -80502,6 +82241,7 @@
    "draft": 2.3,
    "form": "percent",
    "reason": null,
+   "rounding": 0.05,
    "said": "the largest distance of the scheduled 99th percentile from its control over the gNB settings",
    "validation": null,
    "value": 1.9512889901723396,
@@ -80511,6 +82251,7 @@
    "draft": 30.2,
    "form": "percent",
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 29.58750500600722,
    "verdict": "corrected"
@@ -80519,6 +82260,7 @@
    "draft": 23.4,
    "form": "percent",
    "reason": null,
+   "rounding": 0.05,
    "validation": null,
    "value": 22.292813779471988,
    "verdict": "corrected"
@@ -80527,6 +82269,7 @@
    "draft": 2.971,
    "form": "ratio",
    "reason": null,
+   "rounding": 0.0005,
    "validation": null,
    "value": 2.998081838476933,
    "verdict": "corrected"
@@ -80538,7 +82281,7 @@
   "tag": "ws-protocol-1",
   "version": 1
  },
- "reduction_sha256": "7daf9053a3c9fb3db2416bcdb6968c4c48e4e4cfec091f2b506b478d766c4784",
+ "reduction_sha256": "7f147a8e8ee59501ae80e2bc104b6aff6a5d2f7b10600ec78a7d0135a9c61a8d",
  "resampling": {
   "confidence": 0.95,
   "count": 10000,

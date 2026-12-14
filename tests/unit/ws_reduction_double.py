@@ -377,7 +377,10 @@ class Collection:
         times = {"cusense_boundary": self.distribution(141.0 + wobble, 160.0 + 300.0 * overlap + wobble, 112),
                  "submission": self.distribution(121.0 + 240.0 * overlap + wobble, 140.0 + 700.0 * overlap + wobble,
                                                  112 * load),
-                 "on_device": self.distribution(120.0, 130.0, 112 * load), "window_busy": self.distribution(150.0, 400.0, 112)}
+                 # On the device a submission ends with its engine, some tens of microseconds before its decision.
+                 "on_device": self.distribution(86.0 + 240.0 * overlap + wobble, 105.0 + 700.0 * overlap + wobble,
+                                                112 * load),
+                 "window_busy": self.distribution(150.0, 400.0, 112)}
         radio = {arm: {"offered": 384, "released": 384 - (3 if arm == "concurrent" and entry == "time_slicing"
                                                           and load == 4 else 0),
                        "skipped": 3 if arm == "concurrent" and entry == "time_slicing" and load == 4 else 0,
@@ -459,7 +462,8 @@ class Collection:
                                                   wobble=2.0 * (number - 2))
                         times = source["sensor"]["beside_receiver"]["times"]
                         if entry == "mig":
-                            times = dict(times, submission=self.distribution(160.0, 171.0 + number, 249 * load))
+                            times = dict(times, submission=self.distribution(160.0, 171.0 + number, 249 * load),
+                                         on_device=self.distribution(125.0, 136.0 + number, 249 * load))
                         service = {arm: item["service"] for arm, item in source["radio"].items()}
                         rows.append({"id": source["id"], "receiver": receiver, "cell": cell, "gpu_sharing": entry,
                                      "window_phase": phase, "sensor_load": load, "status": "executed", "reason": None,
@@ -546,6 +550,10 @@ class Collection:
                     write(path, {"schema": "stand-in/v1", "table": spec["id"], "file": relative})
                 else:
                     path.mkdir(parents=True, exist_ok=True)
+        # The gate runs of two build steps that left no kept job, as the Spark holds them. The run of I-12 is of the
+        # station and is on no Spark: the reduction says so.
+        for run in ("i03-spark-ecf8-20261210T125139Z", "i10-spark-ecf8-20261212T024328Z"):
+            write(self.root / "results/runs" / run / "summary.txt", f"Workshop step: ACCEPTED on this host ({run})\n")
 
 
 def collection(root, seed=17):

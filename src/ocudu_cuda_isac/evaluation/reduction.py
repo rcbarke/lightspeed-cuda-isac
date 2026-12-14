@@ -665,28 +665,58 @@ def shown_count(value):
     return f"{int(value):,}"
 
 
+FORM_PLACES = {"auc": 4, "percent": 2, "points": 2, "ratio": 3, "us": 1, "ms": 3, "db": 2}
+
+
+def places_of(rounding):
+    """The decimal places that a rounding of half a unit of the last digit stands for, or None where it names none.
+
+    The ledger holds the rounding of every number of the draft: 0.05 for a value that the draft
+    prints with one decimal, 0.0005 for three. A count and an exact value have none.
+    """
+    if not _number(rounding) or rounding < 1e-8:
+        return None
+    return max(0, int(round(-math.log10(2.0 * rounding))))
+
+
 def shown(value, form="value", places=None):
-    """A value as the tables of the draft print it, by its form."""
+    """A value as the tables of the draft print it, by its form. A range with a negative end is joined by a word,
+    since two dashes before a minus sign print as one long dash without it."""
     if value is None:
         return "--"
     if isinstance(value, (list, tuple)):
         if len(value) == 2 and value[0] == value[1]:
             return shown(value[0], form, places)
-        return "--".join(shown(part, form, places) for part in value)
+        negative = any(_number(part) and part < 0 for part in value)
+        return (" to " if negative else "--").join(shown(part, form, places) for part in value)
     if isinstance(value, str):
         return value
     if form == "count":
         return shown_count(round(value))
-    if form == "auc":
-        text = f"{value:.4f}" if places is None else f"{value:.{places}f}"
-        return text
-    if form in ("percent", "points"):
-        return f"{value:.{2 if places is None else places}f}"
-    if form == "ratio":
-        return f"{value:.{3 if places is None else places}f}"
-    if form in ("us", "ms", "db"):
-        return f"{value:.{1 if places is None else places}f}"
+    if places is None:
+        places = FORM_PLACES.get(form)
     return f"{value:g}" if places is None else f"{value:.{places}f}"
+
+
+def shown_draft(number):
+    """A number of the ledger as the draft prints it: at the decimal places that its rounding stands for."""
+    if number["form"] in ("count", "text"):
+        return shown(number["draft"], number["form"])
+    return shown(number["draft"], number["form"], places_of(number["rounding"]))
+
+
+def shown_measured(value, form, rounding=None):
+    """A value that a record gives, for the text: at the places of its form, and at those of the draft where it
+    prints more. A value without a unit keeps four significant digits where it is no whole number."""
+    if form in ("count", "text") or value is None:
+        return shown(value, form)
+    if form == "value":
+        def plain(part):
+            return f"{part:.4g}" if isinstance(part, float) and part != int(part) else shown(part, form)
+        if isinstance(value, (list, tuple)):
+            return shown([plain(part) for part in value], "text") if value[0] != value[-1] else plain(value[0])
+        return plain(value)
+    return shown(value, form, max(FORM_PLACES.get(form, 0), places_of(rounding) or 0))
 
 
 def tex_escape(text):

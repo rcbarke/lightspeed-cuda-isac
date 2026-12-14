@@ -35,15 +35,15 @@
    "id": "figure_2",
    "index": "I-17",
    "inputs": {
-    "figures/infocom_ws/recipes.py": "73ec3771791960fe52544284a78e2fb1e0cc33cefa6056ef3d38a2c9bfdba204",
+    "figures/infocom_ws/recipes.py": "c2d89fb13f1cc9be8e745ff1b37ac1e1e974b64b5985110d67e2492f973c8abc",
     "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-    "metrics.json": "a3eea4ebd42f5b9a1039a2681e2c57d9de27cd9d5d5b5cfff49003a5380fd95e",
+    "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
     "published.json": "3455ec295386c63cda42ffacfc8559edd006d6c6b8e73c9296245475381ffa3b"
    },
    "kind": "figure",
    "outputs": {
-    "figure_2.csv": "789f1d455b80fab10c3bf301192865453af8d16919fdb3bf979a2fa3a7fcb766",
-    "figure_2.pdf": "aca2a9d14a5b7e27a5b7a02b9893af5d4dbb76877f6330767e52c17429be4728",
+    "figure_2.csv": "23d367b352966ca66433b1bf34ef91d7af8989cac39d50d04c902362d38f5dda",
+    "figure_2.pdf": "abbe80448b57acb9ca724d6ea4f385439d595ce435163f94f29c13821850e8da",
     "figure_2.tex": "a5a899700e02a75cc6d8091921cdb7131b0704221e141cd1b8ca6032d592548a"
    },
    "recipe": "figure_2",
@@ -67,9 +67,9 @@
    "id": "table_1",
    "index": "I-17",
    "inputs": {
-    "figures/infocom_ws/recipes.py": "73ec3771791960fe52544284a78e2fb1e0cc33cefa6056ef3d38a2c9bfdba204",
+    "figures/infocom_ws/recipes.py": "c2d89fb13f1cc9be8e745ff1b37ac1e1e974b64b5985110d67e2492f973c8abc",
     "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-    "metrics.json": "a3eea4ebd42f5b9a1039a2681e2c57d9de27cd9d5d5b5cfff49003a5380fd95e",
+    "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
     "published.json": "3455ec295386c63cda42ffacfc8559edd006d6c6b8e73c9296245475381ffa3b"
    },
    "kind": "table",
@@ -100,9 +100,9 @@
    "id": "table_2",
    "index": "I-17",
    "inputs": {
-    "figures/infocom_ws/recipes.py": "73ec3771791960fe52544284a78e2fb1e0cc33cefa6056ef3d38a2c9bfdba204",
+    "figures/infocom_ws/recipes.py": "c2d89fb13f1cc9be8e745ff1b37ac1e1e974b64b5985110d67e2492f973c8abc",
     "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-    "metrics.json": "a3eea4ebd42f5b9a1039a2681e2c57d9de27cd9d5d5b5cfff49003a5380fd95e",
+    "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
     "published.json": "3455ec295386c63cda42ffacfc8559edd006d6c6b8e73c9296245475381ffa3b"
    },
    "kind": "table",
@@ -132,9 +132,9 @@
    "id": "table_3",
    "index": "I-17",
    "inputs": {
-    "figures/infocom_ws/recipes.py": "73ec3771791960fe52544284a78e2fb1e0cc33cefa6056ef3d38a2c9bfdba204",
+    "figures/infocom_ws/recipes.py": "c2d89fb13f1cc9be8e745ff1b37ac1e1e974b64b5985110d67e2492f973c8abc",
     "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-    "metrics.json": "a3eea4ebd42f5b9a1039a2681e2c57d9de27cd9d5d5b5cfff49003a5380fd95e",
+    "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
     "published.json": "3455ec295386c63cda42ffacfc8559edd006d6c6b8e73c9296245475381ffa3b"
    },
    "kind": "table",
@@ -164,9 +164,9 @@
    "id": "table_4",
    "index": "I-17",
    "inputs": {
-    "figures/infocom_ws/recipes.py": "73ec3771791960fe52544284a78e2fb1e0cc33cefa6056ef3d38a2c9bfdba204",
+    "figures/infocom_ws/recipes.py": "c2d89fb13f1cc9be8e745ff1b37ac1e1e974b64b5985110d67e2492f973c8abc",
     "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-    "metrics.json": "a3eea4ebd42f5b9a1039a2681e2c57d9de27cd9d5d5b5cfff49003a5380fd95e",
+    "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
     "published.json": "3455ec295386c63cda42ffacfc8559edd006d6c6b8e73c9296245475381ffa3b"
    },
    "kind": "table",
@@ -197,15 +197,15 @@
    "id": "table_5",
    "index": "I-17",
    "inputs": {
-    "figures/infocom_ws/recipes.py": "73ec3771791960fe52544284a78e2fb1e0cc33cefa6056ef3d38a2c9bfdba204",
+    "figures/infocom_ws/recipes.py": "c2d89fb13f1cc9be8e745ff1b37ac1e1e974b64b5985110d67e2492f973c8abc",
     "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-    "metrics.json": "a3eea4ebd42f5b9a1039a2681e2c57d9de27cd9d5d5b5cfff49003a5380fd95e",
+    "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
     "published.json": "3455ec295386c63cda42ffacfc8559edd006d6c6b8e73c9296245475381ffa3b"
    },
    "kind": "table",
    "outputs": {
     "tables/table_5.csv": "e3e3dd3bb80838e6bddf520b4eab3a9159dd8ff1e6063d531c558dd65dddb97b",
-    "tables/table_5.tex": "c425e190a5ddd770c88e4425d47629208381fef670d5dd536f1efbe9de240955"
+    "tables/table_5.tex": "f1f66d523939145ad3f2e68522b42b06d34355ee5c00c7fc6ce03627c5c48954"
    },
    "recipe": "table_5",
    "schema": "figure/v1",
@@ -225,15 +225,15 @@
    "id": "published",
    "index": "I-17",
    "inputs": {
-    "figures/infocom_ws/recipes.py": "73ec3771791960fe52544284a78e2fb1e0cc33cefa6056ef3d38a2c9bfdba204",
+    "figures/infocom_ws/recipes.py": "c2d89fb13f1cc9be8e745ff1b37ac1e1e974b64b5985110d67e2492f973c8abc",
     "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-    "metrics.json": "a3eea4ebd42f5b9a1039a2681e2c57d9de27cd9d5d5b5cfff49003a5380fd95e",
+    "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
     "published.json": "3455ec295386c63cda42ffacfc8559edd006d6c6b8e73c9296245475381ffa3b"
    },
    "kind": "table",
    "outputs": {
-    "published.csv": "412bb136f77e13c227c5c7c8216aaa1b9e09a66a2549b55d3caaef2a743fdc5f",
-    "published.tex": "53165a8bf8467ecc2335d2b3e776275e01df36bbb11afa0a003d5cd12c82cdf2"
+    "published.csv": "9c96ef6e93488c6dc32f3ef1889b81325519da9698db32bb06beaec0ae26ddb7",
+    "published.tex": "c625d8581d6d149959aa70f8425fff746e73078c79d38ce210453135d360be3e"
    },
    "recipe": "published",
    "schema": "figure/v1",

@@ -3,7 +3,7 @@
   "differ": [],
   "in_the_index": 919,
   "not_in_the_index": 5,
-  "outside_the_dataset": 95,
+  "outside_the_dataset": 97,
   "same": 919
  },
  "dataset_index": {
@@ -12,7 +12,7 @@
   "lines": 631516
  },
  "files": {
-  "README.md": "23e5d984ff2190175d4a1ae2aeb6af68a6e565c8b4dd0a9c5a28bbd3ec078476",
+  "README.md#repository": "b4534d558a22cfc45ba55a8fe53c518febfc321372f07d91f0d24cc7dcc65054",
   "configs/cells/demo_20mhz.json": "d8c90eb9873b684dd8bf3559d493e4d17f0898b03f563c6bf610c4c2ad4a4cd6",
   "configs/episodes/ws_common.json": "7864a0ea031b86f48f737075d6b95b454421b0b834162d927b15700bb8eae498",
   "configs/grants/demo_51prb_4rx.json": "4b80ee1a23fc5a53e8c84a9b6807b2e188c17d2df58e6091573d1e4a94ece45d",
@@ -1020,9 +1020,11 @@
   "results/infocom_ws/w1/hosts/spark-ecf8/units/spark-staged-20/attempts/r1-a1/out/i15-w1-spark-staged-20-r1a1/memory_paths/sharing_matrix.json": "c33c885f5d6a407ef278b17896f79e5ae42a20508570d565b9d2eb3c891ef5b3",
   "results/infocom_ws/w1/hosts/spark-ecf8/units/spark-staged-20/attempts/r2-a1/out/i15-w1-spark-staged-20-r2a1/memory_paths/sharing_matrix.json": "7d0e8bb63bfb300fd99e2919207c285866efa6bebb133d3360b0507abafe8227",
   "results/infocom_ws/w1/hosts/spark-ecf8/units/spark-staged-20/attempts/r3-a1/out/i15-w1-spark-staged-20-r3a1/memory_paths/sharing_matrix.json": "14046b7eb4268d9764ad77eb63694c3ca0c3a2e63da66406dd92922524b4bb20",
+  "results/runs/i03-spark-ecf8-20261210T125139Z/summary.txt": "b7e3df494ec5810ff569ce859cb10a81951d4dd4828d990834d33172584ea156",
   "results/runs/i06-matrix-dc4bc8fc82e64f67/job.json": "b966aa347c4677d478659a8e435b7db5de2ae94ea013a96bcee2da986b0ce171",
   "results/runs/i08-baseline-04dd661ae1d3a2a9/job.json": "44da4dd83fd48896c65b20193b2aef81e66845ff11de9366d9884506bfeee85f",
   "results/runs/i09-sources-5a0b0d8f883e1c94/job.json": "ba6a51d89f4e9a50700ff96627721ce6cbae475b61e23a6edab263b5d52ffd30",
+  "results/runs/i10-spark-ecf8-20261212T024328Z/summary.txt": "e32ca99dae40e08e2c91e0487d53db5853c1d5dfb25088487e267ac7eb6b570f",
   "results/runs/i14-context-a4f9efc71553cedb/job.json": "87c35e8a5da8e9af94e46870e761c61a72237f965843103e109321fc1510d09b",
   "results/runs/s12-spark-ecf8-20261120T144154Z/summary.txt": "ab578cc9cdff5613fbcb691735d3cb752a831ad8cfbf4eb66335a27813318129",
   "results/runs/s32-spark-ecf8-20261121T204425Z/summary.txt": "e2f0a480e835f5c1a67ad0ac002dc3d552eb34c9f3b259084f36a054bf739d33",
@@ -1032,7 +1034,7 @@
   "src/ocudu_cuda_isac/evaluation/domain_matrix.py": "fdc7da692dc3dadb2dbf759cc0196c00ba13d8a67a6e23f67b77acb8e7f2028a",
   "src/ocudu_cuda_isac/sensing/conditioning.py": "5d0c17fd04a725f1e7793fd5a99c1e77c49626ed2750a0cf2cf7f4bfaa1af774"
  },
- "files_read": 1019,
+ "files_read": 1021,
  "index": "I-17",
  "note": "Every file that the reduction opened, by hash. A file of a unit of the dataset is held against the line of the index that names it; a summary of a decide step, a split table and a record of a stage that the lists declare no pattern for are read and are no line of the index.",
  "schema": "ws-manuscript-binding/v1"

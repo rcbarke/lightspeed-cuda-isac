@@ -22,7 +22,7 @@
     "claims": {
       "path": "claims.json",
       "schema": "ws-claims/v1",
-      "sha256": "9533241cc02e0720f745ceb412061763b899538990b5911d690e4e682c0cd642",
+      "sha256": "2d1b811d1bfc31992d1cee79fef2bf408d53c996723dc24d0b26d1b46caaaa2c",
       "open_until": "I-17 binds every entry of the claim map to its runs: the map changes behind the freeze by design, and its claims and families are held by the families of this record"
     }
   },
@@ -3132,7 +3132,7 @@
   "reduction": {
     "path": "scripts/ws_reduce.py",
     "built_in": "I-17",
-    "sha256": "7daf9053a3c9fb3db2416bcdb6968c4c48e4e4cfec091f2b506b478d766c4784",
+    "sha256": "7f147a8e8ee59501ae80e2bc104b6aff6a5d2f7b10600ec78a7d0135a9c61a8d",
     "open_until": "I-17 builds the reduction behind the collection and fills this slot before a number is reduced: the comparisons and their decision rules are frozen here, and filling the slot is no new version"
   },
   "families": [

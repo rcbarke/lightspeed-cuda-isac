@@ -1,6 +1,6 @@
 # The reduction of protocol W: its ledger, its tool, its notes and its gate
 
-Implementation index I-17 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-17), selector `study_metrics`: the reduction of [S9.2](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-2), the steps of [S9.5](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-5) and the claim map of [S9.3](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-3) for protocol W. **Built on 2026-12-14 and not yet run on a record of the collection**: the records are on the Spark alone, and [the quick check](#the-quick-check-on-the-spark) is their first reading. The step confirms, corrects or re-bases every number of the draft manuscript of 2026-12-14 from [the dataset that I-16 collected](WS_COLLECTION.md), states the comparisons that the protocol froze and no other, and writes what the person who edits the paper needs in one directory. It launches nothing: no receiver, no sensor and no GPU client.
+Implementation index I-17 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-17), selector `study_metrics`: the reduction of [S9.2](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-2), the steps of [S9.5](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-5) and the claim map of [S9.3](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-3) for protocol W. **Accepted on the Spark on 2026-12-14**, with [the accepted run](#the-accepted-run), and corrected on the same day by [a reading of its notes](#what-a-reading-of-the-notes-corrected): the reduction of record is the one that is formed behind that correction. The page is otherwise as the step was built, when the records were on the Spark alone and [the quick check](#the-quick-check-on-the-spark) was their first reading. The step confirms, corrects or re-bases every number of the draft manuscript of 2026-12-14 from [the dataset that I-16 collected](WS_COLLECTION.md), states the comparisons that the protocol froze and no other, and writes what the person who edits the paper needs in one directory. It launches nothing: no receiver, no sensor and no GPU client.
 
 [The requirement on the manuscript](WS_MANUSCRIPT.md) says what every statement of the draft is and what the step owes it. This page says how the tool pays it.
 
@@ -20,6 +20,9 @@ Implementation index I-17 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.m
 - [The publication of the dataset](#the-publication-of-the-dataset)
 - [The quick check on the Spark](#the-quick-check-on-the-spark)
 - [The gate](#the-gate)
+- [The accepted run](#the-accepted-run)
+- [What a reading of the notes corrected](#what-a-reading-of-the-notes-corrected)
+- [What the reduction states](#what-the-reduction-states)
 - [When a reader does not find its record](#when-a-reader-does-not-find-its-record)
 - [What a development host could not show](#what-a-development-host-could-not-show)
 
@@ -61,6 +64,20 @@ make accept-i17              # the gate
 3. **One reduction of record.** `make ws-reduce` takes the resampling of the protocol, 10,000 resamples over episodes from the seed 20261209 at a confidence of 0.95. `--count` lowers it for a rehearsal and is refused without `--into DIR`, which writes every output below a directory and changes nothing of the tree.
 4. **What is reduced twice is the same bytes.** No record that `make ws-evidence` compares holds a time, a host or a commit.
 
+**Behind a correction of the reduction the order is run again, from the quick check.** A change of one of the four files that the slot names is followed by `python scripts/ws_reduce.py slot --write`, and a patch that corrects a reader carries the slot. Then, on the Spark:
+
+```bash
+make check-i17               # on the applied patch: the readers on the records of this host, and no count
+git commit                   # the correction, with the slot that names it
+make ws-reduce               # the reduction of record, formed again
+git add experiments/infocom_ws && git commit -m "I-17: the reduction of record, behind the correction"
+make ws-evidence
+git add experiments/infocom_ws/manuscript/rebuild.json && git commit -m "I-17: the record of the rebuild"
+make accept-i17
+```
+
+The ledger is not written again, and the commit that holds it stays the registration of the draft. The reduction of record is the one whose commit `rebuild.json` names, and the notes are exported from it.
+
 `make ws-reduce` ends with the status 3 where the claim map stays a draft: an entry of the tables of the accepted environment found no run of record under `results/runs`. Every record is written, and the line that it prints names the entries.
 
 ## The ledger and its verdicts
@@ -84,6 +101,7 @@ An entry takes the gravest verdict of its numbers, and `open` only where the req
 - **Sensing quality.** A cell of Tables I to IV is a count of decisions on the held-out entries of its set, at the threshold that was frozen on validation, with its denominator. Beside it stand the alerts on target-absent windows, the area under the curve, the counts by noise level and by clutter state, and an interval resampled over episodes.
 - **The test stage O0.** Its column of Table I is stated by the area under the curve, since its count rests on the reading of a tie, and the tables print it so with a footnote.
 - **A timed row.** The value of a setting is the lower middle of its three repetitions, so that it is a value that was measured, with the least and the most beside it. Table V(A) is the 99th percentile of the receiver over that of the sensor by the cuSense boundary, with the overlap; Table V(B) is the ratio of the concurrent 99th percentile to that of the tap off.
+- **One submission of the sensor.** The sensor's times of a setting hold four marks, and the draft uses two. The time of a window is `cusense_boundary`, from the notification of the last record of a window to the decision of its first submission: the sensor column of Table V(A) and the window figures of entry X11. The time of one submission is `on_device`, from its submission to the completion of its engine: panel (c) of Figure 2 and the entries G2C, A4 and X11, as the accepted drivers of I-05 and of I-11 print it and as the column "One submission" of [the page of I-13](MIG_BRIDGE.md) holds it. The mark `submission` runs on to the decision and is some tens of microseconds longer; the notes print it beside the other, and it is no figure of the draft.
 - **A deadline.** An endpoint that names a deadline is stated three times from the same records, at `d_slot`, at `d_period` and at the derived level of its host and cell. No endpoint of the sensing deadline is stated beside the gNB at `demo_20mhz`, where its reader finds no sample, and the notes say so.
 - **A constant.** It is read from the file of the tree that holds it, and the entry names the file.
 
@@ -114,6 +132,8 @@ All under `experiments/infocom_ws/manuscript/`, written by `make ws-reduce` and 
 | `figures.json` | `figure/v1` | One record for every recipe: what it read and what it wrote, each by hash |
 | `notes.json` | `ws-manuscript-notes/v1` | The hashes of the notes |
 | `rebuild.json` | `ws-evidence/v1` | Written by `make ws-evidence`: the commit, and every record above with its hash in the tree and in the clean checkout |
+
+A file is bound by the hash of what a number rests on. That is the whole file for a record, the seal for the protocol, whose open slots are filled behind a reduction that read it (`protocol.json#seal`), and the line for a page of which one line is read: the top-level README, whose head names the repository for entry A7 (`README.md#repository`). The page is edited around that line and stays the input that it was.
 
 `experiments/infocom_ws/claims.json` is bound and frozen by the same command: an entry `ms.<id>` for every entry of the ledger, with its units, its runs and the hash of its inputs, beside the six entries of the tables of the accepted environment. Its hash goes into its slot of the protocol. `results/infocom_ws/w1/reduction/outcomes.jsonl` holds one line for every eligible window of every held-out row and stays on the Spark with the dataset.
 
@@ -194,9 +214,78 @@ It passes where every block is read, every one of the 81 entries would end with 
 | `reduction` | The three records under the ledger, the reduction and the seal of the tree, at the resampling of the protocol; every entry with one verdict and none without a record or a reason; none open but the owner's; 141 comparisons stated 178 times and none that was not formed; every file read below a unit of the dataset at the hash of the index; nothing unread |
 | `figures` | A record `figure/v1` for every recipe, of the reduction of the tree; the vector file of the drawn figure; every file of the notes by its hash; the width |
 | `claims` | The claim map frozen, with a bound entry for every entry of the ledger; its hash in its slot of the protocol, whose seal holds; the list of what is not claimed |
-| `rebuild` | `rebuild.json`: every record formed again in a clean checkout with the same bytes, at this commit or at the one that only it follows |
+| `rebuild` | `rebuild.json`: every record formed again in a clean checkout with the same bytes, at this commit or at an earlier one behind which no file that the reduction read, no file of its code or of a configuration and no record of the study has changed |
+
+**The gate holds behind the documents of its acceptance (2026-12-14).** Until the correction of that day the case `rebuild` held the tree to the commit of the rebuild or to the one that adds its record, so a commit of documents behind an acceptance reopened it. It now reads the names that changed between the commit of the rebuild and the tree and fails on a file that the binding holds whole, on a file below `src/`, `scripts/`, `figures/` or `configs/`, and on a record below `experiments/infocom_ws/` other than `rebuild.json` and the README of that directory. A page that no number rests on changes behind it, and the line says how many did.
+
+The unit modules of the gate are `tests/unit/test_ws_reduction.py` and `tests/unit/test_study_metrics_driver.py`, 70 cases since the correction, 52 and 18, beside the 11 of the plan documents.
 
 The gate launched nothing, so it holds no host and deploys nothing. Both suites are owed once when the step ends W6, `make test` and `make test-demo`, by the owner and in no gate.
+
+## The accepted run
+
+`make accept-i17` passed on `spark-ecf8` on 2026-12-14 at 16:37 UTC, at commit `fd5ff5d`, run `i17-spark-ecf8-20261214T163721Z`: 34 PASS, 13 NOTE and no FAIL in the summary of the gate, 75 unit cases of three modules with none skipped, 6 of 6 cases and 23 of 23 checks. It launched nothing and ran neither suite. The acts of the step on the host, each made once and with no patch between them:
+
+| Act | Run or commit | What it left |
+|---|---|---|
+| `make check-i17` at 16:32 UTC, on the applied patch | `i17-check-spark-ecf8-20261214T163224Z`, on commit `7acb856` | 22 PASS, 14 NOTE, one SKIP and no FAIL; 3 of 3 cases and 11 of 11 checks. The first reading of the collection: all 16 blocks read, 884 rows of scores of 21 decide steps in 1,019 files; every one of the 81 entries would end with a verdict; a record gave each of the 518 numbers; each of the 141 comparisons would be formed or is blocked by what a run showed. It stated no count |
+| The commit of the patch | `f2278d4` | The ledger held by a commit, `553ffde1aef5f020`, before a count on a held-out entry was formed |
+| `make ws-reduce` | `3f4b2d6`, nine files | `metrics.json`, `a3eea4ebd42f5b9a`, at 10,000 resamples of the seed 20261209, with the findings, the verdicts and the binding; 467,592 outcome lines on the host; 14 files of the recipes, and the notes. The claim map frozen with 87 entries bound, `9533241cc02e0720` in its slot, under the seal `bbea9c4d8c3cad00` |
+| `make ws-evidence` | `fd5ff5d` | Every record formed again in a clean checkout of `3f4b2d6` with the same bytes: `metrics.json`, `findings.json`, `verdicts.json`, `binding.json`, `figures.json`, `notes.json` and `claims.json` |
+| `make accept-i17` at 16:37 UTC | `i17-spark-ecf8-20261214T163721Z`, at `fd5ff5d` | ACCEPTED |
+
+What the gate read of the reduction:
+
+- **The verdicts.** 81 entries of the ledger, each with one verdict and with a record or a reason: 20 confirmed, 23 corrected, 16 rebased, 18 kept, one qualified, one closed, two open and none withdrawn. The two open entries are G1, Figure 1, and C1, the sentences of the conclusion. Of the eight open items of the draft five are closed, TD1 in its numbers and TD4 to TD7, and three stay the owner's: TD2, TD3 and TD8.
+- **The comparisons.** 141 of 141 of the frozen record and no other, stated 178 times. The table of the findings holds 157 rows, one for each scope of a comparison, and a row that names a deadline is stated at each of its deadlines, which gives the 178. By the decision of a row: 88 none, 22 a difference, 15 descriptive, 24 described, 6 blocked by what a run showed and 2 stated by the area under the curve.
+- **The binding.** 1,019 files read. 919 lie below a unit of the dataset, and each has the hash that the index names; 5 records of stages and summaries are read and are no line of it; no record that a reader asked for went unread.
+- **The held-out rows.** 482 rows of scores on held-out entries at the thresholds that validation froze, 24 of them stated by their area under the curve, as the summary of the collection counted them.
+- **The figures and the notes.** Eight records `figure/v1`, one for each of the seven items of the plan and one for the table of what was published, each of the reduction of the tree. Figure 2 is 7.16 inches wide, with its vector file beside its data and its caption, and every file of the notes has the hash of its record.
+
+Three things that [a development host could not show](#what-a-development-host-could-not-show) are shown by it. Every reader met its record: the stand-in collection had been written from the source of the tools that wrote the collection, and the host changed no reader for a file or a field. The rebuild holds on a host with the large file store, where the clean checkout holds the pointer of the index. And the reduction of record takes under three minutes on 90.17 GB of records, since it opens a thousand small files and the index.
+
+**It is not the reduction of record of the paper.** The gate passed on it, and a reading of its notes then found two readers that formed another number than the draft states: the next section. The reduction is formed again behind that correction, by [the order above](#the-order-on-the-spark), and the gate is run on it once more.
+
+## What a reading of the notes corrected
+
+The notes of the accepted run were read on 2026-12-14, number by number, against the draft and against the accepted page of the step that first measured each value. No case of the gate makes that reading. The gate holds that a number was formed from the files that the index names, under the ledger, the reduction and the seal of the tree, and that it is formed again with the same bytes. It does not hold that a reader formed the number that the draft means, and two had not.
+
+1. **One submission of the sensor on the station: entries G2C, A4 and X11, and panel (c) of Figure 2.** The reader took the mark `submission` of the sensor's times, from a submission to its decision. The draft states the mark `on_device`, from a submission to the completion of its engine, which [a row is now stated by](#how-a-row-is-stated). The accepted run gave 194.2 and 207.0 us in the median and at the 99th percentile with two instances, 193.9 and 356.8 us under MPS and 397.8 and 795.5 us under time slicing, where the draft states 160 and 170, 162 and 334, and 358 and 764. All six stand 23 to 40 us above the draft, while the 99th percentile of a window by the cuSense boundary, 212.9, 260.0 and 467.1 us, lies by the 219, 238 and 464 us of I-13. A like distance under three policies is a second quantity and no effect of a policy: it is the time between the completion of the engine and the decision. The reader now states `on_device`, and the notes print the time to the decision beside it.
+2. **The executed sharing settings: entries A5 and X5, and the caption of Table V.** The reader merged the settings of the two hosts by their names, and 13 names are those of a setting on each host. It counted 33 settings, and 19 with overlap. The Spark holds 22 executed settings and the station 24, the 46 of the draft, and the reader now counts each host its own.
+3. **Four faults of print, none of a value.** A range with a negative end was joined by the dash of TeX, which took the minus of its second end, `-59.56---58.77`; it is joined by a word. The column of the draft was printed at the places of the measured form and lost what the draft prints, 1.484 ms as 1.5 and 0.010 to 0.012 dB as 0.0 to 0.0; a value of the draft is printed at the places of its own rounding, and the measured value beside it at no fewer. A denominator stood behind values that are no count, an area under the curve of 2,304; it stands behind a count alone. And three entries of the tables of the accepted environment named their run of record by the index of its step, so the notes said that a run `i10` is not on the host; they are bound to their runs by name. The ledger is unchanged: it was committed before a count was formed and is never written again.
+4. **Lines of the notes in words.** Five lines printed a record as the interpreter prints it, and the line that tallies the findings set 157 decisions beside 178 statements without saying that a row which names a deadline is stated at each.
+5. **Two things for the commits behind an acceptance.** The top-level README was bound by the hash of the whole file for the one line that entry A7 reads, so every later paragraph of it would have been a change of the reduction; [it is bound by that line](#the-records-of-the-tree). And the case `rebuild` held the tree to the commit of the rebuild: [it now holds the files that the reduction rests on](#the-gate), and the documents of an acceptance follow their gate.
+
+**What moves, and what does not.** No reader of the dataset was changed. Every count on a held-out entry is formed from the same files by the same code, and the resampling repeats from its seed, as the rebuild showed. What moves is the entries G2C, A4 and X11 with panel (c) of Figure 2, the entries A5 and X5 with the caption of Table V, the print of the notes, and with them the hash of every record and of the claim map. The four files that the slot of the protocol names have changed, so the slot holds a new hash under the same seal, and nothing of those five entries is taken from the notes of the accepted run. Where the corrected reader does not give the figures of the draft within what three repetitions allow, the notes hold both marks side by side, and the next reading starts there and changes nothing on a guess.
+
+**Why no unit case found it.** The stand-in collection gave both marks a value, and the case of the reader held what the reader formed. A case of a timed entry now states the value by the definition of the page that first measured it: one case for the mark, one for two hosts that hold settings of one name, one for each fault of print, and one for a run of record that is named by its step. [Rule 56](../dev/TESTING.md) is what the step leaves the twin.
+
+## What the reduction states
+
+In short, for a reader of the plan. The notes are the authority, `results/infocom_ws/w1/manuscript/notes.md`, with the value of the draft, the value to write and the like-for-like value on validation entries for every number. Nothing below is of an entry that the correction moves. A count of sensing quality is of held-out trajectories at the threshold that validation froze, and the draft stated it on validation entries, with twice the windows.
+
+| Where | The draft | The reduction |
+|---|---|---|
+| Table I at `demo_20mhz`: the CNN trained and scored on the executed estimate | 1,119 | 563 of 576 |
+| The same CNN scored on the pilot least squares | 346 | 177 of 576 |
+| The CNN of the pilot least squares scored on the executed estimate | 1,134 | 565 of 576 |
+| Table I at `ota_100mhz`: the CNN of the executed estimate scored on the pilot least squares | 965 | 483 of 576 |
+| Table III(B), the energy with one template, at the two cells | 177 and 319 | 79 and 154 of 576 |
+| Table III(B), the nearest energy with three templates | 1,040 and 1,140 | 522 and 576 of 576 |
+| Table III(B), the delay ratio with three templates | 1,150 and 1,152 | 575 and 576 of 576 |
+| Table III(B), the CNN over its seeds | 1,103 to 1,120 and 1,146 to 1,152 | 562 to 567 and 567 to 576 of 576 |
+| Entry Q14, the two SRS chains at 160 ms | 128 of 128 at both cells, and 127 and 128 of 128 for the released chain | 64 of 64 for both chains at both cells |
+| Entry Q15, at 20 MHz, 10 dB and 80 ms | 81 of 84 against 57 of 84 | 42 of 42 against 32 of 42 |
+| Entry L5, what the context changes by seed, in points | -8.31, -2.30 and -3.32 at 20 MHz; +0.17, +0.04 and -0.85 at 100 MHz | -10.20, -2.26 and -3.65; -0.74, -0.22 and -1.04 |
+| Entry L2, the decodes under the allocation patterns | 354,816 | 455,616 |
+| Entry X4, the native core alone, median and 99th percentile | 129.9 and 160.7 us; 234.6 and 257.2 us | 129.6 and 137.9 us; 245.1 and 256.3 us, with 3,456 of 3,456 decisions as the reference at each cell |
+| Entry X8, the staged harness under time slicing | three of 384 releases skipped, 11,517 decoded | none of 384 skipped, 11,520 of 11,520 decoded |
+| Entry X9, what time slicing costs the receiver on the station at first-x4 | 23.4 and 30.2 percent on the gNB, 2.971 times on the staged harness; MPS within 2.3 and two instances within 1.8 percent | 22.29 and 29.59 percent, 2.998 times; within 1.95 and 1.37 percent |
+| Entry X10, the receiver on the station at 100 MHz and first-x4 under time slicing, with capture only and concurrent | 1,247 and 1,617 us | 1,246.0 and 1,615.1 us |
+
+Three things stand out for the text. **The context states no difference.** None of the 20 comparisons of family F12 is decided as a difference, and at `ota_100mhz` two of the three seeds change their sign against the draft. **The scoring across the receivers is formed**, entry X15, which closes the open item TD7. **Table V(A) moved most on the staged harness under time slicing**, where the receiver's 99th percentile is 264.1 and 504.0 us at first-x1 and first-x4 for the 559.0 and 808.0 us of the single launches of the draft; each is the middle of three repetitions, and the repetitions are in `metrics.json`.
+
+The findings by family: F1, eight none and two by the area under the curve; F2, three none and one difference, the ideal estimate against the executed one at `demo_20mhz`; F3, fourteen descriptive; F4, three none, six blocked and one difference; F5 to F8 and F11, 24 described; F9, four none; F10, one descriptive; F12, twenty none; F13, nine differences and 27 none; F14, eleven differences and 23 none.
 
 ## When a reader does not find its record
 

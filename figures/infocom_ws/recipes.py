@@ -253,14 +253,18 @@ def figure_2(metrics, ledger=None, published=None):
                          " ".join(repr(part) for part in areas)])
     for policy, word in (("slice", "Time slicing"), ("mps", "MPS"), ("mig", "MIG")):
         item = tail.get(policy) or {}
-        samples = item.get("submission_samples") or []
-        for quantity, name in (("median_us", "submission_median_us"), ("p99_us", "submission_p99_us")):
-            held = item.get(name) or {}
-            data.append(["c", word, quantity, "submission_latency_us", held.get("value"), held.get("least"), held.get("most"),
-                         sorted(samples)[(len(samples) - 1) // 2] if samples else None, True,
-                         " ".join(repr(part) for part in held.get("by_repetition") or [])])
+        # Drawn: one submission on the device, from its submission to the completion of its engine, which is the
+        # quantity of the draft. Beside it and not drawn: the same submission to its decision.
+        for mark, title, drawn in (("on_device", "submission_on_device_us", True),
+                                   ("submission", "submission_to_decision_us", False)):
+            samples = item.get(f"{mark}_samples") or []
+            for quantity, name in (("median_us", f"{mark}_median_us"), ("p99_us", f"{mark}_p99_us")):
+                held = item.get(name) or {}
+                data.append(["c", word, quantity, title, held.get("value"), held.get("least"), held.get("most"),
+                             sorted(samples)[(len(samples) - 1) // 2] if samples else None, drawn,
+                             " ".join(repr(part) for part in held.get("by_repetition") or [])])
     negatives = next((row[7] for row in data[1:] if row[0] == "a" and row[7]), None)
-    counts = "/".join(count(row[7]) for row in data[1:] if row[0] == "c" and row[2] == "p99_us")
+    counts = "/".join(count(row[7]) for row in data[1:] if row[0] == "c" and row[2] == "p99_us" and row[8])
     caption = ("(a,b) Frozen CNN: four patterns, two bandwidths, three seeds, and "
                f"{count(negatives)} held-out windows/class/pattern. (a) Median markers and min--max ranges. (b) Seed points "
                "and observed ranges, not confidence intervals. Scores are offline; the live front end rejects inner-only "

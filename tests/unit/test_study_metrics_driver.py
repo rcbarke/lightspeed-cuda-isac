@@ -335,6 +335,55 @@ class GateTests(unittest.TestCase):
         self.assertIn("changed behind it:", text)
         self.assertIn("claims an entry for every entry of the ledger", "\n".join(lines))
 
+    def test_5_a_page_that_the_reduction_did_not_read_changes_behind_the_rebuild(self):
+        # The documents of an accepted step follow its gate: a page that no number rests on leaves the rebuild standing.
+        binding = json.loads((self.tree / rd.MANUSCRIPT_DIR / rd.BINDING_FILE).read_text(encoding="ascii"))
+        self.assertIn("README.md#repository", binding["files"])
+        self.assertNotIn("README.md", binding["files"])
+        readme, page = self.tree / "README.md", self.tree / "docs/dev/ACCEPTED.md"
+        held = readme.read_bytes()
+        readme.write_bytes(held + b"\nA paragraph that a later commit adds.\n")
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text("A page that no number rests on.\n", encoding="ascii")
+        self.commit("the documents of the accepted step")
+        try:
+            status, _, lines = drive(self.tree, GATE, self.scratch / "out-documents")
+        finally:
+            readme.write_bytes(held)
+            page.unlink()
+            self.commit("the tree of the rebuild again")
+        bad = [line for line in failed(lines) if "figures vector file" not in line]     # a host that draws no figure
+        self.assertEqual((status, bad), (0 if DRAWS else 1, []))
+        self.assertIn("2 files changed behind it, and none is a file that the reduction read", "\n".join(lines))
+
+    def test_5_a_page_that_the_reduction_read_does_not(self):
+        binding = json.loads((self.tree / rd.MANUSCRIPT_DIR / rd.BINDING_FILE).read_text(encoding="ascii"))
+        name = next(name for name in sorted(binding["files"]) if name.startswith("docs/") and "#" not in name)
+        page = self.tree / name
+        held = page.read_bytes()
+        page.write_bytes(held + b"\nA line added behind the rebuild.\n")
+        self.commit("a page that the reduction read, edited")
+        try:
+            status, _, lines = drive(self.tree, GATE, self.scratch / "out-page")
+        finally:
+            page.write_bytes(held)
+            self.commit("the page of the reduction again")
+        self.assertEqual(status, 1)
+        text = "\n".join(failed(lines))
+        self.assertIn("rebuild the record of the rebuild:", text)
+        self.assertIn(f"changed behind it: {name}", text)
+
+    def test_the_files_that_a_reduction_rests_on_are_told_from_the_pages_that_it_does_not_read(self):
+        read = {"README.md#repository": "0", "docs/interfaces/MIG_BRIDGE.md": "1",
+                "experiments/infocom_ws/protocol.json#seal": "2"}
+        changed = ["README.md", "docs/dev/TESTING.md", "docs/interfaces/MIG_BRIDGE.md", "scripts/ws_reduce.py",
+                   "experiments/infocom_ws/README.md", "experiments/infocom_ws/manuscript/rebuild.json",
+                   "experiments/infocom_ws/manuscript/verdicts.json", "configs/episodes/ws_common.json",
+                   "tests/unit/test_ws_reduction.py"]
+        self.assertEqual(driver.rests_on_the_reduction(changed, read),
+                         ["configs/episodes/ws_common.json", "docs/interfaces/MIG_BRIDGE.md",
+                          "experiments/infocom_ws/manuscript/verdicts.json", "scripts/ws_reduce.py"])
+
 
 if __name__ == "__main__":
     unittest.main()
