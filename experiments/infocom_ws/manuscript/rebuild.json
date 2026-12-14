@@ -1,7 +1,7 @@
 {
  "clean_checkout": "a detached worktree of the commit, removed behind the rebuild",
  "command": "python scripts/ws_reduce.py all --write --into DIR, in the clean checkout, on the records of this host",
- "commit": "122651e96cd64a9532921f940f053b26a19ab654",
+ "commit": "6c9d9cbb09ba37d2e2cf25e3fb99918effd34fa5",
  "compared": {
   "binding.json": {
    "rebuilt": "50c8e2ca61b76ab649b15f86b61ad0b9972a4707d1c53a22d3c188d321456d05",
@@ -9,34 +9,34 @@
    "tree": "50c8e2ca61b76ab649b15f86b61ad0b9972a4707d1c53a22d3c188d321456d05"
   },
   "claims.json": {
-   "rebuilt": "2d1b811d1bfc31992d1cee79fef2bf408d53c996723dc24d0b26d1b46caaaa2c",
+   "rebuilt": "32c78c0a034429340d2965c37a0a0e4736a6e872ac7cdf2f108524278e721ba1",
    "same": true,
-   "tree": "2d1b811d1bfc31992d1cee79fef2bf408d53c996723dc24d0b26d1b46caaaa2c"
+   "tree": "32c78c0a034429340d2965c37a0a0e4736a6e872ac7cdf2f108524278e721ba1"
   },
   "figures.json": {
-   "rebuilt": "d27872c956a07b2c58b0074a8d9daf0e74bce215a8a294d575b590919be1f96f",
+   "rebuilt": "36d495c07e014084fb36a41c6ab28bd4dc2eca18029cab108158dd3f53cc9111",
    "same": true,
-   "tree": "d27872c956a07b2c58b0074a8d9daf0e74bce215a8a294d575b590919be1f96f"
+   "tree": "36d495c07e014084fb36a41c6ab28bd4dc2eca18029cab108158dd3f53cc9111"
   },
   "findings.json": {
-   "rebuilt": "6aab9e1bf0b40fa6481f6d8c66ae11724973ebfa1c89ab3848111582a6b68f57",
+   "rebuilt": "e8df79bd5e25f012eac2312a6bd7de64381681a2c9860fbafdffe1974f0d8560",
    "same": true,
-   "tree": "6aab9e1bf0b40fa6481f6d8c66ae11724973ebfa1c89ab3848111582a6b68f57"
+   "tree": "e8df79bd5e25f012eac2312a6bd7de64381681a2c9860fbafdffe1974f0d8560"
   },
   "metrics.json": {
-   "rebuilt": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+   "rebuilt": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
    "same": true,
-   "tree": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+   "tree": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
   },
   "notes.json": {
-   "rebuilt": "50ffbf8af43cd12bf4e1d15278d91b4d70580e0fecf9070d8484903735d638da",
+   "rebuilt": "7d787f3ace7f4eda6380b525deb99264fea24140ed68d43df495be2a6a8f303d",
    "same": true,
-   "tree": "50ffbf8af43cd12bf4e1d15278d91b4d70580e0fecf9070d8484903735d638da"
+   "tree": "7d787f3ace7f4eda6380b525deb99264fea24140ed68d43df495be2a6a8f303d"
   },
   "verdicts.json": {
-   "rebuilt": "52bd97c8c9f1a79257054eef76d5a6a468c7f6c4c12407da6fe15188b189a5b5",
+   "rebuilt": "0d515ef4aa0f8f277a00023a016b7c3ddf9c616f9957cfa7458804a0353df69a",
    "same": true,
-   "tree": "52bd97c8c9f1a79257054eef76d5a6a468c7f6c4c12407da6fe15188b189a5b5"
+   "tree": "0d515ef4aa0f8f277a00023a016b7c3ddf9c616f9957cfa7458804a0353df69a"
   }
  },
  "differ": [],
@@ -45,5 +45,5 @@
  "resampling_count": 10000,
  "same": true,
  "schema": "ws-evidence/v1",
- "utc": "2026-12-14T17:25:31Z"
+ "utc": "2026-12-14T18:24:00Z"
 }
