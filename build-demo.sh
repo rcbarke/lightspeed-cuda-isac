@@ -8,14 +8,17 @@ cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")"
 python=isac/bin/python
 check=0
 force=0
+only_inputs=0
 jobs=()
 built=()
 inputs=""
+found_run=""
 hint=""
 
 usage() {
     cat <<'EOF'
 Usage: ./build-demo.sh [--check] [--force] [--jobs N]
+       ./build-demo.sh --inputs
 
 Build what the demonstration deploys on this host, with the targets of the Makefile.
 A step whose product is already there is skipped, so a second call builds nothing.
@@ -35,6 +38,8 @@ Options:
   --force    Build the adapter and the sensing core again although they verify.
              The receiver is built only when it is missing or its patch series changed.
   --jobs N   Parallel jobs of the three native builds (default: those of the builders).
+  --inputs   Build and check nothing else. Print the directory of the Sprint 3.6 run
+             that a deployment replays, or say which recorded input is missing.
 
 A deployment also replays three recorded inputs that no build makes: the accepted
 Sprint 3.6 run with its TensorRT engine, the Sprint 3.5 run that it names (the frozen
@@ -42,11 +47,18 @@ model and its split) and the episode set that the split names under data/episode
 This script runs no gate: it says whether the inputs are on the host, and which gates
 measure them when they are not.
 
+The gates that measure them close on a DGX Spark alone. A further host is handed the
+frozen model and builds its own engine in its host chain (make host-chain). Where a
+host holds no run of the Sprint 3.6 gate, the newest attempt of the gate sense-core
+of its chain that holds the same files and the same verdict line is the run that a
+deployment replays, and ./start-demo.sh names it to the runner.
+
 A checkout whose directory was renamed or moved after it was built is refused until
 'make relink' links its former path to it: what was built and recorded names that path.
 
 Status: 0 ready to deploy, 1 a step failed or is not built, 2 usage,
         3 everything is built and a recorded input is missing.
+        With --inputs: 0 the run was printed, 3 a recorded input is missing.
 
 Environment: PYTHON is the base interpreter of a new isac (Python 3.12 or newer for
 the pinned packages). PIP_CONSTRAINT replaces the constraints of environments/, and
@@ -65,6 +77,7 @@ while (( $# )); do
     case "$1" in
         --check) check=1 ;;
         --force) force=1 ;;
+        --inputs) only_inputs=1 ;;
         --jobs)
             [[ ${2:-} =~ ^[1-9][0-9]*$ ]] || { usage >&2; exit 2; }
             jobs=("JOBS=$2")
@@ -75,7 +88,7 @@ while (( $# )); do
     esac
     shift
 done
-if (( check && force )); then usage >&2; exit 2; fi
+if (( check + force + only_inputs > 1 )) || (( only_inputs && ${#jobs[@]} )); then usage >&2; exit 2; fi
 
 # A checkout that was renamed or moved after it was built: isac, the builds and the recorded inputs
 # name the path they were made at. Nothing is built again for that: one link makes them resolve.
@@ -108,23 +121,48 @@ have_core() {
 receipt = json.load(sys.stdin)
 sys.exit(0 if receipt["device"] == "cuda" and receipt["backends"]["tensorrt"] else 1)' > /dev/null 2>&1
 }
-# The recorded inputs, found as scripts/run_demo.py finds them. Sets $inputs to what was found or what is missing.
+# A run of Sprint 3.6 that a deployment can replay: the files that scripts/run_demo.py reads of it, and the
+# verdict line that it reads by its text.
+replayable() {
+    [[ -f $1/summary.txt && -f $1/sense_core/grade.json && -f $1/sense_core/engine/engine/engine.json ]] \
+        || return 1
+    grep -q "Sprint 3.6: ACCEPTED on this DGX Spark" "$1/summary.txt" || return 1
+    ! grep -q "^FAIL  " "$1/summary.txt"
+}
+# The recorded inputs. Sets $inputs to what was found or what is missing, and $found_run to the Sprint 3.6 run.
+# A run of the gate is found as scripts/run_demo.py finds it. A host that holds none is a further host: the gate
+# does not close on its GPU, and its engine was built by the gate sense-core of its host chain, whose newest
+# attempt with the same files and the same verdict line is taken. The copy of the reference host that a carry
+# holds under reference/ is never taken: its engine is of another GPU.
 have_inputs() {
-    local run s36="" s35 split episodes
+    local run s36="" s35 split episodes named number newest=-1
+    found_run=""
     for run in results/runs/s36-*; do
-        [[ -f $run/summary.txt && -f $run/sense_core/grade.json && -f $run/sense_core/engine/engine/engine.json ]] \
-            || continue
-        grep -q "Sprint 3.6: ACCEPTED on this DGX Spark" "$run/summary.txt" || continue
-        grep -q "^FAIL  " "$run/summary.txt" && continue
+        replayable "$run" || continue
         s36=$run
     done
+    if [[ -z $s36 ]]; then
+        for run in results/runs/*-chain-*/gates/sense-core.*; do
+            number=${run##*.}
+            [[ $number =~ ^[0-9]+$ ]] || continue
+            (( 10#$number > newest )) || continue
+            replayable "$run" || continue
+            s36=$run
+            newest=$((10#$number))
+        done
+    fi
     if [[ -z $s36 ]]; then
         inputs="no accepted Sprint 3.6 run with its engine under results/runs"
         return 1
     fi
+    named=${s36##*/}
+    if [[ $named != s36-* ]]; then
+        run=${s36%/gates/*}
+        named="the attempt $named of the host chain ${run##*/}"
+    fi
     s35=$(sed -n 's/.*"s35_run": *"\([^"]*\)".*/\1/p' "$s36/sense_core/manifest.json" 2> /dev/null | head -n 1) || true
     if [[ -z $s35 || ! -d $s35 ]]; then
-        inputs="${s36##*/} names the Sprint 3.5 run '${s35:-none}', which is not on this host"
+        inputs="$named names the Sprint 3.5 run '${s35:-none}', which is not on this host"
         return 1
     fi
     # The split of that run names the directory of every episode that a deployment replays.
@@ -136,7 +174,8 @@ have_inputs() {
         return 1
     fi
     episodes=${episodes%/episodes/*}
-    inputs="${s36##*/}, ${s35##*/} and the episode set ${episodes##*/}"
+    inputs="$named, ${s35##*/} and the episode set ${episodes##*/}"
+    found_run=$s36
 }
 
 environment="isac/ (make env)"
@@ -153,7 +192,21 @@ explain_inputs() {
     say "  make accept-s3.5   the frozen location model, its split and the episode set that it names"
     say "  make accept-s3.6   the TensorRT engine of that model"
     say "Each gate needs the accepted runs before it. docs/dev/DEVELOPMENT_DEMO.md has the order."
+    say "Those two gates close on a DGX Spark alone. A further host is handed the frozen model and builds"
+    say "its own engine in its host chain, which this script does not run either: make host-chain, as"
+    say "docs/interfaces/HOST_CHAIN.md says. The attempt of its gate sense-core that passed is then the"
+    say "run that a deployment replays here, and no gate of a sprint is asked of that host."
 }
+
+# ---------------------------------------------------------------- --inputs: nothing is built or checked
+if (( only_inputs )); then
+    if have_inputs; then
+        echo "$found_run"
+        exit 0
+    fi
+    say "$inputs" >&2
+    exit 3
+fi
 
 # ---------------------------------------------------------------- --check: nothing changes
 if (( check )); then

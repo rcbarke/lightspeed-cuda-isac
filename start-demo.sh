@@ -44,6 +44,15 @@ The deployment writes a new directory results/runs/demo-<host>-<UTC time> and it
 build/demo/<that name>.log. One deployment runs at a time, and none while a run of
 the study holds this host: the two share the GPU, the MPS daemon and the PHY CPUs.
 
+On a host that is no DGX Spark two options are added for the runner, and both are
+said. --s36-run names the attempt of the host chain that ./build-demo.sh --inputs
+prints, where the host holds no run of the Sprint 3.6 gate. --profile names a copy of
+the profile, build/demo/<that name>.profile.json, whose launch configuration is the
+frozen one with the CUDA architecture of the GPU of this host in place of the
+expected one, where the sensing core was built for another architecture than the
+frozen file expects. No frozen file is changed. An option that is given behind --
+is left as it was given.
+
 Status: 0 the deployment was started, 1 it was not, 2 usage.
 EOF
 }
@@ -153,6 +162,53 @@ if (( ready )); then
     fail "nothing was deployed. Build first: ./build-demo.sh"
 fi
 
+# ---------------------------------------------------------------- a host that is no DGX Spark
+# given OPTION: was it given behind -- on the command line, as two words or as OPTION=VALUE?
+given() {
+    local word
+    for word in ${extra[@]+"${extra[@]}"}; do
+        [[ $word == "$1" || $word == "$1="* ]] && return 0
+    done
+    return 1
+}
+# The runner finds a run of the Sprint 3.6 gate by itself. The attempt of a host chain, which a further
+# host replays in its place, is named to it.
+replayed=""
+if ! given --s36-run; then
+    replayed=$(./build-demo.sh --inputs 2> /dev/null) || replayed=""
+    if [[ -n $replayed && ${replayed##*/} != s36-* ]]; then
+        options+=(--s36-run "$replayed")
+    else
+        replayed=""
+    fi
+fi
+# launch_overlay STEM: where the frozen launch configuration expects another CUDA architecture than the
+# sensing core of this host was built for, write STEM.launch.json, the frozen file with the architecture of
+# the GPU that nvidia-smi names in place of the expected one, and STEM.profile.json, the profile with that
+# file in place of the frozen one, and print: PROFILE FROZEN EXPECTED ARCHITECTURE. Where the expectation
+# holds, as on a DGX Spark, nothing is written and nothing is printed. An overlay replaces one value and
+# adds no key, and no frozen file is opened for writing.
+launch_overlay() {
+    local frozen=experiments/demo/profile.json python=isac/bin/python gpu
+    [[ -f $frozen && -x $python ]] || return 0
+    gpu=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader 2> /dev/null | head -n 1 | tr -d ' .') || true
+    "$python" scripts/native_core.py verify --build-dir build/sense-core 2> /dev/null \
+        | "$python" -c 'import json, re, sys
+from pathlib import Path
+receipt, (source, stem, gpu) = json.load(sys.stdin), sys.argv[1:4]
+profile = json.loads(Path(source).read_text(encoding="ascii"))
+frozen = profile["deployment"]["launch_config"]
+launch = json.loads(Path(frozen).read_text(encoding="ascii"))
+expected = launch["expect"]["cuda_architecture"]
+if str(expected) in str(receipt.get("cuda_architectures")) or not re.fullmatch("[0-9]+", gpu):
+    sys.exit(0)
+launch["expect"]["cuda_architecture"] = int(gpu)
+profile["deployment"]["launch_config"] = stem + ".launch.json"
+for name, made in ((stem + ".launch.json", launch), (stem + ".profile.json", profile)):
+    Path(name).write_text(json.dumps(made, indent=2) + "\n", encoding="ascii")
+print(stem + ".profile.json", frozen, expected, gpu)' "$frozen" "$1" "$gpu"
+}
+
 # ---------------------------------------------------------------- deploy
 command -v setsid > /dev/null || fail "setsid is not on PATH (util-linux)"
 run=results/runs/demo-$(uname -n)-$(date -u +%Y%m%dT%H%M%SZ)
@@ -161,6 +217,16 @@ account=$(id -un 2> /dev/null) || account=${USER:-USER}
 [[ -n $ssh_target ]] || ssh_target=$account@$(address_of_host)
 mkdir -p build/demo
 log=build/demo/${run##*/}.log
+overlay=()
+if ! given --profile; then
+    if made=$(launch_overlay "build/demo/${run##*/}"); then
+        read -r -a overlay <<< "$made"
+    else
+        say "the launch configuration could not be read for the GPU of this host: the deployment reads the" \
+            "frozen one, and its preparation says whether the sensing core fits it" >&2
+    fi
+    (( ${#overlay[@]} != 4 )) || options+=(--profile "${overlay[0]}")
+fi
 demo=$(printf '%q ' --gui-viewer "$mode" --gui-wait "$wait_s" --output-dir "$run" \
     ${options[@]+"${options[@]}"} ${extra[@]+"${extra[@]}"})
 printf 'run=%s\nlog=%s\nmode=%s\nssh=%s\n' "$run" "$log" "$mode" "$ssh_target" > "$state"
@@ -193,6 +259,15 @@ echo "url=$url" >> "$state"
 
 say "deploying $run"
 say "with: make demo-page DEMO=\"${demo% }\"   (in the background, pid $pid, output in $log)"
+if [[ -n $replayed ]]; then
+    say "This host holds no run of the Sprint 3.6 gate. The deployment replays the attempt of its host chain"
+    say "that holds its engine: $replayed"
+fi
+if (( ${#overlay[@]} == 4 )); then
+    say "The GPU of this host has the CUDA architecture ${overlay[3]}, and ${overlay[1]} expects"
+    say "${overlay[2]}. The deployment reads ${overlay[0]}, the profile with that one"
+    say "value replaced in a copy of the launch configuration beside it. No frozen file was changed."
+fi
 # The runner prepares the deployment behind its page server: it checks the builds and the recorded
 # inputs and starts the MPS daemon. A check that fails ends it, and nothing is deployed.
 deadline=$((SECONDS + 180))
