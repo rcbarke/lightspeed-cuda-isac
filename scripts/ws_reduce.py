@@ -349,7 +349,10 @@ def block_sources(ctx):
     for short in rec.CELLS:
         cell = {"pusch_dmrs": both_groups(ctx, unit=f"controls-{short}", adapter="linear", label=None, arm="o2",
                                           window="p8", trained_on=STAGES["o2"]),
-                "srs": both_groups(ctx, unit=f"baseline-{short}", adapter="linear_srs", window="w8", target="entry")}
+                # The row of the draft, 454 and 506 of 512 with 17 alerts, is the head of 8 occasions of the sweep
+                # of I-08.5 at the common target, the alert allowance of the other rows of Table II. At the target of
+                # its entry the same head detects 447 and 499 with 5 alerts: another row, said beside it in the notes.
+                "srs": both_groups(ctx, unit=f"baseline-{short}", adapter="linear_srs", window="i8", target="common")}
         for source in FURTHER:
             cell[source] = both_groups(ctx, unit=f"sources-{short}", adapter="linear_sources", source=source)
         made[short] = cell
@@ -1049,6 +1052,13 @@ def read_table_2(ctx, entry, found):
                    if found.numbers[f"T2.{name}.tp{short}"].get("of")), None)
         by_count.setdefault(of, []).append(name)
     counted = "; ".join(f"{of} for {', '.join(names)}" for of, names in by_count.items() if of is not None)
+    for short in rec.CELLS:
+        rows = (block(ctx, "srs")[short]["project"].get("i8.entry") or {}).get("held_out") or []
+        found.said.append(f"{rec.CELLS[short]}: the SRS row is the head of 8 occasions at the common target, as the draft "
+                          "states it"
+                          + "".join(f"; at the target of its entry the same head detects {item['detected']} of "
+                                    f"{item['target_present']} held-out windows with {item['alerts']} alerts of "
+                                    f"{item['target_absent']}" for item in rows[:1]))
     found.change.append("TP is of the held-out positives of each row, and FA of as many negatives, measured at the threshold "
                         f"that validation froze: {counted or 'no row of a source was read'}. The column n of the table "
                         "holds them.")
@@ -1182,18 +1192,26 @@ def read_noise_levels(ctx, entry, found):
                f"{rate['least']:.2f} to {rate['most']:.2f} percent, {rate['median']:.2f} in the median"))
 
 
+DIAGONAL = (("o0", "o0", "pilot_support"), ("o1", "o1", "pilot_support"), ("o2", "o2", "pilot_support"),
+            ("o3", "o3", "pilot_support"), ("o3", "o3-deployed", "every_subcarrier"))
+
+
 def read_position(ctx, entry, found):
-    made = {}
+    # The range of the draft, 24 to 39 percent, is over the 15 diagonal models of a cell on the page of I-06.5: a
+    # model of each stage O0 to O3 scored on its own stage, and the model of the deployed support of O3, three seeds
+    # each. Its lower end is of the stage O0.
+    made, arms = {}, set()
     for group in ("held_out", "validation"):
         shares = []
         for short in rec.CELLS:
-            for stage in ("o1", "o2", "o3"):
-                for row in ctx.rows.find(unit=f"pusch-{short}", adapter="cnn", label=None, arm=stage, group=group,
-                                         trained_on=STAGES[stage], support="pilot_support"):
+            for trained, arm, support in DIAGONAL:
+                for row in ctx.rows.find(unit=f"pusch-{short}", adapter="cnn", label=None, arm=arm, group=group,
+                                         trained_on=STAGES[trained], support=support):
                     errors = [error for error, label in zip(row.extra.get("errors_m") or [], row.labels)
                               if label == 1 and error is not None]
                     if errors:
                         shares.append(100.0 * sum(1 for error in errors if error <= 1.0) / len(errors))
+                        arms.add(arm)
         made[group] = rd.spread_of_values(shares)
     if not made["held_out"]["count"]:
         raise RecordError("no file of scores of the decide step cnn holds the errors of the position")
@@ -1203,9 +1221,9 @@ def read_position(ctx, entry, found):
               reason="the predictor of a fixed centre is a figure of the accepted run of I-06.5")
     for word, group in (("held-out", made["held_out"]), ("validation", made["validation"])):
         if group["count"]:
-            found.said.append(f"{word}: the share of the positions within 1 m over the {group['count']} diagonal arms and "
-                              f"seeds is {group['least']:.2f} to {group['most']:.2f} percent, {group['median']:.2f} in the "
-                              "median")
+            found.said.append(f"{word}: the share of the positions within 1 m over the {group['count']} diagonal models "
+                              f"of both cells, the arms {', '.join(sorted(arms))} with their seeds, is "
+                              f"{group['least']:.2f} to {group['most']:.2f} percent, {group['median']:.2f} in the median")
 
 
 def _sdk_counts(item):
@@ -1299,6 +1317,9 @@ def read_bitwise(ctx, entry, found):
 def read_fidelity(ctx, entry, found):
     held = block(ctx, "fidelity")
     if entry["id"] == "Q2":
+        # The fitted gain and its phase are those of the best complex factor of a stage onto the reference, for either
+        # stage, as the page of I-06.5 states them: a gain of 0.010 to 0.012 dB with a phase under 0.004 degrees. The
+        # distance between the factors of the two stages is another and smaller quantity, and is said beside them.
         gains, factors, phases = [], [], []
         for short in rec.CELLS:
             whole = held[short]["whole"]
@@ -1306,10 +1327,15 @@ def read_fidelity(ctx, entry, found):
             if two.get("error_db") is None or three.get("error_db") is None:
                 raise RecordError(f"stage_fidelity.json of controls-{short} states no error of both stages")
             gains.append(two["error_db"] - three["error_db"])
-            factors.append(abs(two["factor"]["db"] - three["factor"]["db"]))
-            phases.append(abs(two["factor"]["phase_deg"] - three["factor"]["phase_deg"]))
+            for stage in (two, three):
+                factors.append(stage["factor"]["db"])
+                phases.append(abs(stage["factor"]["phase_deg"]))
             found.said.append(f"{rec.CELLS[short]}: error {two['error_db']:.2f} dB on O2 and {three['error_db']:.2f} dB on O3 "
                               f"over {whole.get('opportunities')} opportunities of every group that was replayed")
+            found.said.append(f"{rec.CELLS[short]}: the best complex factor onto the reference is "
+                              f"{two['factor']['db']:+.3f} dB at {two['factor']['phase_deg']:+.4f} degrees for O2 and "
+                              f"{three['factor']['db']:+.3f} dB at {three['factor']['phase_deg']:+.4f} degrees for O3; the "
+                              f"two factors lie {abs(two['factor']['db'] - three['factor']['db']):.3f} dB apart")
         found.put("Q2.error_gain_db", [min(gains), max(gains)], rebased=False)
         found.put("Q2.gain_db", [min(factors), max(factors)], rebased=False)
         found.put("Q2.phase_deg", max(phases), rebased=False)
@@ -2490,6 +2516,37 @@ def _of(found, form):
     return f" of {found['of']:,}" if form == "count" and isinstance(found.get("of"), int) else ""
 
 
+def like_for_like(ctx, numbers):
+    """The reading that no gate makes, as a list: every number whose validation value is not the value of the draft.
+
+    A row of sensing quality is stated on held-out entries, and the same row on the validation
+    entries of the collection is the figure of the draft formed again. Where the two differ by
+    more than the rounding of the draft, either the estimate that the receiver executed moved a
+    few decisions, or the reader formed another row than the draft states: an arm, a target or a
+    selection of models. The list is read before a number is written into the text.
+    """
+    rows, same = [], 0
+    for entry in ctx.ledger["entries"]:
+        for number in entry["numbers"]:
+            found = numbers.get(number["key"]) or {}
+            if found.get("validation") is None or number["form"] == "text":
+                continue
+            if rd.compare(number["draft"], found["validation"], number["rounding"]):
+                same += 1
+                continue
+            rows.append(f"| `{number['key']}` | {entry['id']} | {rd.shown_draft(number)} | "
+                        f"{rd.shown_measured(found['validation'], number['form'], number['rounding'])} | "
+                        f"{_shown(found, number['form'])} |")
+    lines = ["", "## Like for like: where the validation value is not the value of the draft", "",
+             f"{same} of {same + len(rows)} numbers that are stated on held-out entries have a validation value in the "
+             "collection that is the value of the draft at its rounding. The others are below. A row of the estimate that "
+             "the receiver executed moves by a few decisions from one replay to the next; a larger distance says that "
+             "the row which was read is not the row which the draft states, and is read against the page of the step "
+             "that first measured it before its value is written.", "",
+             "| Number | Entry | Draft | Validation, like for like | Held-out |", "|---|---|---|---|---|"]
+    return lines + (rows or ["| (none) | | | | |"])
+
+
 def notes_text(ctx, metrics, verdicts, findings):
     held = {item["id"]: item for item in verdicts["entries"]}
     numbers = metrics["numbers"]
@@ -2528,6 +2585,7 @@ def notes_text(ctx, metrics, verdicts, findings):
                          f"{rd.shown_draft(number)} | {write} | {found['verdict']} |")
     if not count:
         lines.append("| (none) | | | | | |")
+    lines += like_for_like(ctx, numbers)
     lines += ["", "## The sentences, cells and captions to change, in the order of the draft", ""]
     for entry in ctx.ledger["entries"]:
         for text in held[entry["id"]]["change"]:

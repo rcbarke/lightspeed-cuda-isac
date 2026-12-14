@@ -553,6 +553,61 @@ class ReductionTests(unittest.TestCase):
                       "125.0 us in the median and 138.0 us at the 99th percentile; to its decision 160.0 and 173.0 us",
                       said[2])
 
+    def test_the_fitted_gain_is_that_of_a_stage_against_the_reference(self):
+        # The page of I-06.5: the best complex factor of either stage against the reference is a gain of 0.010 to
+        # 0.012 dB with a phase under 0.004 degrees. The distance of the two factors, 0.002 dB here, is another number.
+        numbers = self.records[rd.METRICS_FILE]["numbers"]
+        self.assertEqual(numbers["Q2.gain_db"]["value"], [0.010, 0.012])
+        self.assertEqual(numbers["Q2.phase_deg"]["value"], 0.0031)
+        self.assertEqual((numbers["Q2.gain_db"]["verdict"], numbers["Q2.phase_deg"]["verdict"]), ("confirmed", "confirmed"))
+        said = " ".join(next(item for item in self.records[rd.VERDICTS_FILE]["entries"] if item["id"] == "Q2")["said"])
+        self.assertIn("+0.010 dB at +0.0012 degrees for O2 and +0.012 dB at -0.0031 degrees for O3; the two factors lie "
+                      "0.002 dB apart", said)
+
+    def test_the_srs_row_of_table_ii_is_the_head_of_8_occasions_at_the_common_target(self):
+        # The page of I-08.5 states that head at two targets, and the draft prints the row of the common one, whose
+        # alert allowance is that of the other rows of the table. The row at the target of the entry stands beside it.
+        numbers, blocks = self.records[rd.METRICS_FILE]["numbers"], self.records[rd.METRICS_FILE]["blocks"]
+        for short in ("20", "100"):
+            project = blocks["srs"][short]["project"]
+            common, entry = project["i8.common"]["held_out"][0], project["i8.entry"]["held_out"][0]
+            self.assertEqual(blocks["sources"][short]["srs"]["held_out"][0]["detected"], common["detected"])
+            self.assertEqual(numbers[f"T2.srs.tp{short}"]["value"], common["detected"])
+            self.assertEqual(numbers[f"T2.srs.fa{short}"]["value"], common["alerts"])
+            self.assertEqual(numbers[f"T2.srs.tp{short}"]["validation"], project["i8.common"]["validation"][0]["detected"])
+            self.assertNotEqual((common["detected"], common["alerts"]), (entry["detected"], entry["alerts"]),
+                                "the stand-in rows of the two targets are told apart")
+        said = " ".join(next(item for item in self.records[rd.VERDICTS_FILE]["entries"] if item["id"] == "T2")["said"])
+        self.assertIn("the SRS row is the head of 8 occasions at the common target, as the draft states it; at the target "
+                      "of its entry the same head detects", said)
+
+    def test_the_position_is_stated_over_the_fifteen_diagonal_models_of_a_cell(self):
+        # The page of I-06.5: the stages O0 to O3, each scored on its own stage, and the deployed support of O3, three
+        # seeds each. The lower end of the range of the draft is of the stage O0.
+        self.assertEqual([item[1] for item in tool.DIAGONAL], ["o0", "o1", "o2", "o3", "o3-deployed"])
+        said = next(item for item in self.records[rd.VERDICTS_FILE]["entries"] if item["id"] == "Q12")["said"]
+        for line in said:
+            self.assertIn("over the 30 diagonal models of both cells, the arms o0, o1, o2, o3, o3-deployed", line)
+        self.assertEqual(len(said), 2)
+
+    def test_the_notes_list_every_validation_value_that_is_not_the_value_of_the_draft(self):
+        # The reading that no gate makes is set out for the reader of the notes: a number whose validation value lies
+        # off the draft is a row that moved by a few decisions, or a row that the draft does not state.
+        notes = (self.out / tool.NOTES_DIR / "notes.md").read_text(encoding="ascii")
+        self.assertIn("## Like for like: where the validation value is not the value of the draft", notes)
+        part = notes.split("## Like for like:")[1].split("\n## ")[0]
+        numbers = self.records[rd.METRICS_FILE]["numbers"]
+        ledger = {number["key"]: number for entry in self.ledger["entries"] for number in entry["numbers"]}
+        held = [key for key, found in numbers.items() if found.get("validation") is not None and ledger[key]["form"] != "text"]
+        off = [key for key in held
+               if not rd.compare(ledger[key]["draft"], numbers[key]["validation"], ledger[key]["rounding"])]
+        self.assertTrue(off, "the stand-in collection is no copy of the draft")
+        for key in off:
+            self.assertIn(f"| `{key}` |", part)
+        listed = [line for line in part.splitlines() if line.startswith("| `")]
+        self.assertEqual(len(listed), len(off))
+        self.assertIn(f"{len(held) - len(off)} of {len(held)} numbers that are stated on held-out entries", part)
+
     def test_a_build_step_without_a_kept_job_is_bound_by_its_run_of_record(self):
         entries = {item["id"]: item for item in self.records[rd.VERDICTS_FILE]["entries"]}
         bound = json.loads((self.out / "tree" / "bound.json").read_text(encoding="ascii"))

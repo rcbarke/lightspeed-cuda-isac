@@ -1,6 +1,6 @@
 # The reduction of protocol W: its ledger, its tool, its notes and its gate
 
-Implementation index I-17 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-17), selector `study_metrics`: the reduction of [S9.2](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-2), the steps of [S9.5](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-5) and the claim map of [S9.3](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-3) for protocol W. **Accepted on the Spark on 2026-12-14**, with [the accepted run](#the-accepted-run), and corrected on the same day by [a reading of its notes](#what-a-reading-of-the-notes-corrected): the reduction of record is the one that is formed behind that correction. The page is otherwise as the step was built, when the records were on the Spark alone and [the quick check](#the-quick-check-on-the-spark) was their first reading. The step confirms, corrects or re-bases every number of the draft manuscript of 2026-12-14 from [the dataset that I-16 collected](WS_COLLECTION.md), states the comparisons that the protocol froze and no other, and writes what the person who edits the paper needs in one directory. It launches nothing: no receiver, no sensor and no GPU client.
+Implementation index I-17 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-17), selector `study_metrics`: the reduction of [S9.2](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-2), the steps of [S9.5](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-5) and the claim map of [S9.3](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-3) for protocol W. **Accepted on the Spark on 2026-12-14**, with [the accepted runs](#the-accepted-run), and corrected on the same day by [two readings of its notes](#what-a-reading-of-the-notes-corrected): the reduction of record is the one that is formed behind the second correction, and `rebuild.json` names its commit. The page is otherwise as the step was built, when the records were on the Spark alone and [the quick check](#the-quick-check-on-the-spark) was their first reading. The step confirms, corrects or re-bases every number of the draft manuscript of 2026-12-14 from [the dataset that I-16 collected](WS_COLLECTION.md), states the comparisons that the protocol froze and no other, and writes what the person who edits the paper needs in one directory. It launches nothing: no receiver, no sensor and no GPU client.
 
 [The requirement on the manuscript](WS_MANUSCRIPT.md) says what every statement of the draft is and what the step owes it. This page says how the tool pays it.
 
@@ -22,6 +22,7 @@ Implementation index I-17 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.m
 - [The gate](#the-gate)
 - [The accepted run](#the-accepted-run)
 - [What a reading of the notes corrected](#what-a-reading-of-the-notes-corrected)
+- [The second reading, like for like](#the-second-reading-like-for-like)
 - [What the reduction states](#what-the-reduction-states)
 - [When a reader does not find its record](#when-a-reader-does-not-find-its-record)
 - [What a development host could not show](#what-a-development-host-could-not-show)
@@ -218,7 +219,7 @@ It passes where every block is read, every one of the 81 entries would end with 
 
 **The gate holds behind the documents of its acceptance (2026-12-14).** Until the correction of that day the case `rebuild` held the tree to the commit of the rebuild or to the one that adds its record, so a commit of documents behind an acceptance reopened it. It now reads the names that changed between the commit of the rebuild and the tree and fails on a file that the binding holds whole, on a file below `src/`, `scripts/`, `figures/` or `configs/`, and on a record below `experiments/infocom_ws/` other than `rebuild.json` and the README of that directory. A page that no number rests on changes behind it, and the line says how many did.
 
-The unit modules of the gate are `tests/unit/test_ws_reduction.py` and `tests/unit/test_study_metrics_driver.py`, 70 cases since the correction, 52 and 18, beside the 11 of the plan documents.
+The unit modules of the gate are `tests/unit/test_ws_reduction.py` and `tests/unit/test_study_metrics_driver.py`, 74 cases since the second correction, 56 and 18, beside the 11 of the plan documents.
 
 The gate launched nothing, so it holds no host and deploys nothing. Both suites are owed once when the step ends W6, `make test` and `make test-demo`, by the owner and in no gate.
 
@@ -244,7 +245,19 @@ What the gate read of the reduction:
 
 Three things that [a development host could not show](#what-a-development-host-could-not-show) are shown by it. Every reader met its record: the stand-in collection had been written from the source of the tools that wrote the collection, and the host changed no reader for a file or a field. The rebuild holds on a host with the large file store, where the clean checkout holds the pointer of the index. And the reduction of record takes under three minutes on 90.17 GB of records, since it opens a thousand small files and the index.
 
-**It is not the reduction of record of the paper.** The gate passed on it, and a reading of its notes then found two readers that formed another number than the draft states: the next section. The reduction is formed again behind that correction, by [the order above](#the-order-on-the-spark), and the gate is run on it once more.
+**It is not the reduction of record of the paper.** The gate passed on it, and a reading of its notes then found two readers that formed another number than the draft states: the next section. The reduction was formed again behind that correction, by [the order above](#the-order-on-the-spark), and the gate passed on it once more.
+
+**The run behind the first correction.** `make accept-i17` passed again on 2026-12-14 at 17:25 UTC, at commit `7abb2db`, run `i17-spark-ecf8-20261214T172548Z`: 34 PASS, 13 NOTE and no FAIL, 81 unit cases of three modules with none skipped, 6 of 6 cases and 23 of 23 checks. The quick check before it, run `i17-check-spark-ecf8-20261214T172145Z` on the applied patch, passed with 3 of 3 cases and 12 of 12 checks, and it was the first contact of the corrected reader with the records of the station: a record gave each of the 518 numbers. The correction and the reduction are one commit, `122651e`, of 24 files, since the commit of the patch alone was not made; the ledger was held by its commit `f2278d4` as before, the slot named the files of the reduction, `7f147a8e8ee59501`, and the rebuild in a clean checkout of `122651e` gave the same bytes for the seven records. `metrics.json` is `1ff27e9e7ef29acb` and the claim map `2d1b811d1bfc3199`.
+
+| What the first correction moved | The draft | The first reduction | The second reduction |
+|---|---|---|---|
+| One submission with two instances, median and 99th percentile | 160 and 170 us | 194.2 and 207.0 us | 161.4 and 170.0 us |
+| One submission under MPS | 162 and 334 us | 193.9 and 356.8 us | 161.5 and 322.5 us |
+| One submission under time slicing | 358 and 764 us | 397.8 and 795.5 us | 357.5 and 763.5 us |
+| The 99th percentile with two instances over the three loads, entry X11 | 170 to 172 us | 207.0 to 208.6 us | 169.9 to 172.3 us |
+| The executed sharing settings, and those with overlap | 46 and 27 | 33 and 19 | 46 and 27 |
+
+The time to the decision stands beside each of the first three in the notes and repeats the first reduction to the digit, as it must. The verdicts of the second reduction are 22 confirmed, 21 corrected, 16 rebased, 18 kept, one qualified, one closed and two open, and the comparisons are those of the first. Of the 297 numbers that the first notes asked the text to change, ten have another value or another print in the second, the ten of this correction, and seven left the table because the record now gives the value of the draft; no count on a held-out entry moved. **A second reading of those notes found three more rows**: [the section behind the next](#the-second-reading-like-for-like).
 
 ## What a reading of the notes corrected
 
@@ -260,9 +273,23 @@ The notes of the accepted run were read on 2026-12-14, number by number, against
 
 **Why no unit case found it.** The stand-in collection gave both marks a value, and the case of the reader held what the reader formed. A case of a timed entry now states the value by the definition of the page that first measured it: one case for the mark, one for two hosts that hold settings of one name, one for each fault of print, and one for a run of record that is named by its step. [Rule 56](../dev/TESTING.md) is what the step leaves the twin.
 
+## The second reading, like for like
+
+The first reading went through the timed entries. The second, on the notes of the second reduction, took the check that the notes themselves offer. A row of sensing quality is stated on held-out entries, and beside it the notes hold the same row on the validation entries of the collection, which is the figure of the draft formed again. Where that value is not the value of the draft, either the estimate that the receiver executed moved a few decisions between two replays, or the reader formed another row than the draft states. Of 158 such numbers 143 are the value of the draft. Ten of the other fifteen are its rounding or a movement of one decision or of one arm. Five are of two rows that the draft does not state, the first and the third below. The same pass took every corrected number that lies far from the draft and every confirmed number that does not lie near it, and found the second.
+
+1. **The SRS row of Table II, entry T2.** The reader took the head of 8 occasions at the target of its entry: 447 and 499 of 512 validation windows with 5 alerts, where the draft prints 454 and 506 with 17. The draft's row is the same head at the common target, as [the page of I-08.5](SRS_BASELINE.md) states both, and the common target is the alert allowance of every other row of the table. The reader now takes the common target, the comparisons of family F3 with it, and the notes say the row at the target of the entry beside it.
+2. **The fitted gain and its phase, entry Q2.** The reader formed the distance between the factors of the two stages, 0.001 dB, where the draft states the best complex factor of either stage against the reference, 0.010 to 0.012 dB with a phase under 0.004 degrees, as [the page of I-06.5](DOMAIN_MATRIX.md) holds it. The first notes printed that value as 0.00, which hid it; the print that the first correction gave the column showed it. The phase was confirmed as a bound by a number that was not the one meant.
+3. **The share of positions within 1 m, entry Q12.** The reader took nine of the fifteen diagonal models of a cell, the stages O1 to O3, and gave 26.65 to 38.54 percent on validation entries for the 24 to 39 of the draft. The lower end of the draft is of the stage O0, and the page counts the model of the deployed support of O3 as well. The reader now takes the fifteen.
+
+**The notes carry the list themselves.** Behind the table of what changes, `notes.md` now holds the section "Like for like": how many numbers have a validation value that is the value of the draft at its rounding, and every other one with the draft, the validation value and the held-out value side by side. It is the reading that no gate makes, set before the person who writes a number into the text. A unit case holds it, and one case each holds the three rows by the definition of the page that first measured them.
+
+**What moves, and what does not.** The SRS row of Table II at both cells with the comparisons of F3 that name it, the two numbers of entry Q2 and the range of entry Q12, with the hash of every record and of the claim map. Nothing else: no other reader was changed. The files that the slot names have changed again, so the order on the Spark is run once more, and the reduction of record of the paper is that third one. Until its gate has passed, nothing of those three is taken from the notes.
+
+**Not resolved by a reading, and left as measured.** Table V(A) on the staged harness under time slicing: the receiver's 99th percentile is 264.1 and 504.0 us at first-x1 and first-x4 for the 559.0 and 808.0 us of the single launches of the draft, and no release is skipped where the draft counts three. The same reader gives the receiver's 99th percentile on the gNB within 8 percent of the draft at each of its twelve settings, the ratios of the station on the same harness repeat, and the three repetitions are in `metrics.json`: the rows are read there before the sentence on the skipped releases is written.
+
 ## What the reduction states
 
-In short, for a reader of the plan. The notes are the authority, `results/infocom_ws/w1/manuscript/notes.md`, with the value of the draft, the value to write and the like-for-like value on validation entries for every number. Nothing below is of an entry that the correction moves. A count of sensing quality is of held-out trajectories at the threshold that validation froze, and the draft stated it on validation entries, with twice the windows.
+In short, for a reader of the plan. The notes are the authority, `results/infocom_ws/w1/manuscript/notes.md`, with the value of the draft, the value to write and the like-for-like value on validation entries for every number. Nothing below is of an entry that either correction moves, and every value below is the same in the first and in the second reduction. A count of sensing quality is of held-out trajectories at the threshold that validation froze, and the draft stated it on validation entries, with twice the windows.
 
 | Where | The draft | The reduction |
 |---|---|---|

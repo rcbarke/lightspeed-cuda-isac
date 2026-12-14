@@ -397,8 +397,8 @@ def run_rebuild(setup, grader):
                  f"every record of the tree was formed again in a clean checkout of {record['commit'][:12]} with the same "
                  f"bytes: {', '.join(sorted(record['compared']))}; "
                  + ("this commit adds the record of the rebuild alone" if not behind else
-                    f"{behind} files changed behind it, and none is a file that the reduction read, a file of its "
-                    "code or a record of the study")
+                    ("1 file" if behind == 1 else f"{behind} files") + " changed behind it, and none is a file that the "
+                    "reduction read, a file of its code or a record of the study")
                  if record.get("same") is True and at_commit else
                  f"the rebuild is of {record['commit'][:12]} and differs in {some(record.get('differ') or [])}; changed "
                  f"behind it: {some(moved or changed)}")

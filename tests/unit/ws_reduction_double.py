@@ -177,8 +177,11 @@ class Collection:
                 artifact = {"id": f"ws-{short}-cnn-o3-deployed-s{seed}", "sha256": "b" * 64, "chain": "cusense_like",
                             "trained_on": STAGES["o3"], "support": "every_subcarrier", "seed": seed}
                 for role in EPISODES:
+                    # The errors of the position, and no draw of the source: the rows behind this one keep theirs.
                     self.scores(unit, cell, "cnn", f"seed-{seed}-deployed", artifact, "o3-deployed", role,
-                                episodes_of(role, short), 8, 4.0, lines=lines)
+                                episodes_of(role, short), 8, 4.0, lines=lines,
+                                extra={"errors_m": [round(0.3 + 0.07 * ((number * 7 + seed) % 40), 3)
+                                                    for number in range(EPISODES[role] * 16)]})
         self.close(unit, cell, "cnn", lines, label, tags)
 
     def linear(self, short, unit=None, label=None, arms=("o1", "o2", "o3")):
@@ -343,8 +346,8 @@ class Collection:
     def fidelity(self, short):
         def facts(error2, error3):
             return {"opportunities": 300, "elements": 734400,
-                    "o2_pilot_ls": {"error_db": error2, "factor": {"db": -0.02, "phase_deg": 0.011}},
-                    "o3_executed": {"error_db": error3, "factor": {"db": -0.031, "phase_deg": 0.013}}}
+                    "o2_pilot_ls": {"error_db": error2, "factor": {"db": 0.010, "phase_deg": 0.0012}},
+                    "o3_executed": {"error_db": error3, "factor": {"db": 0.012, "phase_deg": -0.0031}}}
         shift = 0.0 if short == "20" else 0.2
         self.index.append((f"controls-{short}", write(
             self.spark / f"controls-{short}" / "job" / CELLS[short] / "stage_fidelity.json",
