@@ -1,0 +1,49 @@
+{
+ "clean_checkout": "a detached worktree of the commit, removed behind the rebuild",
+ "command": "python scripts/ws_reduce.py all --write --into DIR, in the clean checkout, on the records of this host",
+ "commit": "3f4b2d6daced218148cb698292a58c9dc6a2a588",
+ "compared": {
+  "binding.json": {
+   "rebuilt": "64e1daf8ea2ab559289543ab97e2d7faa6e812fb241dae31f19fb2d5da894043",
+   "same": true,
+   "tree": "64e1daf8ea2ab559289543ab97e2d7faa6e812fb241dae31f19fb2d5da894043"
+  },
+  "claims.json": {
+   "rebuilt": "9533241cc02e0720f745ceb412061763b899538990b5911d690e4e682c0cd642",
+   "same": true,
+   "tree": "9533241cc02e0720f745ceb412061763b899538990b5911d690e4e682c0cd642"
+  },
+  "figures.json": {
+   "rebuilt": "0863d2bd102921c6cb5ef39b89be543d490ef92a65a3d803419849c9bc26c7c5",
+   "same": true,
+   "tree": "0863d2bd102921c6cb5ef39b89be543d490ef92a65a3d803419849c9bc26c7c5"
+  },
+  "findings.json": {
+   "rebuilt": "6aab9e1bf0b40fa6481f6d8c66ae11724973ebfa1c89ab3848111582a6b68f57",
+   "same": true,
+   "tree": "6aab9e1bf0b40fa6481f6d8c66ae11724973ebfa1c89ab3848111582a6b68f57"
+  },
+  "metrics.json": {
+   "rebuilt": "a3eea4ebd42f5b9a1039a2681e2c57d9de27cd9d5d5b5cfff49003a5380fd95e",
+   "same": true,
+   "tree": "a3eea4ebd42f5b9a1039a2681e2c57d9de27cd9d5d5b5cfff49003a5380fd95e"
+  },
+  "notes.json": {
+   "rebuilt": "b67d585600a3556db514cd6041121eac1dca0140531ce920706df4d1b4873aca",
+   "same": true,
+   "tree": "b67d585600a3556db514cd6041121eac1dca0140531ce920706df4d1b4873aca"
+  },
+  "verdicts.json": {
+   "rebuilt": "d9ac63abf4285c2b8998aea62d8fe0ed0cc9dc16789c6d41566a956046dcb6a7",
+   "same": true,
+   "tree": "d9ac63abf4285c2b8998aea62d8fe0ed0cc9dc16789c6d41566a956046dcb6a7"
+  }
+ },
+ "differ": [],
+ "host": "spark-ecf8",
+ "index": "I-17",
+ "resampling_count": 10000,
+ "same": true,
+ "schema": "ws-evidence/v1",
+ "utc": "2026-12-14T16:36:42Z"
+}
