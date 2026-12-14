@@ -1,6 +1,6 @@
 # The reduction of protocol W: its ledger, its tool, its notes and its gate
 
-Implementation index I-17 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-17), selector `study_metrics`: the reduction of [S9.2](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-2), the steps of [S9.5](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-5) and the claim map of [S9.3](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-3) for protocol W. **Accepted on the Spark on 2026-12-14**, with [the accepted runs](#the-accepted-run), and corrected on the same day by [two readings of its notes](#what-a-reading-of-the-notes-corrected): the reduction of record is the one that is formed behind the second correction, and `rebuild.json` names its commit. The page is otherwise as the step was built, when the records were on the Spark alone and [the quick check](#the-quick-check-on-the-spark) was their first reading. The step confirms, corrects or re-bases every number of the draft manuscript of 2026-12-14 from [the dataset that I-16 collected](WS_COLLECTION.md), states the comparisons that the protocol froze and no other, and writes what the person who edits the paper needs in one directory. It launches nothing: no receiver, no sensor and no GPU client.
+Implementation index I-17 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-17), selector `study_metrics`: the reduction of [S9.2](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-2), the steps of [S9.5](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-5) and the claim map of [S9.3](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-3) for protocol W. **Accepted on the Spark on 2026-12-14**, with [the accepted runs](#the-accepted-run), and corrected on the same day by [two readings of its notes](#what-a-reading-of-the-notes-corrected): [the reduction of record](#the-reduction-of-record) is the third, of commit `6c9d9cb`, accepted at commit `0cfc2c4` by the run `i17-spark-ecf8-20261214T182409Z`, and `rebuild.json` names its commit. The page is otherwise as the step was built, when the records were on the Spark alone and [the quick check](#the-quick-check-on-the-spark) was their first reading. The step confirms, corrects or re-bases every number of the draft manuscript of 2026-12-14 from [the dataset that I-16 collected](WS_COLLECTION.md), states the comparisons that the protocol froze and no other, and writes what the person who edits the paper needs in one directory. It launches nothing: no receiver, no sensor and no GPU client.
 
 [The requirement on the manuscript](WS_MANUSCRIPT.md) says what every statement of the draft is and what the step owes it. This page says how the tool pays it.
 
@@ -23,6 +23,7 @@ Implementation index I-17 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.m
 - [The accepted run](#the-accepted-run)
 - [What a reading of the notes corrected](#what-a-reading-of-the-notes-corrected)
 - [The second reading, like for like](#the-second-reading-like-for-like)
+- [The reduction of record](#the-reduction-of-record)
 - [What the reduction states](#what-the-reduction-states)
 - [When a reader does not find its record](#when-a-reader-does-not-find-its-record)
 - [What a development host could not show](#what-a-development-host-could-not-show)
@@ -287,9 +288,30 @@ The first reading went through the timed entries. The second, on the notes of th
 
 **Not resolved by a reading, and left as measured.** Table V(A) on the staged harness under time slicing: the receiver's 99th percentile is 264.1 and 504.0 us at first-x1 and first-x4 for the 559.0 and 808.0 us of the single launches of the draft, and no release is skipped where the draft counts three. The same reader gives the receiver's 99th percentile on the gNB within 8 percent of the draft at each of its twelve settings, the ratios of the station on the same harness repeat, and the three repetitions are in `metrics.json`: the rows are read there before the sentence on the skipped releases is written.
 
+## The reduction of record
+
+`make accept-i17` passed a third time at commit `0cfc2c4`, run `i17-spark-ecf8-20261214T182409Z`: 34 PASS, 13 NOTE and no FAIL, 85 unit cases, 6 of 6 cases and 23 of 23 checks, on the reduction of commit `6c9d9cb`, which `rebuild.json` names. The quick check before it, run `i17-check-spark-ecf8-20261214T182047Z` on the applied patch, passed with 3 of 3 cases and 12 of 12 checks: the three corrected readers met the records of the Spark, and a record gave each of the 518 numbers. The commits: `eeb33c1` the second correction with its documents, `6c9d9cb` the reduction, `0cfc2c4` the record of the rebuild, which gave the same bytes for the seven records in a clean checkout of `6c9d9cb`. The slot of the protocol names the reduction by `2c2ded5c2e9890b3` and the claim map by `32c78c0a03442934`, under the seal `bbea9c4d8c3cad00`. The verdicts are 22 confirmed, 21 corrected, 16 rebased, 18 kept, one qualified, one closed and two open, and the comparisons are those of both earlier reductions.
+
+| What the second correction moved | The draft | The second reduction | The reduction of record |
+|---|---|---|---|
+| Table II, SRS at `demo_20mhz`: detections, on validation entries | 454 | 447 | 454 |
+| Table II, SRS at `ota_100mhz`: detections, on validation entries | 506 | 499 | 506 |
+| The same row on held-out entries, detections of 256 | | 234 and 254 | 238 and 255 |
+| The same row on held-out entries, alerts of 256 | | 6 and 4 | 14 and 17 |
+| Entry Q2, the fitted gain | 0.010 to 0.012 dB | 0.001 dB | 0.010 to 0.012 dB |
+| Entry Q2, the phase | under 0.004 degrees | 0.0002 degrees, of another quantity | 0.0016 degrees |
+| Entry Q12, within 1 m on validation entries | 24 to 39 percent | 26.65 to 38.54 | 24.31 to 38.54 |
+| Entry Q12, within 1 m on held-out entries | | 21.18 to 36.11 | 20.66 to 36.11 |
+
+Of the 290 numbers that the second notes asked the text to change, these five rows have another value in the third, and the fitted gain left the table because the record gives the value of the draft. Nothing else moved, and one submission of the sensor and the 46 settings stand as the second reduction gave them.
+
+**Like for like, as the notes of record state it.** 149 of 158 validation values are the value of the draft at its rounding. The nine others: the alerts of the SRS row, 20 at each cell where the draft prints 17, the allowance of the common target against a count of the draft; the area of the delay ratio at `demo_20mhz`, 0.9998 for 0.9997; 15 arms for 16 in entry Q11; and the alerts of the temporal model, 46 to 47 for 46, in five numbers of entries L4 and T4, two of which print as 46 and are listed because a range over seeds stands for one value of the draft. Each is a decision or two of an estimate that the receiver executed or of a count at its allowance, and none is a row that the draft does not state.
+
+**It is what the manuscript is written from.** `results/infocom_ws/w1/manuscript` of the Spark as `make ws-reduce` left it at `6c9d9cb`: `notes.md`, `numbers.tex`, the five tables and Figure 2. The notes of the two earlier reductions were written over by it. Table V is replaced whole by `tables/table_5.tex`, with the staged harness under time slicing as the three repetitions measured it, by the owner's word of 2026-12-14. `make accept-i17` holds at a later commit for as long as no file that the reduction read, no file of its code or of a configuration and no record of the study has changed.
+
 ## What the reduction states
 
-In short, for a reader of the plan. The notes are the authority, `results/infocom_ws/w1/manuscript/notes.md`, with the value of the draft, the value to write and the like-for-like value on validation entries for every number. Nothing below is of an entry that either correction moves, and every value below is the same in the first and in the second reduction. A count of sensing quality is of held-out trajectories at the threshold that validation froze, and the draft stated it on validation entries, with twice the windows.
+In short, for a reader of the plan. The notes are the authority, `results/infocom_ws/w1/manuscript/notes.md`, with the value of the draft, the value to write and the like-for-like value on validation entries for every number. Nothing below is of an entry that either correction moves, and every value below is the same in all three reductions. A count of sensing quality is of held-out trajectories at the threshold that validation froze, and the draft stated it on validation entries, with twice the windows.
 
 | Where | The draft | The reduction |
 |---|---|---|
