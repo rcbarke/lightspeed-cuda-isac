@@ -54644,69 +54644,69 @@
     "srs": {
      "held_out": [
       {
-       "alerts": 4,
+       "alerts": 17,
        "area_under_curve": 0.9993133544921875,
        "by_condition": {
         "clutter": {
          "c0_empty": [
-          94,
+          95,
           96,
-          2,
+          7,
           96
          ],
          "c1_cabinet": [
           76,
           76,
-          2,
+          5,
           76
          ],
          "c2_cabinet_panel": [
           84,
           84,
-          0,
+          5,
           84
          ]
         },
         "snr_db": {
          "10.0": [
-          82,
+          83,
           84,
-          2,
+          4,
           84
          ],
          "20.0": [
           84,
           84,
-          0,
+          5,
           84
          ],
          "30.0": [
           88,
           88,
-          2,
+          8,
           88
          ]
         }
        },
-       "detected": 254,
+       "detected": 255,
        "episodes": 64,
-       "file": "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/w8-entry-o2-held_out.json",
+       "file": "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i8-common-o2-held_out.json",
        "graded": true,
        "group": "held_out",
-       "id": "ws-100-dd-srs-w8-ac29ba8571e802da",
+       "id": "ws-100-dd-srs-i8-35dbfbbe2476c45c",
        "interval_alerts": [
-        0.00390625,
-        0.03125
+        0.0390625,
+        0.09765625
        ],
        "interval_detected": [
-        0.9765625,
+        0.98828125,
         1.0
        ],
        "reported_by": "count",
        "seed": null,
        "target_absent": 256,
        "target_present": 256,
-       "threshold": -1.5723865032196045,
+       "threshold": -1.8368608951568604,
        "ties": 0,
        "windows": 512,
        "without_a_score": 0
@@ -54714,61 +54714,61 @@
      ],
      "validation": [
       {
-       "alerts": 5,
+       "alerts": 20,
        "area_under_curve": 0.9968070983886719,
        "by_condition": {
         "clutter": {
          "c0_empty": [
-          155,
           156,
-          1,
+          156,
+          6,
           156
          ],
          "c1_cabinet": [
-          176,
+          182,
           188,
-          2,
+          11,
           188
          ],
          "c2_cabinet_panel": [
           168,
           168,
-          2,
+          3,
           168
          ]
         },
         "snr_db": {
          "10.0": [
-          155,
+          162,
           168,
-          1,
+          4,
           168
          ],
          "20.0": [
           172,
           172,
-          1,
+          8,
           172
          ],
          "30.0": [
           172,
           172,
-          3,
+          8,
           172
          ]
         }
        },
-       "detected": 499,
+       "detected": 506,
        "episodes": 128,
-       "file": "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/w8-entry-o2-validation.json",
+       "file": "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i8-common-o2-validation.json",
        "graded": false,
        "group": "validation",
-       "id": "ws-100-dd-srs-w8-ac29ba8571e802da",
+       "id": "ws-100-dd-srs-i8-35dbfbbe2476c45c",
        "reported_by": "count",
        "seed": null,
        "target_absent": 512,
        "target_present": 512,
-       "threshold": -1.5723865032196045,
+       "threshold": -1.8368608951568604,
        "ties": 1,
        "windows": 1024,
        "without_a_score": 0
@@ -55718,69 +55718,69 @@
     "srs": {
      "held_out": [
       {
-       "alerts": 6,
+       "alerts": 14,
        "area_under_curve": 0.9741668701171875,
        "by_condition": {
         "clutter": {
          "c0_empty": [
-          85,
+          87,
           96,
-          3,
+          7,
           96
          ],
          "c1_cabinet": [
-          70,
+          72,
           76,
-          0,
+          3,
           76
          ],
          "c2_cabinet_panel": [
           79,
           84,
-          3,
+          4,
           84
          ]
         },
         "snr_db": {
          "10.0": [
-          63,
+          66,
           84,
-          1,
+          3,
           84
          ],
          "20.0": [
-          83,
           84,
-          3,
+          84,
+          7,
           84
          ],
          "30.0": [
           88,
           88,
-          2,
+          4,
           88
          ]
         }
        },
-       "detected": 234,
+       "detected": 238,
        "episodes": 64,
-       "file": "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/w8-entry-o2-held_out.json",
+       "file": "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i8-common-o2-held_out.json",
        "graded": true,
        "group": "held_out",
-       "id": "ws-20-dd-srs-w8-578bb3cf0858f2a0",
+       "id": "ws-20-dd-srs-i8-40684d8e5632f8d5",
        "interval_alerts": [
-        0.0078125,
-        0.04296875
+        0.02734375,
+        0.08984375
        ],
        "interval_detected": [
-        0.85546875,
-        0.9609375
+        0.875,
+        0.9765625
        ],
        "reported_by": "count",
        "seed": null,
        "target_absent": 256,
        "target_present": 256,
-       "threshold": -0.736577033996582,
+       "threshold": -0.9682834148406982,
        "ties": 0,
        "windows": 512,
        "without_a_score": 0
@@ -55788,61 +55788,61 @@
      ],
      "validation": [
       {
-       "alerts": 5,
+       "alerts": 20,
        "area_under_curve": 0.9624671936035156,
        "by_condition": {
         "clutter": {
          "c0_empty": [
-          136,
+          139,
           156,
-          3,
+          9,
           156
          ],
          "c1_cabinet": [
-          159,
+          162,
           188,
-          0,
+          5,
           188
          ],
          "c2_cabinet_panel": [
-          152,
+          153,
           168,
-          2,
+          6,
           168
          ]
         },
         "snr_db": {
          "10.0": [
-          104,
+          110,
           168,
-          0,
+          2,
           168
          ],
          "20.0": [
-          171,
           172,
-          2,
+          172,
+          10,
           172
          ],
          "30.0": [
           172,
           172,
-          3,
+          8,
           172
          ]
         }
        },
-       "detected": 447,
+       "detected": 454,
        "episodes": 128,
-       "file": "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/w8-entry-o2-validation.json",
+       "file": "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i8-common-o2-validation.json",
        "graded": false,
        "group": "validation",
-       "id": "ws-20-dd-srs-w8-578bb3cf0858f2a0",
+       "id": "ws-20-dd-srs-i8-40684d8e5632f8d5",
        "reported_by": "count",
        "seed": null,
        "target_absent": 512,
        "target_present": 512,
-       "threshold": -0.736577033996582,
+       "threshold": -0.9682834148406982,
        "ties": 1,
        "windows": 1024,
        "without_a_score": 0
@@ -76582,14 +76582,14 @@
     39
    ],
    "form": "percent",
-   "reason": "the validation row of the collection gives another value than the draft",
+   "reason": "the validation row of the collection gives the value of the draft",
    "rounding": 0.5,
    "validation": [
-    26.649305555555557,
+    24.305555555555557,
     38.541666666666664
    ],
    "value": [
-    21.180555555555557,
+    20.65972222222222,
     36.111111111111114
    ],
    "verdict": "rebased"
@@ -76712,10 +76712,10 @@
    "rounding": 0.0005,
    "validation": null,
    "value": [
-    0.0012481279647933354,
-    0.001388830579219541
+    0.010148961958100885,
+    0.011599703003108629
    ],
-   "verdict": "corrected"
+   "verdict": "confirmed"
   },
   "Q2.phase_deg": {
    "draft": 0.004,
@@ -76724,7 +76724,7 @@
    "rebased": false,
    "rounding": 0.0,
    "validation": null,
-   "value": 0.0002198175068178624,
+   "value": 0.0015812617516519174,
    "verdict": "confirmed"
   },
   "Q3.o2_on_o3_20": {
@@ -78655,8 +78655,8 @@
    "of": 256,
    "reason": "the validation row of the collection gives another value than the draft",
    "rounding": 0,
-   "validation": 5,
-   "value": 4,
+   "validation": 20,
+   "value": 17,
    "verdict": "rebased"
   },
   "T2.srs.fa20": {
@@ -78665,8 +78665,8 @@
    "of": 256,
    "reason": "the validation row of the collection gives another value than the draft",
    "rounding": 0,
-   "validation": 5,
-   "value": 6,
+   "validation": 20,
+   "value": 14,
    "verdict": "rebased"
   },
   "T2.srs.span100": {
@@ -78691,20 +78691,20 @@
    "draft": 506,
    "form": "count",
    "of": 256,
-   "reason": "the validation row of the collection gives another value than the draft",
+   "reason": "the validation row of the collection gives the value of the draft",
    "rounding": 0,
-   "validation": 499,
-   "value": 254,
+   "validation": 506,
+   "value": 255,
    "verdict": "rebased"
   },
   "T2.srs.tp20": {
    "draft": 454,
    "form": "count",
    "of": 256,
-   "reason": "the validation row of the collection gives another value than the draft",
+   "reason": "the validation row of the collection gives the value of the draft",
    "rounding": 0,
-   "validation": 447,
-   "value": 234,
+   "validation": 454,
+   "value": 238,
    "verdict": "rebased"
   },
   "T2.ssb.fa100": {
@@ -82281,7 +82281,7 @@
   "tag": "ws-protocol-1",
   "version": 1
  },
- "reduction_sha256": "7f147a8e8ee59501ae80e2bc104b6aff6a5d2f7b10600ec78a7d0135a9c61a8d",
+ "reduction_sha256": "2c2ded5c2e9890b347b5b0be33cf59cce47e7696c635d88e30b738fef85b2150",
  "resampling": {
   "confidence": 0.95,
   "count": 10000,

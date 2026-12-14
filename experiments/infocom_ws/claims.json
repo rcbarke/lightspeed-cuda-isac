@@ -159,13 +159,13 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "experiments/infocom_ws/cells.jsonl": "c813a6822cf16f9041054313629ab03fdf1facf497c4087e74f8e7f1545bf928",
         "experiments/infocom_ws/protocol.json#seal": "bbea9c4d8c3cad0052913779a8f6fc62aeaae6e29117b28735a5b5784f3d6ec6",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "src/ocudu_cuda_isac/evaluation/domain_matrix.py": "fdc7da692dc3dadb2dbf759cc0196c00ba13d8a67a6e23f67b77acb8e7f2028a"
       },
       "source": "scripts/ws_reduce.py, the reader constants of the entry A1",
@@ -181,11 +181,11 @@
       "state": "bound",
       "runs": [
         "context-100",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full-held_out.json": "7dd01ea5d866a10df0593724c3076c83bcc619c0590aed54ca5fcf0a334b23ff",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full-validation.json": "4615931ab9971066dad29b5d834fba25ad59a9be538640362062647d9ebfe997",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full_inner-held_out.json": "3e35fa9a840026dc2949ac3522c4df683d91f890503641784416f2d0ebc364a8",
@@ -442,11 +442,11 @@
       "runs": [
         "context-100",
         "context-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full-held_out.json": "7dd01ea5d866a10df0593724c3076c83bcc619c0590aed54ca5fcf0a334b23ff",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full-validation.json": "4615931ab9971066dad29b5d834fba25ad59a9be538640362062647d9ebfe997",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full_inner-held_out.json": "3e35fa9a840026dc2949ac3522c4df683d91f890503641784416f2d0ebc364a8",
@@ -702,13 +702,13 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb",
+        "reduction:1ffde580cf1b9873",
         "station-mig_off",
         "station-mig_on"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/du_gnb-demo_20mhz.1/part.json": "e357cfd26d10931bf20b60cca346e1c88392ecf4f2b097181157e37302af23ef",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/du_gnb-ota_100mhz.1/part.json": "57dc92e62f294dac31978aa7c1512512d7b9bf304c91bd58561c4a94ca4977c8",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/staged_harness-demo_20mhz.1/part.json": "0c381f1c964b1f9787ac79c018b24b99cd5236febb57f8cfda5d96ebaee33882",
@@ -752,11 +752,11 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/du_gnb-demo_20mhz.1/part.json": "e357cfd26d10931bf20b60cca346e1c88392ecf4f2b097181157e37302af23ef",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/du_gnb-ota_100mhz.1/part.json": "57dc92e62f294dac31978aa7c1512512d7b9bf304c91bd58561c4a94ca4977c8",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/staged_harness-demo_20mhz.1/part.json": "0c381f1c964b1f9787ac79c018b24b99cd5236febb57f8cfda5d96ebaee33882",
@@ -807,12 +807,12 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "experiments/infocom_ws/campaign_summary.json": "e3dacfd3761fe81815130d6916875b84c2ef7e4a34aa8c447512bf3cd267fdee",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
       },
       "source": "scripts/ws_reduce.py, the reader evaluation_state of the entry A6",
       "note": "verdict: corrected"
@@ -824,12 +824,12 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "README.md#repository": "b4534d558a22cfc45ba55a8fe53c518febfc321372f07d91f0d24cc7dcc65054",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
       },
       "source": "scripts/ws_reduce.py, the reader constants of the entry A7",
       "note": "verdict: confirmed"
@@ -841,11 +841,11 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
       },
       "source": "scripts/ws_reduce.py, the reader retained of the entry E1",
       "note": "verdict: confirmed"
@@ -857,13 +857,13 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "configs/episodes/ws_common.json": "7864a0ea031b86f48f737075d6b95b454421b0b834162d927b15700bb8eae498",
         "experiments/infocom_ws/matrix/matrix.json": "5c624e35fa6e6a653dd71f6d0656654afd76dcb86281d8103fe4273e4737fba0",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
       },
       "source": "scripts/ws_reduce.py, the reader constants of the entry E2",
       "note": "verdict: confirmed"
@@ -875,12 +875,12 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "experiments/infocom_ws/allocation/context.json": "2ad93e8c068575e16fc0e73e3c398434436cd349569d73178298f4e80b9c7a57",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "src/ocudu_cuda_isac/sensing/conditioning.py": "5d0c17fd04a725f1e7793fd5a99c1e77c49626ed2750a0cf2cf7f4bfaa1af774"
       },
       "source": "scripts/ws_reduce.py, the reader constants of the entry E3",
@@ -893,11 +893,11 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
       },
       "source": "scripts/ws_reduce.py, the reader retained of the entry E4",
       "note": "verdict: confirmed"
@@ -909,13 +909,13 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "docs/interfaces/CUSENSE_FRONTEND.md": "c27dc49570634de6c1e4e5801eb06b2083beb68d24794800d6cbc2d2cc672947",
         "experiments/infocom_ws/matrix/matrix.json": "5c624e35fa6e6a653dd71f6d0656654afd76dcb86281d8103fe4273e4737fba0",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
       },
       "source": "scripts/ws_reduce.py, the reader constants of the entry M1",
       "note": "verdict: confirmed"
@@ -927,12 +927,12 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "experiments/infocom_ws/allocation/context.json": "2ad93e8c068575e16fc0e73e3c398434436cd349569d73178298f4e80b9c7a57",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
       },
       "source": "scripts/ws_reduce.py, the reader constants of the entry M2",
       "note": "verdict: confirmed"
@@ -944,12 +944,12 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "experiments/infocom_ws/allocation/context.json": "2ad93e8c068575e16fc0e73e3c398434436cd349569d73178298f4e80b9c7a57",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
       },
       "source": "scripts/ws_reduce.py, the reader constants of the entry M3",
       "note": "verdict: confirmed"
@@ -961,13 +961,13 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb",
+        "reduction:1ffde580cf1b9873",
         "s32-spark-ecf8-20261121T204425Z"
       ],
       "inputs_sha256": {
         "docs/interfaces/SNAPSHOT_RING.md": "16409113100401f7f56a36e8811e3e0f19997e0252b13a3755341718246861aa",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/runs/s32-spark-ecf8-20261121T204425Z/summary.txt": "e2f0a480e835f5c1a67ad0ac002dc3d552eb34c9f3b259084f36a054bf739d33"
       },
       "source": "scripts/ws_reduce.py, the reader acceptance of the entry M4",
@@ -981,7 +981,7 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "configs/cells/demo_20mhz.json": "d8c90eb9873b684dd8bf3559d493e4d17f0898b03f563c6bf610c4c2ad4a4cd6",
@@ -989,7 +989,7 @@
         "configs/grants/demo_51prb_4rx.json": "4b80ee1a23fc5a53e8c84a9b6807b2e188c17d2df58e6091573d1e4a94ece45d",
         "ext/lock.json": "458cf575f5f4a323605b2765d76fad5380487bb9b4d132a71b8e6c09fc479612",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
       },
       "source": "scripts/ws_reduce.py, the reader constants of the entry B1",
       "note": "verdict: confirmed"
@@ -1001,12 +1001,12 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "configs/episodes/ws_common.json": "7864a0ea031b86f48f737075d6b95b454421b0b834162d927b15700bb8eae498",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
       },
       "source": "scripts/ws_reduce.py, the reader constants of the entry B2",
       "note": "verdict: confirmed"
@@ -1019,12 +1019,12 @@
       "state": "bound",
       "runs": [
         "i03-spark-ecf8-20261210T125139Z",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "docs/interfaces/RESEARCH_SETS.md": "73bae034178e44029886930e9ac6c9a8d2b29fcf775d35ab1f9e0f8eca8696b0",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/runs/i03-spark-ecf8-20261210T125139Z/summary.txt": "b7e3df494ec5810ff569ce859cb10a81951d4dd4828d990834d33172584ea156"
       },
       "source": "scripts/ws_reduce.py, the reader acceptance of the entry B3",
@@ -1037,13 +1037,13 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "experiments/infocom_ws/allocation/context.json": "2ad93e8c068575e16fc0e73e3c398434436cd349569d73178298f4e80b9c7a57",
         "experiments/infocom_ws/levels.json": "f45ed0544e22931def73a1120d1c5953c33b42ef64b79d6c50fe81c2d0aa4a09",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
       },
       "source": "scripts/ws_reduce.py, the reader constants of the entry B4",
       "note": "verdict: confirmed"
@@ -1055,12 +1055,12 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "experiments/infocom_ws/campaign_summary.json": "e3dacfd3761fe81815130d6916875b84c2ef7e4a34aa8c447512bf3cd267fdee",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
       },
       "source": "scripts/ws_reduce.py, the reader split of the entry B5",
       "note": "verdict: confirmed"
@@ -1072,12 +1072,12 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ext/lock.json": "458cf575f5f4a323605b2765d76fad5380487bb9b4d132a71b8e6c09fc479612",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
       },
       "source": "scripts/ws_reduce.py, the reader constants of the entry B6",
       "note": "verdict: confirmed"
@@ -1089,14 +1089,14 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb",
+        "reduction:1ffde580cf1b9873",
         "s12-spark-ecf8-20261120T144154Z"
       ],
       "inputs_sha256": {
         "docs/dev/NATIVE_BASELINE.md": "221fe39677c635712b4dcb7ac3b57cdd0d325bdfe8bc19f44bb376cde38fc641",
         "docs/interfaces/CELL_PROFILE.md": "70abdf47b801c505a6df5e879824c80bb11b1772e5da7b9e31c1007306a79b7e",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/runs/s12-spark-ecf8-20261120T144154Z/summary.txt": "ab578cc9cdff5613fbcb691735d3cb752a831ad8cfbf4eb66335a27813318129"
       },
       "source": "scripts/ws_reduce.py, the reader acceptance of the entry B7",
@@ -1113,12 +1113,12 @@
         "I-06, i06-matrix-dc4bc8fc82e64f67",
         "pusch-100",
         "pusch-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "docs/interfaces/DOMAIN_MATRIX.md": "2351643ae1eb22773a6e41f494b8c4a2322582bc16df8787877e4a0e84cf899e",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/replay.json": "c5be4d6add6adbc2fecf79cc65ab5c86a55a7273802f2b0230b653bc995f5f7f",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/replay.json": "9391d2dfc7031192b6fae5d0b9f45c102af5f878fd2edaf01c4e17a0f8b62d2e",
         "results/runs/i06-matrix-dc4bc8fc82e64f67/job.json": "b966aa347c4677d478659a8e435b7db5de2ae94ea013a96bcee2da986b0ce171",
@@ -1135,7 +1135,7 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb",
+        "reduction:1ffde580cf1b9873",
         "station-mig_on"
       ],
       "inputs_sha256": {
@@ -1144,7 +1144,7 @@
         "docs/interfaces/MIG_BRIDGE.md": "3fb51a661a6dc3354f4d89127d6f238d373d07e165953111ed19016155c42fa8",
         "experiments/infocom_ws/station/station.json": "be1610d6066daef0ebc1b760b9ac97f3f83d3b35db52e9a1e8499e389d3782c8",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "unit:station-mig_on": "2d8b859b02facf6c8f1f5a47209854dff2287e0461d1831abe8336654fffacb6"
       },
       "source": "scripts/ws_reduce.py, the reader station_layout of the entry B9",
@@ -1157,7 +1157,7 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb",
+        "reduction:1ffde580cf1b9873",
         "s43-spark-ecf8-20261130T020053Z",
         "s44-spark-ecf8-20261130T192532Z"
       ],
@@ -1165,7 +1165,7 @@
         "docs/interfaces/CUSENSE-LIKE_DEMO.md": "cf93d16b2afdb73f5411fa729e6b16d6b924e6aaa43de3e150a66f101cab601b",
         "docs/interfaces/DU_SENSING.md": "eb53c077b644e02d32043b465b04c74c876f8e59987a18290557218fd06dd3f9",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/runs/s43-spark-ecf8-20261130T020053Z/summary.txt": "eb6f2e013de2c2605db85100e9d34b9e4c15f626d2bb62f99d426b37c5022109",
         "results/runs/s44-spark-ecf8-20261130T192532Z/summary.txt": "f3ca23d88c2dca9c4cdcd91145e1edc00fb124a25a25f8e79da527755bb9b4e6"
       },
@@ -1182,11 +1182,11 @@
       "runs": [
         "pusch-100",
         "pusch-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/replay.json": "c5be4d6add6adbc2fecf79cc65ab5c86a55a7273802f2b0230b653bc995f5f7f",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/replay.json": "9391d2dfc7031192b6fae5d0b9f45c102af5f878fd2edaf01c4e17a0f8b62d2e",
         "unit:pusch-100": "002988927d382ceddf80a931b5fd5877015dc8e59165bb737dcd1a428f2c2ef0",
@@ -1204,11 +1204,11 @@
       "runs": [
         "controls-100",
         "controls-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-100/job/ota_100mhz/stage_fidelity.json": "6a656f70c8da1bf8dfe1dc5e9d6e115e0d8f6a4cc6d9231ca23051d78d1da48c",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-20/job/demo_20mhz/stage_fidelity.json": "44bd25bc42d182c292d15f41a60b98c9432fee29428d9c002af43d1c3fe50e42",
         "unit:controls-100": "a86304efda3a57310e6768568df99a6f59c51b99b44608f4c5eaf5914c19429c",
@@ -1238,11 +1238,11 @@
       "runs": [
         "pusch-100",
         "pusch-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o0-s20261213-o0-held_out.json": "2d93c56175a7c155797401892743795ef26a0791d64a6236ffd20b3d7afc812d",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o0-s20261213-o0-validation.json": "7540da8a0d623ce89990d703ed575616a5c96d32eaa2d294dc06aeeefd182e71",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o0-s20261213-o1-held_out.json": "64a7d389f16a95a46cce06142e3e79c75e2dff3f8114f40e7a2e9312a11e73dc",
@@ -1462,11 +1462,11 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o0-s20261213-o0-held_out.json": "2d93c56175a7c155797401892743795ef26a0791d64a6236ffd20b3d7afc812d",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o0-s20261213-o0-validation.json": "7540da8a0d623ce89990d703ed575616a5c96d32eaa2d294dc06aeeefd182e71",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o0-s20261213-o1-held_out.json": "64a7d389f16a95a46cce06142e3e79c75e2dff3f8114f40e7a2e9312a11e73dc",
@@ -1705,7 +1705,7 @@
         "baseline-20",
         "controls-100",
         "controls-20",
-        "reduction:1ff27e9e7ef29acb",
+        "reduction:1ffde580cf1b9873",
         "sources-100",
         "sources-20"
       ],
@@ -1718,11 +1718,47 @@
         "docs/interfaces/FURTHER_SOURCES.md": "9bb12cbe9ded5ed436f41bd3fdda7158bbfc70f49a48f4458dc7c20e3abbcd14",
         "experiments/infocom_ws/allocation/context.json": "2ad93e8c068575e16fc0e73e3c398434436cd349569d73178298f4e80b9c7a57",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
-        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/w8-entry-o2-held_out.json": "8a6cdeba303e38f185d6d8c90fb27cb4e3d26878a3ee50385d8cb023d15164b6",
-        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/w8-entry-o2-validation.json": "5cc6e314b740b89950ca25930115c0d70e716007504175e26374678860f249ea",
-        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/w8-entry-o2-held_out.json": "c5038ba8aa408f46fb340fbcde9d06a54a305437a1e73a4b83f49de8361770af",
-        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/w8-entry-o2-validation.json": "454cb92db64edf3792147352d97e8e623e049c1dfa2055dd9ceda0c3b82316e1",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/held_out/ota_100mhz/baseline.json": "1deabb6ab8acf98c3adf1a8762476ff6ccb842458bccbbc6f77fb158b27a7e70",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/held_out/ota_100mhz/decisions/i16-common.jsonl": "72e1f929e526dc4f61d192d4308906383d6a0847339511681d68cda91ad90199",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/held_out/ota_100mhz/decisions/i16-entry.jsonl": "56aba6feea2d1282872eec7f862c6e1e7872e93adb0f85c38856ec82f0bb3320",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i16-common-o2-held_out.json": "1226b334be3b6cc9a97599a2e492d654d022ea84ac12b19c8448f93bf34bdea8",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i16-common-o2-validation.json": "65aa0e2eacfdd2e35f84aa017011c9803c9c091f4ea129d4b73546feaf96c7ef",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i16-entry-o2-held_out.json": "68e0074d2152cadd63c86ea956ebb86a268802c505055bcf7333e8ab82708bad",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i16-entry-o2-validation.json": "e4de084361d719f6be7ad2429ed69f076d7fc99705c9821b72b9fa835037f075",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i32-entry-o2-held_out.json": "d4ef9195a518709a17e36eadc0e553cddb252d4781627aae635e9aa36299f816",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i32-entry-o2-validation.json": "6a04b55c7ff1193174e1e7f0486173106f357fbfc9c86702a30759a5a8286a4b",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i4-common-o2-held_out.json": "ddb30260a95850ccbbfba6fcf4965b73ae9ef71cb8c0279cd94ce3bdd84d0eb8",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i4-common-o2-validation.json": "34f311d4f77aab7300b5b507a6534d962d802d1b1631190c825c0e91a58f9422",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i4-entry-o2-held_out.json": "e22e760a6281d06bee0e134b2370b37b8f382f6bacf72d83bd4e0f486b724a30",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i4-entry-o2-validation.json": "050df732ef63140752d005d71a30e193544ee1fe7c71686d51e92cc5c3dd4739",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i8-common-o2-held_out.json": "41a9af6f52832274788fecb1603778695a11e39fa045843014a7ca708db18f4e",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i8-common-o2-validation.json": "4262c99cbd6ce8b5620e5aa423a24a278ecf7007fb62d6ee0c70db7ca6c9ca33",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i8-entry-o2-held_out.json": "88deca285daa7651df8788829fe2cff2fcc415ac2d55de62e6035a1926bde0ed",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i8-entry-o2-validation.json": "8b9c53c0fee806ce0f1d6978dd0577f0e11a13918904416c0ba54ab8193a8863",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/validation/ota_100mhz/baseline.json": "a75a842279959955bbc4a8d4cd93a724dd698761e8dd1f4398d7ea78bc624d86",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/validation/ota_100mhz/decisions/i16-common.jsonl": "09e217d71f34a2e72c417192e8ffa44bbcd2173b8e6cb5d9182e05f91be592a3",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/validation/ota_100mhz/decisions/i16-entry.jsonl": "e53cb3d0f569a673b6008655a6b63d5aae848f3c7ab5dd28893c1dc2e8196b33",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i16-common-o2-held_out.json": "b0ecb34bcd58d94c3715f37dfaaf9cdd94f15366f8f3340fb3c45e741a283398",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i16-common-o2-validation.json": "36a7fb14b9804498ba95ef2c9aa76e97f23acefcbb44b8d25d9632141b770dd2",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i16-entry-o2-held_out.json": "bbffaf7afc55b96c2cbb4d40b2599383f586dfe544fe954c9b2fdb04da1f2bb7",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i16-entry-o2-validation.json": "d92407600f900c48a409388e5eb5f8caf4aba6847b4556a2d8df2b3ad6cba1f7",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i32-entry-o2-held_out.json": "fc1e453c6da9dde638bcd6ab15b15b514b86475e997d78687575bfc156081d21",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i32-entry-o2-validation.json": "b9ee22fa0fbe3254b5afb484a07ea90b0498cc8a2fb8c9f8250ddad9f5af0e6e",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i4-common-o2-held_out.json": "0bb141abf6e0495542a95b20cc0ca75acbd4036c49678c7d5d98955336318da2",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i4-common-o2-validation.json": "1da8ab18aa0bec624fbc17d04f0aa42efb67708a5e39bfc86e56dd054663fb16",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i4-entry-o2-held_out.json": "b889eb44298dd678a62e8f411807c2f22208673d9f2d5df1fa8c9ebaae47dfd7",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i4-entry-o2-validation.json": "99b2d4d229a8dd73581862aef52d6eacbf45b2957f25d0b9572285bc6ee09f5b",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i8-common-o2-held_out.json": "b4d2551106a293d8c771628ee2856ac959ef8ffb4facd615b9a5506b9feda5cb",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i8-common-o2-validation.json": "1577b66095af660886a934fc899bdf9dc91fd1358893e3d6659262956dc400a2",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i8-entry-o2-held_out.json": "66ab0f4534708b57ac4ef4a8880dce32077f649edd2064560bc0ed6896ea6342",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i8-entry-o2-validation.json": "081a97d37d99f6a41ab37e8c78ac1e60f937b3a25dd4d65207c88fe44264eb86",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/held_out/demo_20mhz/baseline.json": "8ffbe22e02c8bebb078c29a8e1f41801f4c8a40cee7b2f135c74e70f0707e524",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/held_out/demo_20mhz/decisions/i16-common.jsonl": "f8f22ce57b73c2cf14627d990070c8ce38f1abf860456155650164d0a1694d99",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/held_out/demo_20mhz/decisions/i16-entry.jsonl": "d0931ecabb6cdcfec945855031b53f219f6786bece2857acc57fb161fb0f6eab",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/validation/demo_20mhz/baseline.json": "2326a6a77048bd36625be44866add63bd7522b5c337c5d971b9b495676bb44e6",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/validation/demo_20mhz/decisions/i16-common.jsonl": "8ad8c87eb15e8178848dd27baadb5582c50192c24bc48ce4ccc1a59809a28d3e",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/validation/demo_20mhz/decisions/i16-entry.jsonl": "90e41bcfad49f8dcf03e3119af7c5bac7b4bc1acd2fcd74b2c3b5ebe15046ffb",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-100/job/ota_100mhz/decide/linear/p8-o2-o2-held_out.json": "6018ed6621d1ae7f8986cab71ee507f55667d5c75014f84f1230ecd809e20658",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-100/job/ota_100mhz/decide/linear/p8-o2-o2-validation.json": "41ad7030889fbcb6259110a8c4b749d74909c0f7347c733480ea5f54e050fa8d",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-20/job/demo_20mhz/decide/linear/p8-o2-o2-held_out.json": "50feb97be65162586bb415cac7b5b1fa16785bd4acaec2a22856c96d9ae3160c",
@@ -1753,8 +1789,8 @@
         "results/infocom_ws/w1/hosts/spark-ecf8/units/sources-20/job/demo_20mhz/decide/linear_sources/pucch_dmrs-o2-validation.json": "33ab423d37871cecf4a60b3756c335e4c3593dd2d3cd6f0cb2fa648b86218ecf",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/sources-20/job/demo_20mhz/decide/linear_sources/ssb-o2-held_out.json": "13e72a2d9a3a52ca97e05283725fe3c4da65bf5c3cf900f4ba04bd751701910c",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/sources-20/job/demo_20mhz/decide/linear_sources/ssb-o2-validation.json": "2a880235a2c0fca8a20ab2b322877fb0bb9ef92239d252651bd53ca206ee947c",
-        "unit:baseline-100": "0ee1d777e67cd99ad93ca5b3afd03424437f19c7e651b7e39c5bef8964621260",
-        "unit:baseline-20": "efa49e14c659264845b94422805805271ff4142d4a5791de389e68e605f0f487",
+        "unit:baseline-100": "eed7d36e8ca342c6e150468b1c4d313f3da186987c89671d070801534ec5a81b",
+        "unit:baseline-20": "392b969677a00cd20b943e704616b8a34e4e472d3115f8e1b22d6f613f66e268",
         "unit:controls-100": "a86304efda3a57310e6768568df99a6f59c51b99b44608f4c5eaf5914c19429c",
         "unit:controls-20": "836f3b1fe85fae36529864f80033655634c4c92277c49abd8ce8ddc5052ea663",
         "unit:sources-100": "cadd7a599f6cee753e84a3fd2e4e36be11226823f48f5b7c055ff1c1dca871f9",
@@ -1774,7 +1810,7 @@
         "baseline-20",
         "controls-100",
         "controls-20",
-        "reduction:1ff27e9e7ef29acb",
+        "reduction:1ffde580cf1b9873",
         "sources-100",
         "sources-20"
       ],
@@ -1787,11 +1823,47 @@
         "docs/interfaces/FURTHER_SOURCES.md": "9bb12cbe9ded5ed436f41bd3fdda7158bbfc70f49a48f4458dc7c20e3abbcd14",
         "experiments/infocom_ws/allocation/context.json": "2ad93e8c068575e16fc0e73e3c398434436cd349569d73178298f4e80b9c7a57",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
-        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/w8-entry-o2-held_out.json": "8a6cdeba303e38f185d6d8c90fb27cb4e3d26878a3ee50385d8cb023d15164b6",
-        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/w8-entry-o2-validation.json": "5cc6e314b740b89950ca25930115c0d70e716007504175e26374678860f249ea",
-        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/w8-entry-o2-held_out.json": "c5038ba8aa408f46fb340fbcde9d06a54a305437a1e73a4b83f49de8361770af",
-        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/w8-entry-o2-validation.json": "454cb92db64edf3792147352d97e8e623e049c1dfa2055dd9ceda0c3b82316e1",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/held_out/ota_100mhz/baseline.json": "1deabb6ab8acf98c3adf1a8762476ff6ccb842458bccbbc6f77fb158b27a7e70",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/held_out/ota_100mhz/decisions/i16-common.jsonl": "72e1f929e526dc4f61d192d4308906383d6a0847339511681d68cda91ad90199",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/held_out/ota_100mhz/decisions/i16-entry.jsonl": "56aba6feea2d1282872eec7f862c6e1e7872e93adb0f85c38856ec82f0bb3320",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i16-common-o2-held_out.json": "1226b334be3b6cc9a97599a2e492d654d022ea84ac12b19c8448f93bf34bdea8",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i16-common-o2-validation.json": "65aa0e2eacfdd2e35f84aa017011c9803c9c091f4ea129d4b73546feaf96c7ef",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i16-entry-o2-held_out.json": "68e0074d2152cadd63c86ea956ebb86a268802c505055bcf7333e8ab82708bad",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i16-entry-o2-validation.json": "e4de084361d719f6be7ad2429ed69f076d7fc99705c9821b72b9fa835037f075",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i32-entry-o2-held_out.json": "d4ef9195a518709a17e36eadc0e553cddb252d4781627aae635e9aa36299f816",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i32-entry-o2-validation.json": "6a04b55c7ff1193174e1e7f0486173106f357fbfc9c86702a30759a5a8286a4b",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i4-common-o2-held_out.json": "ddb30260a95850ccbbfba6fcf4965b73ae9ef71cb8c0279cd94ce3bdd84d0eb8",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i4-common-o2-validation.json": "34f311d4f77aab7300b5b507a6534d962d802d1b1631190c825c0e91a58f9422",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i4-entry-o2-held_out.json": "e22e760a6281d06bee0e134b2370b37b8f382f6bacf72d83bd4e0f486b724a30",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i4-entry-o2-validation.json": "050df732ef63140752d005d71a30e193544ee1fe7c71686d51e92cc5c3dd4739",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i8-common-o2-held_out.json": "41a9af6f52832274788fecb1603778695a11e39fa045843014a7ca708db18f4e",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i8-common-o2-validation.json": "4262c99cbd6ce8b5620e5aa423a24a278ecf7007fb62d6ee0c70db7ca6c9ca33",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i8-entry-o2-held_out.json": "88deca285daa7651df8788829fe2cff2fcc415ac2d55de62e6035a1926bde0ed",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/ota_100mhz/decide/linear_srs/i8-entry-o2-validation.json": "8b9c53c0fee806ce0f1d6978dd0577f0e11a13918904416c0ba54ab8193a8863",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/validation/ota_100mhz/baseline.json": "a75a842279959955bbc4a8d4cd93a724dd698761e8dd1f4398d7ea78bc624d86",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/validation/ota_100mhz/decisions/i16-common.jsonl": "09e217d71f34a2e72c417192e8ffa44bbcd2173b8e6cb5d9182e05f91be592a3",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/validation/ota_100mhz/decisions/i16-entry.jsonl": "e53cb3d0f569a673b6008655a6b63d5aae848f3c7ab5dd28893c1dc2e8196b33",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i16-common-o2-held_out.json": "b0ecb34bcd58d94c3715f37dfaaf9cdd94f15366f8f3340fb3c45e741a283398",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i16-common-o2-validation.json": "36a7fb14b9804498ba95ef2c9aa76e97f23acefcbb44b8d25d9632141b770dd2",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i16-entry-o2-held_out.json": "bbffaf7afc55b96c2cbb4d40b2599383f586dfe544fe954c9b2fdb04da1f2bb7",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i16-entry-o2-validation.json": "d92407600f900c48a409388e5eb5f8caf4aba6847b4556a2d8df2b3ad6cba1f7",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i32-entry-o2-held_out.json": "fc1e453c6da9dde638bcd6ab15b15b514b86475e997d78687575bfc156081d21",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i32-entry-o2-validation.json": "b9ee22fa0fbe3254b5afb484a07ea90b0498cc8a2fb8c9f8250ddad9f5af0e6e",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i4-common-o2-held_out.json": "0bb141abf6e0495542a95b20cc0ca75acbd4036c49678c7d5d98955336318da2",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i4-common-o2-validation.json": "1da8ab18aa0bec624fbc17d04f0aa42efb67708a5e39bfc86e56dd054663fb16",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i4-entry-o2-held_out.json": "b889eb44298dd678a62e8f411807c2f22208673d9f2d5df1fa8c9ebaae47dfd7",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i4-entry-o2-validation.json": "99b2d4d229a8dd73581862aef52d6eacbf45b2957f25d0b9572285bc6ee09f5b",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i8-common-o2-held_out.json": "b4d2551106a293d8c771628ee2856ac959ef8ffb4facd615b9a5506b9feda5cb",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i8-common-o2-validation.json": "1577b66095af660886a934fc899bdf9dc91fd1358893e3d6659262956dc400a2",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i8-entry-o2-held_out.json": "66ab0f4534708b57ac4ef4a8880dce32077f649edd2064560bc0ed6896ea6342",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/demo_20mhz/decide/linear_srs/i8-entry-o2-validation.json": "081a97d37d99f6a41ab37e8c78ac1e60f937b3a25dd4d65207c88fe44264eb86",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/held_out/demo_20mhz/baseline.json": "8ffbe22e02c8bebb078c29a8e1f41801f4c8a40cee7b2f135c74e70f0707e524",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/held_out/demo_20mhz/decisions/i16-common.jsonl": "f8f22ce57b73c2cf14627d990070c8ce38f1abf860456155650164d0a1694d99",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/held_out/demo_20mhz/decisions/i16-entry.jsonl": "d0931ecabb6cdcfec945855031b53f219f6786bece2857acc57fb161fb0f6eab",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/validation/demo_20mhz/baseline.json": "2326a6a77048bd36625be44866add63bd7522b5c337c5d971b9b495676bb44e6",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/validation/demo_20mhz/decisions/i16-common.jsonl": "8ad8c87eb15e8178848dd27baadb5582c50192c24bc48ce4ccc1a59809a28d3e",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-20/job/validation/demo_20mhz/decisions/i16-entry.jsonl": "90e41bcfad49f8dcf03e3119af7c5bac7b4bc1acd2fcd74b2c3b5ebe15046ffb",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-100/job/ota_100mhz/decide/linear/p8-o2-o2-held_out.json": "6018ed6621d1ae7f8986cab71ee507f55667d5c75014f84f1230ecd809e20658",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-100/job/ota_100mhz/decide/linear/p8-o2-o2-validation.json": "41ad7030889fbcb6259110a8c4b749d74909c0f7347c733480ea5f54e050fa8d",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-20/job/demo_20mhz/decide/linear/p8-o2-o2-held_out.json": "50feb97be65162586bb415cac7b5b1fa16785bd4acaec2a22856c96d9ae3160c",
@@ -1822,8 +1894,8 @@
         "results/infocom_ws/w1/hosts/spark-ecf8/units/sources-20/job/demo_20mhz/decide/linear_sources/pucch_dmrs-o2-validation.json": "33ab423d37871cecf4a60b3756c335e4c3593dd2d3cd6f0cb2fa648b86218ecf",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/sources-20/job/demo_20mhz/decide/linear_sources/ssb-o2-held_out.json": "13e72a2d9a3a52ca97e05283725fe3c4da65bf5c3cf900f4ba04bd751701910c",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/sources-20/job/demo_20mhz/decide/linear_sources/ssb-o2-validation.json": "2a880235a2c0fca8a20ab2b322877fb0bb9ef92239d252651bd53ca206ee947c",
-        "unit:baseline-100": "0ee1d777e67cd99ad93ca5b3afd03424437f19c7e651b7e39c5bef8964621260",
-        "unit:baseline-20": "efa49e14c659264845b94422805805271ff4142d4a5791de389e68e605f0f487",
+        "unit:baseline-100": "eed7d36e8ca342c6e150468b1c4d313f3da186987c89671d070801534ec5a81b",
+        "unit:baseline-20": "392b969677a00cd20b943e704616b8a34e4e472d3115f8e1b22d6f613f66e268",
         "unit:controls-100": "a86304efda3a57310e6768568df99a6f59c51b99b44608f4c5eaf5914c19429c",
         "unit:controls-20": "836f3b1fe85fae36529864f80033655634c4c92277c49abd8ce8ddc5052ea663",
         "unit:sources-100": "cadd7a599f6cee753e84a3fd2e4e36be11226823f48f5b7c055ff1c1dca871f9",
@@ -1840,12 +1912,12 @@
       "state": "bound",
       "runs": [
         "I-09, i09-sources-5a0b0d8f883e1c94",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "docs/interfaces/FURTHER_SOURCES.md": "9bb12cbe9ded5ed436f41bd3fdda7158bbfc70f49a48f4458dc7c20e3abbcd14",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/runs/i09-sources-5a0b0d8f883e1c94/job.json": "ba6a51d89f4e9a50700ff96627721ce6cbae475b61e23a6edab263b5d52ffd30"
       },
       "source": "scripts/ws_reduce.py, the reader acceptance of the entry Q5",
@@ -1858,12 +1930,12 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb",
+        "reduction:1ffde580cf1b9873",
         "spark-gnb"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/spark-gnb/attempts/r1-a1/out/i15-w1-spark-gnb-r1a1/split_profiles/scheduled_sources.json": "cf0eeba85c0b5a06063b6f02daa9923088ab57d811b8f9893b0194d99263a935",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/spark-gnb/attempts/r1-a1/out/i15-w1-spark-gnb-r1a1/split_profiles/sharing_matrix.json": "c433741f8eeb6c229ec1cf0710a988b4aa7907ef661230fc30e49b2c7a264d0b",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/spark-gnb/attempts/r2-a1/out/i15-w1-spark-gnb-r2a1/split_profiles/scheduled_sources.json": "5db70e37b255527ac7d8568891e0921edd67de08e9b295d976b567d9185965a5",
@@ -1886,12 +1958,12 @@
       "state": "bound",
       "runs": [
         "I-06, i06-matrix-dc4bc8fc82e64f67",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "docs/interfaces/DOMAIN_MATRIX.md": "2351643ae1eb22773a6e41f494b8c4a2322582bc16df8787877e4a0e84cf899e",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/runs/i06-matrix-dc4bc8fc82e64f67/job.json": "b966aa347c4677d478659a8e435b7db5de2ae94ea013a96bcee2da986b0ce171"
       },
       "source": "scripts/ws_reduce.py, the reader acceptance of the entry Q7",
@@ -1906,11 +1978,11 @@
       "runs": [
         "controls-100",
         "controls-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-100/job/ota_100mhz/stage_fidelity.json": "6a656f70c8da1bf8dfe1dc5e9d6e115e0d8f6a4cc6d9231ca23051d78d1da48c",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-20/job/demo_20mhz/stage_fidelity.json": "44bd25bc42d182c292d15f41a60b98c9432fee29428d9c002af43d1c3fe50e42",
         "unit:controls-100": "a86304efda3a57310e6768568df99a6f59c51b99b44608f4c5eaf5914c19429c",
@@ -1949,12 +2021,12 @@
       "runs": [
         "controls-100",
         "controls-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "experiments/infocom_ws/matrix/controls.json": "496cbe7a433c5fdff9e9676a08d6bddbd9918a4e9cf3f432406f286d660f9d93",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-100/job/ota_100mhz/decide/linear/p1-o1-o1-held_out.json": "c2da372fdfb1cf06c2a458c6b85fdd056ba9b6fc6fec7613b7d263ef4e88f06b",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-100/job/ota_100mhz/decide/linear/p1-o1-o1-validation.json": "cca6b820cb5e75cd45841f5ddd319644e0d66040c4000a6b5d285c53d1ec3954",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-100/job/ota_100mhz/decide/linear/p1-o2-o2-held_out.json": "828f4931a51c0fcb57eaaa2983a9a377496f84d1132884d5d7af88d9a5c03ea9",
@@ -2056,11 +2128,11 @@
       "runs": [
         "controls-100",
         "controls-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-100/job/ota_100mhz/decide/linear/p1-o1-o1-held_out.json": "c2da372fdfb1cf06c2a458c6b85fdd056ba9b6fc6fec7613b7d263ef4e88f06b",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-100/job/ota_100mhz/decide/linear/p1-o1-o1-validation.json": "cca6b820cb5e75cd45841f5ddd319644e0d66040c4000a6b5d285c53d1ec3954",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-100/job/ota_100mhz/decide/linear/p1-o2-o2-held_out.json": "828f4931a51c0fcb57eaaa2983a9a377496f84d1132884d5d7af88d9a5c03ea9",
@@ -2173,11 +2245,11 @@
         "controls-20",
         "pusch-100",
         "pusch-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-100/job/ota_100mhz/decide/statistics/template_delay-o2-held_out.json": "6c1c2c0e1570aed01a80e200d292c8c119c716e99fbae17520239271c57188df",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-100/job/ota_100mhz/decide/statistics/template_delay-o2-validation.json": "0b9362a1b1d292c6a40d201a159a9c24c3641578f3a7c418dc80a54a63293050",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-100/job/ota_100mhz/decide/statistics/template_delay-o3-deployed-held_out.json": "eec6760cdc556307f7ad2ca8b88bac3326d2b2d0708a75fdb39c58dc32866185",
@@ -2437,11 +2509,11 @@
       "runs": [
         "controls-100",
         "controls-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-100/job/ota_100mhz/decide/statistics/template_delay-o2-held_out.json": "6c1c2c0e1570aed01a80e200d292c8c119c716e99fbae17520239271c57188df",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-100/job/ota_100mhz/decide/statistics/template_delay-o2-validation.json": "0b9362a1b1d292c6a40d201a159a9c24c3641578f3a7c418dc80a54a63293050",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-100/job/ota_100mhz/decide/statistics/template_delay-o3-deployed-held_out.json": "eec6760cdc556307f7ad2ca8b88bac3326d2b2d0708a75fdb39c58dc32866185",
@@ -2699,11 +2771,11 @@
       "runs": [
         "pusch-100",
         "pusch-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o0-s20261213-o0-held_out.json": "2d93c56175a7c155797401892743795ef26a0791d64a6236ffd20b3d7afc812d",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o0-s20261213-o0-validation.json": "7540da8a0d623ce89990d703ed575616a5c96d32eaa2d294dc06aeeefd182e71",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o0-s20261213-o1-held_out.json": "64a7d389f16a95a46cce06142e3e79c75e2dff3f8114f40e7a2e9312a11e73dc",
@@ -2925,11 +2997,17 @@
       "runs": [
         "pusch-100",
         "pusch-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o0-s20261213-o0-held_out.json": "2d93c56175a7c155797401892743795ef26a0791d64a6236ffd20b3d7afc812d",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o0-s20261213-o0-validation.json": "7540da8a0d623ce89990d703ed575616a5c96d32eaa2d294dc06aeeefd182e71",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o0-s20261214-o0-held_out.json": "515b200432a6431223ac6c8f44e148652cae9bc151ebcbe01b2e3cbf168bb16b",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o0-s20261214-o0-validation.json": "f7df986cb45e4b79ea591e0be761304df29fa075b1f596fd0bd0e7b0603bddf9",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o0-s20261215-o0-held_out.json": "21313bc1047cc9ed5cb7f08bdc70bd1b1dbaec366e4aef750628d533109ad73d",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o0-s20261215-o0-validation.json": "b1dc9e2a663f401a026067dad3720dae191a10f3db7e2132d95cc09dbe073c1a",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o1-s20261213-o1-held_out.json": "4705a00eb1af259ef163cfd9b9f011004af62ba6850c8191026ed65ac3feaa7f",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o1-s20261213-o1-validation.json": "e1d79b4a22b5f748b05cc52aeb60d14560374225618495b3c48634249aeee760",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o1-s20261214-o1-held_out.json": "1d74fdb4a032fb1155882ed8a6e86671295495100d2e0f14cae3fef68f1853f1",
@@ -2942,12 +3020,24 @@
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o2-s20261214-o2-validation.json": "5c5a19eb58705a1906780468aafa1db6f1969d79deebf6af6b2f84c25fe6c7c6",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o2-s20261215-o2-held_out.json": "c7cb969b2c5242bfdce4f2c25bbbbab4a223ec2fae7e60e0bc5e0ce7951b44bc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o2-s20261215-o2-validation.json": "8c61ec8c32198aa0ed04f8c1859f287d6818955160a801083bdfbae5e6ef7dcd",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o3-deployed-s20261213-o3-deployed-held_out.json": "cee289a3465da0ae0e713c68718d43139408ad9c52844106bdb8e57fdcbae8f7",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o3-deployed-s20261213-o3-deployed-validation.json": "8cc7e2e9320bdf421d223b88e5e79f306a3d7a4756ad327245df5b8d531111f9",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o3-deployed-s20261214-o3-deployed-held_out.json": "7a377a3c2cb0ba6b41f8783ee137fd589d971584b50b5bb0238ec68154afc1cf",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o3-deployed-s20261214-o3-deployed-validation.json": "d6188a0f5839a2f5424855833c9b5b36b469fa474d8cb8a64a7b44b2483663d1",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o3-deployed-s20261215-o3-deployed-held_out.json": "fcd3ab6f521e382cb1af90883a91503e8ba9b992fe9f9b8a05613e0317b95839",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o3-deployed-s20261215-o3-deployed-validation.json": "7595fed98b7fad5a3cd29c7b6cafd6452fb07f4f4a1ac76260fc6aba58e6f968",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o3-s20261213-o3-held_out.json": "6b282f39bc27ee6727b613583199b61d3b8c6b2b5e88bc5b84ec787cf2a042ec",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o3-s20261213-o3-validation.json": "71ccac7709540a2685fcb8a3143c03dcae869781abb1d97c77c7f795e7661f09",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o3-s20261214-o3-held_out.json": "6a1b90004d4c46e2fef8aa3ad2b884168b68ee64093ea6ba8148d252975f7e7d",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o3-s20261214-o3-validation.json": "0f4593ab0aa66d84711ad22d973bd6fe097dada2e7ec71c150cf7bbc57f383c9",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o3-s20261215-o3-held_out.json": "428fe8af115f740e06722dcda5ad577c1f19368bd319c74cdc43042ba9347dc1",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-100/job/ota_100mhz/decide/cnn/ws-100-cnn-o3-s20261215-o3-validation.json": "96e002dabfe4a37ce4e5aec3820acd78a72dc9a8835dafaadd69fb68223d3a4f",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/decide/cnn/ws-20-cnn-o0-s20261213-o0-held_out.json": "735e253e20aeac471b10d5f8b44182e06ef6e7772f9d9bfa25a8ed713c50dbf9",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/decide/cnn/ws-20-cnn-o0-s20261213-o0-validation.json": "a897be8a53b3aa456b889d639e8d2cb1d72e2d0f478673c985aee328859e0ec9",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/decide/cnn/ws-20-cnn-o0-s20261214-o0-held_out.json": "af2bd98efdca4b097f749e2c7e5e1598b4fa789c640629f1d3aa1770841b350d",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/decide/cnn/ws-20-cnn-o0-s20261214-o0-validation.json": "b18cdf8b9a1105ca0eaa2be17309a280895bae636cb1e4e94784fcc33a79a42d",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/decide/cnn/ws-20-cnn-o0-s20261215-o0-held_out.json": "e8d35ca9ceff0eb7fa72144e6d1e98c63fab3cb38a77e4dc5b5dfe12329ae208",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/decide/cnn/ws-20-cnn-o0-s20261215-o0-validation.json": "4e75e50d14043ef6cf3eef7a6c86c469e3bedf4037ac4510c24ffc5c8fc51b13",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/decide/cnn/ws-20-cnn-o1-s20261213-o1-held_out.json": "ff0efdedb2ff8c32090e9672562e43ea3f82376c0df35415affa1fc07ce9ec23",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/decide/cnn/ws-20-cnn-o1-s20261213-o1-validation.json": "103c0d42d50c3563f103a6290fc5c463d922247cea25d055f59b29c352a4aeda",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/decide/cnn/ws-20-cnn-o1-s20261214-o1-held_out.json": "6eba6bc1b0d1b7806fa84342e176bf98e3bd88fcbfe85188e1baab48ffab3dc7",
@@ -2960,6 +3050,12 @@
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/decide/cnn/ws-20-cnn-o2-s20261214-o2-validation.json": "457986512e84189e1be4b6eb8a260845724365e663227b755d9498cffb43bb3c",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/decide/cnn/ws-20-cnn-o2-s20261215-o2-held_out.json": "0b6fc5b6e15b833a1aa4b9732b8c4c3714dfbe2ba2e988505290addf02484234",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/decide/cnn/ws-20-cnn-o2-s20261215-o2-validation.json": "0ca6d2d016eaf97a28d9e8fb664abfc5498a9c7c42915206d27df41547bb697e",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/decide/cnn/ws-20-cnn-o3-deployed-s20261213-o3-deployed-held_out.json": "50f05856c505c023d8d410ddc7e76e6b569d67f1ba3298440a666dbc046a1bb8",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/decide/cnn/ws-20-cnn-o3-deployed-s20261213-o3-deployed-validation.json": "365b01eb14a7f47ae09c9934c1cae3c0f0fb75e5201c1e623c3cce8410b010b6",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/decide/cnn/ws-20-cnn-o3-deployed-s20261214-o3-deployed-held_out.json": "8ac718ea594343c7eea5ff9473adfd66caf55367158b4373ce3a6d150f412735",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/decide/cnn/ws-20-cnn-o3-deployed-s20261214-o3-deployed-validation.json": "7fdcc838f826f94cfeb07e1b7a686d7097d37b2264044c0525ddd6ee315945d8",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/decide/cnn/ws-20-cnn-o3-deployed-s20261215-o3-deployed-held_out.json": "f200a74faec19f4a2dd61e13f3995db55ef9b3d247dc736b0235ba31dce47e18",
+        "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/decide/cnn/ws-20-cnn-o3-deployed-s20261215-o3-deployed-validation.json": "5547ab13d1064b479b402189016f44e59247000c4611a191998153ee69587ce1",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/decide/cnn/ws-20-cnn-o3-s20261213-o3-held_out.json": "1d7bcadaf7745f96084a433c104f493cd02c2817f2fbc010225376952b7f6584",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/decide/cnn/ws-20-cnn-o3-s20261213-o3-validation.json": "c2d0205fdc8739e0e22e365cfd2e0d438bbd6e3aad6861229f06dfdeb5ae1c6b",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/pusch-20/job/demo_20mhz/decide/cnn/ws-20-cnn-o3-s20261214-o3-held_out.json": "050f8bcebb3e442d4b1e4050c0dec7837434e3ff134911263911a3c8658ae851",
@@ -2980,12 +3076,12 @@
       "state": "bound",
       "runs": [
         "I-08, i08-baseline-04dd661ae1d3a2a9",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "docs/interfaces/SRS_BASELINE.md": "0f928db3f20c530cebf8dc0077584fafbb540e94b7117672ab8200fd69bdb942",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/runs/i08-baseline-04dd661ae1d3a2a9/job.json": "44da4dd83fd48896c65b20193b2aef81e66845ff11de9366d9884506bfeee85f"
       },
       "source": "scripts/ws_reduce.py, the reader acceptance of the entry Q13",
@@ -3005,13 +3101,13 @@
       "runs": [
         "baseline-100",
         "baseline-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "data/episodes/ws_srs_100/manifest.json": "ce26b123c04701c404cbb532e3038aaeceaf843761b509c6c55fdbb1a9fe03bd",
         "data/episodes/ws_srs_20/manifest.json": "41e120a5d92b30882146264fdee8104f46ce41474ed04434a4f414bccc6f37fa",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/held_out/ota_100mhz/baseline.json": "1deabb6ab8acf98c3adf1a8762476ff6ccb842458bccbbc6f77fb158b27a7e70",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/held_out/ota_100mhz/decisions/i16-common.jsonl": "72e1f929e526dc4f61d192d4308906383d6a0847339511681d68cda91ad90199",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/held_out/ota_100mhz/decisions/i16-entry.jsonl": "56aba6feea2d1282872eec7f862c6e1e7872e93adb0f85c38856ec82f0bb3320",
@@ -3069,13 +3165,13 @@
       "state": "bound",
       "runs": [
         "baseline-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "data/episodes/ws_srs_100/manifest.json": "ce26b123c04701c404cbb532e3038aaeceaf843761b509c6c55fdbb1a9fe03bd",
         "data/episodes/ws_srs_20/manifest.json": "41e120a5d92b30882146264fdee8104f46ce41474ed04434a4f414bccc6f37fa",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/held_out/ota_100mhz/baseline.json": "1deabb6ab8acf98c3adf1a8762476ff6ccb842458bccbbc6f77fb158b27a7e70",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/held_out/ota_100mhz/decisions/i16-common.jsonl": "72e1f929e526dc4f61d192d4308906383d6a0847339511681d68cda91ad90199",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/held_out/ota_100mhz/decisions/i16-entry.jsonl": "56aba6feea2d1282872eec7f862c6e1e7872e93adb0f85c38856ec82f0bb3320",
@@ -3130,13 +3226,13 @@
       "runs": [
         "baseline-100",
         "baseline-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "data/episodes/ws_srs_100/manifest.json": "ce26b123c04701c404cbb532e3038aaeceaf843761b509c6c55fdbb1a9fe03bd",
         "data/episodes/ws_srs_20/manifest.json": "41e120a5d92b30882146264fdee8104f46ce41474ed04434a4f414bccc6f37fa",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/held_out/ota_100mhz/baseline.json": "1deabb6ab8acf98c3adf1a8762476ff6ccb842458bccbbc6f77fb158b27a7e70",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/held_out/ota_100mhz/decisions/i16-common.jsonl": "72e1f929e526dc4f61d192d4308906383d6a0847339511681d68cda91ad90199",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/baseline-100/job/held_out/ota_100mhz/decisions/i16-entry.jsonl": "56aba6feea2d1282872eec7f862c6e1e7872e93adb0f85c38856ec82f0bb3320",
@@ -3190,12 +3286,12 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "experiments/infocom_ws/manuscript/published.json": "3455ec295386c63cda42ffacfc8559edd006d6c6b8e73c9296245475381ffa3b",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
       },
       "source": "scripts/ws_reduce.py, the reader published of the entry Q17",
       "note": "verdict: qualified"
@@ -3207,12 +3303,12 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "experiments/infocom_ws/allocation/context.json": "2ad93e8c068575e16fc0e73e3c398434436cd349569d73178298f4e80b9c7a57",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
       },
       "source": "scripts/ws_reduce.py, the reader constants of the entry L1",
       "note": "verdict: confirmed"
@@ -3226,12 +3322,12 @@
       "runs": [
         "context-100",
         "context-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "experiments/infocom_ws/campaign_summary.json": "e3dacfd3761fe81815130d6916875b84c2ef7e4a34aa8c447512bf3cd267fdee",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "unit:context-100": "6786bf18365199c5486031075bc9df9e46a10c1930bc06bb325383ea8e711d96",
         "unit:context-20": "e83f8198a769a4345ed5df5511ae98927d1d9817de701d0ef37d24eef256253d"
       },
@@ -3250,11 +3346,11 @@
       "runs": [
         "context-100",
         "context-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full-held_out.json": "7dd01ea5d866a10df0593724c3076c83bcc619c0590aed54ca5fcf0a334b23ff",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full-validation.json": "4615931ab9971066dad29b5d834fba25ad59a9be538640362062647d9ebfe997",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full_inner-held_out.json": "3e35fa9a840026dc2949ac3522c4df683d91f890503641784416f2d0ebc364a8",
@@ -3512,11 +3608,11 @@
       "runs": [
         "context-100",
         "context-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full-held_out.json": "7dd01ea5d866a10df0593724c3076c83bcc619c0590aed54ca5fcf0a334b23ff",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full-validation.json": "4615931ab9971066dad29b5d834fba25ad59a9be538640362062647d9ebfe997",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full_inner-held_out.json": "3e35fa9a840026dc2949ac3522c4df683d91f890503641784416f2d0ebc364a8",
@@ -3779,11 +3875,11 @@
       "runs": [
         "context-100",
         "context-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full-held_out.json": "7dd01ea5d866a10df0593724c3076c83bcc619c0590aed54ca5fcf0a334b23ff",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full-validation.json": "4615931ab9971066dad29b5d834fba25ad59a9be538640362062647d9ebfe997",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full_inner-held_out.json": "3e35fa9a840026dc2949ac3522c4df683d91f890503641784416f2d0ebc364a8",
@@ -4041,11 +4137,11 @@
       "runs": [
         "context-100",
         "context-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full-held_out.json": "7dd01ea5d866a10df0593724c3076c83bcc619c0590aed54ca5fcf0a334b23ff",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full-validation.json": "4615931ab9971066dad29b5d834fba25ad59a9be538640362062647d9ebfe997",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full_inner-held_out.json": "3e35fa9a840026dc2949ac3522c4df683d91f890503641784416f2d0ebc364a8",
@@ -4302,12 +4398,12 @@
       "state": "bound",
       "runs": [
         "I-14, i14-context-a4f9efc71553cedb",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "docs/interfaces/CAUSAL_ENCODERS.md": "a686f367857c2e3e999ab498e34f74bd211105d9ec617f4d191418c58fcfd76f",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/runs/i14-context-a4f9efc71553cedb/job.json": "87c35e8a5da8e9af94e46870e761c61a72237f965843103e109321fc1510d09b"
       },
       "source": "scripts/ws_reduce.py, the reader acceptance of the entry L7",
@@ -4335,11 +4431,11 @@
       "runs": [
         "context-100",
         "context-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full-held_out.json": "7dd01ea5d866a10df0593724c3076c83bcc619c0590aed54ca5fcf0a334b23ff",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full-validation.json": "4615931ab9971066dad29b5d834fba25ad59a9be538640362062647d9ebfe997",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full_inner-held_out.json": "3e35fa9a840026dc2949ac3522c4df683d91f890503641784416f2d0ebc364a8",
@@ -4595,11 +4691,11 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full-held_out.json": "7dd01ea5d866a10df0593724c3076c83bcc619c0590aed54ca5fcf0a334b23ff",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full-validation.json": "4615931ab9971066dad29b5d834fba25ad59a9be538640362062647d9ebfe997",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full_inner-held_out.json": "3e35fa9a840026dc2949ac3522c4df683d91f890503641784416f2d0ebc364a8",
@@ -4854,12 +4950,12 @@
       "state": "bound",
       "runs": [
         "I-14, i14-context-a4f9efc71553cedb",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "docs/interfaces/CAUSAL_ENCODERS.md": "a686f367857c2e3e999ab498e34f74bd211105d9ec617f4d191418c58fcfd76f",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/runs/i14-context-a4f9efc71553cedb/job.json": "87c35e8a5da8e9af94e46870e761c61a72237f965843103e109321fc1510d09b"
       },
       "source": "scripts/ws_reduce.py, the reader acceptance of the entry L9",
@@ -4872,13 +4968,13 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb",
+        "reduction:1ffde580cf1b9873",
         "s36-spark-ecf8-20261122T194723Z"
       ],
       "inputs_sha256": {
         "docs/interfaces/SENSE_CORE.md": "8f5a579f91183e9bf1f0cb899ad91df6661030b5ca70ffcf3423cfec40b25e0d",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/runs/s36-spark-ecf8-20261122T194723Z/summary.txt": "29537ddca9d139ad5d9ab3956ea997e061e357b844c56eeea533c5b9ce71bc84"
       },
       "source": "scripts/ws_reduce.py, the reader acceptance of the entry X1",
@@ -4892,13 +4988,13 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb",
+        "reduction:1ffde580cf1b9873",
         "s36-spark-ecf8-20261122T194723Z"
       ],
       "inputs_sha256": {
         "docs/interfaces/SENSE_CORE.md": "8f5a579f91183e9bf1f0cb899ad91df6661030b5ca70ffcf3423cfec40b25e0d",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/runs/s36-spark-ecf8-20261122T194723Z/summary.txt": "29537ddca9d139ad5d9ab3956ea997e061e357b844c56eeea533c5b9ce71bc84"
       },
       "source": "scripts/ws_reduce.py, the reader acceptance of the entry X2",
@@ -4911,14 +5007,14 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb",
+        "reduction:1ffde580cf1b9873",
         "s44-spark-ecf8-20261130T192532Z"
       ],
       "inputs_sha256": {
         "docs/interfaces/DEMO_SCORECARD.md": "8289ddbb9e05c42516e19f64304055e8b4cc50201544fb99314843e75b2e4687",
         "docs/interfaces/KPI_STREAM.md": "7870d63c3146f3b131f31e8010a163e754ebc83e1ef10e6742a11061fd46c5d4",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/runs/s44-spark-ecf8-20261130T192532Z/summary.txt": "f3ca23d88c2dca9c4cdcd91145e1edc00fb124a25a25f8e79da527755bb9b4e6"
       },
       "source": "scripts/ws_reduce.py, the reader acceptance of the entry X3",
@@ -4937,12 +5033,12 @@
       ],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb",
+        "reduction:1ffde580cf1b9873",
         "spark-runtime"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/spark-runtime/attempts/r1-a1/out/demo_20mhz/runtime.json": "58b1edf0c35c8fa404f56fb6519eccbfb19a6dafc590f2a4cc330b20862902da",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/spark-runtime/attempts/r1-a1/out/ota_100mhz/runtime.json": "dce93561f17836d670624dc138c107659a4f17822461ae734f0d807c545ae84e",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/spark-runtime/attempts/r2-a1/out/demo_20mhz/runtime.json": "0b382f4a83a30da8c437e2dce470e9e0f76c46b430fcf952245d196715b6f5fb",
@@ -4961,13 +5057,13 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb",
+        "reduction:1ffde580cf1b9873",
         "spark-gnb",
         "spark-staged-20"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/spark-gnb/attempts/r1-a1/out/i15-w1-spark-gnb-r1a1/split_profiles/scheduled_sources.json": "cf0eeba85c0b5a06063b6f02daa9923088ab57d811b8f9893b0194d99263a935",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/spark-gnb/attempts/r1-a1/out/i15-w1-spark-gnb-r1a1/split_profiles/sharing_matrix.json": "c433741f8eeb6c229ec1cf0710a988b4aa7907ef661230fc30e49b2c7a264d0b",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/spark-gnb/attempts/r2-a1/out/i15-w1-spark-gnb-r2a1/split_profiles/scheduled_sources.json": "5db70e37b255527ac7d8568891e0921edd67de08e9b295d976b567d9185965a5",
@@ -4990,13 +5086,13 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb",
+        "reduction:1ffde580cf1b9873",
         "station-mig_off",
         "station-mig_on"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/du_gnb-demo_20mhz.1/part.json": "e357cfd26d10931bf20b60cca346e1c88392ecf4f2b097181157e37302af23ef",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/du_gnb-ota_100mhz.1/part.json": "57dc92e62f294dac31978aa7c1512512d7b9bf304c91bd58561c4a94ca4977c8",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/staged_harness-demo_20mhz.1/part.json": "0c381f1c964b1f9787ac79c018b24b99cd5236febb57f8cfda5d96ebaee33882",
@@ -5040,11 +5136,11 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/du_gnb-demo_20mhz.1/part.json": "e357cfd26d10931bf20b60cca346e1c88392ecf4f2b097181157e37302af23ef",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/du_gnb-ota_100mhz.1/part.json": "57dc92e62f294dac31978aa7c1512512d7b9bf304c91bd58561c4a94ca4977c8",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/staged_harness-demo_20mhz.1/part.json": "0c381f1c964b1f9787ac79c018b24b99cd5236febb57f8cfda5d96ebaee33882",
@@ -5095,13 +5191,13 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb",
+        "reduction:1ffde580cf1b9873",
         "spark-gnb",
         "spark-staged-20"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/spark-gnb/attempts/r1-a1/out/i15-w1-spark-gnb-r1a1/split_profiles/scheduled_sources.json": "cf0eeba85c0b5a06063b6f02daa9923088ab57d811b8f9893b0194d99263a935",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/spark-gnb/attempts/r1-a1/out/i15-w1-spark-gnb-r1a1/split_profiles/sharing_matrix.json": "c433741f8eeb6c229ec1cf0710a988b4aa7907ef661230fc30e49b2c7a264d0b",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/spark-gnb/attempts/r2-a1/out/i15-w1-spark-gnb-r2a1/split_profiles/scheduled_sources.json": "5db70e37b255527ac7d8568891e0921edd67de08e9b295d976b567d9185965a5",
@@ -5124,11 +5220,11 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
       },
       "source": "scripts/ws_reduce.py, the reader no_ranking of the entry X7",
       "note": "verdict: corrected"
@@ -5140,12 +5236,12 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb",
+        "reduction:1ffde580cf1b9873",
         "spark-staged-20"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/spark-gnb/attempts/r1-a1/out/i15-w1-spark-gnb-r1a1/split_profiles/scheduled_sources.json": "cf0eeba85c0b5a06063b6f02daa9923088ab57d811b8f9893b0194d99263a935",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/spark-gnb/attempts/r1-a1/out/i15-w1-spark-gnb-r1a1/split_profiles/sharing_matrix.json": "c433741f8eeb6c229ec1cf0710a988b4aa7907ef661230fc30e49b2c7a264d0b",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/spark-gnb/attempts/r2-a1/out/i15-w1-spark-gnb-r2a1/split_profiles/scheduled_sources.json": "5db70e37b255527ac7d8568891e0921edd67de08e9b295d976b567d9185965a5",
@@ -5167,13 +5263,13 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb",
+        "reduction:1ffde580cf1b9873",
         "station-mig_off",
         "station-mig_on"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/du_gnb-demo_20mhz.1/part.json": "e357cfd26d10931bf20b60cca346e1c88392ecf4f2b097181157e37302af23ef",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/du_gnb-ota_100mhz.1/part.json": "57dc92e62f294dac31978aa7c1512512d7b9bf304c91bd58561c4a94ca4977c8",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/staged_harness-demo_20mhz.1/part.json": "0c381f1c964b1f9787ac79c018b24b99cd5236febb57f8cfda5d96ebaee33882",
@@ -5217,12 +5313,12 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb",
+        "reduction:1ffde580cf1b9873",
         "station-mig_off"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/du_gnb-demo_20mhz.1/part.json": "e357cfd26d10931bf20b60cca346e1c88392ecf4f2b097181157e37302af23ef",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/du_gnb-ota_100mhz.1/part.json": "57dc92e62f294dac31978aa7c1512512d7b9bf304c91bd58561c4a94ca4977c8",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/staged_harness-demo_20mhz.1/part.json": "0c381f1c964b1f9787ac79c018b24b99cd5236febb57f8cfda5d96ebaee33882",
@@ -5265,13 +5361,13 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb",
+        "reduction:1ffde580cf1b9873",
         "station-mig_off",
         "station-mig_on"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/du_gnb-demo_20mhz.1/part.json": "e357cfd26d10931bf20b60cca346e1c88392ecf4f2b097181157e37302af23ef",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/du_gnb-ota_100mhz.1/part.json": "57dc92e62f294dac31978aa7c1512512d7b9bf304c91bd58561c4a94ca4977c8",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/staged_harness-demo_20mhz.1/part.json": "0c381f1c964b1f9787ac79c018b24b99cd5236febb57f8cfda5d96ebaee33882",
@@ -5317,12 +5413,12 @@
       "runs": [
         "framework-100",
         "i10-spark-ecf8-20261212T024328Z",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "docs/interfaces/FRAMEWORK_PUSCH.md": "8935b64c36ea17f39fd3dc40bc972949fa88c6f88da32c992bd958949b5a4bc5",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/framework-100/job/ota_100mhz/decide/cnn-free_energy_filter/ws-100-cnn-o2-s20261213-o2-held_out.json": "d61601eab2440bcc13de5c672ecd42439fc91205a8c71edfb655f9f3c51f8c7c",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/framework-100/job/ota_100mhz/decide/cnn-free_energy_filter/ws-100-cnn-o2-s20261213-o2-validation.json": "9ce194133335c8d459544186010cfd9605621949b571a698f6ba6aefb0597b59",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/framework-100/job/ota_100mhz/decide/cnn-free_energy_filter/ws-100-cnn-o2-s20261214-o2-held_out.json": "e96c1b3b56d98c4d0ca6aa5829ac37b6f2523ca8eb166132bbe01c5ef3444b3b",
@@ -5484,13 +5580,13 @@
       "runs": [
         "framework-100",
         "i10-spark-ecf8-20261212T024328Z",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "docs/interfaces/DOMAIN_MATRIX.md": "2351643ae1eb22773a6e41f494b8c4a2322582bc16df8787877e4a0e84cf899e",
         "docs/interfaces/FRAMEWORK_PUSCH.md": "8935b64c36ea17f39fd3dc40bc972949fa88c6f88da32c992bd958949b5a4bc5",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-100/job/ota_100mhz/stage_fidelity.json": "6a656f70c8da1bf8dfe1dc5e9d6e115e0d8f6a4cc6d9231ca23051d78d1da48c",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/controls-20/job/demo_20mhz/stage_fidelity.json": "44bd25bc42d182c292d15f41a60b98c9432fee29428d9c002af43d1c3fe50e42",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/framework-100/job/ota_100mhz/decide/cnn-free_energy_filter/ws-100-cnn-o2-s20261213-o2-held_out.json": "d61601eab2440bcc13de5c672ecd42439fc91205a8c71edfb655f9f3c51f8c7c",
@@ -5653,12 +5749,12 @@
       "state": "bound",
       "runs": [
         "i10-spark-ecf8-20261212T024328Z",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "docs/interfaces/FRAMEWORK_PUSCH.md": "8935b64c36ea17f39fd3dc40bc972949fa88c6f88da32c992bd958949b5a4bc5",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/runs/i10-spark-ecf8-20261212T024328Z/summary.txt": "e32ca99dae40e08e2c91e0487d53db5853c1d5dfb25088487e267ac7eb6b570f"
       },
       "source": "scripts/ws_reduce.py, the reader acceptance of the entry X14",
@@ -5681,11 +5777,11 @@
         "controls-100",
         "framework-100",
         "pusch-100",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/framework-100/job/ota_100mhz/decide/cnn-free_energy_filter/ws-100-cnn-o2-s20261213-o2-held_out.json": "d61601eab2440bcc13de5c672ecd42439fc91205a8c71edfb655f9f3c51f8c7c",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/framework-100/job/ota_100mhz/decide/cnn-free_energy_filter/ws-100-cnn-o2-s20261213-o2-validation.json": "9ce194133335c8d459544186010cfd9605621949b571a698f6ba6aefb0597b59",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/framework-100/job/ota_100mhz/decide/cnn-free_energy_filter/ws-100-cnn-o2-s20261214-o2-held_out.json": "e96c1b3b56d98c4d0ca6aa5829ac37b6f2523ca8eb166132bbe01c5ef3444b3b",
@@ -5846,11 +5942,11 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
       },
       "source": "scripts/ws_reduce.py, the reader blocked_reason of the entry X16",
       "note": "verdict: confirmed"
@@ -5862,12 +5958,12 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "docs/interfaces/HOST_CHAIN.md": "d5bc1a1f6bc156a34c2983d2cb918552ce4ae259adf34454320d9f8bc812d246",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
       },
       "source": "scripts/ws_reduce.py, the reader acceptance of the entry X17",
       "note": "verdict: kept"
@@ -5879,11 +5975,11 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
       },
       "source": "scripts/ws_reduce.py, the reader figure_1 of the entry G1",
       "note": "verdict: open"
@@ -5900,11 +5996,11 @@
       "runs": [
         "context-100",
         "context-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full-held_out.json": "7dd01ea5d866a10df0593724c3076c83bcc619c0590aed54ca5fcf0a334b23ff",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full-validation.json": "4615931ab9971066dad29b5d834fba25ad59a9be538640362062647d9ebfe997",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full_inner-held_out.json": "3e35fa9a840026dc2949ac3522c4df683d91f890503641784416f2d0ebc364a8",
@@ -6162,11 +6258,11 @@
       "runs": [
         "context-100",
         "context-20",
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full-held_out.json": "7dd01ea5d866a10df0593724c3076c83bcc619c0590aed54ca5fcf0a334b23ff",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full-validation.json": "4615931ab9971066dad29b5d834fba25ad59a9be538640362062647d9ebfe997",
         "results/infocom_ws/w1/hosts/spark-ecf8/units/context-100/job/ota_100mhz/decide/context/mask_time_state-seed-20261213-again-full_inner-held_out.json": "3e35fa9a840026dc2949ac3522c4df683d91f890503641784416f2d0ebc364a8",
@@ -6422,13 +6518,13 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb",
+        "reduction:1ffde580cf1b9873",
         "station-mig_off",
         "station-mig_on"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496",
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/du_gnb-demo_20mhz.1/part.json": "e357cfd26d10931bf20b60cca346e1c88392ecf4f2b097181157e37302af23ef",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/du_gnb-ota_100mhz.1/part.json": "57dc92e62f294dac31978aa7c1512512d7b9bf304c91bd58561c4a94ca4977c8",
         "results/infocom_ws/w1/hosts/ai-ran-foundry/units/station-mig_off/attempts/r1-a1/out/results/runs/i13-session-mig_off-ai-ran-foundry/parts/staged_harness-demo_20mhz.1/part.json": "0c381f1c964b1f9787ac79c018b24b99cd5236febb57f8cfda5d96ebaee33882",
@@ -6472,11 +6568,11 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
       },
       "source": "scripts/ws_reduce.py, the reader limits of the entry C1",
       "note": "verdict: open"
@@ -6488,12 +6584,12 @@
       "cells": [],
       "state": "bound",
       "runs": [
-        "reduction:1ff27e9e7ef29acb"
+        "reduction:1ffde580cf1b9873"
       ],
       "inputs_sha256": {
         "docs/research/REFERENCES.md": "9396e8331974c8f7de513dd6cdb0bea0a3dda643e37e6a19c3436f09798794b7",
         "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
-        "metrics.json": "1ff27e9e7ef29acb0c87dba7203e23d68db7c396d5f3ff0b102c84d393930496"
+        "metrics.json": "1ffde580cf1b98734ffc4fb2abc14813df8d2975a51cb57d825fcb5f8cd3a6fc"
       },
       "source": "scripts/ws_reduce.py, the reader references of the entry R1",
       "note": "verdict: confirmed"

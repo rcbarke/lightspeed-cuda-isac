@@ -2110,8 +2110,8 @@
     "target_present": 256
    },
    "effect": {
-    "alert_share": -0.05989583333333333,
-    "detected_share": -0.0859375
+    "alert_share": -0.02864583333333333,
+    "detected_share": -0.0703125
    },
    "family": "F3",
    "id": "f3-20-srs-vs-f3-20-pusch_dmrs",
@@ -2122,18 +2122,18 @@
    "pairs": [
     {
      "alerts": {
-      "difference": -0.05989583333333333,
+      "difference": -0.02864583333333333,
       "episodes": [
        64,
        72
       ],
       "interval": [
-       -0.1293402777777778,
-       -0.00043402777777777624
+       -0.1037326388888889,
+       0.03819444444444445
       ],
       "paired": false,
       "shares": [
-       0.0234375,
+       0.0546875,
        0.08333333333333333
       ]
      },
@@ -2147,25 +2147,25 @@
       "target_present": 72
      },
      "detected": {
-      "difference": -0.0859375,
+      "difference": -0.0703125,
       "episodes": [
        64,
        72
       ],
       "interval": [
-       -0.14453125,
-       -0.0390625
+       -0.125,
+       -0.0234375
       ],
       "paired": false,
       "shares": [
-       0.9140625,
+       0.9296875,
        1.0
       ]
      },
      "row": {
-      "alerts": 6,
+      "alerts": 14,
       "area_under_curve": 0.9741668701171875,
-      "detected": 234,
+      "detected": 238,
       "reported_by": "count",
       "seed": null,
       "target_absent": 256,
@@ -2656,8 +2656,8 @@
     "target_present": 256
    },
    "effect": {
-    "alert_share": -0.06770833333333333,
-    "detected_share": -0.0078125
+    "alert_share": -0.01692708333333333,
+    "detected_share": -0.00390625
    },
    "family": "F3",
    "id": "f3-100-srs-vs-f3-100-pusch_dmrs",
@@ -2668,18 +2668,18 @@
    "pairs": [
     {
      "alerts": {
-      "difference": -0.06770833333333333,
+      "difference": -0.01692708333333333,
       "episodes": [
        64,
        72
       ],
       "interval": [
-       -0.1371527777777778,
-       -0.008246527777777776
+       -0.09027777777777779,
+       0.04991319444444445
       ],
       "paired": false,
       "shares": [
-       0.015625,
+       0.06640625,
        0.08333333333333333
       ]
      },
@@ -2693,25 +2693,25 @@
       "target_present": 72
      },
      "detected": {
-      "difference": -0.0078125,
+      "difference": -0.00390625,
       "episodes": [
        64,
        72
       ],
       "interval": [
-       -0.0234375,
+       -0.01171875,
        0.0
       ],
       "paired": false,
       "shares": [
-       0.9921875,
+       0.99609375,
        1.0
       ]
      },
      "row": {
-      "alerts": 4,
+      "alerts": 17,
       "area_under_curve": 0.9993133544921875,
-      "detected": 254,
+      "detected": 255,
       "reported_by": "count",
       "seed": null,
       "target_absent": 256,
