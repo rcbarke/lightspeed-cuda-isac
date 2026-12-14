@@ -364,8 +364,9 @@ The study gains none after its job (rule 17); it is a control of the next study 
 <a id="the-diagnostic"></a>
 
 **A diagnostic of the kept job (rule 20).** `aerial_isac_sdk_comparison.py` is a read-only tool that reads the job
-of this step and changes nothing. It was written outside the tree, and the owner keeps it at the root of the
-checkout since 2026-12-11, in its second version; it writes outside the checkout alone, and no gate runs it. It compares the two commits; forms the decisions of every arm, point and
+of this step and changes nothing. It was written outside the tree, and the owner keeps it in the checkout
+since 2026-12-11, in its second version: at the root until 2026-12-14, and as
+`summarizers/aerial_isac_sdk_comparison.py` since. It writes outside the checkout alone, and no gate runs it. It compares the two commits; forms the decisions of every arm, point and
 control again with the functions of the tree and holds them against the kept ones; counts the observations of
 the SDK inside and outside the search region; and sets them beside a control that shares no code with the SDK
 or with the chain of this project: a delay-Doppler map of each interval, formed from the exported grid with

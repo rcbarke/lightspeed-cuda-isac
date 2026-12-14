@@ -2,13 +2,14 @@
 """Read-only summary of the kept job of implementation index I-08 (the released SRS chain as the baseline).
 
 A diagnostic by rule 20 of docs/dev/TESTING.md: it asks of the kept job what no gate asked,
-launches nothing, holds no lock and changes nothing in the checkout. The owner keeps it at the
-root of the checkout since 2026-12-11, beside the other summary scripts; it writes outside the
-checkout alone. Its figures are provisional until a step under a gate has produced them again.
+launches nothing, holds no lock and changes nothing in the checkout. The owner keeps it in the
+checkout since 2026-12-11, beside the other summary scripts: at the root until 2026-12-14, and in
+summarizers/ since. It writes outside the checkout alone. Its figures are provisional until a
+step under a gate has produced them again.
 
 Run it on the host that holds the job, with the interpreter of the environment isac:
 
-    python aerial_isac_sdk_comparison.py --repo .
+    python summarizers/aerial_isac_sdk_comparison.py --repo .
 
 It writes summary.txt and summary.json to a directory outside the checkout (--out, by default
 ~/i08-summary-<plan>), prints summary.txt, and ends with status 0 where every reproduction

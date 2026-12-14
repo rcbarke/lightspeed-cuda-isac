@@ -27,8 +27,10 @@ tables are still made, and the exit status is 1.
 
 A table carries the label "accepted demonstration, build acceptance": it validates the
 environment and grades nothing. The time of a window by owner is reduced by
-summarize_demo_results.py at the top of the checkout, whose figures are those that the documents
+summarizers/summarize_demo_results.py of the checkout, whose figures are those that the documents
 of Sprints 4.4 and 4.5 print: it is loaded from there, and no second reduction is written here.
+The tool lay at the top of the checkout until 2026-12-14. It is loaded from one place, the one
+that the tree holds, and a checkout without it there blocks the one table that it reduces.
 
 This tool opens every file of a run for reading and writes only into its own new output
 directory. Standard library only. ASCII only.
@@ -53,7 +55,7 @@ CONFIG_SCHEMA = "ws-tables-config/v1"
 DEFAULT_CONFIG = "experiments/infocom_ws/tables.json"
 DEFAULT_RUNS = "results/runs"
 TABLES_FILE, PAGE_FILE = "tables.json", "tables.md"
-OWNER_TOOL = "summarize_demo_results.py"
+OWNER_TOOL, OWNER_TOOL_DIR = "summarize_demo_results.py", "summarizers"
 VERDICT = re.compile(r"^Sprint (\d+(?:\.\d+)?): ACCEPTED\b")
 SCENARIOS = 8
 # The steps of a window in the order in which time passes, with the owner of each: the names are those of the
@@ -354,9 +356,9 @@ def scenarios(config, spec, runs, root):
 
 # ---------------------------------------------------------------- Sprint 4.4
 def load_owner_tool(root):
-    path = Path(root) / OWNER_TOOL
+    path = Path(root) / OWNER_TOOL_DIR / OWNER_TOOL
     if not path.is_file():
-        raise TableError(f"{OWNER_TOOL} is not at the top of the checkout: the time of a window by owner is its reduction")
+        raise TableError(f"{OWNER_TOOL_DIR}/{OWNER_TOOL} is not in the checkout: the time of a window by owner is its reduction")
     try:
         spec = importlib.util.spec_from_file_location("summarize_demo_results", path)
         module = importlib.util.module_from_spec(spec)

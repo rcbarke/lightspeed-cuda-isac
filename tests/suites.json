@@ -17,6 +17,13 @@
       "baseline": 1,
       "decided": "2026-12-10",
       "reason": "The test pins one line of the rehearsal, in which a record that the rehearsal writes of the tree it runs in freezes 10 files. Such a record freezes every grant record of configs/grants/, and rule G2 gives a study grant records of its own beside those of the demonstration: on a tree that holds three more the rehearsal says 13 files, as it should, and the test fails, although the ten files of the baseline have its bytes. The rehearsal itself printed no FAIL line and every other line that the test pins, and the six other tests of the module run it and hold its status and its seeded faults."
+    },
+    {
+      "test": "test_demo_scripts.DemoScriptTests.test_the_scripts_are_ascii_executable_and_name_no_gate_as_a_step",
+      "module": "tests/test_demo_scripts.py",
+      "baseline": 1,
+      "decided": "2026-12-14",
+      "reason": "The test reads summarize_all_results.py at the top of the checkout, beside the three scripts of the demonstration and its own module, and holds that each is ASCII and names no project. On 2026-12-14 the owner moved the four readers of results from the top of the checkout into summarizers/, and the test ends on the file that is no longer there before it reads a line of the scripts. The reader is no file of the baseline, and no file that the baseline holds has moved or changed. The fourteen other tests of the module run the three scripts on their doubles, and tests/unit/test_summarizers.py of the twin suite holds for the reader, where it now lies, what this test held for it."
     }
   ],
   "demonstration": [

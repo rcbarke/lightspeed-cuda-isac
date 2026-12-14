@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """One summary of every accepted sprint and of every demonstration of ocudu-cuda-isac, small enough to send.
 
-    isac/bin/python summarize_all_results.py [--root DIR] [--runs DIR] [--data DIR] [--output FILE] [--demos N]
+    isac/bin/python summarizers/summarize_all_results.py [--root DIR] [--runs DIR] [--data DIR] [--output FILE] [--demos N]
 
-Keep it at the top of the checkout, beside summarize_demo_results.py, and run it on the host
-that holds results/runs/. It takes no run as an argument: it finds them.
+It lies in summarizers/ of the checkout since 2026-12-14, beside summarize_demo_results.py, and
+the top of the checkout is the directory above. A copy that lies alone at the top of a checkout,
+where the file was kept before, takes its own directory as that top. Run it on the host that
+holds results/runs/. It takes no run as an argument: it finds them.
 
   * A gate run is a directory results/runs/sNN-HOST-TIME with a summary.txt (s0, s11, s12, s21 to
     s24, s2, s31 to s36, s52, s41 to s45, and any later prefix). Of the runs of one prefix one is
@@ -68,6 +70,7 @@ import zipfile
 
 SCHEMA = "all-results-summary/v1"
 DEMO_TOOL = "summarize_demo_results.py"
+HOME = "summarizers"  # the directory of the checkout that holds this file and DEMO_TOOL
 RUN_NAME = re.compile(r"^(s\d+|demo)-(.+)-(\d{8}T\d{6}Z)$")
 NAMED_RUN = re.compile(r"\b(?:s\d+|demo)-[A-Za-z0-9_.-]+?-\d{8}T\d{6}Z\b")
 FIRST_LINE = re.compile(r"^Sprint (\S+) acceptance on (\S+), (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)")
@@ -520,9 +523,15 @@ def run_of(run, gate, selector, demo, weigh):
 
 
 # ---------------------------------------------------------------- deployments of the demonstration
+def checkout_top(here=None):
+    """The top of the checkout of this file: the directory above summarizers/, or its own directory where it lies alone."""
+    here = Path(here or Path(__file__).resolve().parent)
+    return here.parent if here.name == HOME else here
+
+
 def load_demo_tool(root):
     """summarize_demo_results.py as a module, or (None, why not)."""
-    for where in (Path(__file__).resolve().parent, root):
+    for where in (Path(__file__).resolve().parent, root / HOME, root):
         path = where / DEMO_TOOL
         if not path.is_file():
             continue
@@ -535,7 +544,7 @@ def load_demo_tool(root):
             return module, None
         except Exception as error:  # the tool is another file: whatever it raises, the rest is still made
             return None, f"{path}: {error!r}"
-    return None, f"{DEMO_TOOL} is not beside this file and not at the top of the checkout"
+    return None, f"{DEMO_TOOL} is not beside this file, not in {HOME}/ of the checkout and not at its top"
 
 
 def lines_of(path):
@@ -1564,7 +1573,7 @@ LEGEND = {
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--root", type=Path, help="the top of the checkout (default: the directory of this file)")
+    parser.add_argument("--root", type=Path, help="the top of the checkout (default: the directory above summarizers/)")
     parser.add_argument("--runs", type=Path, help="the directory of the runs (default: ROOT/results/runs)")
     parser.add_argument("--data", type=Path, help="the directory of the episode sets (default: ROOT/data/episodes)")
     parser.add_argument("--output", type=Path, default=Path.home() / "all-results-summary.zip",
@@ -1572,7 +1581,7 @@ def main(argv=None):
     parser.add_argument("--demos", type=int, default=0, help="keep the newest N demonstrations (default: every one)")
     parser.add_argument("--no-inventory", action="store_true", help="do not count the files and bytes of each run")
     args = parser.parse_args(argv)
-    root = (args.root or Path(__file__).resolve().parent).resolve()
+    root = (args.root or checkout_top()).resolve()
     runs = (args.runs or root / "results" / "runs").resolve()
     data = (args.data or root / "data" / "episodes").resolve()
     if not runs.is_dir():

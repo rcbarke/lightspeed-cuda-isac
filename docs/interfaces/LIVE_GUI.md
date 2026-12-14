@@ -24,7 +24,7 @@ Sprint 4.5, selector `live_gui`. [Ticket](../dev/DEVELOPMENT_DEMO.md#phase-s4) |
 | `scripts/accept_s4_5.sh`, `tests/test_accept_s4_5.py` | The gate runner `make accept-s4.5` and its checks |
 | `Makefile` | `accept-s4.5`, `demo-page`, `gui`, `gui-replay`, `gui-fixture`, `gui-screens` |
 | `docs/demo/live_gui_concurrent.png` | The page of the accepted run at record 524 of its loops, as the gate archived it: [the picture](#the-picture) |
-| `summarize_demo_results.py` | At the top of the checkout, apart from the sprint: it reads gate runs and deployments on a host and writes one small file to send. The tables of the [performance validation](#performance-validation) were read with it |
+| `summarizers/summarize_demo_results.py` | Apart from the sprint, in `summarizers/` since 2026-12-14 and at the top of the checkout before: it reads gate runs and deployments on a host and writes one small file to send. The tables of the [performance validation](#performance-validation) were read with it |
 
 ## Data path
 
