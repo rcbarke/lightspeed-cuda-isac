@@ -1,0 +1,28 @@
+{
+  "schema": "ws-gate/v1",
+  "index": "I-17",
+  "selector": "study_metrics",
+  "tickets": [
+    "S9.2",
+    "S9.3",
+    "S9.5"
+  ],
+  "title": "the reduction, the findings, the figures and the claim map: every number of the draft manuscript confirmed, corrected or re-based from the dataset of protocol W by a tool that launches nothing, the comparisons of the frozen record and no other, two figures and five tables formed by recipes from the reduction alone, the notes for the manuscript, and the claim map bound",
+  "unit": [
+    "tests/unit/test_ws_reduction.py",
+    "tests/unit/test_study_metrics_driver.py"
+  ],
+  "documents": true,
+  "build": [],
+  "driver": {
+    "script": "tests/integration/study_metrics.py",
+    "config": "configs/integration/study_metrics.json",
+    "check_config": "configs/integration/study_metrics_check.json",
+    "output": "study_metrics",
+    "holds_host": false
+  },
+  "built": false,
+  "deployed": false,
+  "accepts": "ACCEPTED",
+  "closes": "The reduction of protocol W version 1 is in the tree under the seal: metrics.json, findings.json and verdicts.json of experiments/infocom_ws/manuscript were formed from the dataset by scripts/ws_reduce.py, which the protocol names by hash, with the ledger of the draft manuscript committed before a count on a held-out entry was formed. Every entry of the ledger ends with one verdict, with a record or a reason, and none is open but the owner's. The comparisons of the frozen record were formed, 141 stated 178 times, and no other. Every file that the reduction read below a unit of the dataset has the hash that the index names. Two figures and five tables, the budget of the manuscript, have a record figure/v1 each, and the notes for the manuscript hold every sentence, cell and caption that changes. The claim map is frozen with an entry for every entry of the ledger, its hash is in its slot of the protocol, and the seal holds. A rebuild in a clean checkout gave the same bytes. This gate launched nothing. Next: the manuscript is edited from the notes outside the repository, and the two suites are run once by the owner at the end of W6."
+}

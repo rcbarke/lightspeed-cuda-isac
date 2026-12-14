@@ -3130,9 +3130,9 @@
     }
   },
   "reduction": {
-    "path": null,
+    "path": "scripts/ws_reduce.py",
     "built_in": "I-17",
-    "sha256": null,
+    "sha256": "7daf9053a3c9fb3db2416bcdb6968c4c48e4e4cfec091f2b506b478d766c4784",
     "open_until": "I-17 builds the reduction behind the collection and fills this slot before a number is reduced: the comparisons and their decision rules are frozen here, and filling the slot is no new version"
   },
   "families": [

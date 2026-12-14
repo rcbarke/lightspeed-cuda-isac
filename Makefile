@@ -59,6 +59,8 @@ help:
 	@echo "make accept-i<NN>    Run the lean gate of one step of the workshop paper, I-01 to I-17: the static guard with the sort of what it named, the unit modules of the step alone, its build and its driver; the guard's checks of the builds and of a deployment only where the step touched a native tree; summary.txt of at most 80 lines in results/runs/i<NN>-* is what is sent back. It never runs the demonstration suite (make accept-i01; JOBS=8, DRIVER=\"--station-preflight FILE\")"
 	@echo "make accept-i<NN>-d  The same gate with the demonstration suite: where the static guard says that the suite is owed for a file that a deployment runs or that its tests are, the gate runs it, about 25 minutes without a GPU, and fails where it fails. make accept-i<NN> never runs the suite: it says in a NOTE line that it is owed (make accept-i05-d)"
 	@echo "make check-i<NN>     Check one step of the workshop paper beside its gate, without an acceptance: the static guard, the unit modules of the step, its build and its driver, first with --plan and then on its smallest launch (make check-i01)"
+	@echo "make ws-reduce       On the host that holds the dataset, workshop step I-17: reduce protocol W from the dataset and the timed sessions, write the five tables and Figure 2 by their recipes, the notes for the manuscript under results/infocom_ws/w1/manuscript and the claim map; launches nothing, and refuses a ledger that no commit holds (make ws-plan and make ws-probe before it, make ws-status behind it; REDUCE= further arguments)"
+	@echo "make ws-evidence     Form every record of the reduction again in a clean checkout of this commit and compare it byte for byte with the tree: writes experiments/infocom_ws/manuscript/rebuild.json, which make accept-i17 reads"
 	@echo "make baseline-env    Make isac-sdk, the environment of the released SRS chain of workshop step I-08: an export of the pinned Aerial ISAC SDK under build/, installed as its README says at its own pins, beside isac and never in it (BASE= another base interpreter, PIP= further arguments of pip install). Prove it with: python scripts/run_srs_baseline.py verify"
 	@echo "make framework-env   Make the environment of the Framework's receiver of workshop step I-10: a copy of the pinned Aerial Framework under build/ with its large-file objects and the recorded patch, the image of the pin's own Dockerfile, the configure step and the build, in its own container and never in isac (UNTIMED=1 leaves the C++ pipeline out). Prove it with: python scripts/framework_replay.py verify"
 	@echo "make framework-timed Run the timed runner of workshop step I-10 on the PUSCH pipeline of the pin, for the cells of I-13: the pipeline tests of the pin, its reference vector in both execution modes and the decode of the grant of the study, with its evidence in a new directory under results/runs. A run of its own beside the gate: it accepts nothing of I-10"
@@ -441,6 +443,37 @@ collect-status:
 
 collect-close:
 	$(PYTHON) scripts/ws_collect.py close $(COLLECT)
+
+# The reduction of protocol W, on the host that holds the dataset (scripts/ws_reduce.py, workshop step I-17,
+# docs/interfaces/WS_REDUCTION.md). It launches nothing: no receiver, no sensor and no GPU client. ws-plan says
+# what the step holds in the tree. ws-probe runs every reader on the records of this host and says shapes, files
+# and reasons, and no count of a decision: it is what make check-i17 runs. ws-reduce forms metrics.json,
+# findings.json and verdicts.json from the dataset, the five tables and Figure 2 by their recipes, the notes for
+# the manuscript under results/infocom_ws/w1/manuscript and the claim map, in that order, and refuses a ledger
+# that no commit holds. ws-evidence does all of it again in a clean checkout of the commit and compares every
+# record byte for byte. ws-status says what of the step is written. ws-slot names the reduction in its slot of
+# the protocol by the hash of its files, behind a change to one of them and before a number is reduced.
+# REDUCE passes options, for example REDUCE="--results /mnt/records/infocom_ws". The targets run in isac where
+# the checkout holds it, since the vector file of the figure is drawn with its matplotlib.
+WS_PYTHON := $(if $(wildcard isac/bin/python),isac/bin/python,$(PYTHON))
+.PHONY: ws-plan ws-probe ws-slot ws-reduce ws-evidence ws-status
+ws-plan:
+	$(WS_PYTHON) scripts/ws_reduce.py plan
+
+ws-probe:
+	$(WS_PYTHON) scripts/ws_reduce.py probe $(REDUCE)
+
+ws-slot:
+	$(WS_PYTHON) scripts/ws_reduce.py slot --write
+
+ws-reduce:
+	$(WS_PYTHON) scripts/ws_reduce.py all --write $(REDUCE)
+
+ws-evidence:
+	$(WS_PYTHON) scripts/ws_reduce.py evidence --write $(REDUCE)
+
+ws-status:
+	$(WS_PYTHON) scripts/ws_reduce.py status
 
 # The environment of the released SRS chain, implementation index I-08 (docs/interfaces/SRS_BASELINE.md).
 # isac-sdk holds the pinned NVIDIA Aerial ISAC SDK and what it pins, with its own CUDA libraries. It changes no

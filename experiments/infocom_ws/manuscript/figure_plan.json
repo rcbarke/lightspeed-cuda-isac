@@ -1,0 +1,257 @@
+{
+ "schema": "ws-figure-plan/v1",
+ "index": "I-17",
+ "selector": "study_metrics",
+ "budget": {
+  "figures": 2,
+  "tables": 5,
+  "pages": 6,
+  "said": "the budget of the manuscript, by the owner's word of 2026-12-13: a part of a table is no table of its own, a panel is no figure of its own, and a third figure or a sixth table is a decision of the owner"
+ },
+ "approval": {
+  "by": "Ryan Barker",
+  "decided": "2026-12-13",
+  "basis": "the owner's word of 2026-12-13, that the figure plan holds the two figures and the five tables of the manuscript by the numbers of the draft, and of 2026-12-14, that every table, number and equation is retained and that Figure 2 says everything that it shows today in a form that is free",
+  "to_confirm": "the form in which Figure 2 is drawn, once the owner has seen it: a dot with its range on a logarithmic axis in panel (a), where the draft draws bars on a linear one"
+ },
+ "items": [
+  {
+   "id": "figure_1",
+   "kind": "figure",
+   "number": 1,
+   "title": "The boundary of the comparison",
+   "drawn": false,
+   "recipe": null,
+   "width_in": 7.16,
+   "shows": "the architecture: it is drawn by the owner outside the tree, measures nothing and reads no record",
+   "claims": [],
+   "entries": [
+    "G1"
+   ],
+   "families": [],
+   "units": []
+  },
+  {
+   "id": "figure_2",
+   "kind": "figure",
+   "number": 2,
+   "title": "The drift of the operating point, the discrimination, and the tail of the sensor by isolation",
+   "drawn": true,
+   "recipe": "figure_2",
+   "width_in": 7.16,
+   "shows": "(a) and (b) the frozen CNN of one allocation under the allocation patterns at both cells, the reference row of F12; (c) the latency of one submission of the sensor beside the scheduled gNB of the station at ota_100mhz under time slicing, MPS and two instances",
+   "claims": [
+    "C1",
+    "C2"
+   ],
+   "entries": [
+    "G2A",
+    "G2B",
+    "G2C"
+   ],
+   "families": [
+    "F12",
+    "F11"
+   ],
+   "units": [
+    "context-20",
+    "context-100",
+    "station-mig_off",
+    "station-mig_on"
+   ],
+   "files": {
+    "tex": "figure_2.tex",
+    "data": "figure_2.csv",
+    "vector": "figure_2.pdf"
+   }
+  },
+  {
+   "id": "table_1",
+   "kind": "table",
+   "number": 1,
+   "title": "The receiver stage and the training domain",
+   "drawn": true,
+   "recipe": "table_1",
+   "shows": "the detections of the CNN by the stage it was fitted on and the stage it reads, at both cells",
+   "claims": [
+    "C1",
+    "C3"
+   ],
+   "entries": [
+    "T1",
+    "Q3"
+   ],
+   "families": [
+    "F1",
+    "F2",
+    "F10"
+   ],
+   "units": [
+    "pusch-20",
+    "pusch-100"
+   ],
+   "files": {
+    "tex": "tables/table_1.tex",
+    "data": "tables/table_1.csv"
+   }
+  },
+  {
+   "id": "table_2",
+   "kind": "table",
+   "number": 2,
+   "title": "The reference signals",
+   "drawn": true,
+   "recipe": "table_2",
+   "shows": "the detections and the alerts of the delay-Doppler chain on eight sources at both cells, with the released SRS chain of F4 in its text",
+   "claims": [
+    "C1"
+   ],
+   "entries": [
+    "T2",
+    "Q4",
+    "Q14",
+    "Q15",
+    "Q16"
+   ],
+   "families": [
+    "F3",
+    "F4"
+   ],
+   "units": [
+    "controls-20",
+    "controls-100",
+    "baseline-20",
+    "baseline-100",
+    "sources-20",
+    "sources-100"
+   ],
+   "files": {
+    "tex": "tables/table_2.tex",
+    "data": "tables/table_2.csv"
+   }
+  },
+  {
+   "id": "table_3",
+   "kind": "table",
+   "number": 3,
+   "title": "The observation time, and the detector on one window",
+   "drawn": true,
+   "recipe": "table_3",
+   "shows": "(A) the detections of the delay-Doppler chain by the time it observes, F13; (B) three statistics that fit no model beside the CNN on one period, F14",
+   "claims": [
+    "C1"
+   ],
+   "entries": [
+    "T3A",
+    "T3B",
+    "Q9",
+    "Q10"
+   ],
+   "families": [
+    "F13",
+    "F14"
+   ],
+   "units": [
+    "controls-20",
+    "controls-100",
+    "pusch-20",
+    "pusch-100"
+   ],
+   "files": {
+    "tex": "tables/table_3.tex",
+    "data": "tables/table_3.csv"
+   }
+  },
+  {
+   "id": "table_4",
+   "kind": "table",
+   "number": 4,
+   "title": "The receiver's context",
+   "drawn": true,
+   "recipe": "table_4",
+   "shows": "the CNN of one allocation and the two arms of the temporal model under the four seen and the four held-out allocation patterns",
+   "claims": [
+    "C1"
+   ],
+   "entries": [
+    "T4",
+    "L4",
+    "L5",
+    "L6"
+   ],
+   "families": [
+    "F12"
+   ],
+   "units": [
+    "context-20",
+    "context-100"
+   ],
+   "files": {
+    "tex": "tables/table_4.tex",
+    "data": "tables/table_4.csv"
+   }
+  },
+  {
+   "id": "table_5",
+   "kind": "table",
+   "number": 5,
+   "title": "Every executed sharing setting",
+   "drawn": true,
+   "recipe": "table_5",
+   "shows": "(A) the receiver and the sensor under each sharing setting of the Spark, F6 to F8; (B) the receiver against its own control under each placement of the station, F11",
+   "claims": [
+    "C2"
+   ],
+   "entries": [
+    "T5A",
+    "T5B",
+    "X5",
+    "X6",
+    "X9"
+   ],
+   "families": [
+    "F6",
+    "F7",
+    "F8",
+    "F11"
+   ],
+   "units": [
+    "spark-staged-20",
+    "spark-gnb",
+    "station-mig_off",
+    "station-mig_on"
+   ],
+   "files": {
+    "tex": "tables/table_5.tex",
+    "data": "tables/table_5.csv"
+   }
+  }
+ ],
+ "beside": {
+  "id": "published",
+  "kind": "table",
+  "number": null,
+  "title": "What was published beside what is measured here",
+  "drawn": true,
+  "recipe": "published",
+  "shows": "the table of the plan document, measured and published: no table of the paper, and no figure of it enters a finding",
+  "claims": [],
+  "entries": [
+   "B7",
+   "Q17"
+  ],
+  "families": [],
+  "units": [],
+  "files": {
+   "tex": "published.tex",
+   "data": "published.csv"
+  }
+ },
+ "text": {
+  "said": "the rows of F5 and of F9, and the rows of the second receiver in F13 and F14, are text as in the draft, each with its entry of the ledger",
+  "entries": [
+   "X4",
+   "X15"
+  ]
+ }
+}

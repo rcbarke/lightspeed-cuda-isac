@@ -1,0 +1,223 @@
+{
+ "schema": "ws-published/v1",
+ "index": "I-17",
+ "note": "Every published figure that the paper sets beside a measurement of its own, as the plan document holds the table. A published figure is no target, is the input of no grade and enters no finding. read is the day on which the figure was last read in its publication, read_through names the copy, and found says what that reading found, in the words of this step. A reading of 2026-12-14 was made through a tool that fetches a page and answers questions on it: the owner reads Table II of [3] once more against the proof of the paper.",
+ "figures": [
+  {
+   "id": "cusense.live",
+   "published": "cuSense, live: 241 us in the median and 249 us at the 99th percentile",
+   "where": "GH200 under MIG, the native engine, from the notification of the third slot of a window, of which about 35 us are the E3 path",
+   "source": "D. Villa et al., arXiv:2512.06493v3",
+   "read": "2026-12-14",
+   "entries": [],
+   "measured": "The cuSense boundary, t_decision minus t_notify of the last record of a window, on the native core: the sensor beside the gNB of record under MPS at both cells.",
+   "measured_keys": [
+    "T5A.g20.mps.T1.sn",
+    "T5A.g100.mps.T1.sn"
+   ],
+   "differs": "The host, the cell, the model, and the path of the record: a ring in host memory here, an E3 indication there. The boundary is the same.",
+   "found": "Section 6.2: 241 us at the median and 249 us at the 99th percentile with the native option on a GH200 under MIG, of which about 35 us are the E3 path",
+   "read_through": "the text of the paper, in the copy of arXiv stored on 2026-11-21",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "dapp.loop",
+   "published": "The dApp framework: 84 us of a loop of 122.5 us per slot, at most 141 us at the 99th percentile",
+   "where": "GH200 under MPS, the dApp PRB Power with the native engine, one I/Q slot of 734 KB",
+   "source": "D. Villa et al., arXiv:2512.06493v3",
+   "read": "2026-12-14",
+   "entries": [],
+   "measured": "Family F6: the tap, the publication and the transport of one record. Accepted: the tap takes 11.0 us in the mean (S3.2) and the transport of a window 10.4 us (S4.4).",
+   "measured_keys": [],
+   "differs": "The payload and the loop: this study moves the executed estimate and returns no control message.",
+   "found": "Section 4.2 and Table 1: the framework accounts for 84 us per slot; the closed loop takes 122.5 us at the median and at most 140.7 us at the 99th percentile, which the text rounds to 141 us",
+   "read_through": "the text of the paper, in the copy of arXiv stored on 2026-11-21",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "tensorrt.step",
+   "published": "The native TensorRT step: 58 us on a DGX Spark and 36 us on a GH200",
+   "where": "MPS, PRB Power on one I/Q slot, step 5 of the published loop",
+   "source": "D. Villa et al., arXiv:2512.06493v3",
+   "read": "2026-12-14",
+   "entries": [],
+   "measured": "The engine unit of the native core, t_engine minus t_kernels: 98.1 us for the cuSense-like engine in the accepted run (S4.2).",
+   "measured_keys": [],
+   "differs": "The model: the published step is a telemetry kernel on one slot, and this one a CNN on a window of three. The two are not ranked.",
+   "found": "Step 5 of the loop with the native engine under MPS: 58 us on a DGX Spark (Section 4.5) and 36 us on a GH200 (Section 4.4). Section 4.2 gives 39 us for the GH200",
+   "read_through": "the text of the paper, in the copy of arXiv stored on 2026-11-21",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "closed.loop",
+   "published": "The closed loop on a DGX Spark: 187 us in the median with the native engine, 135 us without processing",
+   "where": "MPS, one copy helper, from the copy of the slot out of GPU memory to the delivery of the control message",
+   "source": "D. Villa et al., arXiv:2512.06493v3",
+   "read": "2026-12-14",
+   "entries": [],
+   "measured": "No loop is closed here: a decision is advisory and nothing returns to the receiver.",
+   "measured_keys": [],
+   "differs": "The published loop ends at a control message in the RAN.",
+   "found": "Section 4.5, on a DGX Spark: 187 us with processing and 135 us without, each with step 1",
+   "read_through": "the text of the paper, in the copy of arXiv stored on 2026-11-21",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "time.slicing",
+   "published": "Time slicing: every GPU engine at 430 to 630 us in the median, with tails to 1.3 ms at the 99th percentile on a DGX Spark, about 0.5 ms more than under MPS or MIG",
+   "where": "Both hosts, step 5, with neither MIG nor MPS",
+   "source": "D. Villa et al., arXiv:2512.06493v3",
+   "read": "2026-12-14",
+   "entries": [],
+   "measured": "Family F7: the entry time_slicing against mps_default, the sensor's latency by the cuSense boundary and the PUSCH service time beside it, under a measured overlap.",
+   "measured_keys": [
+    "T5A.s20.slice.F4.sn",
+    "T5A.s20.mps.F4.sn",
+    "T5A.g100.slice.F4.sn",
+    "T5A.g100.mps.F4.sn"
+   ],
+   "differs": "The published row reports the dApp. This study adds what the same entry does to the radio.",
+   "found": "Section 4.5, on a DGX Spark: 430 to 630 us at the median, and up to 1.3 ms at the 99th percentile for the Triton engines. The conclusions: time slicing adds about 0.5 ms, and MIG and MPS keep the processing within hundreds of microseconds",
+   "read_through": "the text of the paper, in the copy of arXiv stored on 2026-11-21",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "mps.mig",
+   "published": "MPS within about 10 percent of MIG in the median, and MIG adds 15 us to the copy out of GPU memory",
+   "where": "GH200",
+   "source": "D. Villa et al., arXiv:2512.06493v3",
+   "read": "2026-12-14",
+   "entries": [],
+   "measured": "Family F11: MPS against two GPU instances on the GB300, at a common workload.",
+   "measured_keys": [
+    "G2C.mps.median_us",
+    "G2C.mig.median_us",
+    "G2C.mps.p99_us",
+    "G2C.mig.p99_us"
+   ],
+   "differs": "The host and the generation of its GPU.",
+   "found": "Section 4.4: MPS matches MIG within about 10 percent at the median for every combination, and MIG adds about 15 us to step 1",
+   "read_through": "the text of the paper, in the copy of arXiv stored on 2026-11-21",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "l1.errors",
+   "published": "The L1 reported no errors while dApps were subscribed",
+   "where": "As stated. No distribution of its service time is reported",
+   "source": "D. Villa et al., arXiv:2512.06493v3",
+   "read": "2026-12-14",
+   "entries": [],
+   "measured": "Every family of execution: the true CRC, the decoded bytes and the distribution of the PUSCH service time with the tap off, with capture only and with the sensor concurrent.",
+   "measured_keys": [
+    "X8.released",
+    "X8.decoded"
+   ],
+   "differs": "This is the measurement that the published work leaves open.",
+   "found": "Section 4.4: the L1 reported no errors during subscriptions in the runs of the paper. No distribution of its service time is given",
+   "read_through": "the text of the paper, in the copy of arXiv stored on 2026-11-21",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "cusense.observation",
+   "published": "cuSense, its observation: the three uplink slots of a TDD period, 2 ms, averaged coherently, with a template of one run without a target subtracted in the magnitude domain",
+   "where": "Sections 5.1 and 5.2 of the paper. The template is the mean of 54,400 samples of one static run",
+   "source": "D. Villa et al., arXiv:2512.06493v3",
+   "read": "2026-12-14",
+   "entries": [],
+   "measured": "Family F14: the same window and the same subtraction, with the template of the target-absent training windows of a set over its three clutter states, and two statistics that fit no model. Family F13: what a detector without a template needs in observation time.",
+   "measured_keys": [
+    "T3B.delay.tp20",
+    "T3B.delay.tp100"
+   ],
+   "differs": "The scene is traced and holds three clutter states.",
+   "found": "Section 6.2: the dApp averages the slots received within 2 ms, the three uplink slots of a TDD period, and the template is formed from one run of 54,400 samples. That the mean is coherent and that the subtraction is in the magnitude domain stand as read in Sections 5.1 and 5.2 on 2026-12-11: that part was not read again on this day",
+   "read_through": "the text of the paper, in the copy of arXiv stored on 2026-11-21",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "cusense.detection",
+   "published": "cuSense, detection: none. A target is assumed, and missed detections and false alarms are not evaluated",
+   "where": "Section 6.2",
+   "source": "D. Villa et al., arXiv:2512.06493v3",
+   "read": "2026-12-14",
+   "entries": [],
+   "measured": "Families F1, F2 and F14: a presence score beside the map, thresholded on target-absent validation windows at 0.01, with every count by noise level and clutter state.",
+   "measured_keys": [
+    "T1.20.o3.o3",
+    "T1.100.o3.o3"
+   ],
+   "differs": "This is the measurement that the published work leaves open. It has no published figure beside it.",
+   "found": "Section 6.2: cuSense assumes that a target is present and has no detection stage",
+   "read_through": "the text of the paper, in the copy of arXiv stored on 2026-11-21",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "cusense.position",
+   "published": "cuSense, position on two unseen runs: per prediction 33.0, 65.3 and 87.9 percent within 0.5, 1 and 2 m; after the mean of ten maps and a Kalman filter 42.6, 78.6 and 94.4 percent, 73.3 cm in the mean",
+   "where": "Section 6.2, Table 2 and Figure 18. Over the air at 100 MHz with three DM-RS symbols",
+   "source": "D. Villa et al., arXiv:2512.06493v3",
+   "read": "2026-12-14",
+   "entries": [],
+   "measured": "The position of every diagonal arm of the CNN per window, beside a predictor that always answers the centre of the area.",
+   "measured_keys": [
+    "Q12.within_1m_percent"
+   ],
+   "differs": "The scene, the data and the split. The position of this study is not at the published accuracy, and the paper says so.",
+   "found": "Section 6.2 and Table 2: after the mean of 10 consecutive predictions and the Kalman filter, 42.6, 78.6 and 94.4 percent within 0.5, 1 and 2 m, and 73.3 cm in the mean, with 4 antennas and 3 DM-RS symbols in a slot. The shares per prediction, 33.0, 65.3 and 87.9 percent, are no number of the text: they stand as read off Figure 18 on 2026-12-11, and the manuscript states none of them",
+   "read_through": "the text of the paper, in the copy of arXiv stored on 2026-11-21",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "sdk.examples",
+   "published": "The Aerial ISAC SDK in its own examples: 273 blocks at 30 kHz, an SRS every 2.5 ms and an interval of 256 slots, 0.64 s",
+   "where": "The simulation and the capture that the SDK ships. No accuracy figure of the SDK is reproduced here",
+   "source": "NVIDIA Aerial ISAC SDK, release 1.1.0, as pinned",
+   "read": "2026-12-09",
+   "entries": [],
+   "measured": "Family F4: the SDK unmodified on the SRS occasions of this study, in its arms as_shipped and at_point, against this project's chain.",
+   "measured_keys": [
+    "Q14.sdk.20",
+    "Q14.sdk.100",
+    "Q14.project.20",
+    "Q14.project.100"
+   ],
+   "differs": "The scene, the cadence and the interval.",
+   "found": "The examples of release 1.1.0 as the pin of this tree holds them: 273 blocks at 30 kHz, an SRS every 2.5 ms and an interval of 256 slots",
+   "read_through": "the pinned source of the release. The page of the repository did not answer on 2026-12-14",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "neural.mti",
+   "published": "NeuralMTI of the Aerial ISAC SDK, in early access: a learned clutter suppressor behind an SVD suppression, on range-Doppler maps of a coherent interval of 40 slots, 100 ms, with eight preceding intervals as temporal channels",
+   "where": "Its model card. Ray-traced data of one scene",
+   "source": "NVIDIA, NeuralMTI model card, version 0.1.0",
+   "read": "2026-12-14",
+   "entries": [
+    "Q17"
+   ],
+   "measured": "Family F13: the observation time of a detector that reads motion. Family F14: what the formation of the background contributes to a learned chain.",
+   "measured_keys": [],
+   "differs": "It is not run here. It is cited for how its own card separates how an observation is formed from what is learned on it.",
+   "found": "The card of version 0.1.0: a learned clutter suppressor on range-Doppler maps of a coherent interval of 40 slots, 100 ms, behind a rank-1 SVD suppression, with statistics over the 8 preceding intervals, trained on ray-traced data of one scene and not run on a capture. It says that the maps must come from the processing chain that the network was trained on: its stage checks the FFT sizes, the tapers, the length of the interval, the SVD rank and the bin spacings, and does not check the antenna combination, the corrections or the units; the network was trained on CSI corrected in timing and phase",
+   "read_through": "the model card, in the copy stored on 2026-12-01",
+   "verdict": "qualified",
+   "change": "The sentence on the model card [21]: the card names the FFT sizes and the tapers (the transforms), the length of the coherent interval, the SVD rank and the bin spacings, which its stage checks, and the antenna combination, the timing and phase correction and the units, which it does not. 'pilot support' and 'normalization' are not words of the card: 'bin spacings' and 'units' are. The word 'coorelation' of the sentence is a misprint of 'correlation'."
+  },
+  {
+   "id": "deepsig.table_ii",
+   "published": "The one-layer benchmark row of the CUDA-accelerated OCUDU paper: means of 334.0 and 980.3 us on the CPU and of 183.9 and 245.2 us on CUDA at 20 and 100 MHz",
+   "where": "Table II of the paper, on a DGX Spark",
+   "source": "M. Pennybacker et al., arXiv:2608.04338v1",
+   "read": "2026-12-14",
+   "entries": [
+    "B7"
+   ],
+   "measured": "The same benchmark on the Spark of this study: 397.2 and 964.8 us on the CPU and 239.6 and 296.3 us on CUDA (S1.2 and I-02), build acceptances.",
+   "measured_keys": [],
+   "differs": "The revision of the receiver and the conditions of the measurement.",
+   "found": "Table II, PUSCH end to end on a DGX Spark at 256QAM, MCS 27, 200 iterations: one layer at 20 MHz 334.0 us on the CPU and 183.9 us on the GPU, 1.82 times; one layer at 100 MHz 980.3 us and 245.2 us, 4.00 times. Measured at the branch nvcuda_accel_01, commit 3c89cdee",
+   "read_through": "the text of the paper, in the stored copy of arXiv",
+   "verdict": "confirmed"
+  }
+ ]
+}

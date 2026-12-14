@@ -1,0 +1,5349 @@
+{
+ "schema": "ws-manuscript/v1",
+ "index": "I-17",
+ "selector": "study_metrics",
+ "protocol": "W",
+ "draft": {
+  "dated": "2026-12-14",
+  "created_utc": "2026-12-14T13:57:35Z",
+  "pages": 6,
+  "figures": 2,
+  "tables": 5,
+  "equations": 4,
+  "references": 22,
+  "open_items": 8,
+  "sha256": "372a4fec586a4ae9f9b4bc2ae823473d26f3786b6ddcac1debfd9e862a1b6d44",
+  "what": "the draft of the manuscript as the owner gave it to the step, a file of six pages that is no part of the tree: its hash names it"
+ },
+ "written": {
+  "utc": "2026-12-14T15:20:00Z",
+  "by": "implementation index I-17, from the draft and from the requirement docs/interfaces/WS_MANUSCRIPT.md",
+  "before": "a count on a held-out entry was formed: the summary of the campaign holds none, the records of the collection are on the Spark alone, and the step that wrote this ledger read neither"
+ },
+ "note": "Every statement of the draft with an identifier, a kind and the value that the draft states with its rounding. It holds no result and no verdict: what the reduction says of an entry is verdicts.json beside it. A rounding is half a unit of the last digit that the draft prints, and 0 for a count.",
+ "entries": [
+  {
+   "id": "A1",
+   "section": "abstract",
+   "title": "The ladder of stages and the sources",
+   "kind": [
+    "constant"
+   ],
+   "states": "a ladder of four receiver stages; eight reference-signal sources at 20 and 100 MHz",
+   "read_from": "the frozen protocol: the stages of F1, the sources of F3 and the two cell profiles",
+   "reader": "constants",
+   "numbers": [
+    {
+     "key": "A1.stages",
+     "draft": 4,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "compute": "stages"
+     }
+    },
+    {
+     "key": "A1.sources",
+     "draft": 8,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "compute": "sources"
+     }
+    },
+    {
+     "key": "A1.cells",
+     "draft": 2,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "compute": "cell_profiles"
+     }
+    }
+   ],
+   "families": [
+    "F1",
+    "F3"
+   ]
+  },
+  {
+   "id": "A2",
+   "section": "I",
+   "title": "The false-alert rate of the full-band CNN under a partial allocation at 100 MHz",
+   "kind": [
+    "held-out"
+   ],
+   "states": "a partial allocation raises the false-alert rate of a full-band CNN at 100 MHz from about 1 percent to 100 percent",
+   "read_from": "F12, the reference row under full and inner, context-100: one entry with G2A",
+   "reader": "context_reference",
+   "numbers": [
+    {
+     "key": "A2.full_fa100_percent",
+     "draft": 1.0,
+     "form": "percent",
+     "rounding": 0.5
+    },
+    {
+     "key": "A2.inner_fa100_percent",
+     "draft": 100.0,
+     "form": "percent",
+     "rounding": 0.5
+    }
+   ],
+   "families": [
+    "F12"
+   ],
+   "units": [
+    "context-100"
+   ],
+   "cells": [
+    "f12-100-reference-seen"
+   ]
+  },
+  {
+   "id": "A3",
+   "section": "I",
+   "title": "Alternating allocations and missing slots keep the ranking and shift the operating point",
+   "kind": [
+    "text"
+   ],
+   "states": "alternating allocations and missing slots retain strong ranking but shift the operating point",
+   "read_from": "F12, the reference row under full_inner and full_skip2: the entry L3",
+   "reader": "rests_on",
+   "numbers": [],
+   "families": [
+    "F12"
+   ],
+   "note": "rests on L3"
+  },
+  {
+   "id": "A4",
+   "section": "I",
+   "title": "The tail of a submission on the station by isolation",
+   "kind": [
+    "timed"
+   ],
+   "states": "on the GB300 the 99th percentile of a submission is 764 us under time slicing and 170 us in an instance",
+   "read_from": "F11, station-mig_off and station-mig_on, the gNB of record at ota_100mhz, the setting first-x4: one entry with G2C",
+   "reader": "station",
+   "numbers": [
+    {
+     "key": "A4.slice_p99_us",
+     "draft": 764,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "A4.mig_p99_us",
+     "draft": 170,
+     "form": "us",
+     "rounding": 0.5
+    }
+   ],
+   "families": [
+    "F11"
+   ],
+   "units": [
+    "station-mig_off",
+    "station-mig_on"
+   ]
+  },
+  {
+   "id": "A5",
+   "section": "I",
+   "title": "The count of the sharing settings",
+   "kind": [
+    "derived"
+   ],
+   "states": "forty-six sharing settings",
+   "read_from": "the executed settings of Table V",
+   "reader": "settings",
+   "numbers": [
+    {
+     "key": "A5.settings",
+     "draft": 46,
+     "form": "count",
+     "rounding": 0
+    }
+   ],
+   "families": [
+    "F7",
+    "F11"
+   ]
+  },
+  {
+   "id": "A6",
+   "section": "I",
+   "title": "The state of the evaluation",
+   "kind": [
+    "text"
+   ],
+   "states": "the frozen held-out evaluation has not run; preliminary validation in the abstract",
+   "read_from": "the record of the campaign: the open item TD1",
+   "reader": "evaluation_state",
+   "numbers": [],
+   "open_item": "TD1"
+  },
+  {
+   "id": "A7",
+   "section": "I",
+   "title": "Footnote 2, the address of the repository",
+   "kind": [
+    "constant"
+   ],
+   "states": "footnote 2 gives the address of the repository on the host of the code",
+   "read_from": "the top-level README, which names the repository",
+   "reader": "constants",
+   "numbers": [
+    {
+     "key": "A7.address",
+     "draft": "https://github.com/rcbarke/{repository}",
+     "form": "text",
+     "rounding": 0,
+     "where": {
+      "compute": "repository_address"
+     }
+    }
+   ]
+  },
+  {
+   "id": "E1",
+   "section": "II",
+   "title": "Equation 1, the measurement and the observation of a stage",
+   "kind": [
+    "text"
+   ],
+   "states": "Y = Q(g[HX + W]) and Z(k) = R_k(Y, X, a) for the stages 1 to 3",
+   "read_from": "the observation record and the replay: retained",
+   "reader": "retained",
+   "numbers": []
+  },
+  {
+   "id": "E2",
+   "section": "II",
+   "title": "Equation 2, the objective",
+   "kind": [
+    "constant"
+   ],
+   "states": "unit weights, a Gaussian target of 8 cells and a location map of 50 by 34",
+   "read_from": "the budget of the cuSense-like chain in the study of I-06 and the position grid of the sets",
+   "reader": "constants",
+   "numbers": [
+    {
+     "key": "E2.sigma_cells",
+     "draft": 8,
+     "form": "value",
+     "rounding": 0,
+     "where": {
+      "compute": "target_sigma_cells"
+     }
+    },
+    {
+     "key": "E2.map_rows",
+     "draft": 50,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "compute": "map_rows"
+     }
+    },
+    {
+     "key": "E2.map_cols",
+     "draft": 34,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "compute": "map_cols"
+     }
+    }
+   ]
+  },
+  {
+   "id": "E3",
+   "section": "II",
+   "title": "Equation 3, the causal model",
+   "kind": [
+    "constant"
+   ],
+   "states": "eleven scalars of context, a recurrent state of 64 and dropout 0.1",
+   "read_from": "the budget of the study of I-14 and the conditioning record",
+   "reader": "constants",
+   "numbers": [
+    {
+     "key": "E3.context_scalars",
+     "draft": 11,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "compute": "context_scalars"
+     }
+    },
+    {
+     "key": "E3.state",
+     "draft": 64,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "file": "experiments/infocom_ws/allocation/context.json",
+      "path": "budget.model.hidden"
+     }
+    },
+    {
+     "key": "E3.dropout",
+     "draft": 0.1,
+     "form": "value",
+     "rounding": 1e-09,
+     "where": {
+      "file": "experiments/infocom_ws/allocation/context.json",
+      "path": "budget.model.dropout"
+     }
+    }
+   ]
+  },
+  {
+   "id": "E4",
+   "section": "II",
+   "title": "Equation 4, the time to a decision in four terms",
+   "kind": [
+    "text"
+   ],
+   "states": "T_decision = T_acquisition + T_RAN + T_transport + T_ISAC",
+   "read_from": "the timing boundaries of the runtime page: retained",
+   "reader": "retained",
+   "numbers": []
+  },
+  {
+   "id": "M1",
+   "section": "II",
+   "title": "The CNN",
+   "kind": [
+    "constant"
+   ],
+   "states": "2.385 million parameters, a stem of 4 to 64 with kernel 7, blocks of 128, 256 and 512, a trunk of 512, 512 and 256, dropout 0.30 and 0.15",
+   "read_from": "the budget of the cuSense-like chain in the study of I-06 and the page of the front end",
+   "reader": "constants",
+   "numbers": [
+    {
+     "key": "M1.parameters_million",
+     "draft": 2.385,
+     "form": "value",
+     "rounding": 0.0005,
+     "where": {
+      "compute": "cnn_parameters_million"
+     }
+    },
+    {
+     "key": "M1.stem_channels",
+     "draft": 64,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "compute": "cnn_stem_channels"
+     }
+    },
+    {
+     "key": "M1.stem_kernel",
+     "draft": 7,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "compute": "cnn_stem_kernel"
+     }
+    },
+    {
+     "key": "M1.block_1",
+     "draft": 128,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "compute": "cnn_block_1"
+     }
+    },
+    {
+     "key": "M1.block_2",
+     "draft": 256,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "compute": "cnn_block_2"
+     }
+    },
+    {
+     "key": "M1.block_3",
+     "draft": 512,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "compute": "cnn_block_3"
+     }
+    },
+    {
+     "key": "M1.dropout_1",
+     "draft": 0.3,
+     "form": "value",
+     "rounding": 1e-09,
+     "where": {
+      "compute": "cnn_dropout_1"
+     }
+    },
+    {
+     "key": "M1.dropout_2",
+     "draft": 0.15,
+     "form": "value",
+     "rounding": 1e-09,
+     "where": {
+      "compute": "cnn_dropout_2"
+     }
+    }
+   ]
+  },
+  {
+   "id": "M2",
+   "section": "II",
+   "title": "The causal extension",
+   "kind": [
+    "constant"
+   ],
+   "states": "one to three uplink records of a period, a stem of width 32 with kernel 7, blocks of 32, 64 and 64, 64 features",
+   "read_from": "the budget of the study of I-14",
+   "reader": "constants",
+   "numbers": [
+    {
+     "key": "M2.stem_channels",
+     "draft": 32,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "file": "experiments/infocom_ws/allocation/context.json",
+      "path": "budget.model.stem_channels"
+     }
+    },
+    {
+     "key": "M2.stem_kernel",
+     "draft": 7,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "file": "experiments/infocom_ws/allocation/context.json",
+      "path": "budget.model.stem_kernel"
+     }
+    },
+    {
+     "key": "M2.block_1",
+     "draft": 32,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "file": "experiments/infocom_ws/allocation/context.json",
+      "path": "budget.model.block_channels.0"
+     }
+    },
+    {
+     "key": "M2.block_2",
+     "draft": 64,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "file": "experiments/infocom_ws/allocation/context.json",
+      "path": "budget.model.block_channels.1"
+     }
+    },
+    {
+     "key": "M2.block_3",
+     "draft": 64,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "file": "experiments/infocom_ws/allocation/context.json",
+      "path": "budget.model.block_channels.2"
+     }
+    },
+    {
+     "key": "M2.features",
+     "draft": 64,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "file": "experiments/infocom_ws/allocation/context.json",
+      "path": "budget.model.frame_features"
+     }
+    },
+    {
+     "key": "M2.burst_slots",
+     "draft": 3,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "file": "experiments/infocom_ws/allocation/context.json",
+      "path": "episode.burst_slots"
+     }
+    }
+   ]
+  },
+  {
+   "id": "M3",
+   "section": "II",
+   "title": "The optimizer",
+   "kind": [
+    "constant"
+   ],
+   "states": "Adam at 1e-3, batches of 256, 100 epochs, three common seeds, the weights of the last epoch",
+   "read_from": "the budget and the seeds of the study of I-14",
+   "reader": "constants",
+   "numbers": [
+    {
+     "key": "M3.learning_rate",
+     "draft": 0.001,
+     "form": "value",
+     "rounding": 1e-12,
+     "where": {
+      "file": "experiments/infocom_ws/allocation/context.json",
+      "path": "budget.optimizer.learning_rate"
+     }
+    },
+    {
+     "key": "M3.batch",
+     "draft": 256,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "file": "experiments/infocom_ws/allocation/context.json",
+      "path": "budget.optimizer.batch_size"
+     }
+    },
+    {
+     "key": "M3.epochs",
+     "draft": 100,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "file": "experiments/infocom_ws/allocation/context.json",
+      "path": "budget.optimizer.epochs"
+     }
+    },
+    {
+     "key": "M3.seeds",
+     "draft": 3,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "compute": "context_seeds"
+     }
+    }
+   ]
+  },
+  {
+   "id": "M4",
+   "section": "II",
+   "title": "The observation ring",
+   "kind": [
+    "acceptance"
+   ],
+   "states": "observations of 19,584 bytes; medians of 0.6 and 0.4 us for the publication and from the store to the read; a tap of 11.0 us in the mean over 47 samples; a consumer of 5 ms admits 16 of 48 records and drops 32 at a cost of at most 0.24 us",
+   "read_from": "Sprint 3.2, the entry table.e.tap_and_ring of the claim map: the ring alone is not measured again",
+   "reader": "acceptance",
+   "numbers": [
+    {
+     "key": "M4.bytes",
+     "draft": 19584,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "M4.publication_us",
+     "draft": 0.6,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "M4.store_to_read_us",
+     "draft": 0.4,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "M4.tap_mean_us",
+     "draft": 11.0,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "M4.samples",
+     "draft": 47,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "M4.admitted",
+     "draft": 16,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "M4.offered",
+     "draft": 48,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "M4.dropped",
+     "draft": 32,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "M4.drop_cost_us",
+     "draft": 0.24,
+     "form": "us",
+     "rounding": 0.005
+    }
+   ],
+   "accepted": {
+    "runs": [
+     "s32-spark-ecf8-20261121T204425Z"
+    ],
+    "pages": [
+     "docs/interfaces/SNAPSHOT_RING.md"
+    ],
+    "figures": [
+     "19,584",
+     "11.0 us",
+     "47 observations",
+     "32 dropped",
+     "0.24 us",
+     "0.4 us"
+    ]
+   },
+   "label": "table.e.tap_and_ring"
+  },
+  {
+   "id": "B1",
+   "section": "III",
+   "title": "The physical corpus",
+   "kind": [
+    "constant"
+   ],
+   "states": "Sionna RT 2.2.0, the human target of TR 38.901, one UE and an array of four elements at 3.5 GHz in a room of 8 by 13 by 3.2 m",
+   "read_from": "the common record of the research sets",
+   "reader": "constants",
+   "numbers": [
+    {
+     "key": "B1.carrier_ghz",
+     "draft": 3.5,
+     "form": "value",
+     "rounding": 1e-09,
+     "where": {
+      "compute": "carrier_ghz"
+     }
+    },
+    {
+     "key": "B1.array_elements",
+     "draft": 4,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "compute": "array_elements"
+     }
+    },
+    {
+     "key": "B1.room_x_m",
+     "draft": 8,
+     "form": "value",
+     "rounding": 1e-09,
+     "where": {
+      "compute": "room_x"
+     }
+    },
+    {
+     "key": "B1.room_y_m",
+     "draft": 13,
+     "form": "value",
+     "rounding": 1e-09,
+     "where": {
+      "compute": "room_y"
+     }
+    },
+    {
+     "key": "B1.room_z_m",
+     "draft": 3.2,
+     "form": "value",
+     "rounding": 1e-09,
+     "where": {
+      "compute": "room_z"
+     }
+    },
+    {
+     "key": "B1.sionna_rt",
+     "draft": "2.2.0",
+     "form": "text",
+     "rounding": 0,
+     "where": {
+      "compute": "sionna_rt_version"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B2",
+   "section": "III",
+   "title": "The trajectories and the conditions",
+   "kind": [
+    "constant"
+   ],
+   "states": "twenty trajectories of 0.8 to 1.5 m/s, three clutter states, 10, 20 and 30 dB",
+   "read_from": "the common record of the research sets",
+   "reader": "constants",
+   "numbers": [
+    {
+     "key": "B2.trajectories",
+     "draft": 20,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "compute": "trajectories"
+     }
+    },
+    {
+     "key": "B2.speed_min",
+     "draft": 0.8,
+     "form": "value",
+     "rounding": 1e-09,
+     "where": {
+      "compute": "speed_min"
+     }
+    },
+    {
+     "key": "B2.speed_max",
+     "draft": 1.5,
+     "form": "value",
+     "rounding": 1e-09,
+     "where": {
+      "compute": "speed_max"
+     }
+    },
+    {
+     "key": "B2.clutter_states",
+     "draft": 3,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "compute": "clutter_states"
+     }
+    },
+    {
+     "key": "B2.snr_levels",
+     "draft": "10/20/30",
+     "form": "text",
+     "rounding": 0,
+     "where": {
+      "compute": "snr_levels"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B3",
+   "section": "III",
+   "title": "The six sets",
+   "kind": [
+    "constant"
+   ],
+   "states": "six sets with 2,300 pairs, 111,808 opportunities and 292.13 GB",
+   "read_from": "the manifests of the sets on the host and the page of the research sets",
+   "reader": "acceptance",
+   "numbers": [
+    {
+     "key": "B3.sets",
+     "draft": 6,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "B3.pairs",
+     "draft": 2300,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "B3.opportunities",
+     "draft": 111808,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "B3.gigabytes",
+     "draft": 292.13,
+     "form": "value",
+     "rounding": 0.005
+    }
+   ],
+   "accepted": {
+    "runs": [
+     "i03"
+    ],
+    "pages": [
+     "docs/interfaces/RESEARCH_SETS.md"
+    ],
+    "figures": [
+     "2,300",
+     "111,808",
+     "292.13"
+    ]
+   }
+  },
+  {
+   "id": "B4",
+   "section": "III",
+   "title": "The two cells",
+   "kind": [
+    "constant"
+   ],
+   "states": "51 and 273 blocks, 612 and 3,276 subcarriers, 30 kHz, four receive ports, one layer, slots of 0.5 ms, the pattern DDDDDDSUUU, DM-RS in the symbols 2 and 11",
+   "read_from": "the levels of the protocol and the two cell profiles",
+   "reader": "constants",
+   "numbers": [
+    {
+     "key": "B4.blocks_20",
+     "draft": 51,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "file": "experiments/infocom_ws/allocation/context.json",
+      "path": "cells.demo_20mhz.blocks"
+     }
+    },
+    {
+     "key": "B4.blocks_100",
+     "draft": 273,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "file": "experiments/infocom_ws/allocation/context.json",
+      "path": "cells.ota_100mhz.blocks"
+     }
+    },
+    {
+     "key": "B4.subcarriers_20",
+     "draft": 612,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "compute": "subcarriers_20"
+     }
+    },
+    {
+     "key": "B4.subcarriers_100",
+     "draft": 3276,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "compute": "subcarriers_100"
+     }
+    },
+    {
+     "key": "B4.scs_khz",
+     "draft": 30,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "file": "experiments/infocom_ws/levels.json",
+      "path": "numerology.subcarrier_spacing_khz"
+     }
+    },
+    {
+     "key": "B4.tdd_pattern",
+     "draft": "DDDDDDSUUU",
+     "form": "text",
+     "rounding": 0,
+     "where": {
+      "file": "experiments/infocom_ws/levels.json",
+      "path": "numerology.tdd_pattern"
+     }
+    },
+    {
+     "key": "B4.slot_ms",
+     "draft": 0.5,
+     "form": "value",
+     "rounding": 1e-09,
+     "where": {
+      "compute": "slot_ms"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B5",
+   "section": "III",
+   "title": "The split and the operating points",
+   "kind": [
+    "constant",
+    "text"
+   ],
+   "states": "10 training, four validation, four held-out and two reserve groups; 5,760 training and 2,304 validation windows at a bandwidth; 1,152 negatives; 4,608 negatives over four seen patterns; the common rate 5 of 144; development-validation results",
+   "read_from": "the summary of the campaign: the windows of each group of the PUSCH units",
+   "reader": "split",
+   "numbers": [
+    {
+     "key": "B5.training_windows",
+     "draft": 5760,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "B5.validation_windows",
+     "draft": 2304,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "B5.validation_negatives",
+     "draft": 1152,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "B5.seen_negatives",
+     "draft": 4608,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "B5.common_alerts",
+     "draft": 5,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "B5.common_of",
+     "draft": 144,
+     "form": "count",
+     "rounding": 0
+    }
+   ]
+  },
+  {
+   "id": "B6",
+   "section": "III",
+   "title": "The pinned receiver",
+   "kind": [
+    "constant"
+   ],
+   "states": "DeepSig-OCUDU at 27e84cb3",
+   "read_from": "the dependency lock",
+   "reader": "constants",
+   "numbers": [
+    {
+     "key": "B6.commit",
+     "draft": "27e84cb3",
+     "form": "text",
+     "rounding": 0,
+     "where": {
+      "compute": "receiver_commit"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B7",
+   "section": "III",
+   "title": "The benchmark of one layer",
+   "kind": [
+    "acceptance",
+    "published",
+    "derived"
+   ],
+   "states": "means of 397.2 and 964.8 us on the CPU and of 239.6 and 296.3 us on CUDA at 20 and 100 MHz, beside the published 334.0, 980.3, 183.9 and 245.2 us; 1.66 and 3.26 times",
+   "read_from": "Sprint 1.2, the entry table.e.table_ii of the claim map, and I-02 for the second cell: not measured again",
+   "reader": "acceptance",
+   "numbers": [
+    {
+     "key": "B7.cpu_20_us",
+     "draft": 397.2,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "B7.cpu_100_us",
+     "draft": 964.8,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "B7.cuda_20_us",
+     "draft": 239.6,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "B7.cuda_100_us",
+     "draft": 296.3,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "B7.published_cpu_20_us",
+     "draft": 334.0,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "B7.published_cpu_100_us",
+     "draft": 980.3,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "B7.published_cuda_20_us",
+     "draft": 183.9,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "B7.published_cuda_100_us",
+     "draft": 245.2,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "B7.speedup_20",
+     "draft": 1.66,
+     "form": "ratio",
+     "rounding": 0.005
+    },
+    {
+     "key": "B7.speedup_100",
+     "draft": 3.26,
+     "form": "ratio",
+     "rounding": 0.005
+    }
+   ],
+   "accepted": {
+    "runs": [
+     "s12-spark-ecf8-20261120T144154Z"
+    ],
+    "pages": [
+     "docs/dev/NATIVE_BASELINE.md",
+     "docs/interfaces/CELL_PROFILE.md"
+    ],
+    "figures": [
+     "397.2",
+     "964.8",
+     "239.6",
+     "296.3",
+     "334.0",
+     "980.3",
+     "183.9",
+     "245.2",
+     "1.66",
+     "3.26"
+    ]
+   },
+   "label": "table.e.table_ii"
+  },
+  {
+   "id": "B8",
+   "section": "III",
+   "title": "The replay of four receive ports",
+   "kind": [
+    "acceptance"
+   ],
+   "states": "means of 569.0 and 237.3 us, and of 1,166.4 and 234.9 us, over 24,171 timed decodes of a backend and bandwidth",
+   "read_from": "the kept job of I-06; the replay records of pusch-20 and pusch-100 state the service time of the collection beside it",
+   "reader": "service",
+   "numbers": [
+    {
+     "key": "B8.cpu_20_us",
+     "draft": 569.0,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "B8.cuda_20_us",
+     "draft": 237.3,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "B8.cpu_100_us",
+     "draft": 1166.4,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "B8.cuda_100_us",
+     "draft": 234.9,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "B8.decodes",
+     "draft": 24171,
+     "form": "count",
+     "rounding": 0
+    }
+   ],
+   "accepted": {
+    "runs": [
+     "i06"
+    ],
+    "pages": [
+     "docs/interfaces/DOMAIN_MATRIX.md"
+    ],
+    "figures": [
+     "569.0",
+     "237.3",
+     "1,166.4",
+     "234.9",
+     "24,171"
+    ]
+   },
+   "units": [
+    "pusch-20",
+    "pusch-100"
+   ]
+  },
+  {
+   "id": "B9",
+   "section": "III",
+   "title": "The two devices and the instances",
+   "kind": [
+    "constant"
+   ],
+   "states": "a GB10 of 48 multiprocessors, a GB300 of 152; two instances of 3g.126gb, 72 multiprocessors and 126,976 MiB each, with a bridge in host memory",
+   "read_from": "the declared layout of the station and the sessions of the station",
+   "reader": "station_layout",
+   "numbers": [
+    {
+     "key": "B9.gb10_sm",
+     "draft": 48,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "B9.gb300_sm",
+     "draft": 152,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "B9.instances",
+     "draft": 2,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "B9.profile",
+     "draft": "3g.126gb",
+     "form": "text",
+     "rounding": 0
+    },
+    {
+     "key": "B9.instance_sm",
+     "draft": 72,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "B9.instance_mib",
+     "draft": 126976,
+     "form": "count",
+     "rounding": 0
+    }
+   ],
+   "units": [
+    "station-mig_on"
+   ]
+  },
+  {
+   "id": "B10",
+   "section": "III",
+   "title": "The functional validation",
+   "kind": [
+    "acceptance"
+   ],
+   "states": "6,714 of 6,714 blocks decoded in the functional validation; 2,236 of 2,236 observations of the scheduled capture",
+   "read_from": "the demonstration, the entry table.e.scenarios of the claim map, and Sprint 5.1",
+   "reader": "acceptance",
+   "numbers": [
+    {
+     "key": "B10.blocks",
+     "draft": 6714,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "B10.blocks_of",
+     "draft": 6714,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "B10.observations",
+     "draft": 2236,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "B10.observations_of",
+     "draft": 2236,
+     "form": "count",
+     "rounding": 0
+    }
+   ],
+   "accepted": {
+    "runs": [
+     "s43-spark-ecf8-20261130T020053Z",
+     "s44-spark-ecf8-20261130T192532Z"
+    ],
+    "pages": [
+     "docs/interfaces/CUSENSE-LIKE_DEMO.md",
+     "docs/interfaces/DU_SENSING.md"
+    ],
+    "figures": [
+     "6,714 of 6,714",
+     "2,236 of 2,236"
+    ]
+   },
+   "label": "table.e.scenarios"
+  },
+  {
+   "id": "Q1",
+   "section": "IV",
+   "title": "The least squares of the ingress grid and the stage O2, bit for bit",
+   "kind": [
+    "held-out"
+   ],
+   "states": "the least squares formed from the ingress grid and the stage O2 agree bit for bit on 59.2 and 317.0 million elements; one seventh of the bytes of the ingress grid",
+   "read_from": "the replay records of pusch-20 and pusch-100, which pool every group that was replayed",
+   "reader": "bitwise",
+   "numbers": [
+    {
+     "key": "Q1.elements_million_20",
+     "draft": 59.2,
+     "form": "value",
+     "rounding": 0.05
+    },
+    {
+     "key": "Q1.elements_million_100",
+     "draft": 317.0,
+     "form": "value",
+     "rounding": 0.05
+    },
+    {
+     "key": "Q1.grid_over_comb",
+     "draft": 7,
+     "form": "value",
+     "rounding": 0.5
+    }
+   ],
+   "units": [
+    "pusch-20",
+    "pusch-100"
+   ],
+   "families": [
+    "F1"
+   ]
+  },
+  {
+   "id": "Q2",
+   "section": "IV",
+   "title": "The error of O3 against O2",
+   "kind": [
+    "held-out"
+   ],
+   "states": "O3 lowers the error of O2 by 7.4 to 7.6 dB; the fitted gain differs by 0.010 to 0.012 dB and the phase by less than 0.004 degrees",
+   "read_from": "the fidelity records of controls-20 and controls-100",
+   "reader": "fidelity",
+   "numbers": [
+    {
+     "key": "Q2.error_gain_db",
+     "draft": [
+      7.4,
+      7.6
+     ],
+     "form": "db",
+     "rounding": 0.05
+    },
+    {
+     "key": "Q2.gain_db",
+     "draft": [
+      0.01,
+      0.012
+     ],
+     "form": "db",
+     "rounding": 0.0005
+    },
+    {
+     "key": "Q2.phase_deg",
+     "draft": 0.004,
+     "form": "value",
+     "rounding": 0.0,
+     "bound": "upper"
+    }
+   ],
+   "units": [
+    "controls-20",
+    "controls-100"
+   ],
+   "families": [
+    "F1"
+   ]
+  },
+  {
+   "id": "T1",
+   "section": "IV",
+   "title": "Table I, the receiver stage and the training domain",
+   "kind": [
+    "held-out"
+   ],
+   "states": "the detections of the CNN trained on O0, O2 and O3 and tested on O0, O2 and O3, of 1,152, as the median of three seeds; alerts: none on O0 by the ties, 11 on O2 and O3",
+   "read_from": "F1, F2 and F10: the files of scores of the decide step cnn of pusch-20 and pusch-100. The column of the test stage O0 is stated by its area under the curve",
+   "reader": "table_1",
+   "numbers": [
+    {
+     "key": "T1.20.o0.o0",
+     "draft": 1152,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T1.20.o0.o2",
+     "draft": 541,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T1.20.o0.o3",
+     "draft": 1025,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T1.20.o2.o0",
+     "draft": 1151,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T1.20.o2.o2",
+     "draft": 1137,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T1.20.o2.o3",
+     "draft": 1134,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T1.20.o3.o0",
+     "draft": 1132,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T1.20.o3.o2",
+     "draft": 346,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T1.20.o3.o3",
+     "draft": 1119,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T1.100.o0.o0",
+     "draft": 1152,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T1.100.o0.o2",
+     "draft": 695,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T1.100.o0.o3",
+     "draft": 1149,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T1.100.o2.o0",
+     "draft": 1152,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T1.100.o2.o2",
+     "draft": 1152,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T1.100.o2.o3",
+     "draft": 1152,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T1.100.o3.o0",
+     "draft": 1152,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T1.100.o3.o2",
+     "draft": 965,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T1.100.o3.o3",
+     "draft": 1152,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T1.alerts.o0",
+     "draft": 0,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T1.alerts.o2o3",
+     "draft": 11,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    }
+   ],
+   "families": [
+    "F1",
+    "F2",
+    "F10"
+   ],
+   "units": [
+    "pusch-20",
+    "pusch-100"
+   ],
+   "cells": [
+    "f1-20-cnn-o0",
+    "f1-20-cnn-o2",
+    "f1-20-cnn-o3",
+    "f1-100-cnn-o0",
+    "f1-100-cnn-o2",
+    "f1-100-cnn-o3",
+    "f2-20-executed",
+    "f2-20-matched",
+    "f2-20-ideal",
+    "f10-20",
+    "f10-100"
+   ]
+  },
+  {
+   "id": "Q3",
+   "section": "IV",
+   "title": "The asymmetric transfer of Table I",
+   "kind": [
+    "derived",
+    "text"
+   ],
+   "states": "at 20 MHz the model trained on O3 falls from 1,119 to 346 on O2, the model trained on O2 keeps 1,134 on O3, training on O0 transfers poorly, and the cell of 100 MHz is near saturation",
+   "read_from": "Table I",
+   "reader": "derived_t1",
+   "numbers": [
+    {
+     "key": "Q3.o3_on_o3_20",
+     "draft": 1119,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "Q3.o3_on_o2_20",
+     "draft": 346,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "Q3.o2_on_o3_20",
+     "draft": 1134,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    }
+   ],
+   "families": [
+    "F1",
+    "F2"
+   ]
+  },
+  {
+   "id": "T2",
+   "section": "IV",
+   "title": "Table II, the reference signals",
+   "kind": [
+    "held-out",
+    "constant"
+   ],
+   "states": "eight sources at a nominal 40 ms, with the span in MHz at each cell, the detections and the alerts",
+   "read_from": "F3: controls-20/100 for PUSCH, the head of 8 occasions of baseline-20/100 for SRS, sources-20/100 for the six others. A source of I-09 reports accuracy alone",
+   "reader": "table_2",
+   "numbers": [
+    {
+     "key": "T2.pusch_dmrs.span20",
+     "draft": 18.36,
+     "form": "value",
+     "rounding": 0.005
+    },
+    {
+     "key": "T2.pusch_dmrs.span100",
+     "draft": 98.28,
+     "form": "value",
+     "rounding": 0.005
+    },
+    {
+     "key": "T2.pusch_dmrs.tp20",
+     "draft": 144,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.pusch_dmrs.tp100",
+     "draft": 144,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.pusch_dmrs.fa20",
+     "draft": 5,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.pusch_dmrs.fa100",
+     "draft": 5,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.srs.span20",
+     "draft": 17.28,
+     "form": "value",
+     "rounding": 0.005
+    },
+    {
+     "key": "T2.srs.span100",
+     "draft": 97.92,
+     "form": "value",
+     "rounding": 0.005
+    },
+    {
+     "key": "T2.srs.tp20",
+     "draft": 454,
+     "form": "count",
+     "rounding": 0,
+     "of": 512
+    },
+    {
+     "key": "T2.srs.tp100",
+     "draft": 506,
+     "form": "count",
+     "rounding": 0,
+     "of": 512
+    },
+    {
+     "key": "T2.srs.fa20",
+     "draft": 17,
+     "form": "count",
+     "rounding": 0,
+     "of": 512
+    },
+    {
+     "key": "T2.srs.fa100",
+     "draft": 17,
+     "form": "count",
+     "rounding": 0,
+     "of": 512
+    },
+    {
+     "key": "T2.pucch_dmrs.span20",
+     "draft": 0.36,
+     "form": "value",
+     "rounding": 0.005
+    },
+    {
+     "key": "T2.pucch_dmrs.span100",
+     "draft": 0.36,
+     "form": "value",
+     "rounding": 0.005
+    },
+    {
+     "key": "T2.pucch_dmrs.tp20",
+     "draft": 71,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.pucch_dmrs.tp100",
+     "draft": 67,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.pucch_dmrs.fa20",
+     "draft": 5,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.pucch_dmrs.fa100",
+     "draft": 5,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.ssb.span20",
+     "draft": 7.2,
+     "form": "value",
+     "rounding": 0.005
+    },
+    {
+     "key": "T2.ssb.span100",
+     "draft": 7.2,
+     "form": "value",
+     "rounding": 0.005
+    },
+    {
+     "key": "T2.ssb.tp20",
+     "draft": 86,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.ssb.tp100",
+     "draft": 91,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.ssb.fa20",
+     "draft": 5,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.ssb.fa100",
+     "draft": 5,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.pdcch_dmrs.span20",
+     "draft": 8.64,
+     "form": "value",
+     "rounding": 0.005
+    },
+    {
+     "key": "T2.pdcch_dmrs.span100",
+     "draft": 8.64,
+     "form": "value",
+     "rounding": 0.005
+    },
+    {
+     "key": "T2.pdcch_dmrs.tp20",
+     "draft": 90,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.pdcch_dmrs.tp100",
+     "draft": 93,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.pdcch_dmrs.fa20",
+     "draft": 5,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.pdcch_dmrs.fa100",
+     "draft": 5,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.csi_rs.span20",
+     "draft": 17.28,
+     "form": "value",
+     "rounding": 0.005
+    },
+    {
+     "key": "T2.csi_rs.span100",
+     "draft": 97.92,
+     "form": "value",
+     "rounding": 0.005
+    },
+    {
+     "key": "T2.csi_rs.tp20",
+     "draft": 99,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.csi_rs.tp100",
+     "draft": 128,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.csi_rs.fa20",
+     "draft": 5,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.csi_rs.fa100",
+     "draft": 5,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.prs.span20",
+     "draft": 17.28,
+     "form": "value",
+     "rounding": 0.005
+    },
+    {
+     "key": "T2.prs.span100",
+     "draft": 97.92,
+     "form": "value",
+     "rounding": 0.005
+    },
+    {
+     "key": "T2.prs.tp20",
+     "draft": 108,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.prs.tp100",
+     "draft": 135,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.prs.fa20",
+     "draft": 5,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.prs.fa100",
+     "draft": 5,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.pdsch_dmrs.span20",
+     "draft": 18.36,
+     "form": "value",
+     "rounding": 0.005
+    },
+    {
+     "key": "T2.pdsch_dmrs.span100",
+     "draft": 98.28,
+     "form": "value",
+     "rounding": 0.005
+    },
+    {
+     "key": "T2.pdsch_dmrs.tp20",
+     "draft": 126,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.pdsch_dmrs.tp100",
+     "draft": 142,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.pdsch_dmrs.fa20",
+     "draft": 5,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T2.pdsch_dmrs.fa100",
+     "draft": 5,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    }
+   ],
+   "families": [
+    "F3"
+   ],
+   "units": [
+    "controls-20",
+    "controls-100",
+    "baseline-20",
+    "baseline-100",
+    "sources-20",
+    "sources-100"
+   ],
+   "cells": [
+    "f3-20-pusch_dmrs",
+    "f3-20-srs",
+    "f3-20-pucch_dmrs",
+    "f3-20-ssb",
+    "f3-20-pdcch_dmrs",
+    "f3-20-csi_rs",
+    "f3-20-prs",
+    "f3-20-pdsch_dmrs",
+    "f3-100-pusch_dmrs",
+    "f3-100-srs",
+    "f3-100-pucch_dmrs",
+    "f3-100-ssb",
+    "f3-100-pdcch_dmrs",
+    "f3-100-csi_rs",
+    "f3-100-prs",
+    "f3-100-pdsch_dmrs"
+   ]
+  },
+  {
+   "id": "Q4",
+   "section": "IV",
+   "title": "What the sources gain with the carrier",
+   "kind": [
+    "text"
+   ],
+   "states": "PUCCH, SSB and PDCCH keep their bandwidth and improve little; CSI-RS, PRS and PDSCH gain support",
+   "read_from": "Table II: the sets are unpaired and separately calibrated, and the sentence stays descriptive",
+   "reader": "rests_on",
+   "numbers": [],
+   "families": [
+    "F3"
+   ],
+   "note": "rests on T2"
+  },
+  {
+   "id": "Q5",
+   "section": "IV",
+   "title": "The oracle of the six further sources",
+   "kind": [
+    "acceptance"
+   ],
+   "states": "the oracle of the six further sources detects 144 of 144 with no alert",
+   "read_from": "the accepted run of I-09: the decide step of the source units writes the rows of the heads and no oracle row",
+   "reader": "acceptance",
+   "numbers": [
+    {
+     "key": "Q5.detected",
+     "draft": 144,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "Q5.alerts",
+     "draft": 0,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    }
+   ],
+   "accepted": {
+    "runs": [
+     "i09"
+    ],
+    "pages": [
+     "docs/interfaces/FURTHER_SOURCES.md"
+    ],
+    "figures": [
+     "144 of 144"
+    ]
+   },
+   "families": [
+    "F3"
+   ]
+  },
+  {
+   "id": "Q6",
+   "section": "IV",
+   "title": "The occasions of the scheduled profile",
+   "kind": [
+    "timed"
+   ],
+   "states": "the scheduled profile gives 600 occasions of PUSCH DM-RS and 250 of CSI-RS in a second, and no SRS, PRS or PUCCH DM-RS",
+   "read_from": "the census scheduled-sources/v1 of each repetition of spark-gnb",
+   "reader": "census",
+   "numbers": [
+    {
+     "key": "Q6.pusch_per_s",
+     "draft": 600,
+     "form": "value",
+     "rounding": 0.5
+    },
+    {
+     "key": "Q6.csi_rs_per_s",
+     "draft": 250,
+     "form": "value",
+     "rounding": 0.5
+    }
+   ],
+   "units": [
+    "spark-gnb"
+   ]
+  },
+  {
+   "id": "Q7",
+   "section": "IV",
+   "title": "The first motion baseline",
+   "kind": [
+    "acceptance"
+   ],
+   "states": "the first motion baseline is near chance, an area of 0.48 to 0.55",
+   "read_from": "the accepted run of I-06, before I-06.5 corrected the branch: a figure of the build and of no collected row",
+   "reader": "acceptance",
+   "numbers": [
+    {
+     "key": "Q7.auc",
+     "draft": [
+      0.48,
+      0.55
+     ],
+     "form": "auc",
+     "rounding": 0.005
+    }
+   ],
+   "accepted": {
+    "runs": [
+     "i06"
+    ],
+    "pages": [
+     "docs/interfaces/DOMAIN_MATRIX.md"
+    ],
+    "figures": [
+     "0.48",
+     "0.55"
+    ]
+   },
+   "families": [
+    "F1"
+   ]
+  },
+  {
+   "id": "Q8",
+   "section": "IV",
+   "title": "The share of the stored channel that moves",
+   "kind": [
+    "held-out"
+   ],
+   "states": "the median time-varying channel-power fraction grows from about -60 dB in one period to -33 dB over eight",
+   "read_from": "the fidelity records of the controls units",
+   "reader": "fidelity",
+   "numbers": [
+    {
+     "key": "Q8.one_period_db",
+     "draft": -60,
+     "form": "db",
+     "rounding": 1.5
+    },
+    {
+     "key": "Q8.eight_periods_db",
+     "draft": -33,
+     "form": "db",
+     "rounding": 1.0
+    }
+   ],
+   "units": [
+    "controls-20",
+    "controls-100"
+   ],
+   "families": [
+    "F13"
+   ]
+  },
+  {
+   "id": "T3A",
+   "section": "IV",
+   "title": "Table III(A), the observation time",
+   "kind": [
+    "held-out",
+    "constant"
+   ],
+   "states": "matched windows at the rate 5 of 144, with the detections on O2 and on O3 at each cell",
+   "read_from": "F13: the decide step linear of controls-20 and controls-100, the entries of 1, 2, 4 and 8 periods and the window of the demonstration, on the arms o2 and o3, at the common target",
+   "reader": "table_3a",
+   "numbers": [
+    {
+     "key": "T3A.p1.t_ms",
+     "draft": 1.35,
+     "form": "ms",
+     "rounding": 0.006
+    },
+    {
+     "key": "T3A.p1.samples",
+     "draft": 6,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "T3A.p1.n",
+     "draft": 1152,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "T3A.p1.f",
+     "draft": 40,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T3A.p1.o2.20",
+     "draft": 258,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T3A.p1.o3.20",
+     "draft": 260,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T3A.p1.o2.100",
+     "draft": 478,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T3A.p1.o3.100",
+     "draft": 471,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T3A.p2.t_ms",
+     "draft": 6.35,
+     "form": "ms",
+     "rounding": 0.006
+    },
+    {
+     "key": "T3A.p2.samples",
+     "draft": 12,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "T3A.p2.n",
+     "draft": 576,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "T3A.p2.f",
+     "draft": 20,
+     "form": "count",
+     "rounding": 0,
+     "of": 576
+    },
+    {
+     "key": "T3A.p2.o2.20",
+     "draft": 439,
+     "form": "count",
+     "rounding": 0,
+     "of": 576
+    },
+    {
+     "key": "T3A.p2.o3.20",
+     "draft": 437,
+     "form": "count",
+     "rounding": 0,
+     "of": 576
+    },
+    {
+     "key": "T3A.p2.o2.100",
+     "draft": 511,
+     "form": "count",
+     "rounding": 0,
+     "of": 576
+    },
+    {
+     "key": "T3A.p2.o3.100",
+     "draft": 511,
+     "form": "count",
+     "rounding": 0,
+     "of": 576
+    },
+    {
+     "key": "T3A.p4.t_ms",
+     "draft": 16.35,
+     "form": "ms",
+     "rounding": 0.006
+    },
+    {
+     "key": "T3A.p4.samples",
+     "draft": 24,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "T3A.p4.n",
+     "draft": 288,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "T3A.p4.f",
+     "draft": 10,
+     "form": "count",
+     "rounding": 0,
+     "of": 288
+    },
+    {
+     "key": "T3A.p4.o2.20",
+     "draft": 262,
+     "form": "count",
+     "rounding": 0,
+     "of": 288
+    },
+    {
+     "key": "T3A.p4.o3.20",
+     "draft": 266,
+     "form": "count",
+     "rounding": 0,
+     "of": 288
+    },
+    {
+     "key": "T3A.p4.o2.100",
+     "draft": 288,
+     "form": "count",
+     "rounding": 0,
+     "of": 288
+    },
+    {
+     "key": "T3A.p4.o3.100",
+     "draft": 288,
+     "form": "count",
+     "rounding": 0,
+     "of": 288
+    },
+    {
+     "key": "T3A.p8.t_ms",
+     "draft": 36.35,
+     "form": "ms",
+     "rounding": 0.006
+    },
+    {
+     "key": "T3A.p8.samples",
+     "draft": 48,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "T3A.p8.n",
+     "draft": 144,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "T3A.p8.f",
+     "draft": 5,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T3A.p8.o2.20",
+     "draft": 144,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T3A.p8.o3.20",
+     "draft": 144,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T3A.p8.o2.100",
+     "draft": 144,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T3A.p8.o3.100",
+     "draft": 144,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T3A.p8s1.t_ms",
+     "draft": 35.03,
+     "form": "ms",
+     "rounding": 0.006
+    },
+    {
+     "key": "T3A.p8s1.samples",
+     "draft": 8,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "T3A.p8s1.n",
+     "draft": 144,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "T3A.p8s1.f",
+     "draft": 5,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T3A.p8s1.o2.20",
+     "draft": 133,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T3A.p8s1.o3.20",
+     "draft": 136,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T3A.p8s1.o2.100",
+     "draft": 143,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    },
+    {
+     "key": "T3A.p8s1.o3.100",
+     "draft": 143,
+     "form": "count",
+     "rounding": 0,
+     "of": 144
+    }
+   ],
+   "families": [
+    "F13"
+   ],
+   "units": [
+    "controls-20",
+    "controls-100"
+   ],
+   "cells": [
+    "f13-20-p1-o2",
+    "f13-20-p1-o3",
+    "f13-20-p2-o2",
+    "f13-20-p2-o3",
+    "f13-20-p4-o2",
+    "f13-20-p4-o3",
+    "f13-20-p8-o2",
+    "f13-20-p8-o3",
+    "f13-20-p8s1-o2",
+    "f13-20-p8s1-o3",
+    "f13-100-p1-o2",
+    "f13-100-p1-o3",
+    "f13-100-p2-o2",
+    "f13-100-p2-o3",
+    "f13-100-p4-o2",
+    "f13-100-p4-o3",
+    "f13-100-p8-o2",
+    "f13-100-p8-o3",
+    "f13-100-p8s1-o2",
+    "f13-100-p8s1-o3"
+   ]
+  },
+  {
+   "id": "Q9",
+   "section": "IV",
+   "title": "What Table III(A) shows",
+   "kind": [
+    "derived",
+    "text"
+   ],
+   "states": "48 against eight samples at a like dwell shows a loss of sampling at 20 MHz; O2 and O3 differ little behind the integration; the long window saturates all nine pairs of stages at both cells",
+   "read_from": "Table III(A), and the rows of the long window of F1 for the nine pairs of stages",
+   "reader": "long_window",
+   "numbers": [],
+   "families": [
+    "F13",
+    "F1"
+   ],
+   "units": [
+    "controls-20",
+    "controls-100"
+   ]
+  },
+  {
+   "id": "T3B",
+   "section": "IV",
+   "title": "Table III(B), the detector on one window",
+   "kind": [
+    "held-out"
+   ],
+   "states": "one period on O3, 1,152 windows of a class and 11 alerts: energy with one template, the nearest energy with three, the delay ratio with three, and the CNN over three seeds",
+   "read_from": "F14: the decide step statistics of the controls units, and the diagonal arm o3 of the PUSCH units for the CNN",
+   "reader": "table_3b",
+   "numbers": [
+    {
+     "key": "T3B.n",
+     "draft": 1152,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "T3B.alerts",
+     "draft": 11,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T3B.energy.templates",
+     "draft": 1,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "T3B.energy.tp20",
+     "draft": 177,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T3B.energy.tp100",
+     "draft": 319,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T3B.nearest.templates",
+     "draft": 3,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "T3B.nearest.tp20",
+     "draft": 1040,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T3B.nearest.tp100",
+     "draft": 1140,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T3B.delay.templates",
+     "draft": 3,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "T3B.delay.tp20",
+     "draft": 1150,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T3B.delay.tp100",
+     "draft": 1152,
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T3B.cnn.templates",
+     "draft": 1,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "T3B.cnn.tp20",
+     "draft": [
+      1103,
+      1120
+     ],
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    },
+    {
+     "key": "T3B.cnn.tp100",
+     "draft": [
+      1146,
+      1152
+     ],
+     "form": "count",
+     "rounding": 0,
+     "of": 1152
+    }
+   ],
+   "families": [
+    "F14"
+   ],
+   "units": [
+    "controls-20",
+    "controls-100",
+    "pusch-20",
+    "pusch-100"
+   ],
+   "cells": [
+    "f14-20-cnn-o3",
+    "f14-20-template_energy-o3",
+    "f14-20-template_energy_nearest-o3",
+    "f14-20-template_delay-o3",
+    "f14-100-cnn-o3",
+    "f14-100-template_energy-o3",
+    "f14-100-template_energy_nearest-o3",
+    "f14-100-template_delay-o3"
+   ]
+  },
+  {
+   "id": "Q10",
+   "section": "IV",
+   "title": "The areas under the curve of the statistics",
+   "kind": [
+    "held-out"
+   ],
+   "states": "areas of 0.4896 and 0.6000 for the energy against the shared background, 0.9726 and 0.9971 with the nearest of three, 0.9997 and 1.0000 for the ratio of the delay power inside 0 to 200 ns",
+   "read_from": "the files of scores of Table III(B)",
+   "reader": "table_3b",
+   "numbers": [
+    {
+     "key": "Q10.energy.auc20",
+     "draft": 0.4896,
+     "form": "auc",
+     "rounding": 5e-05
+    },
+    {
+     "key": "Q10.energy.auc100",
+     "draft": 0.6,
+     "form": "auc",
+     "rounding": 5e-05
+    },
+    {
+     "key": "Q10.nearest.auc20",
+     "draft": 0.9726,
+     "form": "auc",
+     "rounding": 5e-05
+    },
+    {
+     "key": "Q10.nearest.auc100",
+     "draft": 0.9971,
+     "form": "auc",
+     "rounding": 5e-05
+    },
+    {
+     "key": "Q10.delay.auc20",
+     "draft": 0.9997,
+     "form": "auc",
+     "rounding": 5e-05
+    },
+    {
+     "key": "Q10.delay.auc100",
+     "draft": 1.0,
+     "form": "auc",
+     "rounding": 5e-05
+    },
+    {
+     "key": "Q10.delay_bound_ns",
+     "draft": 200,
+     "form": "value",
+     "rounding": 0.5
+    }
+   ],
+   "families": [
+    "F14"
+   ],
+   "units": [
+    "controls-20",
+    "controls-100"
+   ]
+  },
+  {
+   "id": "Q11",
+   "section": "IV",
+   "title": "Where the alerts of the CNN lie by noise level",
+   "kind": [
+    "held-out"
+   ],
+   "states": "on 16 of 18 arms of the CNN all 11 alerts lie among the 384 negatives at 10 dB, 2.9 percent, and none at 20 or 30 dB",
+   "read_from": "the files of scores of the decide step cnn, by noise level",
+   "reader": "noise_levels",
+   "numbers": [
+    {
+     "key": "Q11.arms_all_at_10db",
+     "draft": 16,
+     "form": "count",
+     "rounding": 0,
+     "of": 18
+    },
+    {
+     "key": "Q11.arms",
+     "draft": 18,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "Q11.negatives_10db",
+     "draft": 384,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "Q11.rate_10db_percent",
+     "draft": 2.9,
+     "form": "percent",
+     "rounding": 0.05
+    }
+   ],
+   "families": [
+    "F1"
+   ],
+   "units": [
+    "pusch-20",
+    "pusch-100"
+   ]
+  },
+  {
+   "id": "Q12",
+   "section": "IV",
+   "title": "The position of the CNN",
+   "kind": [
+    "held-out"
+   ],
+   "states": "24 to 39 percent of the positions of the CNN lie within 1 m, against 12.5 percent for a fixed centre; neither the mean of the maps nor a Kalman filter recovers it",
+   "read_from": "the errors of the position in the files of scores of the decide step cnn",
+   "reader": "position",
+   "numbers": [
+    {
+     "key": "Q12.within_1m_percent",
+     "draft": [
+      24,
+      39
+     ],
+     "form": "percent",
+     "rounding": 0.5
+    },
+    {
+     "key": "Q12.fixed_centre_percent",
+     "draft": 12.5,
+     "form": "percent",
+     "rounding": 0.05
+    }
+   ],
+   "families": [
+    "F1"
+   ],
+   "units": [
+    "pusch-20",
+    "pusch-100"
+   ]
+  },
+  {
+   "id": "Q13",
+   "section": "IV",
+   "title": "The least squares of the two chains on the same SRS",
+   "kind": [
+    "acceptance"
+   ],
+   "states": "the released chain reads the same SRS; its least squares and this project's agree on 9.44 and 53.48 million elements",
+   "read_from": "the accepted run of I-08; the export records of the baseline units are read beside it",
+   "reader": "acceptance",
+   "numbers": [
+    {
+     "key": "Q13.elements_million_20",
+     "draft": 9.44,
+     "form": "value",
+     "rounding": 0.005
+    },
+    {
+     "key": "Q13.elements_million_100",
+     "draft": 53.48,
+     "form": "value",
+     "rounding": 0.005
+    }
+   ],
+   "accepted": {
+    "runs": [
+     "i08"
+    ],
+    "pages": [
+     "docs/interfaces/SRS_BASELINE.md"
+    ],
+    "figures": [
+     "9,437,184",
+     "53,477,376"
+    ]
+   },
+   "families": [
+    "F4"
+   ],
+   "note": "the page of the requirement printed 54.94 for the first figure on 2026-12-14; the draft states 9.44"
+  },
+  {
+   "id": "Q14",
+   "section": "IV",
+   "title": "The two chains at 160 ms",
+   "kind": [
+    "held-out"
+   ],
+   "states": "at 160 ms this project's chain detects 128 of 128 at both cells, and the released chain 127 of 128 and 128 of 128",
+   "read_from": "F4 at 32 occasions: the arm at_point of the baseline units and the frozen head of this project's chain",
+   "reader": "srs_pair",
+   "numbers": [
+    {
+     "key": "Q14.project.20",
+     "draft": 128,
+     "form": "count",
+     "rounding": 0,
+     "of": 128
+    },
+    {
+     "key": "Q14.project.100",
+     "draft": 128,
+     "form": "count",
+     "rounding": 0,
+     "of": 128
+    },
+    {
+     "key": "Q14.sdk.20",
+     "draft": 127,
+     "form": "count",
+     "rounding": 0,
+     "of": 128
+    },
+    {
+     "key": "Q14.sdk.100",
+     "draft": 128,
+     "form": "count",
+     "rounding": 0,
+     "of": 128
+    }
+   ],
+   "families": [
+    "F4"
+   ],
+   "units": [
+    "baseline-20",
+    "baseline-100"
+   ],
+   "cells": [
+    "f4-20-project",
+    "f4-20-sdk-at_point",
+    "f4-100-project",
+    "f4-100-sdk-at_point"
+   ]
+  },
+  {
+   "id": "Q15",
+   "section": "IV",
+   "title": "The two chains at 80 ms and 10 dB",
+   "kind": [
+    "held-out"
+   ],
+   "states": "at 20 MHz, 10 dB and 80 ms, 81 of 84 against 57 of 84; 24 more detections over the whole cell at the common target",
+   "read_from": "F4 at 16 occasions, at the target of the entry by noise level, and at the common target",
+   "reader": "srs_pair",
+   "numbers": [
+    {
+     "key": "Q15.project.20.10db",
+     "draft": 81,
+     "form": "count",
+     "rounding": 0,
+     "of": 84
+    },
+    {
+     "key": "Q15.sdk.20.10db",
+     "draft": 57,
+     "form": "count",
+     "rounding": 0,
+     "of": 84
+    },
+    {
+     "key": "Q15.more_at_common.20",
+     "draft": 24,
+     "form": "count",
+     "rounding": 0
+    }
+   ],
+   "families": [
+    "F4"
+   ],
+   "units": [
+    "baseline-20"
+   ],
+   "cells": [
+    "f4-20-i16-project",
+    "f4-20-i16-sdk-at_point"
+   ]
+  },
+  {
+   "id": "Q16",
+   "section": "IV",
+   "title": "What the shipped configuration refuses",
+   "kind": [
+    "text"
+   ],
+   "states": "the shipped cyclic-CFAR configuration refuses 20 and 40 ms because too few Doppler bins remain",
+   "read_from": "the blocked intervals of 4 and 8 occasions of the baseline units, each with the message of the SDK: the open item TD4",
+   "reader": "srs_configurations",
+   "numbers": [],
+   "families": [
+    "F4"
+   ],
+   "units": [
+    "baseline-20",
+    "baseline-100"
+   ],
+   "open_item": "TD4"
+  },
+  {
+   "id": "Q17",
+   "section": "IV",
+   "title": "What the card of the neural MTI model binds its validity to",
+   "kind": [
+    "published"
+   ],
+   "states": "the model card binds validity to pilot support, CPI duration, transforms, normalization and timing and phase correction",
+   "read_from": "its model card, read again; the word coorelation of that sentence is a misprint",
+   "reader": "published",
+   "numbers": []
+  },
+  {
+   "id": "L1",
+   "section": "V",
+   "title": "The patterns and the inner ranges",
+   "kind": [
+    "constant"
+   ],
+   "states": "the four patterns; the inner ranges of blocks 10 to 33 of 51 and 10 to 137 of 273",
+   "read_from": "the study of I-14",
+   "reader": "constants",
+   "numbers": [
+    {
+     "key": "L1.inner20.first",
+     "draft": 10,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "file": "experiments/infocom_ws/allocation/context.json",
+      "path": "ranges.demo_20mhz.inner.first_block"
+     }
+    },
+    {
+     "key": "L1.inner20.last",
+     "draft": 33,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "compute": "inner_last_20"
+     }
+    },
+    {
+     "key": "L1.inner100.first",
+     "draft": 10,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "file": "experiments/infocom_ws/allocation/context.json",
+      "path": "ranges.ota_100mhz.inner.first_block"
+     }
+    },
+    {
+     "key": "L1.inner100.last",
+     "draft": 137,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "compute": "inner_last_100"
+     }
+    },
+    {
+     "key": "L1.seen_patterns",
+     "draft": 4,
+     "form": "count",
+     "rounding": 0,
+     "where": {
+      "compute": "seen_patterns"
+     }
+    }
+   ],
+   "families": [
+    "F12"
+   ]
+  },
+  {
+   "id": "L2",
+   "section": "V",
+   "title": "The decodes under the allocation patterns",
+   "kind": [
+    "held-out"
+   ],
+   "states": "354,816 successful decodes on the CPU and the GPU over both cells",
+   "read_from": "the record of the stage of context-20 and context-100, in the summary of the campaign: no count of a decision",
+   "reader": "decodes",
+   "numbers": [
+    {
+     "key": "L2.decodes",
+     "draft": 354816,
+     "form": "count",
+     "rounding": 0
+    }
+   ],
+   "families": [
+    "F12"
+   ],
+   "units": [
+    "context-20",
+    "context-100"
+   ]
+  },
+  {
+   "id": "L3",
+   "section": "V",
+   "title": "The frozen CNN under the patterns",
+   "kind": [
+    "held-out"
+   ],
+   "states": "under the alternating and the missing-slot patterns the area stays at 0.9973 to 1.0000 and the alerts rise to 1.4 to 3.9 percent at 20 MHz and 5.0 to 8.4 percent at 100 MHz. Inner alone alerts on 99 to 100 percent of the negatives, with areas of 0.4065, 0.4755 and 0.5933 at 100 MHz and of 0.6872 to 0.9414 at 20 MHz",
+   "read_from": "F12, the reference row: the three artifacts of I-06 on every pattern, context-20 and context-100",
+   "reader": "context_reference",
+   "numbers": [
+    {
+     "key": "L3.auc_alt_skip",
+     "draft": [
+      0.9973,
+      1.0
+     ],
+     "form": "auc",
+     "rounding": 5e-05
+    },
+    {
+     "key": "L3.fa20_percent",
+     "draft": [
+      1.4,
+      3.9
+     ],
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "L3.fa100_percent",
+     "draft": [
+      5.0,
+      8.4
+     ],
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "L3.inner_fa_percent",
+     "draft": [
+      99,
+      100
+     ],
+     "form": "percent",
+     "rounding": 0.5
+    },
+    {
+     "key": "L3.inner_auc100.1",
+     "draft": 0.4065,
+     "form": "auc",
+     "rounding": 5e-05
+    },
+    {
+     "key": "L3.inner_auc100.2",
+     "draft": 0.4755,
+     "form": "auc",
+     "rounding": 5e-05
+    },
+    {
+     "key": "L3.inner_auc100.3",
+     "draft": 0.5933,
+     "form": "auc",
+     "rounding": 5e-05
+    },
+    {
+     "key": "L3.inner_auc20",
+     "draft": [
+      0.6872,
+      0.9414
+     ],
+     "form": "auc",
+     "rounding": 5e-05
+    }
+   ],
+   "families": [
+    "F12"
+   ],
+   "units": [
+    "context-20",
+    "context-100"
+   ],
+   "cells": [
+    "f12-20-reference-seen",
+    "f12-100-reference-seen"
+   ]
+  },
+  {
+   "id": "L4",
+   "section": "V",
+   "title": "The temporal models under the seen patterns",
+   "kind": [
+    "held-out"
+   ],
+   "states": "the temporal models recover the seen patterns: inner alone at an area of 0.9693 to 0.9964 and of 0.9956 to 0.9997; the conditioned seed at 100 MHz detects 4,600 of 4,608 at 46 alerts",
+   "read_from": "F12, both arms on three seeds",
+   "reader": "context_arms",
+   "numbers": [
+    {
+     "key": "L4.inner_auc20",
+     "draft": [
+      0.9693,
+      0.9964
+     ],
+     "form": "auc",
+     "rounding": 5e-05
+    },
+    {
+     "key": "L4.inner_auc100",
+     "draft": [
+      0.9956,
+      0.9997
+     ],
+     "form": "auc",
+     "rounding": 5e-05
+    },
+    {
+     "key": "L4.cond100.tp",
+     "draft": 4600,
+     "form": "count",
+     "rounding": 0,
+     "of": 4608
+    },
+    {
+     "key": "L4.cond100.fa",
+     "draft": 46,
+     "form": "count",
+     "rounding": 0,
+     "of": 4608
+    }
+   ],
+   "families": [
+    "F12"
+   ],
+   "units": [
+    "context-20",
+    "context-100"
+   ]
+  },
+  {
+   "id": "L5",
+   "section": "V",
+   "title": "What the context changes, by seed",
+   "kind": [
+    "held-out",
+    "derived"
+   ],
+   "states": "the context changes the detection by -8.31, -2.30 and -3.32 points at 20 MHz and by +0.17, +0.04 and -0.85 at 100 MHz",
+   "read_from": "F12: the pair mask_time_state against none by seed, at the frozen thresholds, under the seen patterns and, for H3, under the held-out ones",
+   "reader": "context_arms",
+   "numbers": [
+    {
+     "key": "L5.delta20.1",
+     "draft": -8.31,
+     "form": "points",
+     "rounding": 0.005
+    },
+    {
+     "key": "L5.delta20.2",
+     "draft": -2.3,
+     "form": "points",
+     "rounding": 0.005
+    },
+    {
+     "key": "L5.delta20.3",
+     "draft": -3.32,
+     "form": "points",
+     "rounding": 0.005
+    },
+    {
+     "key": "L5.delta100.1",
+     "draft": 0.17,
+     "form": "points",
+     "rounding": 0.005
+    },
+    {
+     "key": "L5.delta100.2",
+     "draft": 0.04,
+     "form": "points",
+     "rounding": 0.005
+    },
+    {
+     "key": "L5.delta100.3",
+     "draft": -0.85,
+     "form": "points",
+     "rounding": 0.005
+    }
+   ],
+   "families": [
+    "F12"
+   ],
+   "units": [
+    "context-20",
+    "context-100"
+   ],
+   "cells": [
+    "f12-20-mask_time_state-seen",
+    "f12-20-none-seen",
+    "f12-100-mask_time_state-seen",
+    "f12-100-none-seen"
+   ]
+  },
+  {
+   "id": "L6",
+   "section": "V",
+   "title": "The second fit of one seed",
+   "kind": [
+    "held-out"
+   ],
+   "states": "a second fit of one seed moves the detection at 20 MHz from 4,025 to 4,475, 9.77 points, and by four detections, 0.09 points, at 100 MHz",
+   "read_from": "F12: the second fit of one seed, which decides in the collection",
+   "reader": "context_arms",
+   "numbers": [
+    {
+     "key": "L6.first.20",
+     "draft": 4025,
+     "form": "count",
+     "rounding": 0,
+     "of": 4608
+    },
+    {
+     "key": "L6.second.20",
+     "draft": 4475,
+     "form": "count",
+     "rounding": 0,
+     "of": 4608
+    },
+    {
+     "key": "L6.points.20",
+     "draft": 9.77,
+     "form": "points",
+     "rounding": 0.005
+    },
+    {
+     "key": "L6.detections.100",
+     "draft": 4,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "L6.points.100",
+     "draft": 0.09,
+     "form": "points",
+     "rounding": 0.005
+    }
+   ],
+   "families": [
+    "F12"
+   ],
+   "units": [
+    "context-20",
+    "context-100"
+   ]
+  },
+  {
+   "id": "L7",
+   "section": "V",
+   "title": "Where the fits end",
+   "kind": [
+    "acceptance"
+   ],
+   "states": "all seven fits end behind their least validation loss; the weak fit rises from 0.059 at epoch 49 to 1.009 at epoch 100, and its repeat ends at 0.074",
+   "read_from": "the training records of the kept job of I-14: exploratory, and labelled so",
+   "reader": "acceptance",
+   "numbers": [
+    {
+     "key": "L7.fits",
+     "draft": 7,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "L7.weak_least",
+     "draft": 0.059,
+     "form": "value",
+     "rounding": 0.0005
+    },
+    {
+     "key": "L7.weak_last",
+     "draft": 1.009,
+     "form": "value",
+     "rounding": 0.0005
+    },
+    {
+     "key": "L7.repeat_last",
+     "draft": 0.074,
+     "form": "value",
+     "rounding": 0.0005
+    }
+   ],
+   "accepted": {
+    "runs": [
+     "i14"
+    ],
+    "pages": [
+     "docs/interfaces/CAUSAL_ENCODERS.md"
+    ],
+    "figures": [
+     "0.059",
+     "1.009",
+     "0.074"
+    ]
+   },
+   "families": [
+    "F12"
+   ]
+  },
+  {
+   "id": "T4",
+   "section": "V",
+   "title": "Table IV, the receiver's context",
+   "kind": [
+    "held-out"
+   ],
+   "states": "4,608 windows of a class over the four patterns, as ranges of three seeds, with detections, alerts and the area: the CNN of one allocation, the GRU with the context zeroed and the GRU with mask, time and state",
+   "read_from": "F12, context-20 and context-100. Of 2,304 under the seen patterns with the measured alerts, and a second block of 2,304 under the held-out patterns: the open item TD5",
+   "reader": "context_arms",
+   "numbers": [
+    {
+     "key": "T4.n",
+     "draft": 4608,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "T4.cnn.20.tp",
+     "draft": [
+      4556,
+      4566
+     ],
+     "form": "count",
+     "rounding": 0,
+     "of": 4608
+    },
+    {
+     "key": "T4.cnn.20.fa",
+     "draft": [
+      1194,
+      1243
+     ],
+     "form": "count",
+     "rounding": 0,
+     "of": 4608
+    },
+    {
+     "key": "T4.cnn.20.auc",
+     "draft": [
+      0.911,
+      0.9875
+     ],
+     "form": "auc",
+     "rounding": 5e-05
+    },
+    {
+     "key": "T4.cnn.100.tp",
+     "draft": [
+      4604,
+      4608
+     ],
+     "form": "count",
+     "rounding": 0,
+     "of": 4608
+    },
+    {
+     "key": "T4.cnn.100.fa",
+     "draft": [
+      1290,
+      1324
+     ],
+     "form": "count",
+     "rounding": 0,
+     "of": 4608
+    },
+    {
+     "key": "T4.cnn.100.auc",
+     "draft": [
+      0.7956,
+      0.8818
+     ],
+     "form": "auc",
+     "rounding": 5e-05
+    },
+    {
+     "key": "T4.gru_none.20.tp",
+     "draft": [
+      4408,
+      4498
+     ],
+     "form": "count",
+     "rounding": 0,
+     "of": 4608
+    },
+    {
+     "key": "T4.gru_none.20.fa",
+     "draft": 46,
+     "form": "count",
+     "rounding": 0,
+     "of": 4608
+    },
+    {
+     "key": "T4.gru_none.20.auc",
+     "draft": [
+      0.9921,
+      0.9979
+     ],
+     "form": "auc",
+     "rounding": 5e-05
+    },
+    {
+     "key": "T4.gru_none.100.tp",
+     "draft": [
+      4572,
+      4592
+     ],
+     "form": "count",
+     "rounding": 0,
+     "of": 4608
+    },
+    {
+     "key": "T4.gru_none.100.fa",
+     "draft": 46,
+     "form": "count",
+     "rounding": 0,
+     "of": 4608
+    },
+    {
+     "key": "T4.gru_none.100.auc",
+     "draft": [
+      0.9992,
+      0.9998
+     ],
+     "form": "auc",
+     "rounding": 5e-05
+    },
+    {
+     "key": "T4.gru_ctx.20.tp",
+     "draft": [
+      4025,
+      4368
+     ],
+     "form": "count",
+     "rounding": 0,
+     "of": 4608
+    },
+    {
+     "key": "T4.gru_ctx.20.fa",
+     "draft": 46,
+     "form": "count",
+     "rounding": 0,
+     "of": 4608
+    },
+    {
+     "key": "T4.gru_ctx.20.auc",
+     "draft": [
+      0.9738,
+      0.992
+     ],
+     "form": "auc",
+     "rounding": 5e-05
+    },
+    {
+     "key": "T4.gru_ctx.100.tp",
+     "draft": [
+      4533,
+      4600
+     ],
+     "form": "count",
+     "rounding": 0,
+     "of": 4608
+    },
+    {
+     "key": "T4.gru_ctx.100.fa",
+     "draft": 46,
+     "form": "count",
+     "rounding": 0,
+     "of": 4608
+    },
+    {
+     "key": "T4.gru_ctx.100.auc",
+     "draft": [
+      0.998,
+      0.9998
+     ],
+     "form": "auc",
+     "rounding": 5e-05
+    }
+   ],
+   "families": [
+    "F12"
+   ],
+   "units": [
+    "context-20",
+    "context-100"
+   ],
+   "cells": [
+    "f12-20-none-seen",
+    "f12-20-none-held",
+    "f12-20-mask_time_state-seen",
+    "f12-20-mask_time_state-held",
+    "f12-20-reference-seen",
+    "f12-20-reference-held",
+    "f12-100-none-seen",
+    "f12-100-none-held",
+    "f12-100-mask_time_state-seen",
+    "f12-100-mask_time_state-held",
+    "f12-100-reference-seen",
+    "f12-100-reference-held"
+   ],
+   "open_item": "TD5"
+  },
+  {
+   "id": "L8",
+   "section": "V",
+   "title": "What stays unmeasured",
+   "kind": [
+    "text"
+   ],
+   "states": "individual mask, time and state ablations and four unseen patterns remain unmeasured",
+   "read_from": "the open item TD5: the four held-out patterns are measured, and the first half of the sentence stays",
+   "reader": "unseen",
+   "numbers": [],
+   "families": [
+    "F12"
+   ],
+   "open_item": "TD5"
+  },
+  {
+   "id": "L9",
+   "section": "V",
+   "title": "The engines of the temporal model alone",
+   "kind": [
+    "acceptance"
+   ],
+   "states": "medians of 63 and 63 us at 20 MHz and of 65 and 64 us at 100 MHz without and with the context, 99th percentiles of 66 and 169 and of 355 and 295 us over 256 histories; the reference front end adds medians of 172 and 167 and of 771 and 763 us",
+   "read_from": "the accepted run of I-14: no arm of F12 has an engine of the native core, and no unit measures these again",
+   "reader": "acceptance",
+   "numbers": [
+    {
+     "key": "L9.p50.20.none",
+     "draft": 63,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "L9.p50.20.ctx",
+     "draft": 63,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "L9.p50.100.none",
+     "draft": 65,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "L9.p50.100.ctx",
+     "draft": 64,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "L9.p99.20.none",
+     "draft": 66,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "L9.p99.20.ctx",
+     "draft": 169,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "L9.p99.100.none",
+     "draft": 355,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "L9.p99.100.ctx",
+     "draft": 295,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "L9.frontend.20.none",
+     "draft": 172,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "L9.frontend.20.ctx",
+     "draft": 167,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "L9.frontend.100.none",
+     "draft": 771,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "L9.frontend.100.ctx",
+     "draft": 763,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "L9.histories",
+     "draft": 256,
+     "form": "count",
+     "rounding": 0
+    }
+   ],
+   "accepted": {
+    "runs": [
+     "i14"
+    ],
+    "pages": [
+     "docs/interfaces/CAUSAL_ENCODERS.md"
+    ],
+    "figures": [
+     "169",
+     "355",
+     "295",
+     "172",
+     "167",
+     "771",
+     "763",
+     "256 histories"
+    ]
+   },
+   "families": [
+    "F12"
+   ]
+  },
+  {
+   "id": "X1",
+   "section": "VI",
+   "title": "The native core against the reference on the demonstration",
+   "kind": [
+    "acceptance"
+   ],
+   "states": "the native core lowers the median and the 99th percentile of the CNN from 624 and 1,118 us to 130 and 183.4 us, with all 160 held-out decisions the same",
+   "read_from": "Sprint 3.6, the entry table.e.sensing_runtime of the claim map: the 160 are held-out windows of the demonstration set and of no research set",
+   "reader": "acceptance",
+   "numbers": [
+    {
+     "key": "X1.reference_p50_us",
+     "draft": 624,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "X1.reference_p99_us",
+     "draft": 1118,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "X1.native_p50_us",
+     "draft": 130,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "X1.native_p99_us",
+     "draft": 183.4,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "X1.decisions",
+     "draft": 160,
+     "form": "count",
+     "rounding": 0
+    }
+   ],
+   "accepted": {
+    "runs": [
+     "s36-spark-ecf8-20261122T194723Z"
+    ],
+    "pages": [
+     "docs/interfaces/SENSE_CORE.md"
+    ],
+    "figures": [
+     "1,118",
+     "183.4",
+     "160 of 160"
+    ]
+   },
+   "label": "table.e.sensing_runtime",
+   "families": [
+    "F5"
+   ]
+  },
+  {
+   "id": "X2",
+   "section": "VI",
+   "title": "The runtimes from the first sample",
+   "kind": [
+    "acceptance",
+    "derived"
+   ],
+   "states": "on the corpus of 350 pairs the median from the first sample improves from 1.985 to 1.486 ms, 1.34 times against 4.8 times for the processing",
+   "read_from": "Sprint 3.6, the page of the native core",
+   "reader": "acceptance",
+   "numbers": [
+    {
+     "key": "X2.pairs",
+     "draft": 350,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "X2.reference_ms",
+     "draft": 1.985,
+     "form": "ms",
+     "rounding": 0.0005
+    },
+    {
+     "key": "X2.native_ms",
+     "draft": 1.486,
+     "form": "ms",
+     "rounding": 0.0005
+    },
+    {
+     "key": "X2.ratio_first_sample",
+     "draft": 1.34,
+     "form": "ratio",
+     "rounding": 0.005
+    },
+    {
+     "key": "X2.ratio_processing",
+     "draft": 4.8,
+     "form": "ratio",
+     "rounding": 0.05
+    }
+   ],
+   "accepted": {
+    "runs": [
+     "s36-spark-ecf8-20261122T194723Z"
+    ],
+    "pages": [
+     "docs/interfaces/SENSE_CORE.md"
+    ],
+    "figures": [
+     "1.34"
+    ]
+   },
+   "families": [
+    "F5"
+   ]
+  },
+  {
+   "id": "X3",
+   "section": "VI",
+   "title": "The time of a window by owner",
+   "kind": [
+    "acceptance",
+    "derived"
+   ],
+   "states": "a concurrent run: 1.764 ms from the first sample to the decision, of which about 1.426 ms acquisition, 187 us the receiver, 10.4 us transport and 140.7 us sensing; about 81 percent lies before the receiver",
+   "read_from": "Sprint 4.4, the entry table.e.window_by_owner of the claim map: not measured again",
+   "reader": "acceptance",
+   "numbers": [
+    {
+     "key": "X3.total_ms",
+     "draft": 1.764,
+     "form": "ms",
+     "rounding": 0.0005
+    },
+    {
+     "key": "X3.acquisition_ms",
+     "draft": 1.426,
+     "form": "ms",
+     "rounding": 0.0005
+    },
+    {
+     "key": "X3.receiver_us",
+     "draft": 187,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "X3.transport_us",
+     "draft": 10.4,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "X3.sensing_us",
+     "draft": 140.7,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "X3.before_receiver_percent",
+     "draft": 81,
+     "form": "percent",
+     "rounding": 0.5
+    }
+   ],
+   "accepted": {
+    "runs": [
+     "s44-spark-ecf8-20261130T192532Z"
+    ],
+    "pages": [
+     "docs/interfaces/KPI_STREAM.md",
+     "docs/interfaces/DEMO_SCORECARD.md"
+    ],
+    "figures": [
+     "1,764.2",
+     "140.7",
+     "81 percent"
+    ]
+   },
+   "label": "table.e.window_by_owner"
+  },
+  {
+   "id": "X4",
+   "section": "VI",
+   "title": "The engines of the study alone",
+   "kind": [
+    "timed"
+   ],
+   "states": "medians and 99th percentiles of 129.9 and 160.7 us and of 234.6 and 257.2 us; medians from the first sample of 1.484 and 1.589 ms; the native core and the reference agree on 2,304 of 2,304 and on 2,303 of 2,304, the one difference a tie with 2.4e-6 between the logits",
+   "read_from": "F5, spark-runtime: runtime.json of each of three repetitions, nine captures at a cell",
+   "reader": "runtime",
+   "numbers": [
+    {
+     "key": "X4.native_p50_us.20",
+     "draft": 129.9,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "X4.native_p99_us.20",
+     "draft": 160.7,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "X4.native_p50_us.100",
+     "draft": 234.6,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "X4.native_p99_us.100",
+     "draft": 257.2,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "X4.first_sample_ms.20",
+     "draft": 1.484,
+     "form": "ms",
+     "rounding": 0.0005
+    },
+    {
+     "key": "X4.first_sample_ms.100",
+     "draft": 1.589,
+     "form": "ms",
+     "rounding": 0.0005
+    },
+    {
+     "key": "X4.parity.20",
+     "draft": 2304,
+     "form": "count",
+     "rounding": 0,
+     "of": 2304
+    },
+    {
+     "key": "X4.parity.100",
+     "draft": 2303,
+     "form": "count",
+     "rounding": 0,
+     "of": 2304
+    }
+   ],
+   "families": [
+    "F5"
+   ],
+   "units": [
+    "spark-runtime"
+   ],
+   "cells": [
+    "f5-20-native",
+    "f5-20-reference",
+    "f5-100-native",
+    "f5-100-reference"
+   ]
+  },
+  {
+   "id": "T5A",
+   "section": "VI",
+   "title": "Table V(A), the sharing settings of the Spark",
+   "kind": [
+    "timed"
+   ],
+   "states": "for each setting the 99th percentile of the receiver and of the sensor in us, and the overlap in percent: ten settings on the staged harness at 20 MHz and six on the gNB at each cell",
+   "read_from": "F6, F7 and F8: the sharing matrix of each repetition of spark-staged-20 and of spark-gnb, record sharing-matrix/v1",
+   "reader": "spark",
+   "numbers": [
+    {
+     "key": "T5A.s20.mps.T1.rx",
+     "draft": 196.7,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.mps.T1.sn",
+     "draft": 158.9,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.mps.T1.ov",
+     "draft": 0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.mps.F1.rx",
+     "draft": 189.1,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.mps.F1.sn",
+     "draft": 151.3,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.mps.F1.ov",
+     "draft": 0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.mps.T4.rx",
+     "draft": 198.2,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.mps.T4.sn",
+     "draft": 167.8,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.mps.T4.ov",
+     "draft": 0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.mps.F4.rx",
+     "draft": 206.3,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.mps.F4.sn",
+     "draft": 322.9,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.mps.F4.ov",
+     "draft": 45.1,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.prio.T1.rx",
+     "draft": 191.9,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.prio.T1.sn",
+     "draft": 167.4,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.prio.T1.ov",
+     "draft": 0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.prio.F4.rx",
+     "draft": 258.1,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.prio.F4.sn",
+     "draft": 183.8,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.prio.F4.ov",
+     "draft": 41.5,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.pct.T1.rx",
+     "draft": 251.6,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.pct.T1.sn",
+     "draft": 236.5,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.pct.T1.ov",
+     "draft": 0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.pct.F4.rx",
+     "draft": 200.6,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.pct.F4.sn",
+     "draft": 161.4,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.pct.F4.ov",
+     "draft": 44.4,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.slice.T1.rx",
+     "draft": 559.0,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.slice.T1.sn",
+     "draft": 389.7,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.slice.T1.ov",
+     "draft": 0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.slice.F4.rx",
+     "draft": 808.0,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.slice.F4.sn",
+     "draft": 545.5,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.s20.slice.F4.ov",
+     "draft": 86.9,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.g20.mps.T1.rx",
+     "draft": 724,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g20.mps.T1.sn",
+     "draft": 261,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g20.mps.T1.ov",
+     "draft": 0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.g20.mps.F1.rx",
+     "draft": 716,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g20.mps.F1.sn",
+     "draft": 293,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g20.mps.F1.ov",
+     "draft": 15.2,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.g20.mps.F4.rx",
+     "draft": 713,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g20.mps.F4.sn",
+     "draft": 286,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g20.mps.F4.ov",
+     "draft": 59.9,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.g20.prio.F4.rx",
+     "draft": 715,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g20.prio.F4.sn",
+     "draft": 301,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g20.prio.F4.ov",
+     "draft": 60.3,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.g20.pct.F4.rx",
+     "draft": 719,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g20.pct.F4.sn",
+     "draft": 287,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g20.pct.F4.ov",
+     "draft": 62.3,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.g20.slice.F4.rx",
+     "draft": 783,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g20.slice.F4.sn",
+     "draft": 339,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g20.slice.F4.ov",
+     "draft": 76.6,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.g100.mps.T1.rx",
+     "draft": 1499,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g100.mps.T1.sn",
+     "draft": 413,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g100.mps.T1.ov",
+     "draft": 0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.g100.mps.F1.rx",
+     "draft": 1506,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g100.mps.F1.sn",
+     "draft": 715,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g100.mps.F1.ov",
+     "draft": 88.7,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.g100.mps.F4.rx",
+     "draft": 1505,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g100.mps.F4.sn",
+     "draft": 503,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g100.mps.F4.ov",
+     "draft": 85.1,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.g100.prio.F4.rx",
+     "draft": 1513,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g100.prio.F4.sn",
+     "draft": 407,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g100.prio.F4.ov",
+     "draft": 85.8,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.g100.pct.F4.rx",
+     "draft": 1507,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g100.pct.F4.sn",
+     "draft": 442,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g100.pct.F4.ov",
+     "draft": 77.0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5A.g100.slice.F4.rx",
+     "draft": 1517,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g100.slice.F4.sn",
+     "draft": 657,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "T5A.g100.slice.F4.ov",
+     "draft": 82.5,
+     "form": "percent",
+     "rounding": 0.05
+    }
+   ],
+   "families": [
+    "F6",
+    "F7",
+    "F8"
+   ],
+   "units": [
+    "spark-staged-20",
+    "spark-gnb"
+   ]
+  },
+  {
+   "id": "T5B",
+   "section": "VI",
+   "title": "Table V(B), the sharing settings of the station",
+   "kind": [
+    "timed"
+   ],
+   "states": "for each setting the ratio of the 99th percentile of the receiver to its control, and the overlap: eight settings on the staged harness at 20 MHz and on the gNB at each cell",
+   "read_from": "F11: the matrix of the station in each repetition of station-mig_off and station-mig_on",
+   "reader": "station",
+   "numbers": [
+    {
+     "key": "T5B.s20.mps.T1.ratio",
+     "draft": 1.058,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.s20.mps.T1.ov",
+     "draft": 0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.s20.mps.F1.ratio",
+     "draft": 0.946,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.s20.mps.F1.ov",
+     "draft": 0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.s20.mps.F4.ratio",
+     "draft": 1.061,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.s20.mps.F4.ov",
+     "draft": 50.0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.s20.slice.T1.ratio",
+     "draft": 1.469,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.s20.slice.T1.ov",
+     "draft": 0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.s20.slice.F4.ratio",
+     "draft": 2.971,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.s20.slice.F4.ov",
+     "draft": 76.6,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.s20.mig.T1.ratio",
+     "draft": 1.017,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.s20.mig.T1.ov",
+     "draft": 0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.s20.mig.F1.ratio",
+     "draft": 1.031,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.s20.mig.F1.ov",
+     "draft": 0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.s20.mig.F4.ratio",
+     "draft": 1.062,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.s20.mig.F4.ov",
+     "draft": 72.3,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.g20.mps.T1.ratio",
+     "draft": 1.011,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.g20.mps.T1.ov",
+     "draft": 0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.g20.mps.F1.ratio",
+     "draft": 1.017,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.g20.mps.F1.ov",
+     "draft": 15.0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.g20.mps.F4.ratio",
+     "draft": 1.023,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.g20.mps.F4.ov",
+     "draft": 61.0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.g20.slice.T1.ratio",
+     "draft": 1.012,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.g20.slice.T1.ov",
+     "draft": 0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.g20.slice.F4.ratio",
+     "draft": 1.234,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.g20.slice.F4.ov",
+     "draft": 85.6,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.g20.mig.T1.ratio",
+     "draft": 1.012,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.g20.mig.T1.ov",
+     "draft": 0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.g20.mig.F1.ratio",
+     "draft": 1.002,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.g20.mig.F1.ov",
+     "draft": 14.2,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.g20.mig.F4.ratio",
+     "draft": 1.018,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.g20.mig.F4.ov",
+     "draft": 68.3,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.g100.mps.T1.ratio",
+     "draft": 1.005,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.g100.mps.T1.ov",
+     "draft": 0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.g100.mps.F1.ratio",
+     "draft": 1.001,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.g100.mps.F1.ov",
+     "draft": 30.5,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.g100.mps.F4.ratio",
+     "draft": 1.016,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.g100.mps.F4.ov",
+     "draft": 66.3,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.g100.slice.T1.ratio",
+     "draft": 1.0,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.g100.slice.T1.ov",
+     "draft": 0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.g100.slice.F4.ratio",
+     "draft": 1.302,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.g100.slice.F4.ov",
+     "draft": 86.9,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.g100.mig.T1.ratio",
+     "draft": 1.003,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.g100.mig.T1.ov",
+     "draft": 0,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.g100.mig.F1.ratio",
+     "draft": 0.995,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.g100.mig.F1.ov",
+     "draft": 23.8,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "T5B.g100.mig.F4.ratio",
+     "draft": 1.005,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "T5B.g100.mig.F4.ov",
+     "draft": 68.1,
+     "form": "percent",
+     "rounding": 0.05
+    }
+   ],
+   "families": [
+    "F11"
+   ],
+   "units": [
+    "station-mig_off",
+    "station-mig_on"
+   ]
+  },
+  {
+   "id": "X5",
+   "section": "VI",
+   "title": "The executed and the blocked settings",
+   "kind": [
+    "derived",
+    "constant"
+   ],
+   "states": "46 executed settings, 27 with an overlap that is not zero; four settings of the static assignment are blocked by the host",
+   "read_from": "Table V, and the four blocked cells of F7",
+   "reader": "settings",
+   "numbers": [
+    {
+     "key": "X5.settings",
+     "draft": 46,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "X5.with_overlap",
+     "draft": 27,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "X5.blocked_static",
+     "draft": 4,
+     "form": "count",
+     "rounding": 0
+    }
+   ],
+   "families": [
+    "F7",
+    "F11"
+   ]
+  },
+  {
+   "id": "X6",
+   "section": "VI",
+   "title": "The overlap on the Spark",
+   "kind": [
+    "timed"
+   ],
+   "states": "on the staged harness of the Spark an earlier phase or four submissions alone give no overlap, and both together 45.1 percent under MPS; a scheduled receiver at 100 MHz overlaps 88.7 percent with one early submission",
+   "read_from": "Table V(A)",
+   "reader": "spark",
+   "numbers": [
+    {
+     "key": "X6.staged_mps_f4_percent",
+     "draft": 45.1,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "X6.gnb100_mps_f1_percent",
+     "draft": 88.7,
+     "form": "percent",
+     "rounding": 0.05
+    }
+   ],
+   "families": [
+    "F7"
+   ],
+   "units": [
+    "spark-staged-20",
+    "spark-gnb"
+   ]
+  },
+  {
+   "id": "X7",
+   "section": "VI",
+   "title": "No ranking of the policies",
+   "kind": [
+    "text"
+   ],
+   "states": "the priority and the cap of 50 percent of the threads give other tails, and single launches rank no policy",
+   "read_from": "Table V(A): single launches become three repetitions, and the sentence still ranks nothing",
+   "reader": "no_ranking",
+   "numbers": [],
+   "families": [
+    "F7"
+   ]
+  },
+  {
+   "id": "X8",
+   "section": "VI",
+   "title": "The releases under time slicing on the staged harness",
+   "kind": [
+    "timed"
+   ],
+   "states": "under time slicing the staged harness at first-x4 skips three of 384 releases while every processed block decodes; 11,517 of 11,517 processed releases succeed over those arms",
+   "read_from": "the radio side of the sharing matrix of spark-staged-20",
+   "reader": "spark",
+   "numbers": [
+    {
+     "key": "X8.skipped",
+     "draft": 3,
+     "form": "count",
+     "rounding": 0,
+     "of": 384
+    },
+    {
+     "key": "X8.released",
+     "draft": 11517,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "X8.decoded",
+     "draft": 11517,
+     "form": "count",
+     "rounding": 0
+    }
+   ],
+   "families": [
+    "F7"
+   ],
+   "units": [
+    "spark-staged-20"
+   ]
+  },
+  {
+   "id": "X9",
+   "section": "VI",
+   "title": "What time slicing costs the receiver on the station",
+   "kind": [
+    "timed",
+    "derived"
+   ],
+   "states": "on the station time slicing raises the 99th percentile of the receiver at first-x4 by 23.4 and 30.2 percent at 20 and 100 MHz, and to 2.971 times its control on the staged harness; MPS and two instances hold it within 2.3 and 1.8 percent",
+   "read_from": "Table V(B)",
+   "reader": "station",
+   "numbers": [
+    {
+     "key": "X9.slice_g20_percent",
+     "draft": 23.4,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "X9.slice_g100_percent",
+     "draft": 30.2,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "X9.slice_s20_ratio",
+     "draft": 2.971,
+     "form": "ratio",
+     "rounding": 0.0005
+    },
+    {
+     "key": "X9.mps_within_percent",
+     "draft": 2.3,
+     "form": "percent",
+     "rounding": 0.05
+    },
+    {
+     "key": "X9.mig_within_percent",
+     "draft": 1.8,
+     "form": "percent",
+     "rounding": 0.05
+    }
+   ],
+   "families": [
+    "F11"
+   ],
+   "units": [
+    "station-mig_off",
+    "station-mig_on"
+   ]
+  },
+  {
+   "id": "X10",
+   "section": "VI",
+   "title": "Capture only against concurrent under time slicing",
+   "kind": [
+    "timed"
+   ],
+   "states": "at 100 MHz and first-x4 under time slicing the 99th percentile is 1,247 us with capture only and 1,617 us concurrent",
+   "read_from": "the arms capture_only and concurrent of that cell of the station",
+   "reader": "station",
+   "numbers": [
+    {
+     "key": "X10.capture_only_p99_us",
+     "draft": 1247,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "X10.concurrent_p99_us",
+     "draft": 1617,
+     "form": "us",
+     "rounding": 0.5
+    }
+   ],
+   "families": [
+    "F11"
+   ],
+   "units": [
+    "station-mig_off"
+   ]
+  },
+  {
+   "id": "X11",
+   "section": "VI",
+   "title": "The submission of the sensor by isolation",
+   "kind": [
+    "timed"
+   ],
+   "states": "one submission at the 99th percentile: 170 to 172 us in an instance at all three loads, 334 us under MPS and 764 us under time slicing at first-x4, of 996, 996 and 960 submissions; the decision of a window at 219, 238 and 464 us",
+   "read_from": "the sensor's times beside the gNB at ota_100mhz in the matrix of the station: one entry with G2C",
+   "reader": "station",
+   "numbers": [
+    {
+     "key": "X11.mig_p99_us",
+     "draft": [
+      170,
+      172
+     ],
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "X11.mps_p99_us",
+     "draft": 334,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "X11.slice_p99_us",
+     "draft": 764,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "X11.mig_n",
+     "draft": 996,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "X11.mps_n",
+     "draft": 996,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "X11.slice_n",
+     "draft": 960,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "X11.mig_window_p99_us",
+     "draft": 219,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "X11.mps_window_p99_us",
+     "draft": 238,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "X11.slice_window_p99_us",
+     "draft": 464,
+     "form": "us",
+     "rounding": 0.5
+    }
+   ],
+   "families": [
+    "F11"
+   ],
+   "units": [
+    "station-mig_off",
+    "station-mig_on"
+   ]
+  },
+  {
+   "id": "X12",
+   "section": "VI",
+   "title": "The second receiver on the Spark",
+   "kind": [
+    "acceptance"
+   ],
+   "states": "a normalization of 0.99881, 628,992 elements of common pilots and 48 paired records within the tolerance; 48 reference and 60 smoke-test grids decode under the three filters",
+   "read_from": "the accepted run of I-10; the record of framework-100 holds the comparison of the receivers on the captures of the collection, and the notes state it beside",
+   "reader": "framework",
+   "numbers": [
+    {
+     "key": "X12.normalization",
+     "draft": 0.99881,
+     "form": "value",
+     "rounding": 5e-06
+    },
+    {
+     "key": "X12.elements",
+     "draft": 628992,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "X12.records",
+     "draft": 48,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "X12.reference_grids",
+     "draft": 48,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "X12.smoke_grids",
+     "draft": 60,
+     "form": "count",
+     "rounding": 0
+    }
+   ],
+   "accepted": {
+    "runs": [
+     "i10"
+    ],
+    "pages": [
+     "docs/interfaces/FRAMEWORK_PUSCH.md"
+    ],
+    "figures": [
+     "0.99881",
+     "628,992",
+     "48 of 48",
+     "60 of 60"
+    ]
+   },
+   "families": [
+    "F9"
+   ],
+   "units": [
+    "framework-100"
+   ]
+  },
+  {
+   "id": "X13",
+   "section": "VI",
+   "title": "The error of each estimate at 30 dB",
+   "kind": [
+    "acceptance"
+   ],
+   "states": "at 30 dB, errors of -33.0 dB for the common least squares, -40.4 dB for O3 of DeepSig-OCUDU, and -33.0, -31.4 and -29.2 dB for the three filters",
+   "read_from": "the accepted run of I-10",
+   "reader": "framework",
+   "numbers": [
+    {
+     "key": "X13.common_ls_db",
+     "draft": -33.0,
+     "form": "db",
+     "rounding": 0.05
+    },
+    {
+     "key": "X13.o3_db",
+     "draft": -40.4,
+     "form": "db",
+     "rounding": 0.05
+    },
+    {
+     "key": "X13.identity_db",
+     "draft": -33.0,
+     "form": "db",
+     "rounding": 0.05
+    },
+    {
+     "key": "X13.free_energy_db",
+     "draft": -31.4,
+     "form": "db",
+     "rounding": 0.05
+    },
+    {
+     "key": "X13.weighted_threshold_db",
+     "draft": -29.2,
+     "form": "db",
+     "rounding": 0.05
+    }
+   ],
+   "accepted": {
+    "runs": [
+     "i10"
+    ],
+    "pages": [
+     "docs/interfaces/FRAMEWORK_PUSCH.md",
+     "docs/interfaces/DOMAIN_MATRIX.md"
+    ],
+    "figures": [
+     "-33.0"
+    ]
+   },
+   "families": [
+    "F9"
+   ],
+   "units": [
+    "framework-100"
+   ]
+  },
+  {
+   "id": "X14",
+   "section": "VI",
+   "title": "The service of the CUDA graph",
+   "kind": [
+    "acceptance"
+   ],
+   "states": "the service of the CUDA graph has a median of 363.2 us for a call, over 20 calls on six slot indices",
+   "read_from": "the accepted run of I-10: the service time of the second receiver's own pipeline is not measured again, and a functional row carries no latency",
+   "reader": "acceptance",
+   "numbers": [
+    {
+     "key": "X14.median_us",
+     "draft": 363.2,
+     "form": "us",
+     "rounding": 0.05
+    },
+    {
+     "key": "X14.calls",
+     "draft": 20,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "X14.slot_indices",
+     "draft": 6,
+     "form": "count",
+     "rounding": 0
+    }
+   ],
+   "accepted": {
+    "runs": [
+     "i10"
+    ],
+    "pages": [
+     "docs/interfaces/FRAMEWORK_PUSCH.md"
+    ],
+    "figures": [
+     "363.2",
+     "20 calls"
+    ]
+   },
+   "families": [
+    "F9"
+   ]
+  },
+  {
+   "id": "X15",
+   "section": "VI",
+   "title": "The scoring across the receivers",
+   "kind": [
+    "held-out"
+   ],
+   "states": "cross-receiver scoring awaits an evaluation-code fix",
+   "read_from": "F9, framework-100: the open item TD7",
+   "reader": "receivers",
+   "numbers": [],
+   "families": [
+    "F9",
+    "F13",
+    "F14"
+   ],
+   "units": [
+    "framework-100",
+    "pusch-100",
+    "controls-100"
+   ],
+   "open_item": "TD7",
+   "cells": [
+    "f9-100-deepsig-o2",
+    "f9-100-framework-o2",
+    "f9-100-deepsig-o3",
+    "f9-100-framework-o3-free_energy",
+    "f9-100-framework-o3-weighted_threshold",
+    "f9-100-framework-o3-identity"
+   ]
+  },
+  {
+   "id": "X16",
+   "section": "VI",
+   "title": "Why the second receiver builds no engine on the station",
+   "kind": [
+    "constant"
+   ],
+   "states": "the pinned TensorRT 10.12 cannot build for the capability 10.3 of the GB300",
+   "read_from": "the reason of the blocked cells of the second receiver on the station",
+   "reader": "blocked_reason",
+   "numbers": [],
+   "families": [
+    "F11"
+   ]
+  },
+  {
+   "id": "X17",
+   "section": "VI",
+   "title": "The decisions that differ between the platforms",
+   "kind": [
+    "acceptance"
+   ],
+   "states": "of 781 neural decisions that differ between the platforms, 780 are exact ties at a threshold",
+   "read_from": "the carry of I-12 to the station: not measured again",
+   "reader": "acceptance",
+   "numbers": [
+    {
+     "key": "X17.ties",
+     "draft": 780,
+     "form": "count",
+     "rounding": 0,
+     "of": 781
+    },
+    {
+     "key": "X17.flips",
+     "draft": 781,
+     "form": "count",
+     "rounding": 0
+    }
+   ],
+   "accepted": {
+    "runs": [
+     "i12"
+    ],
+    "pages": [
+     "docs/interfaces/HOST_CHAIN.md"
+    ],
+    "figures": [
+     "781"
+    ]
+   }
+  },
+  {
+   "id": "G1",
+   "section": "figures",
+   "title": "Figure 1, the boundary of the comparison",
+   "kind": [
+    "text"
+   ],
+   "states": "the paired scene, the replay, the two receivers with the stages O1 to O3, the interpretation, and the three sharing policies of the station",
+   "read_from": "nothing is measured: its caption is read against the frozen protocol",
+   "reader": "figure_1",
+   "numbers": [],
+   "open_item": "TD3"
+  },
+  {
+   "id": "G2A",
+   "section": "figures",
+   "title": "Figure 2(a), the drift of the operating point",
+   "kind": [
+    "held-out"
+   ],
+   "states": "the false-alert rate of the frozen CNN under four patterns at two cells, as the median of three seeds with the least and the most, of 1,152 windows of a class and pattern",
+   "read_from": "F12, the reference row, context-20 and context-100",
+   "reader": "context_reference",
+   "numbers": [
+    {
+     "key": "G2A.full.20",
+     "draft": 0.95,
+     "form": "percent",
+     "rounding": 0.005
+    },
+    {
+     "key": "G2A.full.100",
+     "draft": 1.04,
+     "form": "percent",
+     "rounding": 0.005
+    },
+    {
+     "key": "G2A.full_inner.20",
+     "draft": 3.3,
+     "form": "percent",
+     "rounding": 0.005
+    },
+    {
+     "key": "G2A.full_inner.100",
+     "draft": 6.08,
+     "form": "percent",
+     "rounding": 0.005
+    },
+    {
+     "key": "G2A.full_skip2.20",
+     "draft": 3.04,
+     "form": "percent",
+     "rounding": 0.005
+    },
+    {
+     "key": "G2A.full_skip2.100",
+     "draft": 5.56,
+     "form": "percent",
+     "rounding": 0.005
+    },
+    {
+     "key": "G2A.inner.20",
+     "draft": 100.0,
+     "form": "percent",
+     "rounding": 0.005
+    },
+    {
+     "key": "G2A.inner.100",
+     "draft": 100.0,
+     "form": "percent",
+     "rounding": 0.005
+    },
+    {
+     "key": "G2A.n",
+     "draft": 1152,
+     "form": "count",
+     "rounding": 0
+    }
+   ],
+   "families": [
+    "F12"
+   ],
+   "units": [
+    "context-20",
+    "context-100"
+   ],
+   "open_item": "TD6",
+   "cells": [
+    "f12-20-reference-seen",
+    "f12-100-reference-seen"
+   ]
+  },
+  {
+   "id": "G2B",
+   "section": "figures",
+   "title": "Figure 2(b), the discrimination",
+   "kind": [
+    "held-out"
+   ],
+   "states": "the area under the curve of each seed under the same patterns and cells, with the line of chance",
+   "read_from": "F12, the reference row: the same files of scores",
+   "reader": "context_reference",
+   "numbers": [],
+   "families": [
+    "F12"
+   ],
+   "units": [
+    "context-20",
+    "context-100"
+   ],
+   "open_item": "TD6"
+  },
+  {
+   "id": "G2C",
+   "section": "figures",
+   "title": "Figure 2(c), the tail of the sensor by isolation",
+   "kind": [
+    "timed"
+   ],
+   "states": "the median and the 99th percentile of one submission beside the scheduled gNB of the station at 100 MHz, at first-x4: 358 and 764 us under time slicing, 162 and 334 us under MPS, 160 and 170 us in two instances, of 960, 996 and 996 submissions in one launch of each",
+   "read_from": "F11: the sensor's times of that cell in each of three repetitions of station-mig_off and station-mig_on",
+   "reader": "station",
+   "numbers": [
+    {
+     "key": "G2C.slice.median_us",
+     "draft": 358,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "G2C.slice.p99_us",
+     "draft": 764,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "G2C.slice.n",
+     "draft": 960,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "G2C.mps.median_us",
+     "draft": 162,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "G2C.mps.p99_us",
+     "draft": 334,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "G2C.mps.n",
+     "draft": 996,
+     "form": "count",
+     "rounding": 0
+    },
+    {
+     "key": "G2C.mig.median_us",
+     "draft": 160,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "G2C.mig.p99_us",
+     "draft": 170,
+     "form": "us",
+     "rounding": 0.5
+    },
+    {
+     "key": "G2C.mig.n",
+     "draft": 996,
+     "form": "count",
+     "rounding": 0
+    }
+   ],
+   "families": [
+    "F11"
+   ],
+   "units": [
+    "station-mig_off",
+    "station-mig_on"
+   ],
+   "open_item": "TD6"
+  },
+  {
+   "id": "C1",
+   "section": "VII",
+   "title": "What bounds the evidence",
+   "kind": [
+    "text"
+   ],
+   "states": "one simulated room family, development validation and single timing launches bound the evidence; held-out trajectories and allocations, stable recurrent fits, receiver-transfer scoring, repeated tails and OTA remain necessary",
+   "read_from": "the collection moves four of these: the open item TD8",
+   "reader": "limits",
+   "numbers": [],
+   "open_item": "TD8"
+  },
+  {
+   "id": "R1",
+   "section": "references",
+   "title": "The 22 references",
+   "kind": [
+    "published"
+   ],
+   "states": "22 references",
+   "read_from": "the reference ledger of the research pages",
+   "reader": "references",
+   "numbers": [
+    {
+     "key": "R1.references",
+     "draft": 22,
+     "form": "count",
+     "rounding": 0
+    }
+   ]
+  }
+ ],
+ "open_items": [
+  {
+   "id": "TD1",
+   "where": "I",
+   "draft": "the text rests on preliminary findings, the introduction and the abstract will be written again, and the frozen held-out evaluation has not run",
+   "closed_by": "the collection ran under the seal of protocol W; the notes give the measured value of every number of the abstract and the introduction (A1 to A6), and the sentence on the evaluation is replaced by the name of the protocol, its tag and the dataset",
+   "state": "the numbers: closed by I-17. The prose: the owner's",
+   "entries": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6"
+   ]
+  },
+  {
+   "id": "TD2",
+   "where": "footnote 1",
+   "draft": "the link of the dataset",
+   "closed_by": "the owner packs and uploads; the step binds the footnote to manuscript/publication.json, record ws-publication/v1, and checks its hash of the index against the tree",
+   "state": "open until the upload: the owner's",
+   "entries": []
+  },
+  {
+   "id": "TD3",
+   "where": "Figure 1",
+   "draft": "finalize the architecture",
+   "closed_by": "nothing of the tree: the reduction checks its caption against the protocol",
+   "state": "open: the owner's, outside Git",
+   "entries": [
+    "G1"
+   ]
+  },
+  {
+   "id": "TD4",
+   "where": "III",
+   "draft": "add the cell configuration ablations of the released SDK",
+   "closed_by": "family F4, baseline-20 and baseline-100: the released SRS chain at the values that were frozen, with the configurations that its own command refused, each with its message. Read as the configurations of the released SRS chain, which the owner confirmed on 2026-12-14",
+   "state": "closed by I-17",
+   "entries": [
+    "Q14",
+    "Q15",
+    "Q16"
+   ]
+  },
+  {
+   "id": "TD5",
+   "where": "V",
+   "draft": "four unseen patterns remain unmeasured",
+   "closed_by": "family F12: the held-out entries under the four held-out patterns, with both arms on three seeds, the second fit of one seed and the reference row. Table IV gains them as a block",
+   "state": "closed by I-17. The individual ablations of the mask, the time and the state stay unmeasured and stay in the sentence",
+   "entries": [
+    "T4",
+    "L8"
+   ]
+  },
+  {
+   "id": "TD6",
+   "where": "Figure 2",
+   "draft": "refining this visualization",
+   "closed_by": "the recipe of Figure 2, with every value that the figure shows today",
+   "state": "closed by I-17",
+   "entries": [
+    "G2A",
+    "G2B",
+    "G2C"
+   ]
+  },
+  {
+   "id": "TD7",
+   "where": "VI",
+   "draft": "the scoring across the receivers: code fixed, replace with result",
+   "closed_by": "family F9, framework-100: the frozen chain of DeepSig-OCUDU on the estimates of the second receiver, under each of its three channel filters, at the thresholds that were frozen on DeepSig-OCUDU, under the label functional",
+   "state": "closed by I-17",
+   "entries": [
+    "X15"
+   ]
+  },
+  {
+   "id": "TD8",
+   "where": "VII",
+   "draft": "a few will be added",
+   "closed_by": "the notes list every finding with its claim and its decision, and what the collection moves in the sentence on the limits. Read as sentences of the conclusion or references, which the owner confirmed on 2026-12-14",
+   "state": "open: the owner's",
+   "entries": [
+    "C1"
+   ]
+  }
+ ]
+}

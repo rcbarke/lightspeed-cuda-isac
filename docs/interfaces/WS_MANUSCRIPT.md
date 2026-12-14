@@ -14,6 +14,7 @@ A requirement of implementation index I-17 of [the workshop plan](../dev/DEVELOP
 - [The notes for the manuscript](#the-notes-for-the-manuscript)
 - [What the reduction settles before it draws](#what-the-reduction-settles-before-it-draws)
 - [To confirm with the owner](#to-confirm-with-the-owner)
+- [Decided by the owner behind this page](#decided-by-the-owner-behind-this-page)
 
 ## The rules of the rebase
 
@@ -59,7 +60,7 @@ Four things follow, and the caption of every such table says the first two.
 **Rows of execution.** The draft holds single launches. The collection holds three repetitions of every launch, each cell with the control of its own session.
 
 1. **The rows of the station were measured on a quiet host**, in both of its states, with the state of MIG changed by recorded commands between them.
-2. **The rows of the Spark were measured on a host that was not quiet**, by the owner's recorded decision: a program of another project held the GPU as a compute client through the whole session. Every row of Table V(A) and of the runtime pair is `qualified` and is stated with that cause. No such row is set beside a row of the station as if the two were one kind.
+2. **The rows of the Spark were measured on a host that was not quiet**, by the owner's recorded decision: a program of another project held the GPU as a compute client through the whole session. Every row of Table V(A) and of the runtime pair is `qualified` and is stated with that cause. No such row is set beside a row of the station as if the two were one kind. **Changed by the owner on 2026-12-14**: the paper does not discuss this, and such a row is `confirmed` or `corrected` by its value, [as decided behind this page](#decided-by-the-owner-behind-this-page).
 3. **A timed row names the workload that its driver replays**, eight validation pairs of the demonstration set on the staged harness and the declared grant set on the gNB of record. It is no statement on entries that a model has not seen.
 4. **No row of the station is paired with a row of the Spark.**
 
@@ -140,7 +141,7 @@ A row names what the draft states, its kind, and where the reduction reads it: t
 | Q10 | Areas under the curve: 0.4896 and 0.6000 for the energy against the shared background, 0.9726 and 0.9971 with the nearest of three, 0.9997 and 1.0000 for the ratio of the delay power inside 0 to 200 ns | `held-out` | The same files of scores |
 | Q11 | On 16 of 18 arms of the CNN all 11 alerts lie among the 384 negatives at 10 dB, 2.9 percent, and none at 20 or 30 dB | `held-out` | The files of scores by noise level: of 192 negatives at a level |
 | Q12 | 24 to 39 percent of the positions of the CNN lie within 1 m, against 12.5 percent for a fixed centre; neither the mean of the maps nor a Kalman filter recovers it | `held-out` | The position of the CNN by window and by entry, which the collection formed |
-| Q13 | The released chain reads the same SRS; its least squares and this project's agree on 54.94 and 53.48 million elements | `held-out` | The records of the baseline units. The counts change with the held-out entries |
+| Q13 | The released chain reads the same SRS; its least squares and this project's agree on 9.44 and 53.48 million elements (the draft prints 9.44; this row held 54.94 until the step that built the ledger read the draft again) | `held-out` | The records of the baseline units. The counts change with the held-out entries |
 | Q14 | At 160 ms, 128 of 128 at both cells, and 127 of 128 and 128 of 128 for the SDK | `held-out` | F4 at 32 occasions, the arm `at_point`, and this project's chain. Of 64 |
 | Q15 | At 20 MHz, 10 dB and 80 ms, 81 of 84 against 57 of 84; 24 more detections over the whole cell at the common rate | `held-out` | F4 at 16 occasions, at the target of the entry by noise level, and at the common target. Of 128 at a cell |
 | Q16 | The shipped CFAR configuration refuses 20 and 40 ms for too few Doppler bins | `text` | The blocked intervals of 4 and 8 occasions, each with the message of the SDK: TD4 |
@@ -281,3 +282,11 @@ Eight things that the records of the collection show and this page does not reso
 2. **The reading of TD8.** "A few will be added" stands above the references and may mean sentences of the conclusion or references. The notes serve both.
 3. **Held-out rows in the tables, validation rows in the notes.** By the plan the paper prints the held-out row. The notes hold the validation row beside it.
 4. **Table IV as two blocks**, the seen and the held-out patterns, under one number.
+
+## Decided by the owner behind this page
+
+On 2026-12-14, with the request to build the step. [The page of the step](WS_REDUCTION.md#decided-by-the-owner-on-2026-12-14) holds the same three decisions with what the tool does about each.
+
+1. **Both readings above are confirmed.** TD4 is the configurations of the released SRS chain, family F4, and TD8 is sentences of the conclusion or references.
+2. **The paper does not discuss the state of the Spark in its timed session.** No sentence, caption, table or note for the manuscript says that the timed rows of the Spark were measured on a host that was not quiet, or names the process that ran beside them: a light process that does not colour the result, and no part of the study. Where this page says that a row of Table V(A), of the runtime pair or of the sentence on single launches is `qualified` for that cause, in the rows X4, T5A and X7 and in the second item on the timed sessions, the row is `confirmed` or `corrected` by its value instead. The records of the collection keep what they hold, and the claim map keeps its line among what is not claimed; the list that leaves the checkout leaves it out.
+3. **The verdicts are a record of their own.** Rule 1 says that the step writes the entries into `ledger.json`, and rule 3 that every entry ends with a verdict. The ledger holds the draft and no verdict, so that the commit that holds it before the reduction is the registration and the file is never written again; `verdicts.json` beside it holds the verdict of every entry.

@@ -1,0 +1,217 @@
+# The reduction of protocol W: its ledger, its tool, its notes and its gate
+
+Implementation index I-17 of [the workshop plan](../dev/DEVELOPMENT_INFOCOM_WS.md#i-17), selector `study_metrics`: the reduction of [S9.2](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-2), the steps of [S9.5](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-5) and the claim map of [S9.3](../dev/DEVELOPMENT_DIGITAL_TWIN.md#s9-3) for protocol W. **Built on 2026-12-14 and not yet run on a record of the collection**: the records are on the Spark alone, and [the quick check](#the-quick-check-on-the-spark) is their first reading. The step confirms, corrects or re-bases every number of the draft manuscript of 2026-12-14 from [the dataset that I-16 collected](WS_COLLECTION.md), states the comparisons that the protocol froze and no other, and writes what the person who edits the paper needs in one directory. It launches nothing: no receiver, no sensor and no GPU client.
+
+[The requirement on the manuscript](WS_MANUSCRIPT.md) says what every statement of the draft is and what the step owes it. This page says how the tool pays it.
+
+## Contents
+
+- [What the step builds](#what-the-step-builds)
+- [The order on the Spark](#the-order-on-the-spark)
+- [The ledger and its verdicts](#the-ledger-and-its-verdicts)
+- [How a row is stated](#how-a-row-is-stated)
+- [The findings](#the-findings)
+- [The records of the tree](#the-records-of-the-tree)
+- [The notes for the manuscript](#the-notes-for-the-manuscript)
+- [The open items of the draft](#the-open-items-of-the-draft)
+- [Decided by the owner on 2026-12-14](#decided-by-the-owner-on-2026-12-14)
+- [Left for the owner to confirm](#left-for-the-owner-to-confirm)
+- [The published figures and the references](#the-published-figures-and-the-references)
+- [The publication of the dataset](#the-publication-of-the-dataset)
+- [The quick check on the Spark](#the-quick-check-on-the-spark)
+- [The gate](#the-gate)
+- [When a reader does not find its record](#when-a-reader-does-not-find-its-record)
+- [What a development host could not show](#what-a-development-host-could-not-show)
+
+## What the step builds
+
+Python, records and documents. No native file, no change of an accepted tool, nothing that a deployment of the demonstration runs, and no file that the freeze holds by hash.
+
+| File | What it is |
+|---|---|
+| `src/ocudu_cuda_isac/evaluation/reduction.py` | What is decided without a file of a host: the outcomes of a window counted once, the inclusive deadline, the area under the curve, the resampling of the protocol over episodes, a paired difference and its decision, the verdict of a number of the ledger by its kind, the validators of the ledger, of the figure plan, of the published figures and of the record of the publication, and the entries that the ledger gives the claim map. Standard library only |
+| `scripts/ws_records.py` | The readers of the records of the collection: the index, the rows of scores of every decide step, the conditions of an episode, the records of the stages, the sharing settings of every repetition of a timed unit, and the time marks. A reader that does not find a file or a field names both. It writes nothing |
+| `scripts/ws_reduce.py`, with the targets `ws-plan`, `ws-probe`, `ws-slot`, `ws-reduce`, `ws-evidence` and `ws-status` of the Makefile | The tool: `plan`, `probe`, `slot`, `reduce`, `draw`, `notes`, `claims`, `all`, `evidence`, `status` and `publication` |
+| `figures/infocom_ws/recipes.py` | One recipe for each of the five tables, for Figure 2 and for the table of what was published. A recipe is handed the reduction and opens no file: the tool refuses a recipe whose source could |
+| `experiments/infocom_ws/manuscript/ledger.json` | The ledger of the manuscript, record `ws-manuscript/v1`: 81 entries with the value of every number of the draft and its rounding, and the 8 open items. It holds no verdict |
+| `experiments/infocom_ws/manuscript/figure_plan.json` | The figure plan, record `ws-figure-plan/v1`: two figures and five tables, the budget of the manuscript, each with what it shows and the entries it holds, approved before anything is drawn |
+| `experiments/infocom_ws/manuscript/published.json` | The published figures, record `ws-published/v1`: each with its source, the day on which it was read there and what that reading found |
+| `tests/integration/study_metrics.py` with `configs/integration/study_metrics.json`, `study_metrics_check.json` and `experiments/infocom_ws/gates/i17.json` | The driver of `make check-i17` and of `make accept-i17`. It launches nothing |
+| `tests/unit/test_ws_reduction.py`, `tests/unit/test_study_metrics_driver.py`, `tests/unit/ws_reduction_double.py` | The unit gate: 64 cases, on a stand-in collection of the shapes that the writers of the real one leave |
+
+The slot `reduction` of `experiments/infocom_ws/protocol.json` names the reduction by one hash over its four files: the tool, the readers, `reduction.py` and the recipes. Filling it moved no seal: the protocol declared the slot open, and its seal is `bbea9c4d8c3cad00`, tag `ws-protocol-1`, as before. A later change to one of the four files is followed by `make ws-slot` and a commit, before a number is reduced.
+
+## The order on the Spark
+
+The tool holds the order, and each command says what is owed where it refuses.
+
+```bash
+git lfs pull                 # the index of the dataset, and no pointer
+make check-i17               # the quick check, on the applied patch: every reader on the records of this host, and no count
+git commit                   # the patch: the ledger is held by a commit before a count is formed
+make ws-reduce               # the reduction, the tables and Figure 2, the notes, the claim map
+git add experiments/infocom_ws && git commit -m "I-17: the reduction of record"
+make ws-evidence             # all of it again in a clean checkout, compared byte for byte
+git add experiments/infocom_ws/manuscript/rebuild.json && git commit -m "I-17: the record of the rebuild"
+make accept-i17              # the gate
+```
+
+1. **The ledger is committed before a count is formed.** `reduce` refuses a ledger that Git does not hold as it is, and a tree without Git metadata. The commit that holds the ledger is the registration of the draft: its hash is in every record of the reduction.
+2. **The reduction is named before a number is reduced.** `reduce` refuses where the slot of the protocol holds another hash than the four files have.
+3. **One reduction of record.** `make ws-reduce` takes the resampling of the protocol, 10,000 resamples over episodes from the seed 20261209 at a confidence of 0.95. `--count` lowers it for a rehearsal and is refused without `--into DIR`, which writes every output below a directory and changes nothing of the tree.
+4. **What is reduced twice is the same bytes.** No record that `make ws-evidence` compares holds a time, a host or a commit.
+
+`make ws-reduce` ends with the status 3 where the claim map stays a draft: an entry of the tables of the accepted environment found no run of record under `results/runs`. Every record is written, and the line that it prints names the entries.
+
+## The ledger and its verdicts
+
+The ledger is the draft, number by number. An entry has one or more kinds, and its kind says how its numbers are read.
+
+| Kind | What the step reads | What a number becomes |
+|---|---|---|
+| `held-out` | The rows of scores of the collection, on held-out trajectories at the threshold that validation froze, with the same row on the validation entries of the collection beside it | `rebased`: the value to write is the held-out one. The reason says whether the validation row of the collection gives the value of the draft, which is the like-for-like check of the figure that the draft printed |
+| `timed` | The matrices that the accepted drivers wrote in every repetition of a timed unit | `confirmed` within the rounding of the draft, `corrected` beyond it. The value is the median of three repetitions, with each repetition and its count of samples beside it |
+| `acceptance` | The page of the accepted sprint and its run of record | `kept`: a build acceptance is not measured again, and the reason says whether the page states the value |
+| `constant` | A configuration, a set or a frozen artifact of the tree | `confirmed` or `corrected` |
+| `published` | `published.json` | `confirmed` or `qualified` by what the reading of the publication found |
+| `derived` | Arithmetic on numbers of the kinds above | The verdict of what it was derived from |
+| `text` | A sentence without a number | `confirmed`, `corrected`, `closed` or `open`, with its reason. The tool reads no prose: a sentence that rests on the rows of another entry, A3 on L3 and Q4 on T2, takes the verdict of that entry and is read again against its rows |
+
+An entry takes the gravest verdict of its numbers, and `open` only where the requirement names the item as the owner's: TD2, TD3 and TD8. The verdicts are a record of their own, `verdicts.json`, so that the ledger that a commit holds before the reduction is never written again. An entry whose reader found no record ends without a verdict and with the file and the field that were not found, and the gate fails on it.
+
+## How a row is stated
+
+- **Sensing quality.** A cell of Tables I to IV is a count of decisions on the held-out entries of its set, at the threshold that was frozen on validation, with its denominator. Beside it stand the alerts on target-absent windows, the area under the curve, the counts by noise level and by clutter state, and an interval resampled over episodes.
+- **The test stage O0.** Its column of Table I is stated by the area under the curve, since its count rests on the reading of a tie, and the tables print it so with a footnote.
+- **A timed row.** The value of a setting is the lower middle of its three repetitions, so that it is a value that was measured, with the least and the most beside it. Table V(A) is the 99th percentile of the receiver over that of the sensor by the cuSense boundary, with the overlap; Table V(B) is the ratio of the concurrent 99th percentile to that of the tap off.
+- **A deadline.** An endpoint that names a deadline is stated three times from the same records, at `d_slot`, at `d_period` and at the derived level of its host and cell. No endpoint of the sensing deadline is stated beside the gNB at `demo_20mhz`, where its reader finds no sample, and the notes say so.
+- **A constant.** It is read from the file of the tree that holds it, and the entry names the file.
+
+## The findings
+
+`findings.json` holds the 141 comparisons of the frozen protocol, stated 178 times, each with its effect, its interval by seed, its decision and its denominators. Nothing exploratory is in the file.
+
+| Decision | When |
+|---|---|
+| `difference` or `none` | The rule of the protocol: the interval of the paired difference excludes zero. For the CNN, whose fit does not repeat from its seed, the difference is also larger than the spread of a fit in every seed, with one sign: the spread is the largest difference of the detected share between two fits of one seed on the same arm |
+| `descriptive` | The two rows are of two sets, separately calibrated and unpaired (F3 and F10) |
+| `described` | A timed family: the distributions are stated side by side, and no policy is ranked |
+| `stated by the area under the curve` | The count of a row of the pair rests on ties |
+| `blocked` | The released chain refused the configuration, with its message |
+| `not formed` | The collection does not hold a row of the pair. The gate fails on it |
+
+## The records of the tree
+
+All under `experiments/infocom_ws/manuscript/`, written by `make ws-reduce` and committed.
+
+| Record | Schema | What it holds |
+|---|---|---|
+| `metrics.json` | `ws-metrics/v1` | Every number of the ledger with the value of the draft, what the record gives, the validation value and its verdict; the blocks that the recipes read; the sessions; and what was not read |
+| `findings.json` | `ws-findings/v1` | The comparisons of the protocol |
+| `verdicts.json` | `ws-manuscript-verdicts/v1` | One verdict for every entry, with its reason, what the notes say of it and the files it rests on |
+| `binding.json` | `ws-manuscript-binding/v1` | Every file that the reduction opened, by hash, and each file of a unit of the dataset against the line of the index that names it |
+| `bound.json` | | The runs and the inputs of every entry, which the claim map binds |
+| `figures.json` | `figure/v1` | One record for every recipe: what it read and what it wrote, each by hash |
+| `notes.json` | `ws-manuscript-notes/v1` | The hashes of the notes |
+| `rebuild.json` | `ws-evidence/v1` | Written by `make ws-evidence`: the commit, and every record above with its hash in the tree and in the clean checkout |
+
+`experiments/infocom_ws/claims.json` is bound and frozen by the same command: an entry `ms.<id>` for every entry of the ledger, with its units, its runs and the hash of its inputs, beside the six entries of the tables of the accepted environment. Its hash goes into its slot of the protocol. `results/infocom_ws/w1/reduction/outcomes.jsonl` holds one line for every eligible window of every held-out row and stays on the Spark with the dataset.
+
+## The notes for the manuscript
+
+`results/infocom_ws/w1/manuscript/` is the one directory that leaves the checkout for the person who edits the paper.
+
+| File | How it is used |
+|---|---|
+| `notes.md` | Read from the top. **What changes in the text** is one table of every number whose verdict is corrected, rebased, qualified or withdrawn, with the value of the draft and the value to write, in the order of the draft. **The sentences, cells and captions to change** is one list, by entry. Behind them every entry has its own section with the draft, the record and the reason, and the last section holds the findings |
+| `numbers.tex` | Every number as a macro by its key: `\input{numbers}` once, then `\ws{T1.20.o3.o2}`. A key that the reduction did not form prints in bold with question marks, so that a missing number cannot pass for a value |
+| `tables/table_1.tex` to `tables/table_5.tex`, each with a `.csv` | The five tables whole, in the column order of the draft. A table is replaced as a whole and no cell is typed by hand |
+| `figure_2.pdf`, `figure_2.tex`, `figure_2.csv` | Figure 2 at 7.16 inches, its caption and every value that it shows |
+| `published.tex`, `published.csv` | What was published beside what this study measured. It is no table of the paper: the budget is five |
+| `not_claimed.md` | What the paper does not claim |
+| `manifest.json` | The commit, the seal, the hash of the ledger and of the index, and every file above by hash |
+
+Figure 1 is the owner's, drawn outside Git, and the notes hold what its caption must agree with.
+
+## The open items of the draft
+
+| Item | Where | Closed by |
+|---|---|---|
+| TD1 | I | The numbers: this step, entries A1 to A6. The prose of the abstract and of the introduction: the owner |
+| TD2 | Footnote 1 | The owner, behind the upload: [the publication of the dataset](#the-publication-of-the-dataset) |
+| TD3 | Figure 1 | The owner, outside Git |
+| TD4 | III | This step: family F4, the configurations of the released SRS chain, entries Q14 to Q16 |
+| TD5 | V | This step: family F12 on the four held-out patterns, entries T4 and L8. The individual ablations of the mask, the time and the state stay unmeasured and stay in the sentence |
+| TD6 | Figure 2 | This step: the recipe of Figure 2 |
+| TD7 | VI | This step: family F9, entry X15 |
+| TD8 | VII | The owner. The notes list every finding and what the collection moves in the sentence on the limits |
+
+## Decided by the owner on 2026-12-14
+
+1. **TD4 is read as the configurations of the released SRS chain**, family F4, and **TD8 as sentences of the conclusion or references**. Both readings of the requirement are confirmed.
+2. **The paper does not discuss the state of the Spark in its timed session.** No sentence, caption, table or note for the manuscript says that the timed rows of the Spark were measured on a host that was not quiet, or names the process that was running beside them: it is a light process that does not colour the result. A timed row of the Spark is therefore `confirmed` or `corrected` by its value, and not `qualified`. The records keep what they hold: the session of [the collection](WS_COLLECTION.md) names the state of its host, and the claim map keeps the line among what is not claimed. `not_claimed.md`, which leaves the checkout, leaves it out.
+3. **The run of record of I-16** is `i16-spark-ecf8-20261214T144923Z` at commit `fc2478f`.
+
+## Left for the owner to confirm
+
+- **The decision of a chain whose fit is deterministic.** The linear head and the statistics that fit no model repeat exactly, so the rule of the spread of a fit does not apply to them, and their decision is that of the interval alone. `findings.json` says so in each such finding.
+- **The form of Figure 2.** Three panels at 7.16 inches. Panels (a) and (b) are the frozen CNN of one allocation under the allocation patterns at both cells, the reference row of F12: (a) its alerts on target-absent windows as a dot with the range of its seeds, on a logarithmic axis where the draft draws bars on a linear one, and (b) its area under the curve with the seeds as points and the line of chance. Panel (c) is the time of one submission of the sensor beside the scheduled gNB of the station at `ota_100mhz` under time slicing, MPS and two instances, as the median and the 99th percentile with the range of the repetitions and the count of samples. The requirement leaves the form free and asks that everything the figure shows today is communicated: `figure_2.csv` is that list, and `figure_plan.json` holds the form as the one thing of the plan that is to be confirmed.
+- **The words of the sentence on the model card.** Entry Q17 is `qualified`: the card binds validity to the transforms, the length of the coherent interval, the SVD rank, the bin spacings, the antenna combination, the units and the timing and phase correction. "pilot support" and "normalization" are not its words.
+
+## The published figures and the references
+
+`published.json` holds 13 published figures. Two are statements of the draft: the one-layer row of Table II of the paper on the receiver (entry B7) and the sentence on the model card (entry Q17). The others are those of [the table of the plan](../dev/DEVELOPMENT_INFOCOM_WS.md#measured-and-published) and feed `published.tex`. A published figure is no target, is the input of no grade and enters no finding.
+
+Twelve were read again on 2026-12-14, through a tool that fetches a page and answers questions on it, from the copies that the record names; the examples of the SDK stand as read in the pinned source on 2026-12-09. Table II gave 334.0 and 980.3 us on the CPU and 183.9 and 245.2 us on the GPU for one layer, as the draft prints them. **The owner reads Table II once more against the proof of the paper**, since the reading of this step was not made by eye.
+
+[The reference ledger](../research/REFERENCES.md#references-of-the-workshop-manuscript) holds the 22 references of the draft, each with the sentence that it supports and the day on which it was read, and says for each whether the text, the abstract or only the record under its title was read. Entry R1 counts the rows. Two pages did not answer on 2026-12-14, the repository of the SDK and the page on the radar cross-section, and stand with the day of access that the draft states. The volume and the pages of reference [8] were not read in the issue of its journal.
+
+## The publication of the dataset
+
+[What is published of the dataset](WS_DATASET.md) is packed and uploaded by the owner, by hand. Behind the upload one command writes the record and says the footnote:
+
+```bash
+python scripts/ws_reduce.py publication --address https://... --version 1 --licence "CC BY 4.0" \
+    --manifest MANIFEST.sha256 --write
+```
+
+It writes `experiments/infocom_ws/manuscript/publication.json`, record `ws-publication/v1`, with the hash of the index of this tree, and refuses a record whose hash of the index is another: the footnote would name another dataset than the reduction read. The next `make ws-reduce` binds the footnote in the claim map as the entry `ms.footnote_1`. Until then TD2 stays open and the gate says so in a NOTE line: it is the owner's and holds no acceptance back.
+
+## The quick check on the Spark
+
+`make check-i17` is the first reading of real records. It runs the cases `tree`, `index` and `readers`, forms every block and every comparison at 8 resamples, and states no count of a decision: it says the blocks that were read, the entries that would end with a verdict, the numbers that no record gave and the comparisons that would be formed, each with its file and its reason. `probe.json` in its run directory holds all of it.
+
+It passes where every block is read, every one of the 81 entries would end with a verdict, a record gave every number, and the 141 comparisons would be formed or are blocked by what a run showed. It runs on the applied patch, before its commit: a ledger that no commit holds yet is said in a NOTE line there, and fails the gate. Where it fails, [the next section](#when-a-reader-does-not-find-its-record) says what to send back.
+
+## The gate
+
+`make accept-i17` runs the static guard, the two unit modules and the driver in the mode `reduced`, on a committed tree.
+
+| Case | What it holds |
+|---|---|
+| `tree` | The ledger, the figure plan and the published figures as the step validates them; the frozen protocol by its seal, with the cell list, the levels, the lists and the four files of the runner at the hashes of the freeze; the reduction named in its slot; the ledger as a commit holds it |
+| `index` | The index of the dataset: no pointer, and the bytes and the lines that the summary of the campaign names. Where the owner wrote `publication.json`, its hash of the index against the tree |
+| `reduction` | The three records under the ledger, the reduction and the seal of the tree, at the resampling of the protocol; every entry with one verdict and none without a record or a reason; none open but the owner's; 141 comparisons stated 178 times and none that was not formed; every file read below a unit of the dataset at the hash of the index; nothing unread |
+| `figures` | A record `figure/v1` for every recipe, of the reduction of the tree; the vector file of the drawn figure; every file of the notes by its hash; the width |
+| `claims` | The claim map frozen, with a bound entry for every entry of the ledger; its hash in its slot of the protocol, whose seal holds; the list of what is not claimed |
+| `rebuild` | `rebuild.json`: every record formed again in a clean checkout with the same bytes, at this commit or at the one that only it follows |
+
+The gate launched nothing, so it holds no host and deploys nothing. Both suites are owed once when the step ends W6, `make test` and `make test-demo`, by the owner and in no gate.
+
+## When a reader does not find its record
+
+The readers were written from the source of the tools that wrote the collection, and no development host held a record to try them on. A record of the Spark that is not what the source of its writer promised is named and guessed at nowhere:
+
+- a block that was not read prints `probe: block <name>: not read: <file> holds no field <path>`, or `<file> is not there`;
+- an entry that it serves ends without a verdict, with the same reason, and the rest of the ledger is still reduced, so that one run names everything;
+- a comparison that was not formed prints its identifier and the row that the collection does not hold.
+
+What to send back is `summary.txt` of the run of `make check-i17` and `study_metrics/probe.json` beside it. Where a line names a file, the first 40 lines of that file settle the shape. Nothing of a reader is changed on a guess, and a reader that changes is followed by `make ws-slot`.
+
+## What a development host could not show
+
+- No record of the collection was read: every reader ran on the stand-in collection of the unit gate alone. The quick check is the first reading.
+- The six entries of the tables of the accepted environment are bound to runs of record under `results/runs`, which the Spark holds. Where one is not there, the claim map stays a draft and the tool names it.
+- Several figures of build acceptances of the draft are not stated in a page of the tree as the draft prints them: the acceptance reader says for each whether its page states it, and the entry stays `kept` either way. The notes list them.
+- `make ws-evidence` was run on repositories without the large file store. The tool asks Git not to fill the clean checkout from the store, so that checkout holds the pointer of the index, and the tool puts the index of the tree in its place after it has compared the hash that the pointer names. A unit case holds that step on a stand-in checkout; the Spark is the first host on which the store is there.
+- The time of the reduction of record on 90 GB of records is not known. The tool reads about a thousand small files and the index, and resamples in the standard library: the stand-in collection takes 14 seconds.
