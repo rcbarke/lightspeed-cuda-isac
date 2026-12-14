@@ -22,7 +22,7 @@
     "claims": {
       "path": "claims.json",
       "schema": "ws-claims/v1",
-      "sha256": null,
+      "sha256": "9533241cc02e0720f745ceb412061763b899538990b5911d690e4e682c0cd642",
       "open_until": "I-17 binds every entry of the claim map to its runs: the map changes behind the freeze by design, and its claims and families are held by the families of this record"
     }
   },

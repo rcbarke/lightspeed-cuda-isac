@@ -1,0 +1,247 @@
+{
+ "index": "I-17",
+ "records": [
+  {
+   "claims": [],
+   "commit": null,
+   "deterministic": true,
+   "entries": [
+    "G1"
+   ],
+   "id": "figure_1",
+   "index": "I-17",
+   "inputs": {},
+   "kind": "figure",
+   "outputs": {},
+   "recipe": null,
+   "schema": "figure/v1",
+   "shows": "the architecture: it is drawn by the owner outside the tree, measures nothing and reads no record",
+   "title": "The boundary of the comparison",
+   "utc": null,
+   "width_in": 7.16
+  },
+  {
+   "claims": [
+    "C1",
+    "C2"
+   ],
+   "commit": null,
+   "deterministic": true,
+   "entries": [
+    "G2A",
+    "G2B",
+    "G2C"
+   ],
+   "id": "figure_2",
+   "index": "I-17",
+   "inputs": {
+    "figures/infocom_ws/recipes.py": "73ec3771791960fe52544284a78e2fb1e0cc33cefa6056ef3d38a2c9bfdba204",
+    "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
+    "metrics.json": "a3eea4ebd42f5b9a1039a2681e2c57d9de27cd9d5d5b5cfff49003a5380fd95e",
+    "published.json": "3455ec295386c63cda42ffacfc8559edd006d6c6b8e73c9296245475381ffa3b"
+   },
+   "kind": "figure",
+   "outputs": {
+    "figure_2.csv": "789f1d455b80fab10c3bf301192865453af8d16919fdb3bf979a2fa3a7fcb766",
+    "figure_2.pdf": "aca2a9d14a5b7e27a5b7a02b9893af5d4dbb76877f6330767e52c17429be4728",
+    "figure_2.tex": "a5a899700e02a75cc6d8091921cdb7131b0704221e141cd1b8ca6032d592548a"
+   },
+   "recipe": "figure_2",
+   "schema": "figure/v1",
+   "shows": "(a) and (b) the frozen CNN of one allocation under the allocation patterns at both cells, the reference row of F12; (c) the latency of one submission of the sensor beside the scheduled gNB of the station at ota_100mhz under time slicing, MPS and two instances",
+   "title": "The drift of the operating point, the discrimination, and the tail of the sensor by isolation",
+   "utc": null,
+   "width_in": 7.16
+  },
+  {
+   "claims": [
+    "C1",
+    "C3"
+   ],
+   "commit": null,
+   "deterministic": true,
+   "entries": [
+    "T1",
+    "Q3"
+   ],
+   "id": "table_1",
+   "index": "I-17",
+   "inputs": {
+    "figures/infocom_ws/recipes.py": "73ec3771791960fe52544284a78e2fb1e0cc33cefa6056ef3d38a2c9bfdba204",
+    "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
+    "metrics.json": "a3eea4ebd42f5b9a1039a2681e2c57d9de27cd9d5d5b5cfff49003a5380fd95e",
+    "published.json": "3455ec295386c63cda42ffacfc8559edd006d6c6b8e73c9296245475381ffa3b"
+   },
+   "kind": "table",
+   "outputs": {
+    "tables/table_1.csv": "9fe74b9f53460081edc4aac5e8750c9520e12a6b0337d450b9d80a280a6c7308",
+    "tables/table_1.tex": "14336410f411902330f0d13bddb8cb3e57fadfc47232a505aaece78f3b80baec"
+   },
+   "recipe": "table_1",
+   "schema": "figure/v1",
+   "shows": "the detections of the CNN by the stage it was fitted on and the stage it reads, at both cells",
+   "title": "The receiver stage and the training domain",
+   "utc": null,
+   "width_in": null
+  },
+  {
+   "claims": [
+    "C1"
+   ],
+   "commit": null,
+   "deterministic": true,
+   "entries": [
+    "T2",
+    "Q4",
+    "Q14",
+    "Q15",
+    "Q16"
+   ],
+   "id": "table_2",
+   "index": "I-17",
+   "inputs": {
+    "figures/infocom_ws/recipes.py": "73ec3771791960fe52544284a78e2fb1e0cc33cefa6056ef3d38a2c9bfdba204",
+    "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
+    "metrics.json": "a3eea4ebd42f5b9a1039a2681e2c57d9de27cd9d5d5b5cfff49003a5380fd95e",
+    "published.json": "3455ec295386c63cda42ffacfc8559edd006d6c6b8e73c9296245475381ffa3b"
+   },
+   "kind": "table",
+   "outputs": {
+    "tables/table_2.csv": "98c25dbbf74a091dfad0a7192c056061e08e2a34d7819384a27c41ab4ba92410",
+    "tables/table_2.tex": "82b4c869dddb0539d5562e99dba5f83fb2cbc0960ba04119a82c19055c1d5234"
+   },
+   "recipe": "table_2",
+   "schema": "figure/v1",
+   "shows": "the detections and the alerts of the delay-Doppler chain on eight sources at both cells, with the released SRS chain of F4 in its text",
+   "title": "The reference signals",
+   "utc": null,
+   "width_in": null
+  },
+  {
+   "claims": [
+    "C1"
+   ],
+   "commit": null,
+   "deterministic": true,
+   "entries": [
+    "T3A",
+    "T3B",
+    "Q9",
+    "Q10"
+   ],
+   "id": "table_3",
+   "index": "I-17",
+   "inputs": {
+    "figures/infocom_ws/recipes.py": "73ec3771791960fe52544284a78e2fb1e0cc33cefa6056ef3d38a2c9bfdba204",
+    "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
+    "metrics.json": "a3eea4ebd42f5b9a1039a2681e2c57d9de27cd9d5d5b5cfff49003a5380fd95e",
+    "published.json": "3455ec295386c63cda42ffacfc8559edd006d6c6b8e73c9296245475381ffa3b"
+   },
+   "kind": "table",
+   "outputs": {
+    "tables/table_3.csv": "5764efecbfa6042ada59d97fb9ff4c1147f3c5e1122abd7b35af616089aaae10",
+    "tables/table_3.tex": "2ba1e23d8d6e98262f7312c31a7b939e82aa72f751bdb94961e243740b26f73e"
+   },
+   "recipe": "table_3",
+   "schema": "figure/v1",
+   "shows": "(A) the detections of the delay-Doppler chain by the time it observes, F13; (B) three statistics that fit no model beside the CNN on one period, F14",
+   "title": "The observation time, and the detector on one window",
+   "utc": null,
+   "width_in": null
+  },
+  {
+   "claims": [
+    "C1"
+   ],
+   "commit": null,
+   "deterministic": true,
+   "entries": [
+    "T4",
+    "L4",
+    "L5",
+    "L6"
+   ],
+   "id": "table_4",
+   "index": "I-17",
+   "inputs": {
+    "figures/infocom_ws/recipes.py": "73ec3771791960fe52544284a78e2fb1e0cc33cefa6056ef3d38a2c9bfdba204",
+    "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
+    "metrics.json": "a3eea4ebd42f5b9a1039a2681e2c57d9de27cd9d5d5b5cfff49003a5380fd95e",
+    "published.json": "3455ec295386c63cda42ffacfc8559edd006d6c6b8e73c9296245475381ffa3b"
+   },
+   "kind": "table",
+   "outputs": {
+    "tables/table_4.csv": "08202632dee9bfe432c61888af4e7d5a07d78dff667a020860ceb6794e7e6818",
+    "tables/table_4.tex": "15690f6b95845c87dbca6643fd28767f7e519b01a6115604fcb9f369a02ff199"
+   },
+   "recipe": "table_4",
+   "schema": "figure/v1",
+   "shows": "the CNN of one allocation and the two arms of the temporal model under the four seen and the four held-out allocation patterns",
+   "title": "The receiver's context",
+   "utc": null,
+   "width_in": null
+  },
+  {
+   "claims": [
+    "C2"
+   ],
+   "commit": null,
+   "deterministic": true,
+   "entries": [
+    "T5A",
+    "T5B",
+    "X5",
+    "X6",
+    "X9"
+   ],
+   "id": "table_5",
+   "index": "I-17",
+   "inputs": {
+    "figures/infocom_ws/recipes.py": "73ec3771791960fe52544284a78e2fb1e0cc33cefa6056ef3d38a2c9bfdba204",
+    "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
+    "metrics.json": "a3eea4ebd42f5b9a1039a2681e2c57d9de27cd9d5d5b5cfff49003a5380fd95e",
+    "published.json": "3455ec295386c63cda42ffacfc8559edd006d6c6b8e73c9296245475381ffa3b"
+   },
+   "kind": "table",
+   "outputs": {
+    "tables/table_5.csv": "e3e3dd3bb80838e6bddf520b4eab3a9159dd8ff1e6063d531c558dd65dddb97b",
+    "tables/table_5.tex": "c425e190a5ddd770c88e4425d47629208381fef670d5dd536f1efbe9de240955"
+   },
+   "recipe": "table_5",
+   "schema": "figure/v1",
+   "shows": "(A) the receiver and the sensor under each sharing setting of the Spark, F6 to F8; (B) the receiver against its own control under each placement of the station, F11",
+   "title": "Every executed sharing setting",
+   "utc": null,
+   "width_in": null
+  },
+  {
+   "claims": [],
+   "commit": null,
+   "deterministic": true,
+   "entries": [
+    "B7",
+    "Q17"
+   ],
+   "id": "published",
+   "index": "I-17",
+   "inputs": {
+    "figures/infocom_ws/recipes.py": "73ec3771791960fe52544284a78e2fb1e0cc33cefa6056ef3d38a2c9bfdba204",
+    "ledger.json": "553ffde1aef5f0207fd2b918568542a78415866137bdeab00809bca3d4b2fa6b",
+    "metrics.json": "a3eea4ebd42f5b9a1039a2681e2c57d9de27cd9d5d5b5cfff49003a5380fd95e",
+    "published.json": "3455ec295386c63cda42ffacfc8559edd006d6c6b8e73c9296245475381ffa3b"
+   },
+   "kind": "table",
+   "outputs": {
+    "published.csv": "412bb136f77e13c227c5c7c8216aaa1b9e09a66a2549b55d3caaef2a743fdc5f",
+    "published.tex": "53165a8bf8467ecc2335d2b3e776275e01df36bbb11afa0a003d5cd12c82cdf2"
+   },
+   "recipe": "published",
+   "schema": "figure/v1",
+   "shows": "the table of the plan document, measured and published: no table of the paper, and no figure of it enters a finding",
+   "title": "What was published beside what is measured here",
+   "utc": null,
+   "width_in": null
+  }
+ ],
+ "schema": "ws-figures/v1"
+}
