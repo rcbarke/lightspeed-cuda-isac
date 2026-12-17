@@ -1,0 +1,32 @@
+{
+  "schema": "ws-gate/v1",
+  "index": "I-19",
+  "selector": "srs_suppressor",
+  "tickets": [
+    "S6.14",
+    "S6.1",
+    "S6.9",
+    "S6.15",
+    "S6.7"
+  ],
+  "title": "the learned suppressor of the released SRS chain: NeuralMTI of the pinned Aerial ISAC SDK, in early access, as two arms of the released chain at a third cell profile that is written from what its checkpoint states, on a set that is traced for it at the cadence of its training, with its occasions by the stage of I-07 and its traces by the adapter of I-08, each member a UE of its own, under two conditions of the receive chain, each arm as shipped and at a point of its own that is frozen on the validation negatives, with the control of the phase compensation, the floor of the stored channel and the rows of F15 on validation entries under the label addendum",
+  "unit": [
+    "tests/unit/test_srs_suppressor.py",
+    "tests/unit/test_srs_suppressor_sdk.py",
+    "tests/unit/test_srs_suppressor_driver.py",
+    "tests/unit/test_cell_profiles.py"
+  ],
+  "documents": true,
+  "build": [],
+  "driver": {
+    "script": "tests/integration/srs_suppressor.py",
+    "config": "configs/integration/srs_suppressor.json",
+    "check_config": "configs/integration/srs_suppressor_check.json",
+    "output": "srs_suppressor",
+    "holds_host": true
+  },
+  "built": false,
+  "deployed": false,
+  "accepts": "BUILD ACCEPTED",
+  "closes": "The learned suppressor of the pinned Aerial ISAC SDK is in the study as an addendum to protocol W version 1, whose seal holds and of whose files none changed. Its checkpoint v0.1.0 has the SHA-256 that the pinned source names, and the record released-checkpoint/v1 holds the chain that it was trained on, the cadence and the impairments of the file that the pin ships for it, the answer of its stage to the cell and the message with which the SDK refuses each cell of protocol W. The third cell profile sdk_100mhz is the cell that the checkpoint states, registered beside the axis cell, which keeps its two entries. The set ws_srs_sdk_100 was traced under the recorded approval of its plan and verified by every hash. Its validation occasions were formed by the stage of I-07 and exported by the adapter of I-08, the least squares formed again bit for bit, and written to traces in which every member is a UE of its own, under as_estimated and under rx_drift, the impairments of the file of the pin applied by the function of the pin under the declared seed. The environment isac-sdk is the pin, file for file, and the SDK's own tests passed in it. Both arms, svd and svd_neural_mti, ran the SDK's own command with the detection file that the pin ships, as shipped and at a point of their own under each condition; they differ in the suppressor and in no setting that the study does not list; every point was frozen and hashed on the target-absent members before a target-present member was read; the control without the phase compensation ran at each frozen point; and the decisions of every run are those of the results that the SDK wrote. srs_suppressor.json holds the rows of F15 with the fields of baseline-row/v1, the pair of each condition as a table of exact counts on the two decided intervals of an entry, the eight intervals that fill the history stated apart, the floor of the stored channel with where the truth lies in Doppler cells, the release on its own example or its blocked cell, and the time of an interval for each arm, beside no latency of this project. The entries are validation entries, no held-out and no reserve entry was read, and nothing is graded. Next: I-20, which freezes the addendum, sets the planned cells of F15 into its lists and reads the held-out entries once."
+}

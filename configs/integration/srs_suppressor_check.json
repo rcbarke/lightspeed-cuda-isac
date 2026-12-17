@@ -1,0 +1,4 @@
+{
+  "base": "srs_suppressor.json",
+  "mode": "probe"
+}

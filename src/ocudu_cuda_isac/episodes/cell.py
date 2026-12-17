@@ -11,6 +11,12 @@ configs/cells:
                4,096-point FFT, on the DM-RS layout of the demonstration, so that the two cells
                differ in bandwidth and in nothing else.
 
+A third profile is registered beside the two and is no entry of the axis cell: sdk_100mhz, the cell
+of the review addendum of the workshop paper (docs/dev/DEVELOPMENT_PEER_REVIEW.md, I-19), at the
+numerology that the checkpoint of a released suppressor was trained on. Its name stands in the
+constant ADDENDUM_CELLS, so that a profile and a set load under it, and registry() and every loop
+over CELLS leave it out.
+
 A profile does not change once an episode set is traced against it, so it lists no grant and no
 set. The direction is the other one: a grant record names its cell by its carrier, an episode set
 by its grant, an artifact, a plan and an engine by the pilot support they were made for, and a
@@ -41,6 +47,9 @@ DIRECTORY = "configs/cells"
 ROOT = Path(__file__).resolve().parents[3]
 # The entries of the axis cell, in the order of the registry page: the first is the one of the demonstration.
 CELLS = ("demo_20mhz", "ota_100mhz")
+# A cell of the review addendum of the workshop paper, registered beside the axis and not in it (I-19): a profile
+# and a set load under its name, and no loop over CELLS meets it. The axis cell keeps its two entries.
+ADDENDUM_CELLS = ("sdk_100mhz",)
 # The entries of the axis source. A profile holds the default entry of each.
 SOURCES = ("pusch_dmrs", "pucch_dmrs", "pdsch_dmrs", "pdcch_dmrs", "srs", "csi_rs", "prs", "ssb")
 UPLINK = ("pusch_dmrs", "pucch_dmrs", "srs")
@@ -265,8 +274,9 @@ def check_profile(profile):
     _fields(profile, FIELDS, "a cell profile", optional=("note",))
     if profile["schema"] != SCHEMA:
         raise CellError(f"unsupported cell profile schema {profile['schema']!r}")
-    if profile["cell"] not in CELLS:
-        raise CellError(f"the cell {profile['cell']!r} is no entry of the axis cell: " + ", ".join(CELLS))
+    if profile["cell"] not in CELLS + ADDENDUM_CELLS:
+        raise CellError(f"the cell {profile['cell']!r} is no entry of the axis cell: " + ", ".join(CELLS)
+                        + ", and no cell of the addendum: " + ", ".join(ADDENDUM_CELLS))
     _text(profile["title"], "title")
     if profile["status"] not in STATES:
         raise CellError("status is " + " or ".join(STATES))
@@ -338,9 +348,10 @@ def path_of(name, root=None):
 
 
 def load(name, root=None):
-    """Read and validate the profile of one registered cell."""
-    if name not in CELLS:
-        raise CellError(f"the cell {name!r} is no entry of the axis cell: " + ", ".join(CELLS))
+    """Read and validate the profile of one registered cell, or of a cell of the addendum."""
+    if name not in CELLS + ADDENDUM_CELLS:
+        raise CellError(f"the cell {name!r} is no entry of the axis cell: " + ", ".join(CELLS)
+                        + ", and no cell of the addendum: " + ", ".join(ADDENDUM_CELLS))
     path = path_of(name, root)
     try:
         profile = json.loads(path.read_text(encoding="ascii"))

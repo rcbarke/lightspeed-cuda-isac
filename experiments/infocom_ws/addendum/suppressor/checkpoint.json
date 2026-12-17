@@ -1,0 +1,509 @@
+{
+  "answer": {
+    "as_written": {
+      "antennas": 4,
+      "carrier_hz": 3624990000.0,
+      "cell": "sdk_100mhz",
+      "command": [
+        "/home/cuda-isac/lightspeed-cuda-isac/isac-sdk/bin/aerial-isac",
+        "detect-measured",
+        "--capture",
+        "/home/cuda-isac/lightspeed-cuda-isac/build/suppressor-preflight/2026-12-17T224648Z/work/answer-as-written/trace/srs_iq.trace",
+        "--carrier-hz",
+        "3624990000.0",
+        "--scs-hz",
+        "30000.0",
+        "-c",
+        "/home/cuda-isac/lightspeed-cuda-isac/build/aerial-isac-sdk-c8c4f2ceaddd/examples/simulation/parking-lot/neural-mti.json",
+        "--cpi-slots",
+        "40",
+        "--snapshot-interval-s",
+        "0.125",
+        "--no-plot",
+        "--device",
+        "cuda",
+        "-o",
+        "/home/cuda-isac/lightspeed-cuda-isac/build/suppressor-preflight/2026-12-17T224648Z/work/answer-as-written/out",
+        "--neural-mti",
+        "/home/cuda-isac/lightspeed-cuda-isac/build/aerial-isac-neural-mti/neural_mti_v0.1.0.pt"
+      ],
+      "condition": "as_estimated",
+      "corrections": {
+        "phase": {
+          "coherence_threshold": 0.8,
+          "gamma_gate": false,
+          "mode": "band_xcorr_common",
+          "zero_doppler_anchor": true
+        },
+        "timing_advance": {
+          "max_abs_us": 10.0,
+          "mode": "per_slot"
+        }
+      },
+      "intervals": 3,
+      "message": "range rate: bin 0.2584 m/s, resolution 1.574 m/s (0.827 m/s untapered), unambiguous +/-16.54 m/s",
+      "nearest": null,
+      "network": true,
+      "observations": 0,
+      "occasions": 140,
+      "pilots": 1632,
+      "range_resolution_m": 4.98365361722926,
+      "records": [
+        [
+          0,
+          40
+        ],
+        [
+          50,
+          90
+        ],
+        [
+          100,
+          140
+        ]
+      ],
+      "results_sha256": "586be0d493ef6191cecf6782feffedf026f55fb12f8f870469fed8f13b611f35",
+      "scs_hz": 30000.0,
+      "set": {
+        "path_m": 30.0,
+        "rate_mps": -1.2
+      },
+      "slot_rate_hz": 400.0,
+      "stage": "ran",
+      "status": 0,
+      "trace": {
+        "impairments": null,
+        "intervals": 3,
+        "records": 140,
+        "sha256": "4237e67b9f3b41c1d6b5672730da52de4996a26e0753cda428417edae84bd2e9"
+      },
+      "velocity_resolution_mps": 1.574445863904249
+    },
+    "rx_drift": {
+      "antennas": 4,
+      "carrier_hz": 3624990000.0,
+      "cell": "sdk_100mhz",
+      "command": [
+        "/home/cuda-isac/lightspeed-cuda-isac/isac-sdk/bin/aerial-isac",
+        "detect-measured",
+        "--capture",
+        "/home/cuda-isac/lightspeed-cuda-isac/build/suppressor-preflight/2026-12-17T224648Z/work/answer-rx-drift/trace/srs_iq.trace",
+        "--carrier-hz",
+        "3624990000.0",
+        "--scs-hz",
+        "30000.0",
+        "-c",
+        "/home/cuda-isac/lightspeed-cuda-isac/build/aerial-isac-sdk-c8c4f2ceaddd/examples/simulation/parking-lot/neural-mti.json",
+        "--cpi-slots",
+        "40",
+        "--snapshot-interval-s",
+        "0.125",
+        "--no-plot",
+        "--device",
+        "cuda",
+        "-o",
+        "/home/cuda-isac/lightspeed-cuda-isac/build/suppressor-preflight/2026-12-17T224648Z/work/answer-rx-drift/out",
+        "--neural-mti",
+        "/home/cuda-isac/lightspeed-cuda-isac/build/aerial-isac-neural-mti/neural_mti_v0.1.0.pt"
+      ],
+      "condition": "rx_drift",
+      "corrections": {
+        "phase": {
+          "coherence_threshold": 0.8,
+          "gamma_gate": false,
+          "mode": "band_xcorr_common",
+          "zero_doppler_anchor": true
+        },
+        "timing_advance": {
+          "max_abs_us": 10.0,
+          "mode": "per_slot"
+        }
+      },
+      "intervals": 3,
+      "message": "range rate: bin 0.2584 m/s, resolution 1.574 m/s (0.827 m/s untapered), unambiguous +/-16.54 m/s",
+      "nearest": null,
+      "network": true,
+      "observations": 0,
+      "occasions": 140,
+      "pilots": 1632,
+      "range_resolution_m": 4.98365361722926,
+      "records": [
+        [
+          0,
+          40
+        ],
+        [
+          50,
+          90
+        ],
+        [
+          100,
+          140
+        ]
+      ],
+      "results_sha256": "48473a8dac06142354838664dcb347f3ff206d315794569c96167aab7ff9478b",
+      "scs_hz": 30000.0,
+      "set": {
+        "path_m": 30.0,
+        "rate_mps": -1.2
+      },
+      "slot_rate_hz": 400.0,
+      "stage": "ran",
+      "status": 0,
+      "trace": {
+        "impairments": {
+          "applied_to": "the comb of the occasions of each interval apart, as run_rt_detection of the pin applies it",
+          "comb_spacing_hz": 60000.0,
+          "file": "/home/cuda-isac/lightspeed-cuda-isac/build/aerial-isac-sdk-c8c4f2ceaddd/examples/simulation/parking-lot/neural-mti-sim.json",
+          "first_seeds": [
+            {
+              "interval": 0,
+              "member": 0,
+              "seed": 10274087114034136934
+            },
+            {
+              "interval": 1,
+              "member": 0,
+              "seed": 8407993698410741175
+            },
+            {
+              "interval": 2,
+              "member": 0,
+              "seed": 5411065242785380523
+            }
+          ],
+          "function": "aerial_isac.pipeline.impairments.impair_csi",
+          "occasions_between_intervals_left_as_estimated": 20,
+          "occasions_impaired": 120,
+          "seed": 20261217,
+          "seed_rule": "the first eight bytes of SHA-256 over '<seed>:<entry>:<member of the pair>:<interval>'",
+          "sha256": "a3250090cf2108be2ab0d1de67ae4eb0c79c2057b2d69532e142643533db1f09",
+          "slot_rate_hz": 400.0,
+          "snapshot_interval_s": 0.125,
+          "time_of_arrival": "that of the estimator on the occasion as it was: the walk is what the chain is left with",
+          "values": {
+            "cfo_hz": 5.0,
+            "phase_random_walk_deg": 2.0,
+            "ta_jitter_ns": 0.295
+          }
+        },
+        "intervals": 3,
+        "records": 140,
+        "sha256": "2573ed0b98c2997aa4f869ec5ca7fa4c45d4307ef141d7192c1ab01916a0c0f8"
+      },
+      "velocity_resolution_mps": 1.574445863904249
+    },
+    "without_the_network": {
+      "antennas": 4,
+      "carrier_hz": 3624990000.0,
+      "cell": "sdk_100mhz",
+      "command": [
+        "/home/cuda-isac/lightspeed-cuda-isac/isac-sdk/bin/aerial-isac",
+        "detect-measured",
+        "--capture",
+        "/home/cuda-isac/lightspeed-cuda-isac/build/suppressor-preflight/2026-12-17T224648Z/work/answer-svd/trace/srs_iq.trace",
+        "--carrier-hz",
+        "3624990000.0",
+        "--scs-hz",
+        "30000.0",
+        "-c",
+        "/home/cuda-isac/lightspeed-cuda-isac/build/aerial-isac-sdk-c8c4f2ceaddd/examples/simulation/parking-lot/neural-mti.json",
+        "--cpi-slots",
+        "40",
+        "--snapshot-interval-s",
+        "0.125",
+        "--no-plot",
+        "--device",
+        "cuda",
+        "-o",
+        "/home/cuda-isac/lightspeed-cuda-isac/build/suppressor-preflight/2026-12-17T224648Z/work/answer-svd/out",
+        "--no-neural-mti"
+      ],
+      "condition": "as_estimated",
+      "corrections": {
+        "phase": {
+          "coherence_threshold": 0.8,
+          "gamma_gate": false,
+          "mode": "band_xcorr_common",
+          "zero_doppler_anchor": true
+        },
+        "timing_advance": {
+          "max_abs_us": 10.0,
+          "mode": "per_slot"
+        }
+      },
+      "intervals": 3,
+      "message": "range rate: bin 0.2584 m/s, resolution 1.574 m/s (0.827 m/s untapered), unambiguous +/-16.54 m/s",
+      "nearest": {
+        "power": 0.11803317815065384,
+        "range_m": 29.94105221482687,
+        "range_std_m": 0.002996083964186562,
+        "snr": 158701.90855508612,
+        "spatial_freq_h": null,
+        "spatial_freq_v": null,
+        "velocity_mps": -1.1016746116585239,
+        "velocity_std_mps": 0.0008093168305929588
+      },
+      "network": false,
+      "observations": 3,
+      "occasions": 140,
+      "pilots": 1632,
+      "range_resolution_m": 4.98365361722926,
+      "records": [
+        [
+          0,
+          40
+        ],
+        [
+          50,
+          90
+        ],
+        [
+          100,
+          140
+        ]
+      ],
+      "results_sha256": "e2e3164752bf75ca29483b5b2b87b06127ec7a7eefa269254b6e1f441075c2e4",
+      "scs_hz": 30000.0,
+      "set": {
+        "path_m": 30.0,
+        "rate_mps": -1.2
+      },
+      "slot_rate_hz": 400.0,
+      "stage": "off",
+      "status": 0,
+      "trace": {
+        "impairments": null,
+        "intervals": 3,
+        "records": 140,
+        "sha256": "4237e67b9f3b41c1d6b5672730da52de4996a26e0753cda428417edae84bd2e9"
+      },
+      "velocity_resolution_mps": 1.574445863904249
+    }
+  },
+  "cadence": {
+    "interval_occasions": 40,
+    "of": "the step between two intervals that the file of the pin states, at the slot rate of the cell",
+    "slot_rate_hz": 400.0,
+    "snapshot_interval_s": 0.125,
+    "step_occasions": 50
+  },
+  "derived": {
+    "format": null,
+    "geometry_keys": {
+      "fft_size_delay": 4096,
+      "fft_size_doppler": 128,
+      "range_window": "hann",
+      "slow_time_window": "blackman",
+      "svd_num_clutter": 1,
+      "window_size": 40
+    },
+    "interval_s": 0.1,
+    "map": [
+      128,
+      107
+    ],
+    "parameters": 1351841,
+    "path_span_m": 129.30501525065102,
+    "pilots": 1632,
+    "range_bin_m": 0.6099293172200521,
+    "range_mode": "monostatic",
+    "temporal": {
+      "temporal_fallback": "real",
+      "temporal_span": 8
+    },
+    "velocity_bin_mps": 0.12922124354136244,
+    "wavelength_m": 0.08270159586647136
+  },
+  "detection_file": {
+    "content": {
+      "cfar": {
+        "grouping_extent": [
+          0.39,
+          4.8
+        ],
+        "guard_extent": [
+          0.77,
+          0.0
+        ],
+        "pfa": 1e-12,
+        "training_extent": [
+          3.1,
+          48.9
+        ]
+      },
+      "neural_mti": {
+        "checkpoint": "checkpoints/neural_mti_v0.1.0.pt"
+      },
+      "plot": {
+        "max_range_plot": 125.0,
+        "min_range_plot": 0.0
+      },
+      "preprocessing": {
+        "clutter": "svd",
+        "clutter_band_hz": null,
+        "oversampling_delay": 2.5,
+        "oversampling_doppler": 3.2,
+        "svd_n_clutter": 1
+      }
+    },
+    "path": "examples/simulation/parking-lot/neural-mti.json",
+    "sha256": "a869b6b3ca1414fca3e3a6ed2bd05c690cb7837d9f53e91f7ead8dfa35b08dd0"
+  },
+  "early_access": true,
+  "index": "I-19",
+  "label": "addendum",
+  "refusals": {
+    "demo_20mhz": {
+      "antennas": 4,
+      "carrier_hz": 3500000000.0,
+      "message": "ValueError: RD chain differs from the one neural_mti_v0.1.0.pt was trained on: fft_size_delay=1024 (trained 4096)",
+      "pilots": 288,
+      "scs_hz": 30000.0,
+      "slot_rate_hz": 200.0,
+      "stage": null,
+      "status": 1
+    },
+    "ota_100mhz": {
+      "antennas": 4,
+      "carrier_hz": 3500000000.0,
+      "message": "ValueError: velocity bin [m/s] is 0.06692 in the checkpoint's units, trained on 0.1292; the run's slot rate, carrier or FFT sizes differ from the network's",
+      "pilots": 1632,
+      "scs_hz": 30000.0,
+      "slot_rate_hz": 200.0,
+      "stage": null,
+      "status": 1
+    }
+  },
+  "schema": "released-checkpoint/v1",
+  "sdk": {
+    "commit": "c8c4f2ceadddccd744165030de7ed379a9ad0db8",
+    "name": "aerial-isac-sdk",
+    "version": "1.1.0"
+  },
+  "sha256": "7dadacccf6f3a2e89e581151e7746a9a582f23aa3fb0d282891446616980deee",
+  "simulation_file": {
+    "content": {
+      "impairments": {
+        "cfo_hz": 5.0,
+        "phase_random_walk_deg": 2.0,
+        "ta_jitter_ns": 0.295
+      },
+      "ray_tracing": {
+        "max_depth": 2
+      },
+      "snapshot_interval_s": 0.125
+    },
+    "impairments": {
+      "cfo_hz": 5.0,
+      "phase_random_walk_deg": 2.0,
+      "ta_jitter_ns": 0.295
+    },
+    "path": "examples/simulation/parking-lot/neural-mti-sim.json",
+    "sha256": "a3250090cf2108be2ab0d1de67ae4eb0c79c2057b2d69532e142643533db1f09",
+    "snapshot_interval_s": 0.125
+  },
+  "software": {
+    "device": "cuda",
+    "imports_this_project": false,
+    "module": "/home/cuda-isac/lightspeed-cuda-isac/build/aerial-isac-sdk-c8c4f2ceaddd/src/aerial_isac/sensing/__init__.py",
+    "numpy": "2.4.6",
+    "python": "3.12.3",
+    "sdk": "1.1.0",
+    "torch": "2.13.0+cu130"
+  },
+  "tolerance": {
+    "bin_relative": 0.02,
+    "of": "NeuralMtiStage.check_axes of the pin"
+  },
+  "train_config": {
+    "attenuate_only": true,
+    "base": 40,
+    "batch": 32,
+    "channels": 7,
+    "consistency": 0.1,
+    "consistency_batch": 2,
+    "cvar_frac": 0.05,
+    "epochs": 240,
+    "init_checkpoint": null,
+    "keep_db": 12.0,
+    "lambda_floor": 0.1,
+    "lr": 0.0008,
+    "lr_schedule": "onecycle",
+    "max_decays": 4,
+    "neardc_vel_mps": 12.0,
+    "neardc_weight": 0.0,
+    "patience": 40,
+    "peak_margin_db": 1.0,
+    "peak_weight": 0.0,
+    "plateau_factor": 0.5,
+    "plateau_min_lr": 1e-06,
+    "plateau_patience": 5,
+    "recurrent": false,
+    "rollout": 2,
+    "seed": 0,
+    "shear_lag": 1,
+    "span": 5,
+    "tail_window_frac": 0.001,
+    "tail_window_weight": 0.0,
+    "temporal_fallback": "real",
+    "temporal_span": 8,
+    "thin_runs": "_ped_",
+    "thin_stride": 4,
+    "traj_threshold_db": 5.0,
+    "traj_weight": 0.3,
+    "weight_decay": 0.01,
+    "weight_gain": 4.0,
+    "workers": 16
+  },
+  "trained_chain": {
+    "ant_combine": "magnitude_avg",
+    "bistatic_angle_deg": 0.0,
+    "carrier_freq_hz": 3624990000.0,
+    "clutter": "gram",
+    "enable_ta": true,
+    "fft_size_delay": 4096,
+    "fft_size_doppler": 128,
+    "n_ant": 4,
+    "phase_coh_thr": 0.8,
+    "phase_comp_enable": true,
+    "phase_gamma_gate": true,
+    "phase_zero_doppler_anchor": true,
+    "range_max_m": 65.0,
+    "range_mode": "monostatic",
+    "range_window": "hann",
+    "slot_rate_hz": 400.0,
+    "slow_time_window": "blackman",
+    "srs_band_start_sc": 0,
+    "srs_comb_offset": 0,
+    "srs_comb_size": 2,
+    "srs_config_idx": 61,
+    "srs_cyclic_shift": 0,
+    "srs_n_sym_buf": 6,
+    "srs_sequence_id": 40,
+    "subcarrier_spacing_hz": 30000.0,
+    "svd_num_clutter": 1,
+    "ta_align": "window-median",
+    "ta_max_abs_us": 10.0,
+    "window_size": 40,
+    "window_stride": 50
+  },
+  "trained_on": "simulation alone, as the README of the pin and its model card say: metallic spheres on boresight-cone trajectories at 3 to 8.4 m/s and slow walks at 0.5 to 2 m/s, in the SF scene of eight sites, with simulated receiver impairments. It carries over to targets of TR 38.901; other trajectories, scenes and captures are untested",
+  "utc": "2026-12-17T22:47:04Z",
+  "weights": {
+    "bytes": 5433589,
+    "fetched_by_this_run": true,
+    "file": "neural_mti.pt",
+    "function": "download_weights",
+    "path": "build/aerial-isac-neural-mti/neural_mti_v0.1.0.pt",
+    "repository": "nvidia/aerial-isac-neural-mti",
+    "revision": "v0.1.0",
+    "sha256": "ada7014720d718f8a917bad3099cbcfd072a497d84c9a71979af9a54f89d9d4b",
+    "sha256_named_by_the_pin": "ada7014720d718f8a917bad3099cbcfd072a497d84c9a71979af9a54f89d9d4b",
+    "source": {
+      "file": "src/aerial_isac/pipeline/neural_mti/weights.py",
+      "sha256": "ece655396bee362ea386a81ad9cfea84bda124f4abce7f438edfd3585464f42a"
+    },
+    "url": "https://huggingface.co/nvidia/aerial-isac-neural-mti/resolve/v0.1.0/neural_mti.pt"
+  }
+}

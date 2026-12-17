@@ -1,0 +1,32 @@
+{
+  "schema": "integration-config/srs_suppressor/v1",
+  "selector": "srs_suppressor",
+  "index": "I-19",
+  "mode": "suppressor",
+  "study": "experiments/infocom_ws/addendum/suppressor/suppressor.json",
+  "records": "experiments/infocom_ws",
+  "expect": {
+    "cell": "sdk_100mhz",
+    "sdk_commit": "c8c4f2ceadddccd744165030de7ed379a9ad0db8",
+    "weights_sha256": "ada7014720d718f8a917bad3099cbcfd072a497d84c9a71979af9a54f89d9d4b",
+    "carrier_hz": 3624990000.0,
+    "slot_rate_hz": 400.0,
+    "set": {
+      "id": "ws_srs_sdk_100",
+      "pairs": 108,
+      "opportunities": 52920,
+      "validation_entries": 64,
+      "held_out_entries": 32
+    },
+    "entry_occasions": 490,
+    "interval_occasions": 40,
+    "step_occasions": 50,
+    "intervals": 10,
+    "decided": 2,
+    "delay_bins": 20,
+    "doppler_bound_hz": 100.0,
+    "validation_negatives": 128,
+    "alerts_allowed": 5,
+    "planned_cells": 8
+  }
+}

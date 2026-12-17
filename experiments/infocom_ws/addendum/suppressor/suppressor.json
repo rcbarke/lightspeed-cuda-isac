@@ -1,0 +1,234 @@
+{
+ "schema": "ws-srs-suppressor/v1",
+ "index": "I-19",
+ "selector": "srs_suppressor",
+ "family": "F15",
+ "label": "addendum",
+ "tickets": [
+  "S6.14",
+  "S6.1",
+  "S6.9",
+  "S6.15",
+  "S6.7"
+ ],
+ "records": "experiments/infocom_ws",
+ "protocol": {
+  "protocol": "W",
+  "version": 1
+ },
+ "cell": {
+  "name": "sdk_100mhz",
+  "short": "sdk",
+  "profile": "configs/cells/sdk_100mhz.json",
+  "grant": "configs/grants/sdk_273prb_4rx.json"
+ },
+ "set": {
+  "id": "ws_srs_sdk_100",
+  "config": "configs/episodes/ws_srs_sdk_100.json",
+  "tool_config": "configs/integration/srs_suppressor_set.json",
+  "data_root": "data/episodes"
+ },
+ "group": "validation",
+ "sdk": {
+  "name": "aerial-isac-sdk",
+  "lock": "ext/lock.json",
+  "environment": "isac-sdk",
+  "export_root": "build",
+  "extra": "measured",
+  "constraints": "requirements.txt",
+  "adapter": "baselines/aerial_isac_sdk",
+  "command": "aerial-isac",
+  "detect": "detect-measured",
+  "realtime": "detect-realtime",
+  "detection_file": "examples/simulation/parking-lot/neural-mti.json",
+  "tests": [
+   "-m",
+   "pytest",
+   "tests",
+   "-q"
+  ],
+  "tests_expected_to_fail": [],
+  "timeout_s": 3600,
+  "tests_timeout_s": 3600
+ },
+ "release": {
+  "simulation_file": "examples/simulation/parking-lot/neural-mti-sim.json",
+  "simulated": "detect-simulated",
+  "neural_mti_readme": "src/aerial_isac/pipeline/neural_mti/README.md",
+  "example": {
+   "directory": "examples/simulation/parking-lot",
+   "network": "network.json",
+   "world": "walk-world.json",
+   "cpi_slots": 40,
+   "checkpoint_as_named": "checkpoints/neural_mti_v0.1.0.pt",
+   "timeout_s": 7200
+  }
+ },
+ "checkpoint": {
+  "record": "experiments/infocom_ws/addendum/suppressor/checkpoint.json",
+  "directory": "build/aerial-isac-neural-mti",
+  "file": "neural_mti_v0.1.0.pt",
+  "early_access": true,
+  "trained_on": "simulation alone, as the README of the pin and its model card say: metallic spheres on boresight-cone trajectories at 3 to 8.4 m/s and slow walks at 0.5 to 2 m/s, in the SF scene of eight sites, with simulated receiver impairments. It carries over to targets of TR 38.901; other trajectories, scenes and captures are untested"
+ },
+ "occasions": {
+  "study_of": "experiments/infocom_ws/sources/sources.json",
+  "study_sha256": "dc29a82394f371a72ccf675689d78dbcd371127b7723c6b82dea5566fe41607f",
+  "entries_per_run": 2
+ },
+ "cadence": {
+  "interval_occasions": 40,
+  "snapshot_interval_s": 0.125,
+  "intervals": 10,
+  "decided": 2
+ },
+ "trace": {
+  "time_of_arrival": "pin",
+  "gap_members": 1,
+  "rms": 1.0,
+  "rms_band": [
+   0.5,
+   2.0
+  ],
+  "imsi_base": "001010000000001",
+  "rnti_base": 17921,
+  "first_ns": 1000000000,
+  "round_trip_records": 8
+ },
+ "conditions": [
+  "rx_drift",
+  "as_estimated"
+ ],
+ "pair_of_record": "rx_drift",
+ "impairments": {
+  "function": "aerial_isac.pipeline.impairments.impair_csi",
+  "seed": 20261217,
+  "expected": {
+   "ta_jitter_ns": 0.295,
+   "phase_random_walk_deg": 2.0,
+   "cfo_hz": 5.0
+  },
+  "expected_snapshot_interval_s": 0.125
+ },
+ "run": {
+  "device": "cuda",
+  "workers": null
+ },
+ "base_flags": [
+  "--cpi-slots",
+  "40",
+  "--snapshot-interval-s",
+  "0.125",
+  "--no-plot"
+ ],
+ "arms": {
+  "svd": {
+   "flags": [
+    "--no-neural-mti"
+   ],
+   "what": "the chain of the shipped detection file without the network: the baseline that the page of the pin names"
+  },
+  "svd_neural_mti": {
+   "flags": [
+    "--neural-mti",
+    "{checkpoint}"
+   ],
+   "what": "the same command with the checkpoint v0.1.0 of the preflight, held by the SHA-256 that the pinned source names"
+  }
+ },
+ "points": {
+  "as_shipped": {
+   "what": "the detection file as the pin ships it, cfar.pfa 1e-12 among it"
+  },
+  "at_point": {
+   "changes": [
+    "--pfa"
+   ],
+   "search": {
+    "log10_low": -15.0,
+    "log10_high": -1.0,
+    "bisections": 10,
+    "digits": 3
+   },
+   "allowed": {
+    "alerts": 5,
+    "of": 128
+   },
+   "what": "the same with cfar.pfa found on the validation negatives of the condition by the search of I-08: the largest value of the search at which at most 5 of the 128 decided target-absent intervals alert. Each arm and each condition has a search of its own, since the stage and the impairments change the map that the detector reads"
+  }
+ },
+ "controls": [
+  {
+   "id": "phase_none",
+   "flags": [
+    "--phase-mode",
+    "none"
+   ],
+   "what": "the arm at its frozen point without the phase compensation from slot to slot, which the measured application applies by default on the axis of this comparison and for which I-08 ran no control (rule 28). It is an arm of no pair"
+  }
+ ],
+ "search_region": {
+  "delay_bound_ns": 200.0,
+  "doppler_bound_hz": 100.0
+ },
+ "oracle": {
+  "stage": "o0_reference",
+  "static": "window_mean",
+  "delay": "ifft",
+  "doppler": "fft",
+  "floor_db": 120.0
+ },
+ "probe": {
+  "periods": 90,
+  "validation_per_trajectory": 3,
+  "sizes": [
+   6,
+   12
+  ],
+  "bisections": 3,
+  "entries_per_run": [
+   2,
+   4
+  ],
+  "preflight": {
+   "intervals": 3,
+   "direct_path_m": 12.0,
+   "target_path_m": 30.0,
+   "target_rate_mps": -1.2,
+   "target_amplitude": 0.05,
+   "noise": 0.005,
+   "seed": 20261217
+  }
+ },
+ "cost": {
+  "approval": "experiments/infocom_ws/addendum/suppressor/approval.json",
+  "set_approval": "experiments/infocom_ws/addendum/suppressor/set_approval.json"
+ },
+ "adapted": {
+  "arm": "svd_neural_mti_adapted",
+  "state": "the owner's, and no step waits for it: it is in the addendum only where it exists and has passed its preflight before the freeze of I-20",
+  "recipe": [
+   "the recipe of the page of the pin with three declared changes and no other",
+   "the runs are planned in the small scene of the pin with people of TR 38.901: aerial-isac neural-mti plan --scene parking-lot --types human",
+   "the fit starts from v0.1.0: --init-checkpoint",
+   "its rate is a tenth of that of the release",
+   "the export under rx_drift, the index, the check, the cache and the evaluation are the commands of the page; the count of runs is declared after one was measured; the model of record is the one that the trainer keeps by its own validation score"
+  ],
+  "rows_say": "adapted to walking people in a scene of the release and not to the room"
+ },
+ "readings": [
+  "The cell. sdk_100mhz is a third cell profile at the numerology that the pinned source names for the checkpoint: 273 blocks at 30 kHz, 3.62499 GHz, the pattern DDDSU and the SRS entry of ota_100mhz on its uplink slot, 400 occasions a second. It is held to what the checkpoint itself states by the preflight, and where the two differ the checkpoint decides and the profile is written from it. It is registered beside the axis cell and is no entry of it.",
+  "The set. ws_srs_sdk_100 in the room and on the trajectories of ws_common.json: 108 pairs and 52,920 opportunities, about 233 GB. An entry holds 490 occasions, 1.225 s: ten intervals of 40 occasions, one every 50th occasion, the cadence of the file that the pin ships. The first eight fill the history of the stage and grade nothing. The last two are decided on, each with eight predecessors of its own walk: 128 validation negatives from 64 entries.",
+  "The occasions. By the stage of I-07 as it is, called as functions on the validation entries: the grid of every occasion, the least squares on the comb and what the SRS estimator of the pin reports on the executing backend. Its tolerances and its backends are those of the study of I-07, which is read by its hash and not edited.",
+  "The trace. By the export of I-08 with its scale and its reader. One thing differs: a member is a UE of its own, with an RNTI and an IMSI of its own, so that no link holds two members and the first interval of a member has no predecessor. A member begins every two lengths of a member, so that a member of silence lies between two of them on the clock of the trace. The measured application names a link by its IMSI and the stage of the pin keeps the last eight intervals of a link whatever time lies between them. The time of arrival of a record is the one that the estimator of the pin reported.",
+  "The condition. as_estimated is the estimates as the receiver formed them of the ray-traced grid. rx_drift is the same estimates under the model of a receive chain that the pin ships and trained v0.1.0 with, applied by impair_csi of the pin with the values of neural-mti-sim.json to the 40 occasions of each interval apart, under the declared seed. It is a model of a receive chain and no measurement of one. The ten occasions between two intervals are read by no interval and stay as estimated.",
+  "The arms. One command of the SDK, aerial-isac detect-measured, with neural-mti.json of the pin by its hash, intervals of 40 occasions and an interval every 0.125 s. svd is that command with --no-neural-mti and svd_neural_mti the same with the checkpoint. Each is run as shipped and at a point of its own under each condition. The positives of a condition are read only behind the freeze of both of its points.",
+  "The search region. The delay bins up to 200 ns of bistatic path time on the comb of this cell, and a Doppler of -100 to 100 Hz inside the unambiguous span of 400 occasions a second. An observation of the SDK is mapped by the two changes of unit of I-08 with the wavelength of this cell. The shipped file reports path lengths of 0 to 125 m for both arms alike.",
+  "The control. Each arm at its frozen point once more with --phase-mode none, under each condition. Where the results of a run name a further correction of slow time or of delay that this study does not, the study gains a control for it before the job.",
+  "The floor. The stored channel on the comb with the window mean removed, on the decided intervals: nothing is fitted, and an interval with moving power is one that holds a mover. An arm of the SDK under its floor is reported as that and is no blocked row: the factor of this family is not the chain. Beside it the record states the rate of the path length of the target in every decided interval, from its trajectory, in Doppler cells of the interval, and how many lie inside the first cell, where a rank-1 SVD takes a mover out with the room.",
+  "The release on its own example. The two commands of the page of the pin, aerial-isac detect-simulated on the walk in its parking lot with and without the network, traced by the ray tracer of the SDK in isac-sdk. No receiver of this project is in it and it supports no comparison with a row. Where the environment does not trace, it is a blocked cell with the message.",
+  "The time of an interval. aerial-isac detect-realtime on one trace for each arm, as I-08 records it, beside no latency of this project.",
+  "What this step does not do. It edits no file of the SDK, fits no network and no chain of this project on the set, forms no impairment of its own, runs no dApp, and runs nothing at demo_20mhz or at ota_100mhz, where the checkpoint refuses the cell: the preflight states that refusal with the message of the SDK."
+ ],
+ "note": "The declared study of implementation index I-19 of docs/dev/DEVELOPMENT_PEER_REVIEW.md. This file is an input of the plan hash of the job of the step, scripts/run_srs_suppressor.py: it is not edited once that job has run (rule 17 of docs/dev/TESTING.md). It holds the name and the version of the protocol and no status of it (rule 59). What is decided after the job is recorded in a document."
+}

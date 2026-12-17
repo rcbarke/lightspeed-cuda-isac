@@ -1,0 +1,58 @@
+{
+  "schema": "integration-config/paired_episodes/v1",
+  "selector": "paired_episodes",
+  "index": "I-03",
+  "mode": "sets",
+  "records": "experiments/infocom_ws",
+  "sets": [
+    "configs/episodes/ws_srs_sdk_100.json"
+  ],
+  "demonstration_set": "configs/episodes/demo_set.json",
+  "data_root": "data/episodes",
+  "approval": "experiments/infocom_ws/addendum/suppressor/set_approval.json",
+  "variant": "llvm_ad_mono_polarized",
+  "bound": {
+    "gigabytes": 240,
+    "hours": 12
+  },
+  "declared_seconds_per_opportunity": {
+    "sdk_100mhz": 0.4
+  },
+  "probe": {
+    "trajectories": [
+      "ws-training-lawnmower-y8",
+      "ws-validation-lawnmower-y5",
+      "ws-validation-random-201",
+      "ws-validation-spiral-3",
+      "ws-validation-random-202-slow",
+      "ws-held-out-spiral-3",
+      "ws-reserve-random-401"
+    ],
+    "periods": 90
+  },
+  "tolerance": {
+    "direct_relative": 0.0002,
+    "solver_cfr_relative": 0.0005
+  },
+  "verify_workers": 8,
+  "expect": {
+    "sets": 1,
+    "cells": [
+      "sdk_100mhz"
+    ],
+    "kinds": [
+      "srs"
+    ],
+    "noise_levels": 3,
+    "clutter_states": 3,
+    "training_trajectories_more_than": 5,
+    "periods": {
+      "srs": 490
+    },
+    "slots": {
+      "srs": [
+        4
+      ]
+    }
+  }
+}

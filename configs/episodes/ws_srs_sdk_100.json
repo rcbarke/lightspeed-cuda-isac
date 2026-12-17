@@ -1,0 +1,50 @@
+{
+  "schema": "research-set-config/v1",
+  "set_id": "ws_srs_sdk_100",
+  "status": "proposed",
+  "kind": "srs",
+  "cell": "sdk_100mhz",
+  "common": "ws_common.json",
+  "grant": "../grants/sdk_273prb_4rx.json",
+  "sources": [
+    "srs"
+  ],
+  "trace": {
+    "slots": [
+      4
+    ],
+    "periods": 490
+  },
+  "episodes": {
+    "training": {
+      "per_trajectory": 1,
+      "stride_s": 2.2
+    },
+    "validation": {
+      "per_trajectory": 16,
+      "stride_s": 2.2
+    },
+    "held_out": {
+      "per_trajectory": 8,
+      "stride_s": 4.4
+    },
+    "reserve": {
+      "per_trajectory": 1,
+      "stride_s": 4.4
+    }
+  },
+  "windows": {
+    "periods": 40,
+    "stride_periods": 50
+  },
+  "chains": [
+    {
+      "chain": "aerial_isac_sdk",
+      "model": null,
+      "label": "aerial_isac_sdk",
+      "unit": "window"
+    }
+  ],
+  "min_training_coverage": 0.0,
+  "note": "The set of the released suppressor (implementation index I-19 of docs/dev/DEVELOPMENT_PEER_REVIEW.md), in the room and on the trajectories of ws_common.json. 490 periods of five slots on the slot of the SRS occasion: one occasion per 2.5 ms and 1.225 s, which hold ten intervals of 40 occasions, one every 50th occasion, the cadence that the checkpoint was trained with. The windows of this file are those ten intervals. The study of the step decides on the last two of an entry, each with eight predecessors of its own walk, so the family counts 128 validation negatives from 64 entries and 64 of a class from 32 held-out ones: the budget counts every window, as its checker does. One entry stands for each training and each reserve trajectory, which the checker of a set asks for and which nothing reads: the declared coverage of the training positions is 0. The stride of a group is longer than an entry, so no two entries of a trajectory share an occasion."
+}
