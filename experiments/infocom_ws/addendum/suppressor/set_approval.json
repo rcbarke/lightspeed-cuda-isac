@@ -1,0 +1,32 @@
+{
+  "approved_by": "Ryan Barker",
+  "assignment_sha256": "ce52deb7e1dcaae29dc0425a2734acdf345e42a3b6dd63bcf672d54497ebafb0",
+  "below_target": [],
+  "bound_bytes": 240000000000,
+  "common_sha256": "2ab1b9584ce88e9db59959a1f0f5f47acdc68b86499669c0559f3d7bad1dcd0a",
+  "index": "I-03",
+  "note": null,
+  "plan_sha256": "5cf6bb43cdff4402115fb3783d64fd70de46783f2540a2d5f6c24758d830995e",
+  "schema": "research-set-approval/v1",
+  "sets": {
+    "ws_srs_sdk_100": {
+      "bytes": 233003837952,
+      "config_sha256": "f223c89c88fb411d7df03797f2ab6282d5537eb3dd3deb6c3a571531d71ac4a9",
+      "episodes": {
+        "held_out": 32,
+        "reserve": 2,
+        "training": 10,
+        "validation": 64
+      },
+      "excluded_trajectories": [],
+      "opportunities": 52920
+    }
+  },
+  "total": {
+    "bytes": 233003837952,
+    "cut_trajectories": 0,
+    "episodes": 108,
+    "opportunities": 52920
+  },
+  "utc": "2026-12-17T23:09:27Z"
+}
