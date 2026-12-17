@@ -161,7 +161,7 @@ class Job:
         points = {key: {"passed": True} for key in self.study["proof"]["points"]}
         points["lowering"]["engines"] = {str(slot): {"engines": 1, "recorded": True} for slot in self.study["proof"]["slots"]}
         points["engine_and_reference"]["measured"] = {"filtered": {"largest_absolute": 0.001}}
-        level = {"decoded": 10, "grids": 12, "code_block_errors": 3, "post_eq_sinr_db_mean": 11.5}
+        level = {"decoded": 10, "grids": 12, "post_eq_sinr_db_mean": 11.5}
         run = {"schema": tf.RUN_SCHEMA, "label": tf.LABEL, "index": tf.INDEX, "plan_sha256": PLAN, "host": self.ctx["host"],
                "commit": "f" * 40, "protocol_seal": tool.SEAL_OF_VERSION_1 + "0" * 48, "framework": {"commit": "ec862e6"},
                "proof": {name: {"passed": True, "points": json.loads(json.dumps(points)), "failed": []}
@@ -451,15 +451,25 @@ class Level(unittest.TestCase):
         self.assertIn("made[\"trainer\"].append(stored_inputs(trainer, config, setup, channel, item, gain, mine))", adapter)
         self.assertIn("trainer.apply_dmrs_to_channel(", adapter)
 
-    def case(self, features):
+    # Two grid gains of ws_pusch_100 as its hosts read them on 2026-12-17, each times the declared scale of the tap: that
+    # of the first entries, which the Spark wrote, and that of the entry at which the station stopped. How many levels
+    # the set holds is the figure of a case here, and the quick check states the one of the set.
+    ONE = {"by": "entry", "entries": 2, "distinct": 1, "factor": {"min": 1262.5227620289716, "max": 1262.5227620289716},
+           "spread_db": 0.0}
+    TWO = {"by": "entry", "entries": 504, "distinct": 2, "factor": {"min": 1037.9622, "max": 1262.5227620289716},
+           "spread_db": 1.7011}
+
+    def case(self, features, set_levels=None):
         """The level case of the quick check on what a container would have answered: (passed, lines, the finding)."""
         study = self.study
         kept = (tool.inputs_check, tool.site_sample)
         self.addCleanup(lambda: (setattr(tool, "inputs_check", kept[0]), setattr(tool, "site_sample", kept[1])))
         tool.inputs_check = lambda ctx, out, log, **named: tool.compare_inputs(features, self.tolerance)
+        whole = set_levels or {"found": {"set": "ws_pusch_100", "counts": {"train": 360, "val": 144}, "level": self.TWO},
+                               "problem": None}
         tool.site_sample = lambda ctx, out, log: {
-            "agree": True, "counts": {"train": 3, "val": 3}, "level": {"factor": 1.0},
-            "parts": {"train": {"read": {"shape": [3, 3276, 14, 4], "dtype": "complex64"}}}}
+            "agree": True, "counts": {"train": 24, "val": 24}, "level": self.ONE, "set_levels": whole,
+            "parts": {"train": {"read": {"shape": [24, 3276, 14, 4], "dtype": "complex64"}}}}
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
         grader = driver.Grader()
@@ -484,6 +494,32 @@ class Level(unittest.TestCase):
         self.assertIn("so no cost is approved on this run", failed[0])
         self.assertFalse(found["within"])
 
+    def test_the_level_case_states_the_levels_of_the_whole_set_and_fails_where_an_entry_gives_none(self):
+        levels = tuple(self.study["noise_levels_db"])
+        passed, grader, _ = self.case(features_of(levels=levels))
+        self.assertTrue(passed, lines_of(grader))
+        text = "\n".join(grader.lines)
+        self.assertIn("PASS  I-18 level channels of the room: the channels of the first training and the first validation "
+                      "entry of ws_pusch_100, written as the fits read them (24 and 24 channels, each at the level of the "
+                      "tap for its entry, one factor of 1262.52 on 2 entries)", text)
+        self.assertIn("PASS  I-18 level levels of the set: every entry that a fit on ws_pusch_100 reads gives the level at "
+                      "which the tap presents it, from its manifest: 360 training and 144 validation entries, 2 factors "
+                      "from 1037.96 to 1262.52 on 504 entries, 1.70 dB apart. A channel is written at the level of its "
+                      "own entry", text)
+        refused = {"found": None, "problem": "the entry ep-55b12dba275d of episodes/ep-55b12dba275d gives no level"}
+        passed, grader, _ = self.case(features_of(levels=levels), refused)
+        self.assertFalse(passed)
+        failed = lines_of(grader)
+        self.assertEqual(len(failed), 1, failed)
+        self.assertIn("FAIL  I-18 level levels of the set: an entry that a fit on ws_pusch_100 reads gives no level, and "
+                      "the job of the fits would stop at it: the entry ep-55b12dba275d", failed[0])
+        self.assertEqual(driver.levels_said(self.ONE), "one factor of 1262.52 on 2 entries")
+
+    def test_the_sample_of_the_room_forms_the_levels_of_the_whole_set_beside_its_first_entries(self):
+        text = (ROOT / "scripts/trained_filter.py").read_text()
+        self.assertIn('whole = {"found": fc.site_levels(ctx["set_dir"], ctx["protocol"]), "problem": None}', text)
+        self.assertIn('"set_levels": whole', text)
+
     def test_a_cost_is_approved_only_where_the_level_case_held(self):
         cost = {"schema": tool.COST_SCHEMA, "plan_sha256": PLAN, "level_within_declared_tolerance": True}
         self.assertIsNone(tool.cost_refusal(cost, PLAN))
@@ -501,6 +537,141 @@ class Level(unittest.TestCase):
             args.cost = write(Path(scratch) / "cost.json", dict(cost, level_within_declared_tolerance=False))
             with self.assertRaisesRegex(tool.JobError, "cost.json is not approved: its quick check did not find"):
                 tool.command_approve({"plan": {"sha256": PLAN}}, args)
+
+
+class Unfinished(unittest.TestCase):
+    """A generation that did not end is started again by the tool, and a body with its record is kept."""
+
+    def test_a_directory_of_a_generation_without_its_record_is_removed_and_generated_again(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        out = Path(scratch.name) / "channels" / "package"
+        asked = []
+
+        def container(ctx, command, arguments, log, timeout, mounts):
+            asked.append(command)
+            self.assertFalse(out.exists())                                  # the generator of the pin wants a new directory
+            write(out / "generate.json", {"counts": {"train": 3}})
+            return 0, ""
+        kept = (tool.fit_tool, tool.pin_file)
+        tool.fit_tool, tool.pin_file = container, lambda ctx, key: ("/pin/config.yaml", "1" * 64)
+        self.addCleanup(lambda: (setattr(tool, "fit_tool", kept[0]), setattr(tool, "pin_file", kept[1])))
+        out.mkdir(parents=True)
+        (out / "train_data.safetensors").write_bytes(b"x" * 2 ** 20)
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            made = tool.generate({}, "generator_config", {}, 42, out, Path(scratch.name) / "generate.log")
+        self.assertEqual((made, asked), ({"counts": {"train": 3}}, ["generate"]))
+        self.assertIn("held 0.0 GiB of a generation that did not end, with no record: removed, and the generation starts "
+                      "again", said.getvalue())
+        self.assertFalse((out / "train_data.safetensors").exists())
+        # A body with its record is read and not generated again.
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            self.assertEqual(tool.generate({}, "generator_config", {}, 42, out, Path(scratch.name) / "generate.log"), made)
+        self.assertEqual((asked, said.getvalue()), (["generate"], ""))
+
+
+class Rehearsal(unittest.TestCase):
+    """The last stage of the fits, asked of the model of the probe before the fits are started."""
+
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.root = Path(scratch.name)
+        self.ctx = {"probe_root": self.root / "probe", "host": STATION, "platform": "cpu"}
+        self.asked = []
+        kept = tool.fit_tool
+        self.addCleanup(lambda: setattr(tool, "fit_tool", kept))
+        self.status = 0
+
+        def container(ctx, command, arguments, log, timeout, mounts):
+            self.asked.append((command, [str(word) for word in arguments]))
+            if self.status == 0:
+                write(arguments[arguments.index("--output") + 1],
+                      {"count": 2, "tau": [80.0, 120.5], "alpha": [0.25, float("nan")], "jax": {"platform": "cpu"}})
+            return self.status, "Traceback: the loader of the pin found no model"
+        tool.fit_tool = container
+
+    def test_a_host_without_a_model_of_a_probe_rehearses_nothing_and_says_so(self):
+        said = []
+        self.assertIsNone(tool.rehearse_predict(self.ctx, self.root / "fits", self.root / "logs", said.append))
+        self.assertIn("holds no model of a probe of this host", said[0])
+        self.assertEqual(self.asked, [])
+
+    def test_the_window_of_the_probe_is_predicted_once_on_the_inputs_of_the_fits_and_a_failed_command_ends_the_job(self):
+        model = self.root / "probe" / "station-a" / "fit" / "checkpoints"
+        for name in tf.MODEL_FILES:
+            write(model / name, {})
+        said = []
+        found = tool.rehearse_predict(self.ctx, self.root / "fits", self.root / "logs", said.append)
+        self.assertEqual(found["count"], 2)
+        command, arguments = self.asked[0]
+        self.assertEqual(command, "predict")
+        self.assertEqual(arguments[:4], ["--model", str(model), "--inputs", str(self.root / "fits/predict/inputs.npz")])
+        self.assertTrue((self.root / "fits/predict/inputs.npz").is_file())           # the inputs of the fits, written once
+        self.assertTrue((self.root / "fits/rehearsal/predict-probe.json").is_file())
+        # What the model of the probe predicts is stated and held to nothing: one of its four values is no number.
+        self.assertIn("2 windows by JAX on cpu, 3 of 4 values of them numbers", said[0])
+        tool.rehearse_predict(self.ctx, self.root / "fits", self.root / "logs", said.append)
+        self.assertEqual(len(self.asked), 1)                                         # read, and not made again
+        self.status = 1
+        (self.root / "fits/rehearsal/predict-probe.json").unlink()
+        with self.assertRaisesRegex(tool.JobError, "the window of a model on the fixed inputs"):
+            tool.rehearse_predict(self.ctx, self.root / "fits", self.root / "logs", said.append)
+
+
+class Continued(unittest.TestCase):
+    """A job that is started again on another commit says so in its record, and keeps what ended."""
+
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.path = write(Path(scratch.name) / "job.json", {"schema": "filter-fits-job/v1", "plan": {"sha256": PLAN},
+                                                            "commit": "5670bb3" + "0" * 33, "uncommitted": []})
+        self.ctx = {"plan": {"sha256": PLAN}}
+
+    def test_a_start_on_the_same_commit_changes_nothing_and_one_on_another_is_recorded_once(self):
+        before = self.path.read_text()
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            tool.continued(self.path, self.ctx, "5670bb3" + "0" * 33, [])
+        self.assertEqual((self.path.read_text(), said.getvalue()), (before, ""))
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            job = tool.continued(self.path, self.ctx, "abcdef1" + "0" * 33, [])
+        self.assertIn("the job began on the commit 5670bb300000 and continues on abcdef100000", said.getvalue())
+        self.assertEqual(job["commit"], "5670bb3" + "0" * 33)                # where it began stays where it began
+        self.assertEqual([item["commit"] for item in job["continued"]], ["abcdef1" + "0" * 33])
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            tool.continued(self.path, self.ctx, "abcdef1" + "0" * 33, [])
+            tool.continued(self.path, self.ctx, "1234567" + "0" * 33, [" M scripts/x.py"])
+        job = json.loads(self.path.read_text())
+        self.assertEqual([item["commit"][:7] for item in job["continued"]], ["abcdef1", "1234567"])
+        self.assertEqual(job["continued"][1]["uncommitted"], [" M scripts/x.py"])
+
+    def test_a_record_of_another_plan_is_not_continued(self):
+        with self.assertRaisesRegex(tool.JobError, "is of the plan cccccccccccccccc, and the tree holds dddddddddddddddd"):
+            tool.continued(self.path, {"plan": {"sha256": "d" * 64}}, "5670bb3" + "0" * 33, [])
+
+
+class Radio(unittest.TestCase):
+    """The radio by noise level: the transport blocks that came back, by their payload, and what the equalizer left."""
+
+    def test_a_decode_is_counted_by_its_payload_and_the_flags_of_the_outer_receiver_of_the_pin_by_nothing(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            lines = []
+            for number, (level, equal, sinr) in enumerate(((10.0, False, 3.0), (10.0, True, 5.0), (30.0, True, 21.0))):
+                # As the pin returns them: its CRC passed and no code block in error, whatever the payload is.
+                lines.append({"episode_key": f"e{level:g}", "sequence": number, "post_eq": {"sinr_db": [sinr, None]},
+                              "decode": {"payload_equal": equal, "crc_ok": True, "code_block_errors": 0}})
+            (Path(scratch) / "replay.jsonl").write_text("".join(json.dumps(line) + "\n" for line in lines))
+            found = tool.replay_lines(scratch, lambda key: float(key[1:]))
+        self.assertEqual(sorted(found), ["all", "snr_db=10", "snr_db=30"])
+        self.assertEqual(found["snr_db=10"], {"grids": 2, "decoded": 1, "sinr_count": 2, "post_eq_sinr_db_mean": 4.0})
+        self.assertEqual((found["all"]["grids"], found["all"]["decoded"]), (3, 2))
+        for held in found.values():
+            self.assertFalse({"crc_ok", "code_block_errors"} & set(held))
+        total = tool.add_lines(tool.add_lines({}, found), found)
+        self.assertEqual((total["all"]["grids"], total["all"]["decoded"], total["all"]["sinr_count"]), (6, 4, 6))
+        self.assertFalse({"crc_ok", "code_block_errors"} & set(total["all"]))
+        self.assertNotIn("code blocks in error, ", DRIVER.read_text().split("def run_rows")[1].split("def run_")[0])
 
 
 class ProbeDecode(unittest.TestCase):

@@ -478,6 +478,10 @@ def strict_read(path):
 class Channels(unittest.TestCase):
     """The channels of the room in the file, the axes and the level that the trainer reads."""
 
+    # The grid gain of each entry of the set of a case. The entries of a set hold more than one, as ws_pusch_100 does:
+    # one for each target-absent case that they were calibrated on.
+    GAINS = (2.0, 4.0, 2.0, 2.0, 2.0)
+
     def write_set(self, root, groups=("training", "training", "validation", "held_out", "reserve"), subcarriers=24):
         """A set of some entries, each of three opportunities: the manifest, the stored channel and the entry manifest."""
         root, rows, rng = Path(root), [], np.random.default_rng(18)
@@ -487,9 +491,10 @@ class Channels(unittest.TestCase):
             stored = (rng.standard_normal((3, 4, 1, 14, subcarriers)) + 1j * rng.standard_normal((3, 4, 1, 14, subcarriers)))
             np.save(directory / fc.CASE_FILE, stored.astype("<c8"))
             # The rule of a set: sigma^2 is the reference power over 10^(snr_db / 10), and the gain one over the root
-            # of that power, so (gain sigma)^2 is 10^(-snr_db / 10): 0.05 under a gain of 2 at 20 dB.
-            (directory / "manifest.json").write_text(json.dumps({"episode_id": f"ep-{index:03d}", "gain": 2.0,
-                                                                 "noise": {"snr_db": 20.0, "sigma": 0.05}}) + "\n")
+            # of that power, so (gain sigma)^2 is 10^(-snr_db / 10): a sigma of 0.05 under a gain of 2 at 20 dB.
+            gain = self.GAINS[index % len(self.GAINS)]
+            (directory / "manifest.json").write_text(json.dumps({"episode_id": f"ep-{index:03d}", "gain": gain,
+                                                                 "noise": {"snr_db": 20.0, "sigma": 0.1 / gain}}) + "\n")
             rows.append({"episode_id": f"ep-{index:03d}", "group": group, "trajectory": f"t{index}",
                          "directory": f"episodes/ep-{index:03d}",
                          "manifest_sha256": tf.file_sha256(directory / "manifest.json"), "files": {}})
@@ -563,15 +568,25 @@ class Channels(unittest.TestCase):
         self.assertEqual((record["counts"], record["tensor"]["blocks"]), ({"train": 6, "val": 3}, 2))
         self.assertEqual(record["source"]["groups"], {"train": "training", "val": "validation"})
         self.assertEqual([entry["episode_id"] for entry in record["source"]["entries"]["train"]], ["ep-000", "ep-001"])
-        self.assertEqual(record["source"]["level"]["factor"], 1.0)
+        # Every channel at the level of its own entry: the grid gain of the entry times the declared scale of 0.5.
+        level = record["source"]["level"]
+        self.assertEqual((level["by"], level["entries"], level["distinct"]), ("entry", 3, 2))
+        self.assertEqual((level["factor"], level["grid_gain"]), ({"min": 1.0, "max": 2.0}, {"min": 2.0, "max": 4.0}))
+        self.assertAlmostEqual(level["spread_db"], 20.0 * math.log10(2.0), places=12)
+        self.assertEqual(level["by_part"]["val"]["factor"], {"min": 1.0, "max": 1.0})
+        self.assertEqual([(entry["grid_gain"], entry["factor"]) for entry in record["source"]["entries"]["train"]],
+                         [(2.0, 1.0), (4.0, 2.0)])
+        self.assertEqual(record["source"]["entries"]["val"][0]["factor"], 1.0)
         # No entry of the groups held_out and reserve was opened: the reader of an array was asked for three entries.
         self.assertEqual(sorted(set(self.opened)), ["ep-000", "ep-001", "ep-002"])
         real, imag = fc.open_parts(self.root / "site" / "train_data.safetensors", 2)
+        first = np.load(set_dir / "episodes" / "ep-000" / fc.CASE_FILE)
+        self.assertTrue(np.allclose(real[1] + 1j * imag[1], first[1, :, 0].transpose(2, 1, 0), atol=1e-6))
         stored = np.load(set_dir / "episodes" / "ep-001" / fc.CASE_FILE)
-        wanted = stored[2, :, 0].transpose(2, 1, 0)                           # [subcarrier][symbol][antenna]
+        wanted = 2.0 * stored[2, :, 0].transpose(2, 1, 0)                     # [subcarrier][symbol][antenna], at its level
         self.assertTrue(np.allclose(real[5] + 1j * imag[5], wanted, atol=1e-6))
-        self.assertEqual((real[5][7, 3, 2], imag[5][7, 3, 2]), (np.float32(stored[2, 2, 0, 3, 7].real),
-                                                                np.float32(stored[2, 2, 0, 3, 7].imag)))
+        self.assertEqual((real[5][7, 3, 2], imag[5][7, 3, 2]), (np.float32(2.0 * stored[2, 2, 0, 3, 7].real),
+                                                                np.float32(2.0 * stored[2, 2, 0, 3, 7].imag)))
         self.assertAlmostEqual(record["mean_power"]["train"], fc.mean_power(real, imag), places=12)
         self.assertEqual(record["files"]["train_data.safetensors"]["sha256"],
                          tf.file_sha256(self.root / "site" / "train_data.safetensors"))
@@ -579,11 +594,24 @@ class Channels(unittest.TestCase):
         self.assertEqual(json.loads((self.root / "site" / fc.RECORD_FILE).read_text()), record)
         with self.assertRaisesRegex(fc.ChannelsError, "written once"):
             fc.write_site(set_dir, self.protocol, self.root / "site", verify=False)
+        # The channel that the level check of the quick check forms of one opportunity is the channel of the body.
         values, level = fc.stored_at_level(set_dir, "episodes/ep-001", "b", 2)
         self.assertTrue(np.allclose(values, wanted, atol=1e-6))
-        self.assertEqual((level["factor"], level["snr_db"], level["episode_id"]), (1.0, 20.0, "ep-001"))
+        self.assertTrue(np.array_equal(values.real.astype("<f4"), np.asarray(real[5])))
+        self.assertEqual((level["factor"], level["snr_db"], level["episode_id"]), (2.0, 20.0, "ep-001"))
         # The noise that the entry holds on a resource element of its grid, from its gain and its sigma.
         self.assertAlmostEqual(level["noise_power"], 0.01, places=12)
+
+    def test_the_levels_of_every_entry_of_a_set_are_formed_from_its_manifests_and_open_no_array(self):
+        set_dir = self.write_set(self.root / "set")
+        found = fc.site_levels(set_dir, self.protocol)
+        self.assertEqual((found["set"], found["counts"]), ("unit_set", {"train": 2, "val": 1}))
+        self.assertEqual((found["level"]["entries"], found["level"]["distinct"], found["level"]["factor"]),
+                         (3, 2, {"min": 1.0, "max": 2.0}))
+        self.assertEqual(found["by_part"]["train"]["distinct"], 2)
+        self.assertEqual(self.opened, [])                                   # no array, and no entry of another group
+        self.assertFalse((self.root / "site").exists())
+        self.assertEqual(fc.site_levels(set_dir, self.protocol, limit=1)["level"]["distinct"], 1)
 
     def test_the_noise_power_of_a_grid_is_read_from_the_gain_and_the_sigma_of_its_entry_and_held_to_its_level(self):
         level = {"grid_gain": 2.0}
@@ -631,13 +659,74 @@ class Channels(unittest.TestCase):
         with self.assertRaisesRegex(tf.FilterRecordError, "names its files by hash"):
             tf.check_channels(other)
 
-    def test_entries_at_two_levels_or_on_two_grids_are_one_body_of_no_fit(self):
+    def test_an_entry_without_a_level_or_on_another_grid_is_refused_before_a_byte_is_written(self):
         set_dir = self.write_set(self.root / "set")
         path = set_dir / "episodes" / "ep-001" / "manifest.json"
-        path.write_text(json.dumps(dict(json.loads(path.read_text()), gain=3.0)) + "\n")
-        with self.assertRaisesRegex(fc.ChannelsError, "the channels of a fit are written at one level"):
+        kept = path.read_text()
+        for change, said in ((lambda entry: entry.pop("gain"), "the entry ep-001 of episodes/ep-001 gives no level"),
+                             (lambda entry: entry.update(gain=0.0), "the entry ep-001 of episodes/ep-001 gives no level"),
+                             (lambda entry: entry.update(gain=float("inf")), "gives no level at which the tap presents it")):
+            entry = json.loads(kept)
+            change(entry)
+            path.write_text(json.dumps(entry) + "\n")
+            with self.assertRaisesRegex(fc.ChannelsError, said):
+                fc.write_site(set_dir, self.protocol, self.root / "site", verify=False)
+            with self.assertRaisesRegex(fc.ChannelsError, said):
+                fc.site_levels(set_dir, self.protocol)
+            # Nothing was left behind: the job that is started again finds no directory of an interrupted attempt.
+            self.assertFalse((self.root / "site").exists())
+            self.assertFalse((self.root / "site.partial").exists())
+        path.write_text(kept)
+        stored = np.load(set_dir / "episodes" / "ep-001" / fc.CASE_FILE)
+        np.save(set_dir / "episodes" / "ep-001" / fc.CASE_FILE, stored[..., :12])
+        with self.assertRaisesRegex(fc.ChannelsError, r"the entries of the group training hold \[12, 24\] subcarriers"):
             fc.write_site(set_dir, self.protocol, self.root / "site", verify=False)
-        self.assertFalse((self.root / "site").exists())
+        self.assertFalse((self.root / "site.partial").exists())
+
+    def test_what_an_attempt_that_did_not_end_left_is_removed_by_the_next_one_and_by_the_one_that_fails(self):
+        set_dir = self.write_set(self.root / "set")
+        # An attempt that was killed: a directory beside the place of the body, with a part of a file and no record.
+        left = self.root / "site.partial"
+        left.mkdir()
+        (left / "train_data.safetensors").write_bytes(b"x" * 1000)
+        said = []
+        record = fc.write_site(set_dir, self.protocol, self.root / "site", verify=False, progress=said.append)
+        self.assertEqual(said, ["site.partial held 1000 bytes of an attempt that did not end, with no record: removed, "
+                                "and the body is written again"])
+        self.assertFalse(left.exists())
+        self.assertEqual(json.loads((self.root / "site" / fc.RECORD_FILE).read_text()), record)
+        self.assertEqual(record["counts"], {"train": 6, "val": 3})
+        # An attempt that fails while it writes: nothing is left for the next one to ask about, and the fault is told.
+        kept = fc.mean_power
+
+        def fault(real, imag):
+            raise OSError("no space left on device")
+        fc.mean_power = fault
+        self.addCleanup(lambda: setattr(fc, "mean_power", kept))
+        with self.assertRaisesRegex(OSError, "no space left on device"):
+            fc.write_site(set_dir, self.protocol, self.root / "again", verify=False)
+        self.assertFalse((self.root / "again.partial").exists())
+        self.assertFalse((self.root / "again").exists())
+        fc.mean_power = kept
+        self.assertEqual(fc.write_site(set_dir, self.protocol, self.root / "again", verify=False)["counts"], record["counts"])
+        # A body that is whole is written once, and nothing removes it.
+        with self.assertRaisesRegex(fc.ChannelsError, "written once"):
+            fc.write_site(set_dir, self.protocol, self.root / "site", verify=False)
+        self.assertTrue((self.root / "site" / fc.RECORD_FILE).is_file())
+
+    def test_a_record_of_channels_of_a_set_names_the_level_of_each_entry_inside_those_of_the_body(self):
+        set_dir = self.write_set(self.root / "set")
+        record = fc.write_site(set_dir, self.protocol, self.root / "site", verify=False)
+        for change, said in (
+                (lambda source: source.update(level={"factor": 1.0, "grid_gain": 2.0}), "that of each entry"),
+                (lambda source: source["level"].update(by="set"), "that of each entry"),
+                (lambda source: source["level"].update(factor={"min": 2.0, "max": 1.0}), "the smallest and the largest"),
+                (lambda source: source["entries"]["train"][1].update(factor=3.0), "the entry ep-001 of a body"),
+                (lambda source: source["entries"]["val"][0].pop("factor"), "the entry ep-002 of a body")):
+            other = copy.deepcopy(record)
+            change(other["source"])
+            with self.assertRaisesRegex(tf.FilterRecordError, said):
+                tf.check_channels(other)
 
 
 if __name__ == "__main__":

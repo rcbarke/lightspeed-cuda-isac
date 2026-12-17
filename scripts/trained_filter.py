@@ -302,12 +302,20 @@ def form_dmrs(ctx, log):
 
 
 def generate(ctx, base_key, overrides, seed, out, log, timeout=86400):
-    """One body of generated channels, by the generator of the pin, into a new directory. Returns its record."""
+    """One body of generated channels, by the generator of the pin, into a new directory. Returns its record.
+
+    A body that has its record is kept. A directory without one is what a generation that did
+    not end left: no record names it and nothing reads it, so it is removed here, said in a
+    line, and the generation starts again.
+    """
     out = Path(out)
     if (out / "generate.json").is_file():
         return read_json(out / "generate.json")
     if out.exists():
-        raise JobError(f"{fr.shown(out)} holds what an interrupted generation left: remove it, and start again")
+        left = sum(item.stat().st_size for item in out.rglob("*") if item.is_file())
+        shutil.rmtree(out)
+        say_line(f"trained_filter: {fr.shown(out)} held {left / 2 ** 30:.1f} GiB of a generation that did not end, with "
+                 "no record: removed, and the generation starts again")
     out.parent.mkdir(parents=True, exist_ok=True)
     request = out.parent / f"{out.name}-overrides.json"
     fr.write_json(request, overrides)
@@ -664,6 +672,50 @@ def fit_one(ctx, item, bodies, route, handed, logs, say):
     return record
 
 
+def rehearse_predict(ctx, fits_dir, logs, say):
+    """The last stage of the job, asked of the model of the probe before the hours of the fits: the window that a
+    model predicts on the fixed inputs, by the loader and the apply of the pin in the container of this host.
+
+    The windows of the fits are predicted when every fit has ended. What would stop that stage
+    then stops this one now, on a model of the same class that the quick check left on this
+    host: a command of the container that ends with a status ends the job here, with its log.
+    What the model of the probe predicts is stated and held to nothing. Where this host holds
+    no model of a probe, nothing is rehearsed, and the line says so. A rehearsal that ended is
+    read and not made again.
+    """
+    model = ctx["probe_root"] / ctx["host"]["name"] / "fit" / "checkpoints"
+    if not all((model / name).is_file() for name in records.MODEL_FILES):
+        say(f"trained_filter: {fr.shown(model)} holds no model of a probe of this host: the windows of the fits are "
+            "predicted behind the fits, with no rehearsal before them")
+        return None
+    inputs = predict_inputs(fits_dir / "predict" / "inputs.npz")
+    found = predict(ctx, model, inputs, fits_dir / "rehearsal" / "predict-probe.json", logs / "predict-rehearsal.log")
+    windows = list(found.get("tau") or []) + list(found.get("alpha") or [])
+    numbers = sum(isinstance(value, (int, float)) and math.isfinite(value) for value in windows)
+    say(f"trained_filter: the last stage rehearsed on the model of the probe, before a fit is started: "
+        f"{found.get('count')} windows by JAX on {(found.get('jax') or {}).get('platform')}, {numbers} of "
+        f"{len(windows)} values of them numbers")
+    return found
+
+
+def continued(path, ctx, commit, changed):
+    """A job that is started again: its record is of the plan that the tree holds, and where the tree is at another
+    commit than the one it began or last continued on, the record says on which and when. The plan binds the study
+    and the files of the pin, and not the code of this tool: a stage that ended is kept, and what follows it is made
+    by the commit that the record names last."""
+    job = read_json(path)
+    if job["plan"]["sha256"] != ctx["plan"]["sha256"]:
+        raise JobError(f"{fr.shown(path)} is of the plan {job['plan']['sha256'][:16]}, and the tree holds "
+                       f"{ctx['plan']['sha256'][:16]}")
+    last = (job.get("continued") or [{"commit": job.get("commit")}])[-1]["commit"]
+    if commit != last:
+        job.setdefault("continued", []).append({"commit": commit, "uncommitted": changed[:20], "utc": fr.utc_now()})
+        fr.write_json(path, job)
+        say_line(f"trained_filter: the job began on the commit {str(job.get('commit'))[:12]} and continues on "
+                 f"{str(commit)[:12]}: its record says so, and every stage that ended is kept")
+    return job
+
+
 def command_fits(ctx, args):
     """The half of the job on the host of the fits: the channels, the fits, the windows and the list of the files."""
     from ocudu_cuda_isac.episodes import filter_channels as fc
@@ -688,6 +740,8 @@ def command_fits(ctx, args):
             fr.write_json(fits_dir / "job.json", {"schema": "filter-fits-job/v1", "plan": ctx["plan"], "host": ctx["host"],
                                                   "commit": commit, "uncommitted": changed[:20], "created_utc": fr.utc_now(),
                                                   "approval_sha256": approval["sha256"], "jobs": jobs})
+        else:
+            continued(fits_dir / "job.json", ctx, commit, changed)
         described = logs / f"describe-{int(time.time())}.log"
         about = describe(ctx, described)
         platform = need_platform(ctx, about, described)
@@ -704,6 +758,7 @@ def command_fits(ctx, args):
                               f"{fr.shown(ctx['probe_root'] / 'dmrs')} holds no DM-RS that was handed over")
                            + ". A changed route is approved again")
         fr.write_json(fits_dir / "describe.json", about)
+        rehearse_predict(ctx, fits_dir, logs, say_line)
         count = package_channels(ctx, approval)
         package = study["channels"]["package"]
         overrides = dict(package["overrides"])
@@ -943,12 +998,19 @@ def site_sample(ctx, out, log, entries=1):
 
     The file of a body is written here without the library of its format. The trainer reads it
     with that library, so one small body is held against that reader before a night is spent.
+    The first entries are not the set: the level of every entry that a fit would read is formed
+    beside them, from the manifests alone, so that an entry that the writer would refuse is
+    named here and not by the job.
     """
     import numpy as np
     from ocudu_cuda_isac.episodes import filter_channels as fc
 
     out = Path(out)
     sample = out / "site-sample"
+    try:
+        whole = {"found": fc.site_levels(ctx["set_dir"], ctx["protocol"]), "problem": None}
+    except fc.ChannelsError as error:
+        whole = {"found": None, "problem": fr.printable(error, 600)}
     record = fc.write_site(ctx["set_dir"], ctx["protocol"], sample, limit=entries)
     status, last = fit_tool(ctx, "channels", ["--directory", sample, "--output", out / "site-sample-read.json"], log, 1800,
                             [out])
@@ -967,7 +1029,8 @@ def site_sample(ctx, out, log, entries=1):
         same = same and agree
         del real, imag
     return {"agree": same, "parts": parts, "counts": record["counts"], "mean_power": record["mean_power"],
-            "level": record["source"]["level"], "reader": read["reader"], "directory": fr.shown(sample)}
+            "level": record["source"]["level"], "set_levels": whole, "reader": read["reader"],
+            "directory": fr.shown(sample)}
 
 
 def inputs_check(ctx, out, log, entry=None, trainer_key="trainer_config", overrides=None, bodies=()):
@@ -1223,8 +1286,14 @@ def score_capture(ctx, cell_dir, capture, capture_dir, imports, o2, executed, ou
 
 
 def replay_lines(directory, noise_of):
-    """What the lines of one replay hold of the radio, by noise level: the decodes, the code blocks in error and
-    what the equalizer left."""
+    """What the lines of one replay hold of the radio, by noise level: the transport blocks that came back, by their
+    payload, and what the equalizer left.
+
+    The two flags that the NumPy outer receiver of the pin returns beside a payload, its CRC and
+    its code blocks in error, are summed by nothing: its crc_decode reads a bit as one where a
+    value is negative, and its LDPC decoder hands it hard bits of zero and one, so neither flag
+    can fail (read on 2026-12-17). They stay in a replay line as the pin returned them.
+    """
     by = {}
     for text in (Path(directory) / "replay.jsonl").read_text(encoding="ascii").splitlines():
         if not text.strip():
@@ -1232,12 +1301,9 @@ def replay_lines(directory, noise_of):
         line = json.loads(text)
         level = noise_of(line["episode_key"])
         for key in ("all",) + (() if level is None else (f"snr_db={level:g}",)):
-            held = by.setdefault(key, {"grids": 0, "decoded": 0, "crc_ok": 0, "code_block_errors": 0, "sinr_db": 0.0,
-                                       "sinr_count": 0})
+            held = by.setdefault(key, {"grids": 0, "decoded": 0, "sinr_db": 0.0, "sinr_count": 0})
             held["grids"] += 1
             held["decoded"] += bool(line["decode"]["payload_equal"])
-            held["crc_ok"] += bool(line["decode"]["crc_ok"])
-            held["code_block_errors"] += int(line["decode"]["code_block_errors"])
             for value in line["post_eq"]["sinr_db"]:
                 if value is not None:
                     held["sinr_db"] += value
@@ -1249,9 +1315,8 @@ def replay_lines(directory, noise_of):
 
 def add_lines(total, found):
     for level, item in found.items():
-        held = total.setdefault(level, {"grids": 0, "decoded": 0, "crc_ok": 0, "code_block_errors": 0, "sinr_sum": 0.0,
-                                        "sinr_count": 0})
-        for key in ("grids", "decoded", "crc_ok", "code_block_errors", "sinr_count"):
+        held = total.setdefault(level, {"grids": 0, "decoded": 0, "sinr_sum": 0.0, "sinr_count": 0})
+        for key in ("grids", "decoded", "sinr_count"):
             held[key] += item[key]
         if item["post_eq_sinr_db_mean"] is not None:
             held["sinr_sum"] += item["post_eq_sinr_db_mean"] * item["sinr_count"]

@@ -271,6 +271,15 @@ def run_probe(setup, grader):
     return not grader.failed(name)
 
 
+def levels_said(level):
+    """The levels of some entries in a few words: how many they are, and from where to where."""
+    factor = level["factor"]
+    if level["distinct"] == 1:
+        return f"one factor of {factor['min']:.6g} on {level['entries']} entries"
+    return (f"{level['distinct']} factors from {factor['min']:.6g} to {factor['max']:.6g} on {level['entries']} entries, "
+            f"{level['spread_db']:.2f} dB apart")
+
+
 def run_level(setup, grader):
     name, ctx, out = "level", setup["ctx"], setup["out"]
     study = ctx["study"]
@@ -309,11 +318,21 @@ def run_level(setup, grader):
     fr.write_json(out / "site_sample.json", sample)
     grader.check(name, "channels of the room", sample["agree"],
                  f"the channels of the first training and the first validation entry of {study['set']}, written as the "
-                 f"fits read them ({sample['counts']['train']} and {sample['counts']['val']} channels at the level "
-                 f"{sample['level']['factor']:.6g} of the tap), are read back by the reader of the trainer of the pin with "
-                 "the shape, the type and the power that were written: "
+                 f"fits read them ({sample['counts']['train']} and {sample['counts']['val']} channels, each at the level "
+                 f"of the tap for its entry, {levels_said(sample['level'])}), are read back by the reader of the trainer "
+                 "of the pin with the shape, the type and the power that were written: "
                  + "; ".join(f"{part} {item['read']['shape']} {item['read']['dtype']}" for part, item in sample["parts"].items())
                  if sample["agree"] else f"the reader of the trainer does not read what was written: {sample['parts']}")
+    # The first entries are not the set: a fit reads every training and validation entry, each at its own level.
+    whole = sample.get("set_levels") or {"found": None, "problem": "the levels of the set were not formed"}
+    found = whole["found"]
+    grader.check(name, "levels of the set", found is not None,
+                 f"every entry that a fit on {study['set']} reads gives the level at which the tap presents it, from its "
+                 f"manifest: {found['counts']['train']} training and {found['counts']['val']} validation entries, "
+                 f"{levels_said(found['level'])}. A channel is written at the level of its own entry"
+                 if found is not None else
+                 f"an entry that a fit on {study['set']} reads gives no level, and the job of the fits would stop at it: "
+                 f"{whole['problem']}")
     low, high = study["recipes"]["package"]["snr_db"]
     outside = [level for level in study["noise_levels_db"] if not low <= level <= high]
     grader.note(name, f"the recipe of the package is fitted at {low:g} to {high:g} dB: the noise level(s) {outside} dB of the "
@@ -717,8 +736,8 @@ def run_rows(setup, grader):
                     f"{row['area_under_curve']}. Stated and no condition")
     for entry, by in sorted(run["radio"].items()):
         grader.note(name, f"{entry}, the radio by noise level: " + "; ".join(
-            f"{level}: {item['decoded']} of {item['grids']} decoded, {item['code_block_errors']} code blocks in error, "
-            f"SINR behind the equalizer {item['post_eq_sinr_db_mean']}" for level, item in sorted(by.items())))
+            f"{level}: {item['decoded']} of {item['grids']} decoded, SINR behind the equalizer "
+            f"{item['post_eq_sinr_db_mean']}" for level, item in sorted(by.items())))
     beside = run.get("version_1_beside")
     if beside:
         for entry, by in sorted(beside["radio"].items()):

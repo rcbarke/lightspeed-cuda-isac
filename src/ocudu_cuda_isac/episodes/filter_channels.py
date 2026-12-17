@@ -11,11 +11,13 @@ training entries of a PUSCH set are the channels of a fit once their axes are pu
 the trainer and their level is that at which the tap presents a grid.
 
   the level   the model reads the noise and the total energy of a delay profile in dB as they are.
-              The grid of the receiver carries the gain of its cell, calibration.grid_gain of an
-              entry, and the matched filter of the Framework divides by sqrt(energy) where the
-              grant boosts its DM-RS: the tap presents a channel H as grid_gain times the declared
-              amplitude factor times H. The channels are written at that level, so that a fit on
-              them has a gain of one
+              The grid of the receiver carries the gain of its entry, calibration.grid_gain, which
+              brings the target-absent case of that entry to one, and the matched filter of the
+              Framework divides by sqrt(energy) where the grant boosts its DM-RS: the tap presents
+              a channel H of an entry as the grid gain of that entry times the declared amplitude
+              factor times H. Every channel is written at the level of its own entry, so that a
+              fit on them has a gain of one. The entries of one set hold more than one grid gain,
+              one for each target-absent case that they were calibrated on
   the groups  the target-present member of every opportunity of the training entries is the
               training file, and that of the validation entries the validation file. An entry of
               the group held_out or reserve is opened by nothing here, and another group than the
@@ -32,6 +34,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import shutil
 import struct
 import time
 
@@ -178,12 +181,67 @@ def level_of(entry_manifest):
     return {"grid_gain": gain, "reference_power": power, "declared_scale": scale, "factor": gain * scale}
 
 
+def entry_levels(set_dir, rows):
+    """The level at which the tap presents each entry of some rows of a set, from the manifest of each: a list of
+    level records in the order of the rows. An entry whose manifest gives no level is refused by its name."""
+    found = []
+    for row in rows:
+        try:
+            manifest = json.loads((Path(set_dir) / row["directory"] / "manifest.json").read_text(encoding="ascii"))
+            level = level_of(manifest)
+            if not all(type(level[key]) in (int, float) and math.isfinite(level[key]) and level[key] > 0
+                       for key in ("grid_gain", "declared_scale", "factor")):
+                raise ValueError(f"its level is {level}")
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            raise ChannelsError(f"the entry {row.get('episode_id')} of {row.get('directory')} gives no level at which "
+                                f"the tap presents it: {type(error).__name__}: {error}") from None
+        found.append(level)
+    return found
+
+
+def levels_summary(levels):
+    """What the levels of some entries are together: {"by", "entries", "distinct", "grid_gain", "declared_scale",
+    "factor"}, each of the three as its smallest and its largest value."""
+    if not levels:
+        raise ChannelsError("a body of channels holds an entry")
+    made = {"by": "entry", "entries": len(levels), "distinct": len({level["factor"] for level in levels})}
+    for key in ("grid_gain", "declared_scale", "factor"):
+        made[key] = {"min": min(level[key] for level in levels), "max": max(level[key] for level in levels)}
+    made["spread_db"] = 20.0 * math.log10(made["factor"]["max"] / made["factor"]["min"])
+    return made
+
+
+def site_levels(set_dir, protocol, limit=None):
+    """The levels of every entry that a fit on a set would read, from the manifests alone: no array is opened and
+    nothing is written. {"set", "counts": {part: entries}, "level": the summary, "by_part": {part: the summary}}."""
+    set_dir = Path(set_dir)
+    manifest = rs.load_manifest(set_dir)
+    by_part, every = {}, []
+    for part, group in PARTS.items():
+        rows = rows_of(manifest, group, protocol)
+        rows = rows[:limit] if limit else rows
+        if not rows:
+            raise ChannelsError(f"the set {manifest['set_id']} holds no entry of the group {group}")
+        levels = entry_levels(set_dir, rows)
+        by_part[part] = levels_summary(levels)
+        every += levels
+    return {"set": manifest["set_id"], "counts": {part: found["entries"] for part, found in by_part.items()},
+            "level": levels_summary(every), "by_part": by_part}
+
+
 def write_site(set_dir, protocol, output, limit=None, verify=True, progress=None):
     """Write the channels of a PUSCH set for a fit and return their record filter-channels/v1.
 
     The copy of the set is held to its manifest first: every file of every entry that is read
-    has the size and the hash that the manifest names. limit keeps the first entries of each
-    group, for a quick check. The directory is new, and a body is written once.
+    has the size and the hash that the manifest names. Every channel is written at the level at
+    which the tap presents its own entry, and the level of every entry is formed before a byte
+    is written. limit keeps the first entries of each group, for a quick check. The directory
+    is new, and a body is written once.
+
+    A body is written beside its place, in <output>.partial, and moved there whole with its
+    record. What an attempt that did not end left in that directory is a body of nothing: no
+    record names it and nothing reads it. It is removed here, by the attempt that failed where
+    it can and by the next one where it could not, and progress is told so.
     """
     set_dir, output = Path(set_dir), Path(output)
     manifest = rs.load_manifest(set_dir)
@@ -191,7 +249,11 @@ def write_site(set_dir, protocol, output, limit=None, verify=True, progress=None
         raise ChannelsError(f"{output} already exists. A body of channels is written once.")
     staging = output.with_name(output.name + ".partial")
     if staging.exists():
-        raise ChannelsError(f"{staging} holds what an interrupted attempt left: remove it, and write again")
+        left = sum(item.stat().st_size for item in staging.rglob("*") if item.is_file())
+        shutil.rmtree(staging)
+        if progress:
+            progress(f"{staging.name} held {left} bytes of an attempt that did not end, with no record: removed, and "
+                     "the body is written again")
     chosen = {}
     for part, group in PARTS.items():
         rows = rows_of(manifest, group, protocol)
@@ -204,65 +266,75 @@ def write_site(set_dir, protocol, output, limit=None, verify=True, progress=None
                 problem = rs._verify_row(set_dir, row)
                 if problem:
                     raise ChannelsError(f"the copy of the set {manifest['set_id']} on this host is not the set: {problem}")
-    began = time.monotonic()
-    staging.mkdir(parents=True)
-    level, counts, power, files, entries, blocks = None, {}, {}, {}, {}, None
+    # Everything that can refuse an entry is asked before the directory is made: its level, its array and its grid.
+    levels = {part: entry_levels(set_dir, rows) for part, rows in chosen.items()}
+    shapes, subcarriers = {}, set()
     for part, rows in chosen.items():
-        shapes = []
+        shapes[part] = []
         for row in rows:
             stored = np.load(set_dir / row["directory"] / CASE_FILE, mmap_mode="r", allow_pickle=False)
             if stored.ndim != 5 or stored.shape[2] != 1 or stored.dtype != np.dtype("<c8"):
                 raise ChannelsError(f"{row['directory']}/{CASE_FILE} is not complex64 [opportunity][antenna][one port]"
                                     "[symbol][subcarrier]")
-            shapes.append(stored.shape)
+            shapes[part].append(stored.shape)
             del stored
-        subcarriers = {shape[4] for shape in shapes}
-        if len(subcarriers) != 1:
-            raise ChannelsError(f"the entries of the group {PARTS[part]} hold {sorted(subcarriers)} subcarriers: one grid")
-        subcarriers = subcarriers.pop()
-        blocks = subcarriers // 12
-        total = sum(shape[0] for shape in shapes)
-        real, imag = create(staging / f"{part}_data.safetensors", total, subcarriers)
-        at, entries[part] = 0, []
-        for number, row in enumerate(rows):
-            entry_manifest = json.loads((set_dir / row["directory"] / "manifest.json").read_text(encoding="ascii"))
-            found = level_of(entry_manifest)
-            if level is None:
-                level = found
-            elif (found["grid_gain"], found["declared_scale"]) != (level["grid_gain"], level["declared_scale"]):
-                raise ChannelsError(f"the entry {row['episode_id']} has the grid gain {found['grid_gain']!r} and the set "
-                                    f"began with {level['grid_gain']!r}: the channels of a fit are written at one level")
-            stored = np.load(set_dir / row["directory"] / CASE_FILE, mmap_mode="r", allow_pickle=False)
-            for index in range(stored.shape[0]):
-                values = to_trainer(stored[index, :, 0]) * np.float64(level["factor"])
-                real[at], imag[at] = values.real.astype("<f4"), values.imag.astype("<f4")
-                at += 1
-            entries[part].append({"episode_id": row["episode_id"], "group": row["group"], "trajectory": row["trajectory"],
-                                  "opportunities": int(stored.shape[0]), "manifest_sha256": row["manifest_sha256"]})
-            del stored
-            if progress and (number + 1) % 20 == 0:
-                progress(f"{part}: {number + 1} of {len(rows)} entries, {at} of {total} channels")
-        real.flush()
-        imag.flush()
-        counts[part], power[part] = total, mean_power(real, imag)
-        del real, imag
-        path = staging / f"{part}_data.safetensors"
-        files[path.name] = {"sha256": file_sha256(path), "bytes": path.stat().st_size}
-    (staging / CONFIG_FILE).write_text(dataset_config(blocks, {"source": manifest["set_id"]}), encoding="ascii")
-    files[CONFIG_FILE] = {"sha256": file_sha256(staging / CONFIG_FILE), "bytes": (staging / CONFIG_FILE).stat().st_size}
-    record = records.check_channels({
-        "schema": records.CHANNELS_SCHEMA, "label": records.LABEL, "body": "site", "kind": "research_set",
-        "tensor": {"name": TENSOR, "axes": ["channel", "subcarrier", "symbol", "antenna"], "dtype": "F32",
-                   "parts": ["real", "imag"], "blocks": blocks},
-        "counts": counts, "mean_power": power, "files": files,
-        "source": {"set": manifest["set_id"], "manifest_sha256": file_sha256(set_dir / "manifest.json"),
-                   "member": "the target-present member of every opportunity", "case": CASE, "groups": dict(PARTS),
-                   "level": level, "entries": entries, "limit": limit, "verified": bool(verify)},
-        "seconds": time.monotonic() - began,
-        "states": "the stored channels of the set in the axes of the trainer, at the level at which the tap presents a "
-                  "grid: the grid gain of the entries times the amplitude of the DM-RS of the grant over sqrt(energy)"})
-    (staging / RECORD_FILE).write_text(json.dumps(record, indent=1, sort_keys=True) + "\n", encoding="ascii")
-    staging.rename(output)
+        found = {shape[4] for shape in shapes[part]}
+        if len(found) != 1:
+            raise ChannelsError(f"the entries of the group {PARTS[part]} hold {sorted(found)} subcarriers: one grid")
+        subcarriers |= found
+    if len(subcarriers) != 1:
+        raise ChannelsError(f"the groups of the set hold {sorted(subcarriers)} subcarriers: one grid")
+    subcarriers = subcarriers.pop()
+    blocks = subcarriers // 12
+    began = time.monotonic()
+    staging.mkdir(parents=True)
+    try:
+        counts, power, files, entries = {}, {}, {}, {}
+        for part, rows in chosen.items():
+            total = sum(shape[0] for shape in shapes[part])
+            real, imag = create(staging / f"{part}_data.safetensors", total, subcarriers)
+            at, entries[part] = 0, []
+            for number, (row, level) in enumerate(zip(rows, levels[part])):
+                stored = np.load(set_dir / row["directory"] / CASE_FILE, mmap_mode="r", allow_pickle=False)
+                for index in range(stored.shape[0]):
+                    values = to_trainer(stored[index, :, 0]) * np.float64(level["factor"])
+                    real[at], imag[at] = values.real.astype("<f4"), values.imag.astype("<f4")
+                    at += 1
+                entries[part].append({"episode_id": row["episode_id"], "group": row["group"], "trajectory": row["trajectory"],
+                                      "opportunities": int(stored.shape[0]), "manifest_sha256": row["manifest_sha256"],
+                                      "grid_gain": level["grid_gain"], "declared_scale": level["declared_scale"],
+                                      "factor": level["factor"]})
+                del stored
+                if progress and (number + 1) % 20 == 0:
+                    progress(f"{part}: {number + 1} of {len(rows)} entries, {at} of {total} channels")
+            real.flush()
+            imag.flush()
+            counts[part], power[part] = total, mean_power(real, imag)
+            del real, imag
+            path = staging / f"{part}_data.safetensors"
+            files[path.name] = {"sha256": file_sha256(path), "bytes": path.stat().st_size}
+        (staging / CONFIG_FILE).write_text(dataset_config(blocks, {"source": manifest["set_id"]}), encoding="ascii")
+        files[CONFIG_FILE] = {"sha256": file_sha256(staging / CONFIG_FILE), "bytes": (staging / CONFIG_FILE).stat().st_size}
+        level = dict(levels_summary([level for part in chosen for level in levels[part]]),
+                     by_part={part: levels_summary(levels[part]) for part in chosen})
+        record = records.check_channels({
+            "schema": records.CHANNELS_SCHEMA, "label": records.LABEL, "body": "site", "kind": "research_set",
+            "tensor": {"name": TENSOR, "axes": ["channel", "subcarrier", "symbol", "antenna"], "dtype": "F32",
+                       "parts": ["real", "imag"], "blocks": blocks},
+            "counts": counts, "mean_power": power, "files": files,
+            "source": {"set": manifest["set_id"], "manifest_sha256": file_sha256(set_dir / "manifest.json"),
+                       "member": "the target-present member of every opportunity", "case": CASE, "groups": dict(PARTS),
+                       "level": level, "entries": entries, "limit": limit, "verified": bool(verify)},
+            "seconds": time.monotonic() - began,
+            "states": "the stored channels of the set in the axes of the trainer, each at the level at which the tap "
+                      "presents the grid of its own entry: the grid gain of that entry times the amplitude of the DM-RS of "
+                      "the grant over sqrt(energy). Every entry names its level"})
+        (staging / RECORD_FILE).write_text(json.dumps(record, indent=1, sort_keys=True) + "\n", encoding="ascii")
+        staging.rename(output)
+    except BaseException:
+        # An attempt that ends here, by a fault or by the hand of its owner, leaves nothing to ask the next one about.
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
     return record
 
 

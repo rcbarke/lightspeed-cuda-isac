@@ -453,9 +453,19 @@ def check_channels(record):
             raise FilterRecordError(refusal)
         if groups != {"train": "training", "val": "validation"}:
             raise FilterRecordError("the training file holds training entries and the validation file validation entries")
-        if not _hash(source.get("manifest_sha256")) or not _number((source.get("level") or {}).get("factor")):
+        level = source.get("level") or {}
+        factor = level.get("factor")
+        if not _hash(source.get("manifest_sha256")) or level.get("by") != "entry" or not isinstance(factor, dict) \
+                or not _number(factor.get("min")) or not _number(factor.get("max")) \
+                or not 0 < factor["min"] <= factor["max"]:
             raise FilterRecordError("a body of a research set names the manifest of its set by hash and the level at "
-                                    "which its channels were written")
+                                    "which its channels were written: that of each entry, with the smallest and the "
+                                    "largest factor")
+        for part in ("train", "val"):
+            for entry in (source.get("entries") or {}).get(part, []):
+                if not _number(entry.get("factor")) or not factor["min"] <= entry["factor"] <= factor["max"]:
+                    raise FilterRecordError(f"the entry {entry.get('episode_id')} of a body of a research set names the "
+                                            "level at which its channels were written, inside those of the body")
     return record
 
 
