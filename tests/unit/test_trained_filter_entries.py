@@ -13,7 +13,9 @@ Turned off by these cases, with the case that holds it elsewhere: the reader of 
 model directory, load_model_config_from_yaml, which is imported in the container of the
 Framework alone. A stand-in answers with the hyperparameters of a file of its own format. The
 quick check of the step lowers and replays an entry through the reader of the pin, on the
-Spark.
+Spark. And jax.numpy with the trainer of the pin, where the noise level that the trainer is
+asked for is formed (filter_fit.py): NumPy and a trainer of two functions stand in, and the
+level case of the quick check forms the inputs by the trainer of the pin, on the Spark.
 
 No case reads a result of this checkout, a GPU or the state of the host it runs on.
 
@@ -57,6 +59,7 @@ def load_adapter(name):
 replay = load_adapter("replay")
 tap = replay.tap
 entries = tap.filter_entries
+fit = load_adapter("filter_fit")
 
 
 def read_stand_in(where):
@@ -262,6 +265,81 @@ class Gain(unittest.TestCase):
             self.assertEqual(value.dtype, np.float16, name)
             self.assertEqual(float(value[0]), 2.0 if name in entries.SCALED_OUTPUTS else 8.0, name)
         self.assertEqual([float(value[0]) for value in entries.unscaled(outputs, tap.OUTPUTS, 1.0)], [8.0] * len(outputs))
+
+
+class NoiseLevel(unittest.TestCase):
+    """The trainer is asked for the noise level of its own definition that adds the noise of an entry."""
+
+    ENERGY = 2.0
+
+    def setUp(self):
+        # jax.numpy is imported in the container alone: NumPy answers the four calls that are made of it here.
+        kept = sys.modules.get("jax")
+        sys.modules["jax"] = types.SimpleNamespace(numpy=np)
+        self.addCleanup(lambda: sys.modules.__setitem__("jax", kept) if kept is not None else sys.modules.pop("jax", None))
+        self.asked = []
+
+        def apply_dmrs_to_channel(channel, x_dmrs, sc_idxs, sym_idxs, energy):
+            # As the pin has it: the channel as it is, and the DM-RS times the root of its energy at its places.
+            sent = np.array(channel)
+            for number, symbol in enumerate(sym_idxs):
+                sent[sc_idxs, symbol, :] = channel[sc_idxs, symbol, :] * (np.sqrt(energy) * x_dmrs[0, number])[:, None]
+            return sent
+
+        def compute_features(key, channel, snr_db, x_dmrs, sc_idxs, sym_idxs, ports, **named):
+            self.asked.append({"snr_db": snr_db, "power": float(np.mean(np.abs(channel) ** 2)), "named": named})
+            antennas = channel.shape[2]
+            return np.tile(np.linspace(0.0, 1.0, 128), (antennas, 1)), np.full(antennas, 3.0), np.full(antennas, 60.0), None, None
+
+        self.trainer = types.SimpleNamespace(apply_dmrs_to_channel=apply_dmrs_to_channel, _compute_features=compute_features)
+        self.config = {"dmrs_config": {"energy": self.ENERGY, "start_prb": 0}, "channel": {"n_prb": 2},
+                       "model": {"tau_max": 128, "delay_compensation_samples": 50.0, "fft_size": 256}}
+        rng = np.random.default_rng(18)
+        x_dmrs = np.exp(1j * np.pi / 4 * (2 * rng.integers(0, 4, size=(1, 2, 12)) + 1))          # of unit modulus
+        self.setup_of_trainer = (x_dmrs, 2 * np.arange(12), np.array([2, 11]), (0,))
+        self.channel = (rng.standard_normal((24, 14, 4)) + 1j * rng.standard_normal((24, 14, 4))).astype(np.complex64)
+
+    def test_a_level_of_the_trainer_is_the_power_of_its_realization_over_the_noise_power(self):
+        self.assertAlmostEqual(fit.level_of_trainer(1.0, 0.1), 10.0, places=12)
+        self.assertAlmostEqual(fit.level_of_trainer(0.662, 0.1), 10.0 + 10.0 * np.log10(0.662), places=12)
+        for signal, noise in ((0.0, 0.1), (1.0, 0.0), (-1.0, 0.1), (float("nan"), 0.1)):
+            with self.assertRaisesRegex(ValueError, "two powers, both above zero"):
+                fit.level_of_trainer(signal, noise)
+
+    def test_the_trainer_is_asked_for_the_level_at_which_it_adds_the_noise_power_of_the_grid(self):
+        item = {"key": "opportunity-1", "snr_db": 10.0, "noise_power": 0.1}
+        made = fit.stored_inputs(self.trainer, self.config, self.setup_of_trainer, self.channel, item, 1.0, "key")
+        # The power of the realization with its DM-RS applied: a fourteenth of its elements carry the energy of the DM-RS.
+        sent = self.trainer.apply_dmrs_to_channel(self.channel, *self.setup_of_trainer[:3], self.ENERGY)
+        signal = float(np.mean(np.abs(sent) ** 2))
+        self.assertNotAlmostEqual(signal, float(np.mean(np.abs(self.channel) ** 2)), places=3)
+        self.assertAlmostEqual(made["signal_power"], signal, places=5)
+        self.assertAlmostEqual(made["trainer_snr_db"], 10.0 * np.log10(signal / 0.1), places=4)
+        # What awgn of the pin then adds, signal_power / 10^(level / 10), is the noise power of the grid.
+        self.assertAlmostEqual(signal / 10 ** (made["trainer_snr_db"] / 10), 0.1, places=6)
+        self.assertEqual((made["snr_db"], made["noise_power"], made["gain"], made["key"]), (10.0, 0.1, 1.0, "opportunity-1"))
+        self.assertEqual(len(self.asked), 1)
+        self.assertAlmostEqual(self.asked[0]["snr_db"], made["trainer_snr_db"], places=12)
+        self.assertEqual(self.asked[0]["named"]["delay_compensation"], 50.0)
+        self.assertEqual((made["noise_db"], made["energy_db"]), ([3.0] * 4, [60.0] * 4))
+
+    def test_both_the_channel_and_the_noise_carry_the_gain_of_the_entry_and_the_level_does_not_change_with_it(self):
+        item = {"key": "opportunity-1", "snr_db": 10.0, "noise_power": 0.1}
+        plain = fit.stored_inputs(self.trainer, self.config, self.setup_of_trainer, self.channel, item, 1.0, "key")
+        under = fit.stored_inputs(self.trainer, self.config, self.setup_of_trainer, self.channel, item, 3.2, "key")
+        self.assertAlmostEqual(under["trainer_snr_db"], plain["trainer_snr_db"], places=4)
+        self.assertAlmostEqual(under["signal_power"], plain["signal_power"] * 3.2 ** 2, places=3)
+        self.assertAlmostEqual(under["noise_power"], 0.1 * 3.2 ** 2, places=12)
+        self.assertAlmostEqual(under["mean_power"], plain["mean_power"] * 3.2 ** 2, places=3)
+        # The function of the trainer was handed the channel times the gain, as the engine of the entry is the grid.
+        self.assertAlmostEqual(self.asked[1]["power"], self.asked[0]["power"] * 3.2 ** 2, places=3)
+        self.assertEqual(under["gain"], 3.2)
+
+    def test_a_stored_channel_without_the_noise_power_of_its_entry_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "opportunity-1 names no noise power of its entry"):
+            fit.stored_inputs(self.trainer, self.config, self.setup_of_trainer, self.channel,
+                              {"key": "opportunity-1", "snr_db": 10.0}, 1.0, "key")
+        self.assertEqual(self.asked, [])
 
 
 if __name__ == "__main__":

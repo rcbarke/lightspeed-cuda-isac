@@ -240,6 +240,14 @@
         "alpha": 0.005
       }
     },
+    "inputs_noise": {
+      "decided": "2026-12-17",
+      "power": "grid",
+      "rule": "the trainer of the pin and a set name a noise level against two different powers. The trainer names it against the realization that it reads, with its DM-RS applied: awgn of the pin adds mean |h_tx|^2 / 10^(level / 10) to every resource element, with h_tx by apply_dmrs_to_channel. A set names it against the target-absent case of the first opportunity of its entry, which its grid gain brings to one: the noise on a resource element of its grid is (grid_gain sigma)^2, which is 10^(-level / 10). Where the inputs that the trainer forms of a stored channel are held against those that the wrapper forms of the grid of the same opportunity, the function of the trainer is therefore asked for the level of its own definition at which it adds the noise power of that grid: 10 log10(mean |h_tx|^2 / (grid_gain sigma)^2), with the stored channel at the level of the tap. The level of the set and that of the trainer are both fields of the comparison. A fit is not touched by this: it draws its levels by the definition of the trainer, as its recipe has it",
+      "gain": "the gain of an entry lies ahead of its engine, so both sides are formed under it: the stored channel is taken times the gain and the noise power of the grid times its square. The level that the trainer is asked for does not change with the gain",
+      "quick_check": "the level case of the quick check on the Spark grades the comparison on its validation opportunities under a gain of one, and a cost is approved only where it held: an entry that fails the sixth point has no row, and that is known before the fits and not after them",
+      "read": "the first quick check on the Spark, on 2026-12-17, gave the trainer the level of the set as the set names it. At 10 dB the noise of the trainer read 17.39 dB where that of the wrapper read 19.20 dB, up to 2.21 dB apart on one antenna against a declared 1.5 dB. The mean power of the channels of that entry at the level of the tap is 0.618, and about 0.662 with the DM-RS of energy 2 applied: 10 log10 of it is -1.79 dB, and the trainer read -1.81 dB against the wrapper on the mean. The entries at 20 and 30 dB, with 1.029 and 0.628, read +0.31 and -0.56 dB where their ratios of powers are +0.42 and -1.72 dB: less, since the last third of their delay profile holds leakage of the channel beside the noise. No tolerance was changed"
+    },
     "points": [
       "lowering",
       "engine_and_reference",

@@ -30,6 +30,7 @@ NumPy on the CPU. Nothing of the Framework is imported: the two stacks exchange 
 
 import hashlib
 import json
+import math
 from pathlib import Path
 import struct
 import time
@@ -49,6 +50,7 @@ PARTS = {"train": "training", "val": "validation"}
 RECORD_FILE = "channels.json"
 CONFIG_FILE = "dataset_config.yaml"
 HEADER_ALIGN = 8
+NOISE_RULE_TOLERANCE_DB = 0.01
 
 
 class ChannelsError(ValueError):
@@ -272,4 +274,27 @@ def stored_at_level(set_dir, row_directory, case, index):
     level = level_of(manifest)
     stored = np.load(directory / {"a": "a_h.npy", "b": CASE_FILE}[case], mmap_mode="r", allow_pickle=False)
     values = (to_trainer(stored[index, :, 0]) * np.float64(level["factor"])).astype("<c8")
-    return values, dict(level, snr_db=manifest["noise"]["snr_db"], episode_id=manifest["episode_id"])
+    return values, dict(level, snr_db=manifest["noise"]["snr_db"], episode_id=manifest["episode_id"],
+                        noise_power=grid_noise_power(manifest, level))
+
+
+def grid_noise_power(entry_manifest, level=None):
+    """The noise power that an entry holds on a resource element of the grid of the receiver: (grid_gain sigma)^2.
+
+    The grid is Y = g (H X + W) with E|W|^2 = sigma^2, both of the manifest of the entry. A set
+    forms sigma^2 as its reference power over 10^(snr_db / 10) and its gain as one over the root
+    of that reference power, so this is 10^(-snr_db / 10) where the entry follows both rules. It
+    is read from the two recorded numbers and held against that figure.
+    """
+    level = level or level_of(entry_manifest)
+    noise = entry_manifest.get("noise") or {}
+    sigma, named = noise.get("sigma"), noise.get("snr_db")
+    if not isinstance(sigma, (int, float)) or isinstance(sigma, bool) or not sigma > 0:
+        raise ChannelsError(f"the entry {entry_manifest.get('episode_id')} records no noise.sigma above zero")
+    power = (float(level["grid_gain"]) * float(sigma)) ** 2
+    if isinstance(named, (int, float)) and not isinstance(named, bool) \
+            and abs(10.0 * math.log10(power) + float(named)) > NOISE_RULE_TOLERANCE_DB:
+        raise ChannelsError(f"the entry {entry_manifest.get('episode_id')} names the noise level {named:g} dB, and its "
+                            f"grid gain and its sigma hold {-10.0 * math.log10(power):.4f} dB against its reference "
+                            "power: the noise of its grid is not that of its rule")
+    return power

@@ -77,6 +77,7 @@ HOSTS = ("spark", "station")
 DMRS_ROUTES = ("plugin", "handed_over")
 # The platforms of JAX that a fit is made on, in the order in which a host is asked for them.
 PLATFORMS = ("cuda", "cpu")
+INPUTS_NOISE_POWER = "grid"
 TIMED_LEVEL = 5
 TIMED_KIND = "module"
 TIMED_MODES = ("stream", "graph")
@@ -275,6 +276,11 @@ def check_study(study):
             or any(not _number(value) or value <= 0 for value in inputs.values()):
         raise FilterRecordError("the study declares how far the inputs of the model at inference may lie from those of "
                                 "its fit: the total energy and the noise in dB, and the cumulative power")
+    noise = proof.get("inputs_noise")
+    if not isinstance(noise, dict) or noise.get("power") != INPUTS_NOISE_POWER or not _text(noise.get("rule")):
+        raise FilterRecordError("the study declares against which power the trainer is given its noise level where its "
+                                f"inputs are held against those of the wrapper: inputs_noise.power is {INPUTS_NOISE_POWER!r}, "
+                                "the noise power that an entry holds on a resource element of its grid, with its rule")
     window = proof["tolerance"].get("window")
     if not isinstance(window, dict) or set(window) != {"tau", "alpha"} or any(not _number(v) or v <= 0 for v in window.values()):
         raise FilterRecordError("the study declares how far the window that a model predicts on two hosts may lie apart")

@@ -1,0 +1,333 @@
+{
+  "approved_by": "Ryan Barker",
+  "cost": {
+    "fallback_package_channels": 8192,
+    "hosts": {
+      "spark": {
+        "basis": "the seconds of an epoch behind the first and the peak memory, each as a line through two sizes of the configuration of the tutorial of the pin, which has batches of 32 where the package has 64: an estimate from a quick job, measured by this host alone, one process at a time",
+        "dmrs_route": "plugin",
+        "fallback": {
+          "free_memory_bytes": 103973670912,
+          "package_channels": 8192,
+          "peak_bytes_at_that_count": 52350631683,
+          "rule": "where the probe does not hold on the station, or JAX computes nothing there, the fits are made on the Spark: the count of the recipe of the package is then the largest power of two, at most 16,384, whose measured peak stays under 0.6 of the memory that is free there, with the epochs that reach the steps of the package, 40 at 16,384, and the record of the fit and every row of it say so"
+        },
+        "fits": {
+          "package-a": {
+            "channels": 8192,
+            "epochs": 80,
+            "hours": 0.776389803007866,
+            "peak_bytes": 29422657536,
+            "recipe": "package"
+          },
+          "package-b": {
+            "channels": 8192,
+            "epochs": 80,
+            "hours": 0.776389803007866,
+            "peak_bytes": 29422657536,
+            "recipe": "package"
+          },
+          "site-a": {
+            "channels": 12096,
+            "epochs": 65,
+            "hours": 0.9310227646212972,
+            "peak_bytes": 37696472405,
+            "recipe": "site"
+          },
+          "site-b": {
+            "channels": 12096,
+            "epochs": 65,
+            "hours": 0.9310227646212972,
+            "peak_bytes": 37696472405,
+            "recipe": "site"
+          }
+        },
+        "generator": null,
+        "gpu": "NVIDIA GB10",
+        "host": {
+          "name": "spark-ecf8",
+          "protocol_host": "spark"
+        },
+        "hours": {
+          "fits_one_behind_the_other": 3.4148251352583263,
+          "generator": null,
+          "longest_fit": 0.9310227646212972,
+          "with_every_fit_made_once_more": 10.24447540577498
+        },
+        "jax_platform": "cuda",
+        "measured": [
+          {
+            "generator": null,
+            "trainer": {
+              "channels": 512,
+              "epoch_seconds": [
+                82.69704985199496,
+                2.190392317948863,
+                2.210100994212553,
+                2.286773124942556
+              ],
+              "epochs": 4,
+              "peak_bytes": 13146300416,
+              "steady_epoch_seconds": 2.2290888123679906,
+              "steady_epochs": 3,
+              "training": 436
+            }
+          },
+          {
+            "generator": {
+              "channels": 2080,
+              "peak_bytes": 12510261248,
+              "seconds": 17.704803311964497
+            },
+            "trainer": {
+              "channels": 2048,
+              "epoch_seconds": [
+                90.72759949392639,
+                8.770779276965186
+              ],
+              "epochs": 2,
+              "peak_bytes": 16401571840,
+              "steady_epoch_seconds": 8.770779276965186,
+              "steady_epochs": 1,
+              "training": 1741
+            }
+          }
+        ],
+        "seconds_per_channel_of_an_epoch": 0.004258913062888799
+      },
+      "station": {
+        "basis": "the seconds of an epoch behind the first and the peak memory, each as a line through two sizes of the configuration of the tutorial of the pin, which has batches of 32 where the package has 64: an estimate from a quick job, measured by this host alone, one process at a time",
+        "dmrs_route": "handed_over",
+        "fits": {
+          "package-a": {
+            "channels": 65536,
+            "epochs": 10,
+            "hours": 0.9628388639915315,
+            "peak_bytes": 151561065813,
+            "recipe": "package"
+          },
+          "package-b": {
+            "channels": 65536,
+            "epochs": 10,
+            "hours": 0.9628388639915315,
+            "peak_bytes": 151561065813,
+            "recipe": "package"
+          },
+          "site-a": {
+            "channels": 12096,
+            "epochs": 65,
+            "hours": 1.154535078500546,
+            "peak_bytes": 30190987946,
+            "recipe": "site"
+          },
+          "site-b": {
+            "channels": 12096,
+            "epochs": 65,
+            "hours": 1.154535078500546,
+            "peak_bytes": 30190987946,
+            "recipe": "site"
+          }
+        },
+        "generator": {
+          "bytes_per_channel": 5467818.666666667,
+          "channels": 66048,
+          "hours": 0.1047211376819986,
+          "peak_bytes": 362076099925,
+          "seconds_per_channel": 0.005705705394575489
+        },
+        "gpu": "NVIDIA GB300",
+        "host": {
+          "name": "ai-ran-foundry",
+          "protocol_host": "station"
+        },
+        "hours": {
+          "fits_one_behind_the_other": 4.234747884984155,
+          "generator": 0.1047211376819986,
+          "longest_fit": 1.154535078500546,
+          "with_every_fit_made_once_more": 12.704243654952464
+        },
+        "jax_platform": "cpu",
+        "measured": [
+          {
+            "generator": {
+              "channels": 544,
+              "peak_bytes": 3912105984,
+              "seconds": 3.249569488922134
+            },
+            "trainer": {
+              "channels": 512,
+              "epoch_seconds": [
+                9.877588216913864,
+                2.6633004110772163,
+                2.6704900509212166,
+                2.6709877180401236
+              ],
+              "epochs": 4,
+              "peak_bytes": 3882024960,
+              "steady_epoch_seconds": 2.6682593933461853,
+              "steady_epochs": 3,
+              "training": 436
+            }
+          },
+          {
+            "generator": {
+              "channels": 2080,
+              "peak_bytes": 12310675456,
+              "seconds": 12.013532974990085
+            },
+            "trainer": {
+              "channels": 2048,
+              "epoch_seconds": [
+                18.890703757992014,
+                10.793150692014024
+              ],
+              "epochs": 2,
+              "peak_bytes": 7370506240,
+              "steady_epoch_seconds": 10.793150692014024,
+              "steady_epochs": 1,
+              "training": 1741
+            }
+          }
+        ],
+        "seconds_per_channel_of_an_epoch": 0.005289642772570207
+      }
+    },
+    "index": "I-18",
+    "label": "addendum",
+    "level_within_declared_tolerance": true,
+    "parity": {
+      "epochs": 4,
+      "first_epoch": [
+        {
+          "apart": 3.6269426345825195e-05,
+          "epoch": 1,
+          "here": 0.32383909821510315,
+          "loss": "train_loss",
+          "there": 0.323875367641449,
+          "within": true
+        },
+        {
+          "apart": 0.00022876262664794922,
+          "epoch": 1,
+          "here": 0.1869821697473526,
+          "loss": "val_loss",
+          "there": 0.18721093237400055,
+          "within": true
+        }
+      ],
+      "hosts": [
+        "spark-ecf8",
+        "ai-ran-foundry"
+      ],
+      "largest": 0.0005706474184989929,
+      "rows": [
+        {
+          "apart": 3.6269426345825195e-05,
+          "epoch": 1,
+          "here": 0.32383909821510315,
+          "loss": "train_loss",
+          "there": 0.323875367641449,
+          "within": true
+        },
+        {
+          "apart": 4.385411739349365e-05,
+          "epoch": 2,
+          "here": 0.16298475861549377,
+          "loss": "train_loss",
+          "there": 0.16294090449810028,
+          "within": true
+        },
+        {
+          "apart": 0.0003580525517463684,
+          "epoch": 3,
+          "here": 0.10667873919010162,
+          "loss": "train_loss",
+          "there": 0.10632068663835526,
+          "within": true
+        },
+        {
+          "apart": 0.00038551539182662964,
+          "epoch": 4,
+          "here": 0.08095584809780121,
+          "loss": "train_loss",
+          "there": 0.08057033270597458,
+          "within": true
+        },
+        {
+          "apart": 0.00022876262664794922,
+          "epoch": 1,
+          "here": 0.1869821697473526,
+          "loss": "val_loss",
+          "there": 0.18721093237400055,
+          "within": true
+        },
+        {
+          "apart": 0.0005706474184989929,
+          "epoch": 2,
+          "here": 0.11453317850828171,
+          "loss": "val_loss",
+          "there": 0.11396253108978271,
+          "within": true
+        },
+        {
+          "apart": 0.0003442913293838501,
+          "epoch": 3,
+          "here": 0.0880146399140358,
+          "loss": "val_loss",
+          "there": 0.08767034858465195,
+          "within": true
+        },
+        {
+          "apart": 0.0004814416170120239,
+          "epoch": 4,
+          "here": 0.06835227459669113,
+          "loss": "val_loss",
+          "there": 0.06787083297967911,
+          "within": true
+        }
+      ],
+      "same_channels": true,
+      "same_model": false,
+      "tolerance": {
+        "absolute": 0.002,
+        "relative": 0.05
+      },
+      "within": true
+    },
+    "plan_sha256": "1a032800c89eca0f83cf7e12b8f9e8f5054a63d7c38bda5c61d032663d1c0549",
+    "rows": {
+      "basis": "the replay of the three filters of version 1 in the collection on this host, as its unit recorded it, scaled by the validation opportunities and the entries: an accepted run of the same tool",
+      "entries": 4,
+      "hours": 3.2795920649617276,
+      "lower_seconds_per_engine": 85.5,
+      "measured_by": "results/infocom_ws/w1/hosts/spark-ecf8/units/framework-100/job/ota_100mhz/records",
+      "seconds_per_grid_and_filter": 0.4270302167918916,
+      "validation": {
+        "captures": 6,
+        "opportunities": 6912
+      }
+    },
+    "schema": "filter-cost/v1",
+    "states": "what the job of I-18 costs, measured by the quick check on each host. An estimate of a quick job is no figure of the job (rule 29): the fits are stated one behind the other, and a second attempt of a fit that has not converged is counted apart",
+    "written_by": {
+      "host": {
+        "name": "spark-ecf8",
+        "protocol_host": "spark"
+      },
+      "run": "i18-check-spark-ecf8-20261217T195307Z",
+      "utc": "2026-12-17T19:56:44Z"
+    }
+  },
+  "cost_sha256": "732481b216fd8ed8c124c170621a1f318550828d3fc921b56a53d99e5e25f164",
+  "dmrs_route": "handed_over",
+  "fits_host": "station",
+  "index": "I-18",
+  "jax_platform": "cpu",
+  "jobs": 1,
+  "label": "addendum",
+  "note": null,
+  "plan_sha256": "1a032800c89eca0f83cf7e12b8f9e8f5054a63d7c38bda5c61d032663d1c0549",
+  "schema": "filter-approval/v1",
+  "sha256": "0b76e86e3a195186bfdd7139c6fd777557e1bcc66ebd8e8b9baed9b0bb03be61",
+  "utc": "2026-12-17T20:01:36Z"
+}

@@ -45,6 +45,7 @@ import argparse
 import copy
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import struct
@@ -544,9 +545,38 @@ def trainer_setup(config):
             jnp.array(dmrs["dmrs_idx"], dtype=jnp.int32), tuple(dmrs["port_idx"]))
 
 
+def level_of_trainer(signal_power, noise_power):
+    """The noise level in dB at which awgn of the pin adds noise_power to a realization of signal_power: it forms
+    its noise as signal_power / 10^(level / 10), so the level is 10 log10(signal_power / noise_power)."""
+    if not signal_power > 0 or not noise_power > 0:
+        raise ValueError("a noise level is formed of two powers, both above zero")
+    return 10.0 * math.log10(signal_power / noise_power)
+
+
+def trainer_level(trainer, config, setup, channel, noise_power):
+    """The noise level that the trainer is asked for so that it adds the noise that an entry holds:
+    {"snr_db", "signal_power", "noise_power"}.
+
+    The trainer and a set name a noise level against two different powers. The trainer names it
+    against the realization that it reads, with its DM-RS applied: awgn of the pin adds
+    mean |h_tx|^2 / 10^(level / 10) to every resource element. A set names it against the
+    target-absent case of the first opportunity of its entry, which its grid gain brings to one.
+    noise_power is what the entry holds on a resource element of the grid that reaches the filter.
+    The power of the realization is formed here by the function that the trainer calls.
+    """
+    from jax import numpy as jnp
+
+    x_dmrs, sc_idxs, sym_idxs, _ = setup
+    sent = trainer.apply_dmrs_to_channel(jnp.array(channel), x_dmrs, sc_idxs, sym_idxs, config["dmrs_config"]["energy"])
+    signal_power = float(jnp.mean(jnp.abs(sent) ** 2))
+    return {"snr_db": level_of_trainer(signal_power, float(noise_power)), "signal_power": signal_power,
+            "noise_power": float(noise_power)}
+
+
 def trainer_inputs(trainer, config, setup, channel, snr_db, key):
-    """The three inputs of the model as the trainer forms them of one clean channel at one noise level, by its own
-    function _compute_features: {"noise_db", "energy_db", "cumulative_power"}, each for every antenna."""
+    """The three inputs of the model as the trainer forms them of one clean channel at one noise level of its own
+    definition, by its own function _compute_features: {"noise_db", "energy_db", "cumulative_power"}, each for every
+    antenna."""
     from jax import numpy as jnp
 
     x_dmrs, sc_idxs, sym_idxs, ports = setup
@@ -557,6 +587,27 @@ def trainer_inputs(trainer, config, setup, channel, snr_db, key):
         delay_compensation=config["model"]["delay_compensation_samples"], fft_size=config["model"]["fft_size"])
     return {"noise_db": [float(value) for value in noise_db], "energy_db": [float(value) for value in energy_db],
             "cumulative_power": kept_profile(cumulative)}
+
+
+def stored_inputs(trainer, config, setup, channel, item, gain, key):
+    """The inputs that the trainer forms of the stored channel of one opportunity as an entry presents it: under the
+    gain of the entry, and with the noise that the entry holds under that gain.
+
+    item names the opportunity, the noise level of its set and the noise power of its grid. The
+    gain of an entry is applied to the grid ahead of its engine, so the channel and the noise
+    behind it carry it: the channel is taken times the gain and the noise power times its square.
+    """
+    import numpy as np
+
+    if "noise_power" not in item:
+        raise ValueError(f"the stored channel {item.get('key')} names no noise power of its entry: the trainer and "
+                         "the set name a noise level against two different powers")
+    channel = (np.asarray(channel) * np.float64(gain)).astype(np.complex64)
+    level = trainer_level(trainer, config, setup, channel, float(item["noise_power"]) * float(gain) ** 2)
+    return dict(trainer_inputs(trainer, config, setup, channel, level["snr_db"], key), key=item["key"],
+                snr_db=item["snr_db"], trainer_snr_db=level["snr_db"], signal_power=level["signal_power"],
+                noise_power=level["noise_power"], gain=float(gain),
+                mean_power=float(np.mean(np.abs(channel.astype(np.complex128)) ** 2)))
 
 
 def wrapper_inputs(grid, inner, hyper):
@@ -622,18 +673,17 @@ def command_features(args):
             "hyperparameters": {"fft_size": config["model"]["fft_size"], "max_tau": config["model"]["tau_max"],
                                 "delay_compensation_samples": config["model"]["delay_compensation_samples"]},
             "kept_stride": KEPT_STRIDE, "trainer": [], "wrapper": [], "bodies": {}, "gain": 1.0}
+    # The gain of an entry lies ahead of its engine: both sides of the comparison are formed under it.
+    gain = tap.filter_entries.gain_of(request["filter"]) if request.get("filter") else float(request.get("gain") or 1.0)
+    made["gain"] = gain
     for item in request.get("channels") or []:
         key, mine = jax.random.split(key)
         channel = np.load(item["file"], allow_pickle=False)
-        made["trainer"].append(dict(trainer_inputs(trainer, config, setup, channel, item["snr_db"], mine),
-                                    key=item["key"], snr_db=item["snr_db"],
-                                    mean_power=float(np.mean(np.abs(channel.astype(np.complex128)) ** 2))))
+        made["trainer"].append(stored_inputs(trainer, config, setup, channel, item, gain, mine))
     if request.get("stimulus"):
         import replay
 
         record = replay.read_stimulus(request["stimulus"])
-        gain = tap.filter_entries.gain_of(request["filter"]) if request.get("filter") else float(request.get("gain") or 1.0)
-        made["gain"] = gain
         hyper = made["hyperparameters"]
         if request.get("filter"):
             hyper = tap.filter_entries.identity(request["filter"])["hyperparameters"]

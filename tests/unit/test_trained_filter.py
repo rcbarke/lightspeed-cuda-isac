@@ -26,6 +26,7 @@ No case reads a result of this checkout, a GPU or the state of the host it runs 
 import copy
 import importlib.util
 import json
+import math
 from pathlib import Path
 import struct
 import sys
@@ -116,6 +117,9 @@ class Recipes(unittest.TestCase):
                 (lambda s: s["hosts"].pop("platform"), "declares the platforms of JAX in the order cuda, cpu"),
                 (lambda s: s["hosts"]["platform"].update(order=["cpu", "cuda"]), "in the order cuda, cpu"),
                 (lambda s: s["hosts"]["platform"].update(relative_tolerance=0), "the tolerance to which an operation"),
+                (lambda s: s["proof"].pop("inputs_noise"), "against which power the trainer is given its noise level"),
+                (lambda s: s["proof"]["inputs_noise"].update(power="set"), "inputs_noise.power is 'grid'"),
+                (lambda s: s["proof"]["inputs_noise"].update(rule=" "), "with its rule"),
                 (lambda s: s.update(more=1), "exactly its fields: more")):
             study = copy.deepcopy(self.study)
             change(study)
@@ -482,8 +486,10 @@ class Channels(unittest.TestCase):
             directory.mkdir(parents=True)
             stored = (rng.standard_normal((3, 4, 1, 14, subcarriers)) + 1j * rng.standard_normal((3, 4, 1, 14, subcarriers)))
             np.save(directory / fc.CASE_FILE, stored.astype("<c8"))
+            # The rule of a set: sigma^2 is the reference power over 10^(snr_db / 10), and the gain one over the root
+            # of that power, so (gain sigma)^2 is 10^(-snr_db / 10): 0.05 under a gain of 2 at 20 dB.
             (directory / "manifest.json").write_text(json.dumps({"episode_id": f"ep-{index:03d}", "gain": 2.0,
-                                                                 "noise": {"snr_db": 20.0}}) + "\n")
+                                                                 "noise": {"snr_db": 20.0, "sigma": 0.05}}) + "\n")
             rows.append({"episode_id": f"ep-{index:03d}", "group": group, "trajectory": f"t{index}",
                          "directory": f"episodes/ep-{index:03d}",
                          "manifest_sha256": tf.file_sha256(directory / "manifest.json"), "files": {}})
@@ -576,6 +582,21 @@ class Channels(unittest.TestCase):
         values, level = fc.stored_at_level(set_dir, "episodes/ep-001", "b", 2)
         self.assertTrue(np.allclose(values, wanted, atol=1e-6))
         self.assertEqual((level["factor"], level["snr_db"], level["episode_id"]), (1.0, 20.0, "ep-001"))
+        # The noise that the entry holds on a resource element of its grid, from its gain and its sigma.
+        self.assertAlmostEqual(level["noise_power"], 0.01, places=12)
+
+    def test_the_noise_power_of_a_grid_is_read_from_the_gain_and_the_sigma_of_its_entry_and_held_to_its_level(self):
+        level = {"grid_gain": 2.0}
+        entry = {"episode_id": "ep-009", "noise": {"snr_db": 10.0, "sigma": math.sqrt(0.1) / 2.0}}
+        self.assertAlmostEqual(fc.grid_noise_power(entry, level), 0.1, places=12)
+        # A level that the entry does not name is not held against anything: the two recorded numbers are the noise.
+        self.assertAlmostEqual(fc.grid_noise_power({"episode_id": "ep-009", "noise": {"sigma": 0.25}}, level), 0.25)
+        for noise in ({"snr_db": 10.0}, {"snr_db": 10.0, "sigma": 0.0}, {"snr_db": 10.0, "sigma": True}, None):
+            with self.assertRaisesRegex(fc.ChannelsError, "ep-009 records no noise.sigma above zero"):
+                fc.grid_noise_power({"episode_id": "ep-009", "noise": noise}, level)
+        # A sigma that is not that of the named level under the gain of the entry: 13 dB where the entry says 10.
+        with self.assertRaisesRegex(fc.ChannelsError, "names the noise level 10 dB.*hold 13.0103 dB"):
+            fc.grid_noise_power(dict(entry, noise={"snr_db": 10.0, "sigma": math.sqrt(0.05) / 2.0}), level)
 
     def test_channels_of_the_groups_held_out_and_reserve_are_refused_before_a_file_is_opened(self):
         set_dir = self.write_set(self.root / "set")

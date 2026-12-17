@@ -886,11 +886,14 @@ def open_capture(directory):
 
 def level_inputs(ctx, out, per_level):
     """A few validation opportunities of each noise level, as a stimulus and as stored channels at the level of the
-    tap: (stimulus directory, [{"key", "sequence", "file", "snr_db", ...}]).
+    tap: (stimulus directory, [{"key", "sequence", "file", "snr_db", "noise_power", ...}]).
 
     The opportunities are those of the first validation captures of the kept job of I-06. The
     stimulus is the grid of each as the receiver stores it, by the exporter of I-10, and the
-    stored channel is that of the same member and opportunity in the axes of the trainer.
+    stored channel is that of the same member and opportunity in the axes of the trainer. Each
+    names the noise level of its set and the noise power that its entry holds on a resource
+    element of the grid: the trainer names a level against another power than a set does, so it
+    is asked for the level of its own definition that adds this power (proof.inputs_noise).
     """
     import numpy as np
     from ocudu_cuda_isac.episodes import aerial_stimulus as stimuli
@@ -928,6 +931,7 @@ def level_inputs(ctx, out, per_level):
         values, facts = fc.stored_at_level(None, path.parent, fc.CASE, item["index"])
         np.save(out / "channels" / f"{sequence:06d}.npy", values)
         made.append({"key": item["opportunity_id"], "sequence": sequence, "snr_db": level,
+                     "noise_power": facts["noise_power"],
                      "file": str(out / "channels" / f"{sequence:06d}.npy"), "level": facts["factor"],
                      "episode_id": facts["episode_id"]})
     return stimulus, made
@@ -969,9 +973,9 @@ def site_sample(ctx, out, log, entries=1):
 def inputs_check(ctx, out, log, entry=None, trainer_key="trainer_config", overrides=None, bodies=()):
     """The three inputs of the model, formed twice on validation opportunities, and how far the two lie apart.
 
-    By the trainer's own function on the stored channel at the noise level of its entry, and by
-    the arithmetic of the wrapper of the pin on the replayed grid of the same opportunity, under
-    the gain of the entry where one is named. Returns the comparison by noise level.
+    By the trainer's own function on the stored channel with the noise power of its entry, and by
+    the arithmetic of the wrapper of the pin on the replayed grid of the same opportunity, both
+    under the gain of the entry where one is named. Returns the comparison by noise level.
     """
     out = Path(out)
     stimulus, chosen = level_inputs(ctx, out, ctx["study"]["probe"]["level"]["opportunities_per_noise_level"])
@@ -992,6 +996,8 @@ def compare_inputs(features, tolerance):
     The trainer forms its inputs of the first DM-RS symbol, for every antenna, and the wrapper
     of every DM-RS symbol: the first symbol of the wrapper is compared. The two draw their noise
     apart, so the noise is held as a level and the profile at the places that the model samples.
+    A noise level is that of the set, and the level that the trainer was asked for by its own
+    definition, so that it added the noise power of the entry, is stated beside it.
     """
     by_sequence = {item["sequence"]: item for item in features["wrapper"]}
     levels, rows = {}, []
@@ -1008,18 +1014,22 @@ def compare_inputs(features, tolerance):
         mean = {"trainer": {"total_energy_db": sum(item["energy_db"]) / count, "noise_db": sum(item["noise_db"]) / count},
                 "wrapper": {"total_energy_db": sum(theirs["energy_db"][0]) / count,
                             "noise_db": sum(theirs["noise_db"][0]) / count}}
-        rows.append({"key": item["key"], "snr_db": item["snr_db"], "apart": apart, "mean": mean,
+        rows.append({"key": item["key"], "snr_db": item["snr_db"], "trainer_snr_db": item["trainer_snr_db"],
+                     "noise_power": item["noise_power"], "signal_power": item["signal_power"], "apart": apart, "mean": mean,
                      "within": all(math.isfinite(apart[name]) and apart[name] <= tolerance[name] for name in tolerance)})
         held = levels.setdefault(f"{item['snr_db']:g}", {"opportunities": 0, "largest": dict.fromkeys(tolerance, 0.0),
+                                                         "trainer_snr_db": 0.0,
                                                          "trainer": {"total_energy_db": 0.0, "noise_db": 0.0},
                                                          "wrapper": {"total_energy_db": 0.0, "noise_db": 0.0}})
         held["opportunities"] += 1
+        held["trainer_snr_db"] += item["trainer_snr_db"]
         for name in tolerance:
             held["largest"][name] = max(held["largest"][name], apart[name])
         for side in ("trainer", "wrapper"):
             for name in ("total_energy_db", "noise_db"):
                 held[side][name] += mean[side][name]
     for held in levels.values():
+        held["trainer_snr_db"] /= held["opportunities"]
         for side in ("trainer", "wrapper"):
             for name in ("total_energy_db", "noise_db"):
                 held[side][name] /= held["opportunities"]
@@ -1043,7 +1053,8 @@ def compare_inputs(features, tolerance):
 def inputs_said(found):
     """The comparison of the inputs in one line, by noise level."""
     return "; ".join(
-        f"{level} dB: total energy {held['wrapper']['total_energy_db']:.1f} dB at the wrapper and "
+        f"{level} dB of the set, {held['trainer_snr_db']:.2f} dB by the definition of the trainer: total energy "
+        f"{held['wrapper']['total_energy_db']:.1f} dB at the wrapper and "
         f"{held['trainer']['total_energy_db']:.1f} dB at the trainer, noise {held['wrapper']['noise_db']:.1f} and "
         f"{held['trainer']['noise_db']:.1f} dB, largest difference {held['largest']['total_energy_db']:.2f} dB, "
         f"{held['largest']['noise_db']:.2f} dB and {held['largest']['cumulative_power']:.3f} of the profile on "
@@ -1674,11 +1685,29 @@ def command_dmrs(ctx, args):
     return 0
 
 
+def cost_refusal(cost, plan_sha256):
+    """Why a cost of a quick check is not one that a job is approved on, or None.
+
+    A cost binds the plan that the tree holds. And it is that of a quick check whose level case
+    found the inputs of the model within the declared tolerance of the sixth point of the proof:
+    an entry that fails that point has no row, which is known before the fits and not after them.
+    """
+    if not isinstance(cost, dict) or cost.get("schema") != COST_SCHEMA or cost.get("plan_sha256") != plan_sha256:
+        return (f"it is no {COST_SCHEMA} record of the plan {plan_sha256[:16]} that the tree holds: the cost of a changed "
+                "plan is measured again")
+    if cost.get("level_within_declared_tolerance") is not True:
+        return ("its quick check did not find the inputs of the model within the declared tolerance of the sixth point "
+                "of the proof (level_within_declared_tolerance is "
+                f"{json.dumps(cost.get('level_within_declared_tolerance'))}): every entry would fail that point after its "
+                "fit. The cost that is approved is that of make check-i18 on the Spark with its case level passed")
+    return None
+
+
 def command_approve(ctx, args):
     cost = read_json(args.cost)
-    if cost.get("schema") != COST_SCHEMA or cost.get("plan_sha256") != ctx["plan"]["sha256"]:
-        raise JobError(f"{args.cost} is no {COST_SCHEMA} record of the plan {ctx['plan']['sha256'][:16]} that the tree holds: "
-                       "the cost of a changed plan is measured again")
+    refused = cost_refusal(cost, ctx["plan"]["sha256"])
+    if refused:
+        raise JobError(f"{args.cost} is not approved: {refused}")
     measured = cost.get("hosts", {}).get(args.fits_host) or {}
     route = args.dmrs_route or measured.get("dmrs_route")
     if route not in records.DMRS_ROUTES:

@@ -398,6 +398,167 @@ class Routes(unittest.TestCase):
         self.assertFalse(tool.probe_parity(probe_of(SPARK, False, (0.9, 0.5, float("nan"), 0.35)), theirs, tolerance)["within"])
 
 
+def features_of(noise_apart=0.2, levels=(10.0, 20.0), trainer_offset=-1.79):
+    """What features of the container answers of two opportunities: the trainer on the stored channel of each, and the
+    wrapper on its grid, whose noise lies noise_apart dB above that of the trainer."""
+    trainer, wrapper = [], []
+    for number, level in enumerate(levels):
+        noise = 29.1 - level
+        trainer.append({"key": f"opportunity-{number}", "snr_db": level, "trainer_snr_db": level + trainer_offset,
+                        "noise_power": 10 ** (-level / 10), "signal_power": 0.662, "gain": 1.0, "mean_power": 0.618,
+                        "noise_db": [noise] * 4, "energy_db": [62.5] * 4, "cumulative_power": [[0.0, 0.5, 1.0]] * 4})
+        wrapper.append({"sequence": number, "opportunity_key": f"key-{number}", "slot": 7,
+                        "noise_db": [[noise + noise_apart] * 4, [noise] * 4], "energy_db": [[62.6] * 4, [62.5] * 4],
+                        "cumulative_power": [[[0.0, 0.51, 1.0]] * 4, [[0.0, 0.5, 1.0]] * 4]})
+    return {"trainer": trainer, "wrapper": wrapper, "bodies": {}, "gain": 1.0, "hyperparameters": {"fft_size": 2048}}
+
+
+class Level(unittest.TestCase):
+    """The inputs of the model at inference against those of its fit, before a fit is approved."""
+
+    def setUp(self):
+        self.study = tf.load_study(ROOT / "experiments/infocom_ws/addendum/filter/filter.json")
+        self.tolerance = self.study["proof"]["tolerance"]["inputs"]
+
+    def test_the_two_sides_are_compared_by_the_level_of_the_set_with_the_level_of_the_trainer_beside_it(self):
+        found = tool.compare_inputs(features_of(), self.tolerance)
+        self.assertTrue(found["within"])
+        self.assertEqual((found["compared"], sorted(found["by_noise_level"])), (2, ["10", "20"]))
+        self.assertAlmostEqual(found["by_noise_level"]["10"]["trainer_snr_db"], 8.21)
+        self.assertAlmostEqual(found["by_noise_level"]["10"]["largest"]["noise_db"], 0.2)
+        row = found["rows"][0]
+        self.assertEqual((row["snr_db"], row["noise_power"], row["signal_power"]), (10.0, 0.1, 0.662))
+        self.assertAlmostEqual(row["trainer_snr_db"], 8.21)
+        said = tool.inputs_said(found)
+        self.assertIn("10 dB of the set, 8.21 dB by the definition of the trainer", said)
+        self.assertIn("20 dB of the set, 18.21 dB by the definition of the trainer", said)
+        # What the first quick check on the Spark read at 10 dB: 2.21 dB against a declared 1.5 dB.
+        found = tool.compare_inputs(features_of(noise_apart=2.21), self.tolerance)
+        self.assertFalse(found["within"])
+        self.assertEqual([row["within"] for row in found["rows"]], [False, False])
+
+    def test_the_study_declares_the_noise_power_that_the_trainer_is_given_and_the_tool_carries_it(self):
+        noise = self.study["proof"]["inputs_noise"]
+        self.assertEqual((noise["power"], tf.INPUTS_NOISE_POWER), ("grid", "grid"))
+        for word in ("apply_dmrs_to_channel", "(grid_gain sigma)^2", "A fit is not touched by this"):
+            self.assertIn(word, noise["rule"])
+        self.assertIn("times the gain", noise["gain"])
+        # No tolerance of the proof was changed by the declaration.
+        self.assertEqual(self.tolerance, {"total_energy_db": 1.0, "noise_db": 1.5, "cumulative_power": 0.05})
+        text = (ROOT / "scripts/trained_filter.py").read_text()
+        self.assertIn('"noise_power": facts["noise_power"]', text)
+        adapter = (ROOT / "adapters/aerial_framework/filter_fit.py").read_text()
+        self.assertIn("made[\"trainer\"].append(stored_inputs(trainer, config, setup, channel, item, gain, mine))", adapter)
+        self.assertIn("trainer.apply_dmrs_to_channel(", adapter)
+
+    def case(self, features):
+        """The level case of the quick check on what a container would have answered: (passed, lines, the finding)."""
+        study = self.study
+        kept = (tool.inputs_check, tool.site_sample)
+        self.addCleanup(lambda: (setattr(tool, "inputs_check", kept[0]), setattr(tool, "site_sample", kept[1])))
+        tool.inputs_check = lambda ctx, out, log, **named: tool.compare_inputs(features, self.tolerance)
+        tool.site_sample = lambda ctx, out, log: {
+            "agree": True, "counts": {"train": 3, "val": 3}, "level": {"factor": 1.0},
+            "parts": {"train": {"read": {"shape": [3, 3276, 14, 4], "dtype": "complex64"}}}}
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        grader = driver.Grader()
+        setup = {"ctx": {"study": study, "host": SPARK}, "out": Path(scratch.name), "config": {"mode": "check"}}
+        passed = driver.run_level(setup, grader)
+        return passed, grader, setup["level"]
+
+    def test_the_level_case_grades_the_comparison(self):
+        levels = tuple(self.study["noise_levels_db"])
+        passed, grader, found = self.case(features_of(levels=levels))
+        self.assertTrue(passed, lines_of(grader))
+        self.assertTrue(found["within"])
+        self.assertTrue(any(line.startswith("PASS  I-18 level inputs: the two lie within the declared tolerance")
+                            for line in grader.lines), grader.lines)
+        self.assertFalse(any("Nothing is graded" in line for line in grader.lines))
+        passed, grader, found = self.case(features_of(noise_apart=2.21, levels=levels))
+        self.assertFalse(passed)
+        failed = lines_of(grader)
+        self.assertEqual(len(failed), 1, failed)
+        self.assertIn("FAIL  I-18 level inputs: the two lie beyond the declared tolerance", failed[0])
+        self.assertIn(f"on {len(levels)} of {len(levels)} opportunities, first opportunity-0 at 10 dB", failed[0])
+        self.assertIn("so no cost is approved on this run", failed[0])
+        self.assertFalse(found["within"])
+
+    def test_a_cost_is_approved_only_where_the_level_case_held(self):
+        cost = {"schema": tool.COST_SCHEMA, "plan_sha256": PLAN, "level_within_declared_tolerance": True}
+        self.assertIsNone(tool.cost_refusal(cost, PLAN))
+        for value in (False, None, "true", 1):
+            said = tool.cost_refusal(dict(cost, level_within_declared_tolerance=value), PLAN)
+            self.assertIn("did not find the inputs of the model within the declared tolerance of the sixth point", said)
+            self.assertIn("make check-i18 on the Spark with its case level passed", said)
+        self.assertIn("level_within_declared_tolerance is null", tool.cost_refusal(
+            dict(cost, level_within_declared_tolerance=None), PLAN))
+        for other in (dict(cost, plan_sha256="d" * 64), dict(cost, schema="another/v1"), None):
+            self.assertIn("the cost of a changed plan is measured again", tool.cost_refusal(other, PLAN))
+        args = type("Arguments", (), {"cost": None, "fits_host": "station", "dmrs_route": None, "jax_platform": None,
+                                      "by": "Unit Gate", "jobs": 1, "note": None})()
+        with tempfile.TemporaryDirectory() as scratch:
+            args.cost = write(Path(scratch) / "cost.json", dict(cost, level_within_declared_tolerance=False))
+            with self.assertRaisesRegex(tool.JobError, "cost.json is not approved: its quick check did not find"):
+                tool.command_approve({"plan": {"sha256": PLAN}}, args)
+
+
+class ProbeDecode(unittest.TestCase):
+    """What the decoder returned of the unity vector through the engine of the probe and without lowering."""
+
+    @staticmethod
+    def line(engine, reference, **more):
+        made = {"decode": {"payload_equal": engine, "payload_sha256": "a" * 64, "crc_ok": True, "code_block_errors": 0},
+                "reference": {"decode": {"payload_equal": reference, "payload_sha256": "b" * 64, "crc_ok": True},
+                              "agreement": {"filtered": {"largest_reference": 0.521484375},
+                                            "matched_filter": {"largest_reference": 1.0625}}},
+                "post_eq": {"sinr_db": [-16.25868034362793]}}
+        made.update(more)
+        return made
+
+    def test_the_outcome_of_the_two_is_graded_and_the_bytes_of_a_failed_decode_are_compared_by_nothing(self):
+        # What the Spark read on 2026-12-17: neither returned the block, each CRC flag was set, and the bytes differed.
+        found = driver.decode_outcome(self.line(False, False))
+        self.assertEqual((found["engine"], found["reference"], found["agree"]), (False, False, True))
+        self.assertIn("neither returns the transport block under this model", found["states"])
+        found = driver.decode_outcome(self.line(True, True))
+        self.assertTrue(found["agree"])
+        self.assertIn("both return the transport block of the unity vector", found["states"])
+        for engine, reference, said in ((True, False, "the engine returns the transport block of the unity vector and the "
+                                                      "function without lowering does not return it"),
+                                        (False, True, "the engine does not return the transport block of the unity vector "
+                                                      "and the function without lowering returns it")):
+            found = driver.decode_outcome(self.line(engine, reference))
+            self.assertFalse(found["agree"])
+            self.assertIn(said, found["states"])
+            self.assertIn("do not decode alike", found["states"])
+        for line in ({}, None, {"decode": {"payload_equal": True}}, {"decode": {}, "reference": {"decode": {}}}):
+            found = driver.decode_outcome(line)
+            self.assertFalse(found["agree"])
+            self.assertIn("left no decode", found["states"])
+
+    def test_what_the_model_of_the_probe_leaves_of_a_unity_channel_is_stated_with_its_measure_and_graded_by_nothing(self):
+        line = self.line(False, False)
+        said = driver.probe_decode_note(line, driver.decode_outcome(line), {"delay_compensation_samples": 0.0})
+        self.assertIn("did NOT return: the SINR behind the equalizer is -16.26 dB and the largest filtered estimate is "
+                      "0.521 where that of the matched filter is 1.062", said)
+        self.assertIn("flags the CRC of this block as passed, with 0 code blocks in error: its flags are no proof", said)
+        self.assertIn("fitted with a delay compensation of 0 samples", said)
+        self.assertIn("The recipes of the study compensate 50 samples", said)
+        self.assertIn("Stated and not graded", said)
+        said = driver.probe_decode_note(line, driver.decode_outcome(line), None)
+        self.assertIn("with a delay compensation that the replay did not record", said)
+        line = self.line(True, True)
+        said = driver.probe_decode_note(line, driver.decode_outcome(line), {"delay_compensation_samples": 0.0})
+        self.assertIn("the transport block of the unity vector returned", said)
+        # The note says what the study holds: the file of the package compensates 50 samples, and no recipe of the
+        # study is allowed to differ from that file in a key of the model.
+        study = tf.load_study(ROOT / "experiments/infocom_ws/addendum/filter/filter.json")
+        self.assertIn("a delay compensation of 50 samples", study["pin"]["package_recipe"]["read"])
+        for recipe in study["recipes"].values():
+            self.assertFalse([key for key in recipe.get("differs") or [] if key.startswith("model.")])
+
+
 class Cost(unittest.TestCase):
     """What the job costs, from the probes of the two hosts."""
 
