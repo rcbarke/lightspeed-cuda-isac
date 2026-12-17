@@ -740,11 +740,30 @@ def command_channels(args):
     return 0
 
 
+def platform_of_devices(devices):
+    """The platform of this tool that the devices of JAX are of, by their names: "cpu", "cuda", or None where the
+    names say neither. JAX names a device of the CPU TFRT_CPU_0 and one of a GPU cuda:0."""
+    names = [str(device).lower() for device in devices]
+    if names and all("cpu" in name for name in names):
+        return "cpu"
+    if any("cuda" in name or "gpu" in name for name in names):
+        return "cuda"
+    return None
+
+
 def command_predict(args):
+    # JAX reads its platform when it is imported: the platform is set first, as in every command of this file. Until
+    # 2026-12-17 this command imported JAX first, so it computed on the GPU whatever platform it was given, and on a
+    # GPU whose matrix products XLA does not compile it ended there.
+    tap.configure_jax(args.jax_platform)
     import jax
     import numpy as np
 
-    tap.configure_jax(args.jax_platform)
+    devices = [str(device) for device in jax.devices()]
+    held = platform_of_devices(devices)
+    if held is not None and held != args.jax_platform:
+        raise FitError(f"the platform {args.jax_platform} was asked of JAX, and it holds the devices {devices}: the "
+                       "platform of JAX is set before its first import, and something imported it earlier")
     from ran.phy.jax.pusch.ai_tukey_filter import load_model_config_from_yaml
     from ran.phy.jax.pusch.ai_tukey_filter import ai_tukey_filter_model_pusch_channel_estimation_wrapper as wrapper
 
@@ -762,7 +781,7 @@ def command_predict(args):
             "alpha": [float(value) for value in np.asarray(alpha).ravel()],
             "function": "the Transformer of the model alone, by the loader and the apply of the pin: the one learned part "
                         "of the filter, in JAX, with no plugin and no engine",
-            "jax": {"platform": os.environ.get("JAX_PLATFORMS"), "devices": [str(device) for device in jax.devices()]},
+            "jax": {"platform": os.environ.get("JAX_PLATFORMS"), "devices": devices},
             "gpu": tap.gpu(), "versions": tap.versions(), "utc": utc_now()}
     write_json(args.output, made)
     print(f"predict: {made['count']} windows by the model of {args.model}")

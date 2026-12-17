@@ -342,5 +342,44 @@ class NoiseLevel(unittest.TestCase):
         self.assertEqual(self.asked, [])
 
 
+class Platform(unittest.TestCase):
+    """JAX reads its platform when it is imported, so a command sets it before it imports JAX or the pin."""
+
+    def test_every_command_sets_the_platform_of_jax_before_it_imports_jax_or_a_module_of_the_pin(self):
+        text = (ADAPTER / "filter_fit.py").read_text()
+        commands = {}
+        for part in text.split("\ndef ")[1:]:
+            name = part.split("(", 1)[0]
+            if name.startswith("command_"):
+                commands[name] = part.splitlines()
+        self.assertTrue({"command_fit", "command_predict", "command_features", "command_generate"} <= set(commands))
+        setters = 0
+        for name, lines in commands.items():
+            words = [line.strip() for line in lines]
+            if not any(word.startswith("tap.configure_jax(") for word in words):
+                continue
+            setters += 1
+            set_at = next(index for index, word in enumerate(words) if word.startswith("tap.configure_jax("))
+            early = [word for word in words[:set_at]
+                     if word.startswith(("import jax", "from jax", "import ran", "from ran", "import flax", "from flax",
+                                         "import optax", "import replay"))]
+            self.assertEqual(early, [], f"{name} imports {early} before it sets the platform of JAX")
+        self.assertGreaterEqual(setters, 4)
+        # The commands that the tool of the step gives a platform are commands that set it.
+        for command in ("generate", "fit", "predict", "features"):
+            self.assertTrue(any(line.strip().startswith("tap.configure_jax(args.jax_platform)")
+                                for line in commands[f"command_{command}"]), command)
+
+    def test_the_platform_that_jax_holds_is_read_from_the_names_of_its_devices(self):
+        self.assertEqual(fit.platform_of_devices(["TFRT_CPU_0"]), "cpu")           # as the station answers on its CPU
+        self.assertEqual(fit.platform_of_devices(["cuda:0"]), "cuda")              # as both hosts answer on their GPU
+        self.assertEqual(fit.platform_of_devices(["cuda:0", "cuda:1"]), "cuda")
+        # A name that says neither refuses nothing: the command goes on, and its record holds the names.
+        self.assertIsNone(fit.platform_of_devices(["METAL:0"]))
+        self.assertIsNone(fit.platform_of_devices([]))
+        text = (ADAPTER / "filter_fit.py").read_text()
+        self.assertIn("if held is not None and held != args.jax_platform:", text)
+
+
 if __name__ == "__main__":
     unittest.main()
