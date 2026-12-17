@@ -130,6 +130,22 @@ class TreeTests(unittest.TestCase):
         self.assertEqual((plan["mode"], plan["take"], plan["sizes"], plan["index"]), ("job", None, None, "I-08.5"))
         self.assertEqual(plan["source"]["plan_sha256"][:16], study["job_of"]["plan_sha256_16"])
         self.assertNotIn("status", plan["protocol"])
+        # The plan of I-08 holds the status of the protocol, and the protocol was frozen after its job ran. The
+        # plan of the accepted job is found under the status it ran with, and the job of this step stays where
+        # its own plan put it, as the lists of the campaign name both.
+        resolved = base.resolve(ROOT / study["job_of"]["study"])[0]
+        accepted = tool.as_accepted(resolved, study["job_of"]["plan_sha256_16"])
+        self.assertEqual(accepted["sha256"], plan["source"]["plan_sha256"])
+        self.assertEqual({key: value for key, value in accepted.items() if key not in ("protocol", "sha256")},
+                         {key: value for key, value in resolved.items() if key not in ("protocol", "sha256")})
+        self.assertEqual(dict(accepted["protocol"], status=None), dict(resolved["protocol"], status=None))
+        lists = json.loads((ROOT / "experiments/infocom_ws/campaign/lists.json").read_text(encoding="utf-8"))
+        kept = {item["index"]: item for item in lists["kept"].values()}
+        self.assertEqual(kept["I-08"]["plan_sha256_16"], accepted["sha256"][:16])
+        self.assertEqual(kept["I-08.5"]["plan_sha256_16"], plan["sha256"][:16])
+        # A plan of which another input was edited is the plan of no accepted job: it is returned as it is.
+        edited = dict(resolved, group="other")
+        self.assertIs(tool.as_accepted(edited, study["job_of"]["plan_sha256_16"]), edited)
         for item in plan["cells"].values():
             self.assertEqual({tag: (entry["occasions"], entry["windows_per_member"], entry["kept"])
                               for tag, entry in item["entries"].items()},

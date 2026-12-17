@@ -93,6 +93,26 @@ ERRORS = (JobError, sw.SweepError, sb.BaselineError, cs.SourceMatrixError, dm.Do
 
 
 # ---------------------------------------------------------------- the plan
+def as_accepted(resolved, named):
+    """The plan of I-08 as its accepted job formed it, resolved from this tree.
+
+    The plan of I-08 holds the status of the protocol among its inputs. The protocol was a draft
+    when the job of I-08 ran and is frozen since, and the freeze changed no other input of that
+    plan: the plan that the tree resolves today has another hash than the job, and names a
+    directory that no host holds. So the plan of the tree is formed again under each status that
+    a protocol has, and the one whose hash the study of this step names is the plan of the
+    accepted job. Where none has that hash, another input of the plan was edited: the plan of
+    the tree is returned as it is, and the comparisons behind it name the difference.
+    """
+    for status in ws.PROTOCOL_STATES:
+        formed = {key: value for key, value in resolved.items() if key != "sha256"}
+        formed["protocol"] = dict(formed["protocol"], status=status)
+        formed["sha256"] = sb.sha256_of(formed)
+        if formed["sha256"][:16] == named:
+            return formed
+    return resolved
+
+
 def source_of(study, source=None, probe=False):
     """The job of I-08 that this step reads: (its plan, its study, its directory, whether the directory holds it).
 
@@ -100,7 +120,9 @@ def source_of(study, source=None, probe=False):
     names it by the first 16 digits of its hash, and that of a quick job under --probe, which
     --source then names. The study file of I-08 is held against the hash that this study
     names: it is an input of that plan and is not edited. Where the directory holds no job, the
-    plan is the one that this tree resolves, so that a plan can be shown on a host without it.
+    plan is the one that this tree resolves, so that a plan can be shown on a host without it:
+    for the accepted job that is its plan as the job formed it (as_accepted), whatever the
+    status of the protocol has become since.
     """
     job_of = study["job_of"]
     path = ROOT / job_of["study"]
@@ -108,6 +130,8 @@ def source_of(study, source=None, probe=False):
         raise JobError(f"{job_of['study']} has another hash than {job_of['study_sha256'][:16]}, which the study of this "
                        f"step names: the accepted job of {sw.PARENT} was run on that file, and it is not edited")
     resolved, parent, _ = base.resolve(path, probe)
+    if not probe:
+        resolved = as_accepted(resolved, job_of["plan_sha256_16"])
     directory = Path(source) if source else base.default_job(resolved)
     if not (directory / "job.json").is_file():
         return resolved, parent, directory, False

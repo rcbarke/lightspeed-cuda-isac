@@ -156,8 +156,13 @@ class StageTests(unittest.TestCase):
     def test_records_of_two_opportunities_or_two_layouts_are_refused(self):
         with self.assertRaisesRegex(StageViewError, "not of one opportunity"):
             views.o3_view(front.o3_record(self.held, 7, 0, opportunity=42), self.o2)
+        # A record that is neither the estimate of the receiver nor an estimate on the pilot support is refused
+        # by its layout. A record in the layout of the observer is the second of the two since I-10, and has the
+        # case below.
+        layout = {name: number for number, name in obs.LAYOUTS.items()}["ocudu_o1_cbf16"]
+        other = obs.Record(dict(self.o3.header, layout=layout), self.o3.host, self.o3.mask, self.o3.payload)
         with self.assertRaisesRegex(StageViewError, "ocudu_o3_fp16"):
-            views.o3_view(self.o2, self.o2)
+            views.o3_view(other, self.o2)
         with self.assertRaisesRegex(StageViewError, "layout of the observer"):
             views.o2_view(self.o3)
         narrow = front.o3_record(self.held[:, :24], 7, 0, opportunity=41)
@@ -179,6 +184,25 @@ class StageTests(unittest.TestCase):
         self.assertEqual(self.o2.header["producer_steps"], 1)
         with self.assertRaisesRegex(StageViewError, "does not fit"):
             views.view_record(self.o2, values[:1], valid[:1], 0)
+
+    def test_an_estimate_on_the_pilot_support_is_read_as_the_record_of_its_opportunity(self):
+        # The import of a second receiver (I-10) writes its filtered estimate in the layout of the observer, on the
+        # pilots of its O2 record. Such a record is read as a view of that opportunity and is not refused by its
+        # layout: the planes in the order of the O2 record, and the refusals of an estimate of the receiver.
+        held = self.values.transpose(0, 2, 1)
+        found, valid = views.o3_view(self.o2, self.o2)
+        wanted, known = views.o2_view(self.o2)
+        self.assertTrue(np.array_equal(bits(found), bits(wanted)))
+        self.assertTrue(np.array_equal(valid, known) and valid.all())
+        swapped = front.o2_record(held[::-1], 7, 0, opportunity=41, antenna_map=[1, 0])
+        again, _ = views.o3_view(swapped, self.o2)
+        self.assertTrue(np.array_equal(bits(again), bits(found)))
+        with self.assertRaisesRegex(StageViewError, "not of one opportunity"):
+            views.o3_view(front.o2_record(held, 7, 0, opportunity=42), self.o2)
+        with self.assertRaisesRegex(StageViewError, "does not lie on the pilots"):
+            views.o3_view(front.o2_record(held[:, :-1], 7, 0, opportunity=41), self.o2)
+        with self.assertRaisesRegex(StageViewError, "not taken on one array"):
+            views.o3_view(front.o2_record(held, 7, 0, opportunity=41, antenna_map=[2, 3]), self.o2)
 
     def test_a_hole_of_the_rectangle_is_invalid_in_every_stage(self):
         source = double.Source([self.x[symbol, subcarrier] for symbol in front.SYMBOLS for subcarrier in double.PILOTS])

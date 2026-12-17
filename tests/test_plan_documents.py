@@ -23,6 +23,14 @@ and is closed by the gate of that step, run once more. It is no step of the coun
 section stand directly behind those of the step it completes, it starts from that step alone and names its gate,
 every ticket it names has its card in the twin document, and that card says so in one dated bullet that links the
 section. The index of the plan names the steps of a ticket and no half step.
+
+Since 2026-12-16 the plan is five documents. The review of the draft of the workshop paper added three steps to
+that paper, in a document of their own, the review addendum. It holds no card either, and its implementation index
+continues that of the workshop document: its first step is the one behind the last step there, so that the gate
+of a step and its run directory serve it as they are, and no index is used twice. Checked here: its steps count
+upward from there and each has a section, it starts only from steps that are accepted and from its own earlier
+ones, every ticket it names has its card in the twin document, and that card names the pass in one bullet of that
+date, so that what the pass leaves out stays a requirement.
 """
 
 import hashlib
@@ -37,7 +45,8 @@ DEMO = DEV / "DEVELOPMENT_DEMO.md"
 TWIN = DEV / "DEVELOPMENT_DIGITAL_TWIN.md"
 OTA = DEV / "DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md"
 WS = DEV / "DEVELOPMENT_INFOCOM_WS.md"
-PLAN = (INDEX, DEMO, WS, TWIN, OTA)
+PEER = DEV / "DEVELOPMENT_PEER_REVIEW.md"
+PLAN = (INDEX, DEMO, WS, PEER, TWIN, OTA)
 
 # The cards that the demonstration built and accepted. They stay in its record.
 BUILT = ("S0.1", "S0.2", "S0.3", "S1.1", "S1.2", "S2.1", "S2.2", "S2.3", "S2.4", "S3.1", "S3.2", "S3.3", "S3.4",
@@ -64,6 +73,8 @@ HELD = re.compile(r"^\| (S\d+\.\d+) \| \[[^\]]+\]\([^)]+\) \| [^|]+ \| [^|]+ \|(
 AGAIN = ("S4.6", "S5.6", "S9.1", "S9.2", "S9.3", "S9.4", "S9.5", "S11.2")
 # The bullet by which a card of the twin document names its pass in the workshop document.
 PASS = "- **Pass in the workshop paper (2026-12-09).**"
+# The bullet by which a card of the twin document names its pass in the review addendum of the workshop paper.
+REVIEW = "- **Pass in the review addendum (2026-12-16).**"
 # The lines that each card had in the single plan of 2026-12-01, docs/dev/DEVELOPMENT.md at commit 94af03b, as the
 # split of 2026-12-07 carried them: how many, and the first sixteen digits of the SHA-256 of those lines joined by
 # line feeds. They are the first lines of the card wherever it is now, 335 in all. One of them, in S5.5, differs
@@ -198,13 +209,14 @@ class PlanDocumentTests(unittest.TestCase):
             text = path.read_text(encoding="utf-8")
             if name and name.lower() != "ocudu-cuda-isac":
                 self.assertNotIn(name.lower(), text.lower(), path.name)
-        for path in (INDEX, WS, Path(__file__)):
+        for path in (INDEX, WS, PEER, Path(__file__)):
             self.assertTrue(path.read_bytes().isascii(), path.name)
 
     def test_every_ticket_has_one_card_and_the_index_says_where_it_is(self):
         held = {path: self.cards(path) for path in (DEMO, TWIN, OTA)}
         self.assertEqual(self.cards(INDEX), set(), "the index holds no card")
         self.assertEqual(self.cards(WS), set(), "the workshop document holds passes: a card stays where it is")
+        self.assertEqual(self.cards(PEER), set(), "the review addendum holds passes: a card stays where it is")
         for first, second in ((DEMO, TWIN), (DEMO, OTA), (TWIN, OTA)):
             self.assertEqual(held[first] & held[second], set(), f"{first.name} and {second.name} share a card")
         everything = held[DEMO] | held[TWIN] | held[OTA]
@@ -274,17 +286,19 @@ class PlanDocumentTests(unittest.TestCase):
 
     def test_an_implementation_index_orders_the_work_of_each_document(self):
         everything = self.cards(DEMO) | self.cards(TWIN) | self.cards(OTA)
-        # The documents in the order of the project, which is the order of the column Index of the plan.
-        families = ((WS, "I", "W"), (TWIN, "DT", "T"), (OTA, "OTA", "H"))
-        rows = {path: steps(path) for path, _, _ in families}
+        # The documents in the order of the project, which is the order of the column Index of the plan. The review
+        # addendum continues the index of the workshop document: its first step stands behind the last one there.
+        continued = len(steps(WS)) + 1
+        families = ((WS, "I", "W", 1), (PEER, "I", "R", continued), (TWIN, "DT", "T", 1), (OTA, "OTA", "H", 1))
+        rows = {path: steps(path) for path, _, _, _ in families}
         known = {cells[0] for found in rows.values() for cells in found}
         accepted = {cells[0] for found in rows.values() for cells in found if len(cells) == 7 and cells[6]}
         held, named = {}, {}
-        for path, family, letter in families:
+        for path, family, letter, first in families:
             text, named[path] = path.read_text(encoding="utf-8"), set()
             self.assertIn("implementation-index", anchors(path), path.name)
             self.assertTrue(rows[path], f"{path.name} holds no implementation index")
-            for place, cells in enumerate(rows[path], 1):
+            for place, cells in enumerate(rows[path], first):
                 self.assertEqual(len(cells), 7, cells[0])
                 index, stage, tickets, what, starts, closes, done = cells
                 self.assertEqual(index, f"{family}-{place:02d}", "the indexes count upward without a gap")
@@ -297,18 +311,21 @@ class PlanDocumentTests(unittest.TestCase):
                 for other in STEP_NAME.findall(starts):
                     if other.startswith(family + "-"):
                         self.assertLess(int(other[-2:]), place, f"{index} starts from {other}, which is built later")
+                        if int(other[-2:]) < first:
+                            # A step of the workshop document, from which the review addendum starts.
+                            self.assertIn(other, accepted, f"{index} starts from {other}, which is not accepted")
                         continue
                     self.assertIn(other, known, f"{index} starts from {other}, which is no step")
                     self.assertTrue(other.startswith("DT-") and path != TWIN, f"{index} starts from {other}")
-                    if path == WS:
-                        # The workshop paper is built from the present tree.
+                    if path in (WS, PEER):
+                        # The workshop paper and its review addendum are built from the present tree.
                         self.assertIn(other, accepted, f"{index} starts from {other}, which is not accepted")
                 self.assertTrue(what and starts and closes, f"{index} has an empty cell")
                 self.assertRegex(done, r"^(\d{4}-\d\d-\d\d)?$", index)
                 named[path] |= set(found)
                 for ticket in found:
                     held.setdefault(ticket, []).append(index)
-            if path != WS:
+            if path not in (WS, PEER):
                 self.assertEqual(self.cards(path) - named[path], set(),
                                  f"{path.name}: cards that no step of its index holds")
             if path == OTA:
@@ -349,6 +366,44 @@ class PlanDocumentTests(unittest.TestCase):
         for name in ("scope", "left-to-the-twin", "the-lean-gate", "rules-of-the-study", "resolved-at-the-pins"):
             self.assertIn(name, anchors(WS), name)
         self.assertIn("workshop-passes", anchors(TWIN))
+
+    def test_a_step_of_the_review_addendum_is_a_pass_of_cards_that_stay_in_the_twin(self):
+        text, found, before = PEER.read_text(encoding="ascii"), steps(PEER), steps(WS)
+        self.assertTrue(found, "the review addendum holds no implementation index")
+        # Its index continues that of the workshop document, which it does not rewrite: no index is used twice.
+        self.assertEqual(int(found[0][0][-2:]), int(before[-1][0][-2:]) + 1,
+                         "the first step of the review addendum stands behind the last step of the workshop document")
+        self.assertEqual({cells[0] for cells in found} & {cells[0] for cells in before}, set())
+        self.assertEqual(half_steps(PEER), [], "the review addendum holds no half step")
+        sections = re.findall(r"^### (I-\d\d) ", text, re.M)
+        self.assertEqual(sections, [cells[0] for cells in found], "every step has one section, in the order of the index")
+        for index in sections:
+            self.assertIn(f'<a id="{index.lower()}"></a>', text, index)
+            self.assertNotIn(f'<a id="{index.lower()}"></a>', WS.read_text(encoding="utf-8"), index)
+        cards, passes = card_lines(TWIN), {}
+        for cells in found:
+            for ticket in TICKET.findall(cells[2]):
+                passes.setdefault(ticket, set()).add(cells[0])
+        self.assertTrue(passes)
+        for ticket, held in sorted(passes.items()):
+            self.assertIn(ticket, cards, f"{ticket} has a pass in the review addendum and no card in the twin")
+            said = [line for line in cards[ticket] if line.startswith(REVIEW)]
+            self.assertEqual(len(said), 1, f"the card of {ticket} names its pass in the review addendum in one bullet")
+            self.assertIn(f"({PEER.name}#", said[0], ticket)
+            self.assertLessEqual(held, set(STEP_NAME.findall(said[0])),
+                                 f"the card of {ticket} does not name every step that holds its pass")
+        # A card that names such a pass has one.
+        for ticket, lines in cards.items():
+            if any(line.startswith(REVIEW) for line in lines):
+                self.assertIn(ticket, passes, f"the card of {ticket} names a pass that no step of the addendum holds")
+        # What the addendum rests on is found where a reader of it looks: its rules, what stays as it is, what was
+        # read at the pins, what the paper may state and what is left to the twin.
+        for name in ("five-rules", "scope", "the-grading-group", "what-version-1-holds", "resolved-at-the-pins",
+                     "what-gives", "what-the-paper-may-state", "left-to-the-twin"):
+            self.assertIn(name, anchors(PEER), name)
+        # The workshop document says where its index continues, and is not rewritten for it.
+        self.assertIn(PEER.name, WS.read_text(encoding="utf-8"))
+        self.assertEqual(len(before), 17, "the index of the workshop document ends where it ended on 2026-12-14")
 
     def test_a_half_step_stands_behind_its_step_and_its_tickets_say_so(self):
         text, halves = WS.read_text(encoding="utf-8"), half_steps(WS)
