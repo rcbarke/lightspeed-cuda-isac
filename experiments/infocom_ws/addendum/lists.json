@@ -1,0 +1,569 @@
+{
+ "schema": "ws-campaign-lists/v1",
+ "index": "I-15",
+ "protocol": "W",
+ "decided": "2026-12-17",
+ "note": "The lists of the addendum of 2026-12-16 to protocol W version 1, written by implementation index I-18 and extended by I-20 (docs/dev/DEVELOPMENT_PEER_REVIEW.md). They are no lists of the protocol: the protocol holds experiments/infocom_ws/campaign/lists.json by hash, and that file is not edited. This file carries the index, the protocol and the results root that the sealed checker of lists asks of every lists file; its units need no unit, since a need must stand in the same file, and they select their cells by identifier, since a selector by axis is held to the sealed registry. A unit of it is run once, by I-20, behind the freeze of the addendum, by the sealed stage tool as it is, with --lists.",
+ "results_root": "results/infocom_ws",
+ "hosts": {
+  "spark": {
+   "states": [
+    "full_device"
+   ]
+  }
+ },
+ "preflight": [],
+ "kept": {
+  "i06": {
+   "index": "I-06",
+   "directory": "results/runs/i06-matrix-dc4bc8fc82e64f67",
+   "record": "job.json",
+   "host": "spark",
+   "plan_sha256_16": "dc4bc8fc82e64f67"
+  },
+  "i065": {
+   "index": "I-06.5",
+   "directory": "results/runs/i06-controls-971867f556664d11",
+   "record": "job.json",
+   "host": "spark",
+   "plan_sha256_16": "971867f556664d11"
+  }
+ },
+ "units": [
+  {
+   "id": "framework-tukey-100",
+   "list": "dataset",
+   "host": "spark",
+   "states": [
+    "full_device"
+   ],
+   "built": true,
+   "built_in": "I-18",
+   "title": "the PUSCH set of ota_100mhz through the receiver of the pinned Aerial Framework under each trained configuration of its fourth channel filter, ai_tukey_filter, from the grids of the captures of pusch-100 of the collection, and the frozen artifacts of DeepSig-OCUDU deciding on its estimates: the CNN of I-06, the heads of I-06.5 and the statistics of its templates, at their frozen thresholds. Every record of it carries the label addendum",
+   "covers": [
+    {
+     "ids": [
+      "f9-100-framework-o3-ai_tukey",
+      "f13-100-p1-framework-o3-ai_tukey",
+      "f13-100-p2-framework-o3-ai_tukey",
+      "f13-100-p4-framework-o3-ai_tukey",
+      "f13-100-p8-framework-o3-ai_tukey",
+      "f13-100-p8s1-framework-o3-ai_tukey",
+      "f14-100-cnn-framework-o3-ai_tukey",
+      "f14-100-template_energy-framework-o3-ai_tukey",
+      "f14-100-template_energy_nearest-framework-o3-ai_tukey",
+      "f14-100-template_delay-framework-o3-ai_tukey",
+      "f9-100-framework-o3-ai_tukey_b",
+      "f13-100-p1-framework-o3-ai_tukey_b",
+      "f13-100-p2-framework-o3-ai_tukey_b",
+      "f13-100-p4-framework-o3-ai_tukey_b",
+      "f13-100-p8-framework-o3-ai_tukey_b",
+      "f13-100-p8s1-framework-o3-ai_tukey_b",
+      "f14-100-cnn-framework-o3-ai_tukey_b",
+      "f14-100-template_energy-framework-o3-ai_tukey_b",
+      "f14-100-template_energy_nearest-framework-o3-ai_tukey_b",
+      "f14-100-template_delay-framework-o3-ai_tukey_b",
+      "f9-100-framework-o3-ai_tukey_site",
+      "f13-100-p1-framework-o3-ai_tukey_site",
+      "f13-100-p2-framework-o3-ai_tukey_site",
+      "f13-100-p4-framework-o3-ai_tukey_site",
+      "f13-100-p8-framework-o3-ai_tukey_site",
+      "f13-100-p8s1-framework-o3-ai_tukey_site",
+      "f14-100-cnn-framework-o3-ai_tukey_site",
+      "f14-100-template_energy-framework-o3-ai_tukey_site",
+      "f14-100-template_energy_nearest-framework-o3-ai_tukey_site",
+      "f14-100-template_delay-framework-o3-ai_tukey_site",
+      "f9-100-framework-o3-ai_tukey_site_b",
+      "f13-100-p1-framework-o3-ai_tukey_site_b",
+      "f13-100-p2-framework-o3-ai_tukey_site_b",
+      "f13-100-p4-framework-o3-ai_tukey_site_b",
+      "f13-100-p8-framework-o3-ai_tukey_site_b",
+      "f13-100-p8s1-framework-o3-ai_tukey_site_b",
+      "f14-100-cnn-framework-o3-ai_tukey_site_b",
+      "f14-100-template_energy-framework-o3-ai_tukey_site_b",
+      "f14-100-template_energy_nearest-framework-o3-ai_tukey_site_b",
+      "f14-100-template_delay-framework-o3-ai_tukey_site_b"
+     ]
+    }
+   ],
+   "needs": [],
+   "repetitions": 1,
+   "lock": "runner",
+   "steps": [
+    {
+     "kind": "stage",
+     "adapter": "framework_replay",
+     "cell": "ota_100mhz",
+     "stages": [
+      "replay"
+     ],
+     "source_of": "pusch-100",
+     "filters": [
+      "ai_tukey_filter",
+      "ai_tukey_filter_b",
+      "ai_tukey_filter_site",
+      "ai_tukey_filter_site_b"
+     ],
+     "what": "every capture of pusch-100 of a group that is decided on, through the receiver of the pinned Aerial Framework under each trained configuration of its fourth channel filter, an entry of the adapter each, as the command research of scripts/framework_replay.py replays one, and the windows of both chains on its estimates, formed by capture_windows of I-06 and scan_capture of I-06.5 on the arms o2 and o3"
+    },
+    {
+     "cell": "ota_100mhz",
+     "samples_of": "framework-tukey-100",
+     "below": "framework/ai_tukey_filter",
+     "arms": [
+      "o2",
+      "o3"
+     ],
+     "label": "ai_tukey_filter",
+     "tags": {
+      "receiver": "aerial_framework",
+      "channel_filter": "ai_tukey_filter"
+     },
+     "kind": "decide",
+     "adapter": "cnn",
+     "kept": "i06",
+     "what": "every frozen CNN of I-06 on the arms o2 and o3 of the Framework's estimates under ai_tukey_filter, at the thresholds that the kept job holds for DeepSig-OCUDU: the rows of F9 and the CNN rows of F14"
+    },
+    {
+     "cell": "ota_100mhz",
+     "samples_of": "framework-tukey-100",
+     "below": "framework/ai_tukey_filter",
+     "arms": [
+      "o2",
+      "o3"
+     ],
+     "label": "ai_tukey_filter",
+     "tags": {
+      "receiver": "aerial_framework",
+      "channel_filter": "ai_tukey_filter"
+     },
+     "kind": "decide",
+     "adapter": "linear",
+     "kept": "i065",
+     "what": "every frozen head of I-06.5 on the windows of its entry, formed on the Framework's estimates under ai_tukey_filter: the rows of F13"
+    },
+    {
+     "cell": "ota_100mhz",
+     "samples_of": "framework-tukey-100",
+     "below": "framework/ai_tukey_filter",
+     "arms": [
+      "o2",
+      "o3"
+     ],
+     "label": "ai_tukey_filter",
+     "tags": {
+      "receiver": "aerial_framework",
+      "channel_filter": "ai_tukey_filter"
+     },
+     "kind": "decide",
+     "adapter": "statistics",
+     "kept": "i065",
+     "what": "the three statistics of the frozen templates of I-06.5 on the Framework's estimates under ai_tukey_filter: the statistic rows of F14"
+    },
+    {
+     "cell": "ota_100mhz",
+     "samples_of": "framework-tukey-100",
+     "below": "framework/ai_tukey_filter_b",
+     "arms": [
+      "o2",
+      "o3"
+     ],
+     "label": "ai_tukey_filter_b",
+     "tags": {
+      "receiver": "aerial_framework",
+      "channel_filter": "ai_tukey_filter_b"
+     },
+     "kind": "decide",
+     "adapter": "cnn",
+     "kept": "i06",
+     "what": "every frozen CNN of I-06 on the arms o2 and o3 of the Framework's estimates under ai_tukey_filter_b, at the thresholds that the kept job holds for DeepSig-OCUDU: the rows of F9 and the CNN rows of F14"
+    },
+    {
+     "cell": "ota_100mhz",
+     "samples_of": "framework-tukey-100",
+     "below": "framework/ai_tukey_filter_b",
+     "arms": [
+      "o2",
+      "o3"
+     ],
+     "label": "ai_tukey_filter_b",
+     "tags": {
+      "receiver": "aerial_framework",
+      "channel_filter": "ai_tukey_filter_b"
+     },
+     "kind": "decide",
+     "adapter": "linear",
+     "kept": "i065",
+     "what": "every frozen head of I-06.5 on the windows of its entry, formed on the Framework's estimates under ai_tukey_filter_b: the rows of F13"
+    },
+    {
+     "cell": "ota_100mhz",
+     "samples_of": "framework-tukey-100",
+     "below": "framework/ai_tukey_filter_b",
+     "arms": [
+      "o2",
+      "o3"
+     ],
+     "label": "ai_tukey_filter_b",
+     "tags": {
+      "receiver": "aerial_framework",
+      "channel_filter": "ai_tukey_filter_b"
+     },
+     "kind": "decide",
+     "adapter": "statistics",
+     "kept": "i065",
+     "what": "the three statistics of the frozen templates of I-06.5 on the Framework's estimates under ai_tukey_filter_b: the statistic rows of F14"
+    },
+    {
+     "cell": "ota_100mhz",
+     "samples_of": "framework-tukey-100",
+     "below": "framework/ai_tukey_filter_site",
+     "arms": [
+      "o2",
+      "o3"
+     ],
+     "label": "ai_tukey_filter_site",
+     "tags": {
+      "receiver": "aerial_framework",
+      "channel_filter": "ai_tukey_filter_site"
+     },
+     "kind": "decide",
+     "adapter": "cnn",
+     "kept": "i06",
+     "what": "every frozen CNN of I-06 on the arms o2 and o3 of the Framework's estimates under ai_tukey_filter_site, at the thresholds that the kept job holds for DeepSig-OCUDU: the rows of F9 and the CNN rows of F14"
+    },
+    {
+     "cell": "ota_100mhz",
+     "samples_of": "framework-tukey-100",
+     "below": "framework/ai_tukey_filter_site",
+     "arms": [
+      "o2",
+      "o3"
+     ],
+     "label": "ai_tukey_filter_site",
+     "tags": {
+      "receiver": "aerial_framework",
+      "channel_filter": "ai_tukey_filter_site"
+     },
+     "kind": "decide",
+     "adapter": "linear",
+     "kept": "i065",
+     "what": "every frozen head of I-06.5 on the windows of its entry, formed on the Framework's estimates under ai_tukey_filter_site: the rows of F13"
+    },
+    {
+     "cell": "ota_100mhz",
+     "samples_of": "framework-tukey-100",
+     "below": "framework/ai_tukey_filter_site",
+     "arms": [
+      "o2",
+      "o3"
+     ],
+     "label": "ai_tukey_filter_site",
+     "tags": {
+      "receiver": "aerial_framework",
+      "channel_filter": "ai_tukey_filter_site"
+     },
+     "kind": "decide",
+     "adapter": "statistics",
+     "kept": "i065",
+     "what": "the three statistics of the frozen templates of I-06.5 on the Framework's estimates under ai_tukey_filter_site: the statistic rows of F14"
+    },
+    {
+     "cell": "ota_100mhz",
+     "samples_of": "framework-tukey-100",
+     "below": "framework/ai_tukey_filter_site_b",
+     "arms": [
+      "o2",
+      "o3"
+     ],
+     "label": "ai_tukey_filter_site_b",
+     "tags": {
+      "receiver": "aerial_framework",
+      "channel_filter": "ai_tukey_filter_site_b"
+     },
+     "kind": "decide",
+     "adapter": "cnn",
+     "kept": "i06",
+     "what": "every frozen CNN of I-06 on the arms o2 and o3 of the Framework's estimates under ai_tukey_filter_site_b, at the thresholds that the kept job holds for DeepSig-OCUDU: the rows of F9 and the CNN rows of F14"
+    },
+    {
+     "cell": "ota_100mhz",
+     "samples_of": "framework-tukey-100",
+     "below": "framework/ai_tukey_filter_site_b",
+     "arms": [
+      "o2",
+      "o3"
+     ],
+     "label": "ai_tukey_filter_site_b",
+     "tags": {
+      "receiver": "aerial_framework",
+      "channel_filter": "ai_tukey_filter_site_b"
+     },
+     "kind": "decide",
+     "adapter": "linear",
+     "kept": "i065",
+     "what": "every frozen head of I-06.5 on the windows of its entry, formed on the Framework's estimates under ai_tukey_filter_site_b: the rows of F13"
+    },
+    {
+     "cell": "ota_100mhz",
+     "samples_of": "framework-tukey-100",
+     "below": "framework/ai_tukey_filter_site_b",
+     "arms": [
+      "o2",
+      "o3"
+     ],
+     "label": "ai_tukey_filter_site_b",
+     "tags": {
+      "receiver": "aerial_framework",
+      "channel_filter": "ai_tukey_filter_site_b"
+     },
+     "kind": "decide",
+     "adapter": "statistics",
+     "kept": "i065",
+     "what": "the three statistics of the frozen templates of I-06.5 on the Framework's estimates under ai_tukey_filter_site_b: the statistic rows of F14"
+    }
+   ],
+   "inputs": {
+    "sets": [
+     "ws_pusch_100"
+    ],
+    "kept": [
+     "i06",
+     "i065"
+    ],
+    "files": [
+     "experiments/infocom_ws/framework/framework.json",
+     "experiments/infocom_ws/matrix/matrix.json",
+     "experiments/infocom_ws/matrix/controls.json",
+     "experiments/infocom_ws/addendum/filter/filter.json",
+     "experiments/infocom_ws/addendum/filter/cells.jsonl"
+    ]
+   },
+   "timeout_s": 86400,
+   "owed": null,
+   "records": [
+    {
+     "glob": "ota_100mhz/records/*/import/ai_tukey_filter/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "o2_pilot_ls",
+      "kind": "observation archive, ai_tukey_filter"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*/import/ai_tukey_filter/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "o3_executed",
+      "kind": "observation archive, ai_tukey_filter"
+     }
+    },
+    {
+     "glob": "ota_100mhz/framework/ai_tukey_filter/samples/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "by arm",
+      "kind": "sample set, ai_tukey_filter"
+     }
+    },
+    {
+     "glob": "ota_100mhz/decide/*-ai_tukey_filter/*.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "by arm",
+      "kind": "scores, ai_tukey_filter"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*/import/ai_tukey_filter_b/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "o2_pilot_ls",
+      "kind": "observation archive, ai_tukey_filter_b"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*/import/ai_tukey_filter_b/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "o3_executed",
+      "kind": "observation archive, ai_tukey_filter_b"
+     }
+    },
+    {
+     "glob": "ota_100mhz/framework/ai_tukey_filter_b/samples/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "by arm",
+      "kind": "sample set, ai_tukey_filter_b"
+     }
+    },
+    {
+     "glob": "ota_100mhz/decide/*-ai_tukey_filter_b/*.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "by arm",
+      "kind": "scores, ai_tukey_filter_b"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*/import/ai_tukey_filter_site/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "o2_pilot_ls",
+      "kind": "observation archive, ai_tukey_filter_site"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*/import/ai_tukey_filter_site/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "o3_executed",
+      "kind": "observation archive, ai_tukey_filter_site"
+     }
+    },
+    {
+     "glob": "ota_100mhz/framework/ai_tukey_filter_site/samples/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "by arm",
+      "kind": "sample set, ai_tukey_filter_site"
+     }
+    },
+    {
+     "glob": "ota_100mhz/decide/*-ai_tukey_filter_site/*.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "by arm",
+      "kind": "scores, ai_tukey_filter_site"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*/import/ai_tukey_filter_site_b/consumer-o2/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "o2_pilot_ls",
+      "kind": "observation archive, ai_tukey_filter_site_b"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*/import/ai_tukey_filter_site_b/consumer-o3/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "o3_executed",
+      "kind": "observation archive, ai_tukey_filter_site_b"
+     }
+    },
+    {
+     "glob": "ota_100mhz/framework/ai_tukey_filter_site_b/samples/*",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "by arm",
+      "kind": "sample set, ai_tukey_filter_site_b"
+     }
+    },
+    {
+     "glob": "ota_100mhz/decide/*-ai_tukey_filter_site_b/*.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": "by arm",
+      "kind": "scores, ai_tukey_filter_site_b"
+     }
+    },
+    {
+     "glob": "ota_100mhz/records/*/capture.json",
+     "keys": {
+      "set": "ws_pusch_100",
+      "cell": "ota_100mhz",
+      "source": "pusch_dmrs",
+      "receiver": "aerial_framework",
+      "pattern": "full",
+      "stage": null,
+      "kind": "capture record with the comparison of the receivers"
+     }
+    }
+   ],
+   "note": "The stage reads the captures of the unit pusch-100 of the collection of version 1, which it names as its source: that unit is reached by a link in the directory of the units of the addendum, and nothing is written below it. No filter of version 1 is replayed."
+  }
+ ],
+ "blocked": [],
+ "withdrawn": [],
+ "levels": [],
+ "tolerances": {
+  "parity_logit": 0.001,
+  "parity_share_of_spread": 0.25,
+  "tie_windows": 1
+ },
+ "comparisons": {
+  "scopes": {},
+  "said": "the comparisons of the addendum are frozen by I-20 in its record, experiments/infocom_ws/addendum/addendum.json, and not here"
+ },
+ "readings": [
+  "The unit is run on the entries held_out under the seal of version 1, which is the name that admits the group, and decides on the validation and the held-out entries in one pass, as the collection of version 1 did for the three filters. The sealed campaign runs no rehearsal behind the freeze: the validation rows of I-18 are those of its own job.",
+  "A launch of the unit on held-out entries without the frozen record of the addendum is refused by the tool of the addendum, scripts/ws_addendum.py."
+ ]
+}

@@ -35,6 +35,13 @@ block fails its CRC. module_receiver fills the shape of the grant up to the decl
 zeros, behind the receiver and inside the engine, so that the engine returns what the module
 declares. No file of the pin is edited, and no soft bit of the receiver is changed.
 
+The fourth filter of the pin, ai_tukey_filter, needs a trained model. A trained configuration is an
+entry of this adapter under a name of its own (implementation index I-18, filter_entries.py): the
+name is mapped to the method ai_tukey_filter of the pin, and its configuration is the one that the
+pin reads from the model directory of the entry, with both files of the model held to the hashes of
+its record first. FILTERS stays the three filters of step I-10, whose configurations and static
+arguments are what they were.
+
 ASCII only. Python 3.12, as the Framework pins it.
 """
 
@@ -43,7 +50,11 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import filter_entries  # noqa: E402 - the entries of the trained filter lie beside this file
 
 OUTPUTS = ("llr", "post_eq_noise_var_db", "post_eq_sinr_db", "matched_filter", "filtered", "interpolated")
 RECEIVER_OUTPUTS = OUTPUTS[:3]
@@ -92,11 +103,39 @@ def file_sha256(path):
     return digest.hexdigest()
 
 
+def filter_names():
+    """Every name that this adapter takes for a channel filter: the three of step I-10, then the entries of the
+    trained filter of step I-18."""
+    return tuple(FILTERS) + filter_entries.names()
+
+
+def filter_method(name):
+    """The method of the pin that a name of this adapter selects: its own name, or ai_tukey_filter for an entry."""
+    return filter_entries.METHOD if filter_entries.is_entry(name) else name
+
+
+def filter_record(name):
+    """The configuration of a channel filter as a record of an engine: the values of the fixtures of the pin for the
+    three filters, as step I-10 recorded them, and for an entry the hyperparameters and the model by hash."""
+    if filter_entries.is_entry(name):
+        return filter_entries.identity(name)
+    if name not in FILTERS:
+        raise TapError(f"the channel filter {name!r} is none of {', '.join(filter_names())}")
+    return FILTER_CONFIGS[name]
+
+
 def filter_config(method):
-    """The configuration object of one channel filter of the pin, with the values of its fixtures."""
+    """The configuration object of one channel filter of the pin, with the values of its fixtures. For an entry of
+    the trained filter it is the configuration that the pin reads from the model directory of the entry."""
+    if filter_entries.is_entry(method):
+        try:
+            return filter_entries.config(method)
+        except filter_entries.EntryError as error:
+            raise TapError(str(error)) from None
     if method not in FILTERS:
-        raise TapError(f"the channel filter {method!r} is none of {', '.join(FILTERS)}: the fourth filter of the pin, "
-                       "ai_tukey_filter, needs a trained configuration and is no entry of this step")
+        raise TapError(f"the channel filter {method!r} is none of {', '.join(filter_names())}: the fourth filter of the "
+                       "pin, ai_tukey_filter, needs a trained configuration, which is an entry of step I-18 under a name "
+                       "of its own")
     if method == "free_energy_filter":
         from ran.phy.jax.pusch.free_energy_filter import FreeEnergyFilterConfig as Config
     elif method == "weighted_threshold_filter":
@@ -120,7 +159,7 @@ def static_inputs(inner, method):
     """
     import numpy as np
 
-    values = dict(inner, channel_filter_method=method, channel_filter_config=filter_config(method))
+    values = dict(inner, channel_filter_method=filter_method(method), channel_filter_config=filter_config(method))
     made = []
     for name in INNER_ORDER:
         value = values[name]

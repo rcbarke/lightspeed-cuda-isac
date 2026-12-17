@@ -1,0 +1,32 @@
+{
+  "schema": "ws-gate/v1",
+  "index": "I-18",
+  "selector": "trained_filter",
+  "tickets": [
+    "S10.2",
+    "S10.3"
+  ],
+  "title": "the trained channel filter of the Framework: ai_tukey_filter of the pin fitted by the trainer of the pin, by the recipe of its package and by one on the stored channels of the room, two seeds each, each fit an entry of the adapter by the hash of its model, proven by a decode, with its rows on validation entries under the label addendum, a point of its own, the unit of the addendum written and not launched, and a timed pair beside the default filter",
+  "unit": [
+    "tests/unit/test_trained_filter.py",
+    "tests/unit/test_trained_filter_entries.py",
+    "tests/unit/test_trained_filter_driver.py",
+    "tests/unit/test_ws_addendum.py",
+    "tests/unit/test_framework_pusch.py",
+    "tests/unit/test_framework_rows.py",
+    "tests/unit/test_framework_filter_reading.py"
+  ],
+  "documents": true,
+  "build": [],
+  "driver": {
+    "script": "tests/integration/trained_filter.py",
+    "config": "configs/integration/trained_filter.json",
+    "check_config": "configs/integration/trained_filter_check.json",
+    "output": "trained_filter",
+    "holds_host": true
+  },
+  "built": false,
+  "deployed": false,
+  "accepts": "BUILD ACCEPTED",
+  "closes": "The trained channel filter of the pinned Aerial Framework is in the study as an addendum to protocol W version 1, whose seal holds and of whose files none changed. Four fits by the trainer of the pin, each with a record trained-filter/v1 that names its recipe, its channels, its seeds, its steps, its convergence, its host and the route of the DM-RS of the trainer, are entries of the adapter by the hash of their model, and an engine of one model is refused for another. Every entry that has a row passed its proof on the six uplink slot indices: it lowers by the route of the pin, its engine agrees with the same function without lowering, it decodes the unity vector, its matched filter equals O2 of DeepSig-OCUDU, the inputs of its model at inference are those of its fit, and a model that was fitted on the other host predicts the same window on this one. Its rows are those of validation windows, at the thresholds of version 1 and at a point of its own, each with its trained configuration, and nothing is graded. The unit of the addendum resolves against the sealed stage tool and is launched by I-20, once, behind the freeze. No held-out and no reserve entry was read. Next: I-19, the trained suppressor, and I-20, which freezes the addendum and reads the held-out entries once."
+}

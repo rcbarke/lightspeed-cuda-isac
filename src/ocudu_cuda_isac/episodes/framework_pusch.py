@@ -39,12 +39,18 @@ from . import aerial_stimulus as stimuli
 from . import episode as episodes
 from . import pilot_ls as pl
 from . import stage_views as views
+from ..evaluation import trained_filter
 
 HOST = "aerial_framework"
 IMPORT_SCHEMA = "framework-import/v1"
 REPLAY_SCHEMA = "framework-replay/v1"
 IMPORT_FILE = "import.json"
 FILTERS = ("free_energy_filter", "weighted_threshold_filter", "identity_filter")
+# The names under which an estimate is imported: the three filters of step I-10, and behind them the entries of the
+# trained filter of step I-18, a trained configuration of ai_tukey_filter each, with the probe of its quick check.
+# The host block of a record holds the place of a name in this list, so a name is added at its end and none moves:
+# a record that step I-10 or the collection imported reads as it did.
+FILTER_NAMES = FILTERS + trained_filter.ENTRY_NAMES + (trained_filter.PROBE,)
 STEP_BITS = {name: bit for bit, name in obs.STEPS.items()}
 # What an estimate of the tap becomes as a record. The archive names are those of a capture of DeepSig-OCUDU.
 ESTIMATES = {
@@ -162,7 +168,8 @@ def to_view(source, lattice, inner, grid_map, values, scale=None):
 
 # ---------------------------------------------------------------- one record
 def host_block(sequence, sfn, slot, estimate, channel_filter):
-    return HOST_BLOCK.pack(HOST_KIND, sequence, sfn, slot, list(ESTIMATES).index(estimate), FILTERS.index(channel_filter))
+    return HOST_BLOCK.pack(HOST_KIND, sequence, sfn, slot, list(ESTIMATES).index(estimate),
+                           FILTER_NAMES.index(channel_filter))
 
 
 def read_host_block(data):
@@ -173,7 +180,7 @@ def read_host_block(data):
     if block["kind"] != HOST_KIND:
         raise FrameworkImportError(f"the host block is of the kind {block['kind']}, not of the Framework's import")
     return dict(block, host=HOST, estimate=list(ESTIMATES)[block["estimate"]],
-                channel_filter=FILTERS[block["channel_filter"]])
+                channel_filter=FILTER_NAMES[block["channel_filter"]])
 
 
 def record_of(source, values, valid, estimate, channel_filter, item, grant_record_sha256, absolute_slot, epoch, sequence,
@@ -245,7 +252,7 @@ def read_replay(directory, stimulus):
     if summary.get("stimulus_sha256") != record["sha256"] or summary.get("cell") != record["cell"]:
         raise FrameworkImportError(f"the replay in {directory} is of the stimulus {summary.get('stimulus_id')} of the cell "
                                    f"{summary.get('cell')}, and not of {record['stimulus_id']} of the cell {record['cell']}")
-    if summary.get("channel_filter") not in FILTERS:
+    if summary.get("channel_filter") not in FILTER_NAMES:
         raise FrameworkImportError(f"the replay names the channel filter {summary.get('channel_filter')!r}")
     return summary, lines
 

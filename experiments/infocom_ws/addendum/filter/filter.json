@@ -1,0 +1,281 @@
+{
+  "schema": "ws-addendum-filter/v1",
+  "study": "trained_filter",
+  "step": "I-18",
+  "label": "addendum",
+  "decided": "2026-12-17",
+  "cell": "ota_100mhz",
+  "set": "ws_pusch_100",
+  "framework_study": "experiments/infocom_ws/framework/framework.json",
+  "method": "ai_tukey_filter",
+  "pin": {
+    "name": "aerial-framework",
+    "trainer": "ran/py/src/ran/phy/jax/pusch/ai_tukey_filter/train_ai_tukey_filter_model.py",
+    "trainer_config": "ran/py/src/ran/phy/jax/pusch/ai_tukey_filter/train_ai_tukey_filter_model_config.yaml",
+    "generator_config": "ran/py/src/ran/phy/jax/pusch/ai_tukey_filter/ai_tukey_filter_cdl_training_dataset.yaml",
+    "tutorial_trainer_config": "docs/tutorials/src/ai_tukey_filter_training_tutorial_model_config.yaml",
+    "tutorial_generator_config": "docs/tutorials/src/ai_tukey_filter_training_tutorial_cdl_params.yaml",
+    "package_recipe": {
+      "channels": 65536,
+      "validation_frac": 0.15,
+      "batch": 64,
+      "epochs": 10,
+      "warmup_epochs": 5,
+      "learning_rate": 5e-05,
+      "snr_db": [
+        -25.0,
+        25.0
+      ],
+      "blocks": 273,
+      "seed": 42,
+      "read": "the two files of the package at the pin, on 2026-12-16 and again on 2026-12-17: 65,536 channels of which 15 percent validate, batches of 64, 10 epochs of which 5 warm up, a rate of 5e-5, -25 to 25 dB, CDL-C at 100 ns and 0 to 30 m/s, 273 blocks, four receive antennas, DM-RS symbols 2 and 11, energy 2.0 and a delay compensation of 50 samples"
+    },
+    "released_model": "ai_tukey_filter_20251201",
+    "states": "The filter, its trainer and the generator of its channels are those of the pinned Aerial Framework, run as released in its own container on the copy of the pinned tree. No file of the pin is edited, and no file of a fit is written into ext/."
+  },
+  "hosts": {
+    "fits": "station",
+    "rows": "spark",
+    "decided": "2026-12-17",
+    "memory_fraction": "0.05",
+    "fallback": {
+      "host": "spark",
+      "package_channels_at_most": 16384,
+      "memory_share": 0.6,
+      "rule": "where the probe does not hold on the station, or JAX computes nothing there, the fits are made on the Spark: the count of the recipe of the package is then the largest power of two, at most 16,384, whose measured peak stays under 0.6 of the memory that is free there, with the epochs that reach the steps of the package, 40 at 16,384, and the record of the fit and every row of it say so",
+      "differs": [
+        "training.num_epochs",
+        "training.warmup_epochs"
+      ]
+    },
+    "states": "The fits are made on the station and every engine, row and timed figure on the Spark. The release names no host with the GPU of the station, so a fit there is shown before it is used: the fit of the probe is made on both hosts, on the same channels and under one seed. No engine is lowered on the station, nothing is timed there and no row is read there."
+  },
+  "dmrs": {
+    "call": {
+      "slot_number": 0,
+      "n_dmrs_id": 0
+    },
+    "routes": [
+      "plugin",
+      "handed_over"
+    ],
+    "read": "the pin, on 2026-12-17: train_ai_tukey_filter_model.py calls dmrs_3276 of its DM-RS plugin once, before its first epoch, and no other plugin. The wrappers of the three plugins of the pin compute outside a lowered engine by building a TensorRT engine of one plugin layer (ran/trt_plugins/dmrs/dmrs_trt_plugin.py, _get_or_build_trt_context, the line at which the fixtures of the pin failed on the station on 2026-12-12)",
+    "states": "plugin: the DM-RS plugin of the pin answers the call of the trainer on the host of the fit. handed_over: where the TensorRT of the pin builds no engine for the GPU of that host, the two tensors of that one call, formed by the same plugin on the Spark and held by hash, are handed to the trainer in its place. The sequence is a constant of the two arguments of the call. The quick check asks the plugin on the host of the fits first and records its answer, the approval of the cost names the route, and the record of every fit says which it was."
+  },
+  "channels": {
+    "package": {
+      "kind": "generated",
+      "base": "generator_config",
+      "seed": 20261217,
+      "overrides": {},
+      "states": "by the generator of the pin as it is, on its own file: CDL-C at 100 ns and the 65,536 channels of the file, of which 15 percent validate. No value of the file is chosen here but the seed"
+    },
+    "site": {
+      "kind": "research_set",
+      "set": "ws_pusch_100",
+      "member": "target_present",
+      "groups": {
+        "train": "training",
+        "val": "validation"
+      },
+      "counts": {
+        "train": 8640,
+        "val": 3456
+      },
+      "level": "tap",
+      "states": "the stored channels of ws_pusch_100, the target-present member of every opportunity, of its training entries as train_data.safetensors and of its validation entries as val_data.safetensors, in the axes, the parts and the level that the trainer reads. No entry of the groups held_out and reserve is opened"
+    }
+  },
+  "recipes": {
+    "package": {
+      "channels": "package",
+      "epochs": 10,
+      "warmup_epochs": 5,
+      "training": 55706,
+      "steps": 8710,
+      "snr_db": [
+        -25.0,
+        25.0
+      ],
+      "differs": [
+        "paths.output_dir",
+        "paths.dataset_dir",
+        "training.seed"
+      ],
+      "states": "the file of the package as it is: 10 epochs and 8,710 steps of the optimizer at -25 to 25 dB. Its second fit differs in the seed alone. The noise level of 30 dB of the sets lies outside the range of this fit, and its row there says so"
+    },
+    "site": {
+      "channels": "site",
+      "epochs": 65,
+      "warmup_epochs": 32,
+      "training": 8640,
+      "steps": 8775,
+      "snr_db": [
+        -25.0,
+        35.0
+      ],
+      "differs": [
+        "paths.output_dir",
+        "paths.dataset_dir",
+        "training.seed",
+        "training.num_epochs",
+        "training.warmup_epochs",
+        "training.snr_max_db"
+      ],
+      "states": "the model, the rate, the batch and the share of warm-up of the file of the package. It makes at least the steps of the package, which 8,640 channels reach in 65 epochs, and ends 5 dB above the highest noise level of the sets, at 35 dB. It is trained on trajectories of the room that it is read in, and no other filter is tuned to that room"
+    }
+  },
+  "fits": [
+    {
+      "id": "package-a",
+      "recipe": "package",
+      "seed": 42,
+      "entry": "ai_tukey_filter"
+    },
+    {
+      "id": "package-b",
+      "recipe": "package",
+      "seed": 43,
+      "entry": "ai_tukey_filter_b"
+    },
+    {
+      "id": "site-a",
+      "recipe": "site",
+      "seed": 42,
+      "entry": "ai_tukey_filter_site"
+    },
+    {
+      "id": "site-b",
+      "recipe": "site",
+      "seed": 43,
+      "entry": "ai_tukey_filter_site_b"
+    }
+  ],
+  "convergence": {
+    "last_share": 0.1,
+    "again_factor": 2,
+    "again_times": 1,
+    "rule": "a fit has converged where the epoch of its best validation loss is not among its last tenth. One that has not is made once more with twice the epochs, under the same rule, and one that still has not is stated as that. The model of record is the one that the trainer writes as its best by its own validation loss: no row of a research set, no detection and no decode chooses a model, a count or an epoch",
+    "differs": [
+      "training.num_epochs",
+      "training.warmup_epochs"
+    ]
+  },
+  "gain": {
+    "group": "training",
+    "rule": "a fit on the channels of the room reads them at the level of the tap, and its gain is one. A fit on generated channels has one gain for the cell: the amplitude ratio that puts the mean power of the training channels of the room, as the tap presents them, at the mean power of the training channels of the fit. It is applied to the grid ahead of the engine and taken out of the estimates behind it, outside the engine, and it is a field of every record of the entry",
+    "what_carries_it": "the three estimates of the tap. What the equalizer of the pin leaves is the negative of its SINR in dB, a ratio, and carries none"
+  },
+  "noise_levels_db": [
+    10.0,
+    20.0,
+    30.0
+  ],
+  "probe": {
+    "seed": 42,
+    "base": {
+      "generator": "tutorial_generator_config",
+      "trainer": "tutorial_trainer_config"
+    },
+    "channels": 512,
+    "second_size": {
+      "channels": 2048,
+      "epochs": 2
+    },
+    "loss_tolerance": {
+      "absolute": 0.002,
+      "relative": 0.05
+    },
+    "loss_tolerance_basis": "declared on 2026-12-17 from no measurement: the same channels, the same seed and the same arithmetic in single precision on two GPUs. The basis that is owed is the spread of one host over two fits of one seed (rule 44)",
+    "level": {
+      "opportunities_per_noise_level": 4,
+      "body_channels": 4
+    },
+    "entry_slot": 7,
+    "states": "the configuration of the tutorial of the pin: 512 channels, 4 epochs, one DM-RS symbol and no delay compensation. Its model is the probe of the quick check and a row of nothing: it shows that a fit on the station is a fit on the Spark, and that the path holds from a fit to a decode"
+  },
+  "cost": {
+    "steady_from_epoch": 2,
+    "states": "the generator and the trainer on two sizes, the probe and a second one, each a process of its own: the peak memory of each as a line through the two sizes, the rate of the generator as channels a second, and the rate of the trainer as seconds a channel of an epoch behind its first, which holds the compilation. The hours of a fit are its channels of training and of validation times its epochs at that rate"
+  },
+  "proof": {
+    "slots": [
+      7,
+      8,
+      9,
+      17,
+      18,
+      19
+    ],
+    "tolerance": {
+      "engine": {
+        "estimates": {
+          "absolute": 0.004,
+          "relative": 0.03
+        },
+        "receiver": {
+          "absolute": 0.5,
+          "relative": 0.02
+        }
+      },
+      "engine_basis": "declared on 2026-12-17 from the arithmetic and from no measurement: this filter transforms in single precision and returns half precision, and its window follows a Transformer, so the tolerance of another filter is not carried to it. The first lowering states the measured figure beside it (rule 44)",
+      "inputs": {
+        "total_energy_db": 1.0,
+        "noise_db": 1.5,
+        "cumulative_power": 0.05
+      },
+      "inputs_basis": "declared on 2026-12-17 before a measurement. The level check of the quick check states the measured differences by noise level beside it, before a fit is approved",
+      "window": {
+        "tau": 0.5,
+        "alpha": 0.005
+      }
+    },
+    "points": [
+      "lowering",
+      "engine_and_reference",
+      "unity",
+      "matched_filter",
+      "decode",
+      "inputs",
+      "hosts"
+    ],
+    "hosts_point": "the pin cannot form the estimate of an entry without lowering on the station: its three plugins compute through a TensorRT engine, which TensorRT 10.12 does not build for that GPU. What is held on both hosts is the one learned part of the function, the Transformer: the window that the model predicts on the same inputs, by the loader and the apply of the pin, within the declared tolerance",
+    "states": "the tests of the pin do not exercise this filter, so the proof is this step's. An entry that fails a point has no row, and its record says which"
+  },
+  "rows": {
+    "kept": "i06",
+    "group": "validation",
+    "scored_as": "frozen_rows of scripts/framework_replay.py: the frozen cuSense-like models of the kept job of I-06, fitted on the pilot least squares of DeepSig-OCUDU, on the filtered estimate of the Framework under each entry",
+    "states": "every validation capture of the kept job of I-06 at ota_100mhz, named by the directory that the lists of the campaign hold, through the engine of every entry that passed its proof. No training capture is replayed and no filter of version 1"
+  },
+  "points": {
+    "group": "validation",
+    "target": 0.01,
+    "rule": "the threshold that the rule of the study gives on the validation negatives of the same filter: allowed = floor(target * negatives), and the threshold is the score of the negative that ranks allowed + 1 from the top. The artifact, the windows and the tie rule are unchanged"
+  },
+  "unit": {
+    "id": "framework-tukey-100",
+    "lists": "experiments/infocom_ws/addendum/lists.json",
+    "source": "pusch-100",
+    "states": "written here and run once, by I-20, behind the freeze of the addendum"
+  },
+  "timed": {
+    "kind": "module",
+    "level": 5,
+    "modes": [
+      "stream",
+      "graph"
+    ],
+    "control": "free_energy_filter",
+    "entry": "ai_tukey_filter_site",
+    "otherwise": "ai_tukey_filter",
+    "late_ns": 10000,
+    "states": "the runner of I-10 on the PUSCH pipeline of the pin, on the grant of the study, with an engine of the kind module at builder level 5 for each of two filters in one session, with the warm-up and the releases of make framework-timed. The row carries call_timed beside tv_direct and is the figure of a build acceptance: no cell of a timed list, no slot timing of the Framework, and read against no deadline"
+  },
+  "released": {
+    "entry": "ai_tukey_filter_released",
+    "states": "the release names ai_tukey_filter_20251201 and holds no file of it. A model that NVIDIA supplies before the freeze of I-20 is a further entry, held by the hash of its two files and by who supplied it. It replaces nothing, and no step waits for it"
+  },
+  "trained_by": "Ryan Barker, Clemson University, with the trainer of the pinned Aerial Framework",
+  "states": "The trained channel filter of the pinned Aerial Framework as a further row of the receiver comparison, under the label addendum. This file is an input of the plan hash of the job and is not edited once a job has run (rule 17). Nothing here reads a held-out or a reserve entry, and nothing is graded."
+}

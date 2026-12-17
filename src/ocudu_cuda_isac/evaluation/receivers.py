@@ -26,6 +26,7 @@ import numpy as np
 
 from ..episodes import stage_views as views
 from ..sensing import obs
+from . import trained_filter
 
 PARITY_SCHEMA = "receiver-parity/v1"
 ROW_SCHEMA = "receiver-row/v1"
@@ -36,6 +37,9 @@ MAX_SHIFT = 2
 # The planned cells of family F9 that a row of this module fills (experiments/infocom_ws/cells.jsonl).
 FILTER_SHORT = {"free_energy_filter": "free_energy", "weighted_threshold_filter": "weighted_threshold",
                 "identity_filter": "identity"}
+# The cells of the addendum of 2026-12-16 that a row of a trained configuration of the fourth filter fills
+# (experiments/infocom_ws/addendum/filter/cells.jsonl, step I-18): no cell of protocol W, and under the label addendum.
+ENTRY_SHORT = trained_filter.ENTRY_SHORT
 
 
 class ReceiversError(ValueError):
@@ -270,9 +274,9 @@ def cell_id(host, estimate, channel_filter=None, station=False, band="100"):
         raise ReceiversError(f"no cell of F9 for the host {host!r} and the estimate {estimate!r}")
     name = f"f9-{band}-{'deepsig' if host == HOSTS[0] else 'framework'}-{estimate}"
     if host == HOSTS[1] and estimate == "o3":
-        if channel_filter not in FILTER_SHORT:
+        if channel_filter not in FILTER_SHORT and channel_filter not in ENTRY_SHORT:
             raise ReceiversError(f"an executed row of the Framework names its channel filter, not {channel_filter!r}")
-        name += f"-{FILTER_SHORT[channel_filter]}"
+        name += f"-{FILTER_SHORT.get(channel_filter) or ENTRY_SHORT[channel_filter]}"
     if station:
         if host != HOSTS[1]:
             raise ReceiversError("the rows of the station are those of the Framework")

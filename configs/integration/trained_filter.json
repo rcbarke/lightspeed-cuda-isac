@@ -1,0 +1,6 @@
+{
+  "schema": "integration-config/trained_filter/v1",
+  "study": "experiments/infocom_ws/addendum/filter/filter.json",
+  "records": "experiments/infocom_ws",
+  "mode": "gate"
+}

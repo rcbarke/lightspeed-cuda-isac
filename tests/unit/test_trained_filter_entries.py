@@ -1,0 +1,268 @@
+"""Unit gate of implementation index I-18, the entries of the adapter: python tests/unit/test_trained_filter_entries.py
+
+An entry of the trained channel filter in the adapter of the pinned Aerial Framework
+(adapters/aerial_framework/filter_entries.py, and what tap.py and replay.py take of it), and
+the names under which the importer and the receiver comparison know it. The cases hold what
+the card of the step asks of an entry: one without a model, with one file of two, or with a
+file whose hash is not that of its record is refused with the name of the file; an engine that
+was lowered for one model is refused for the record of another by its static hash; the three
+filters of step I-10 keep the static hashes that their engines were lowered with; a model that
+was supplied says by whom; and the names of the adapter are those of the records.
+
+Turned off by these cases, with the case that holds it elsewhere: the reader of the pin for a
+model directory, load_model_config_from_yaml, which is imported in the container of the
+Framework alone. A stand-in answers with the hyperparameters of a file of its own format. The
+quick check of the step lowers and replays an entry through the reader of the pin, on the
+Spark.
+
+No case reads a result of this checkout, a GPU or the state of the host it runs on.
+
+    python tests/unit/test_trained_filter_entries.py -v
+"""
+
+import importlib.util
+import json
+from pathlib import Path
+import sys
+import tempfile
+import types
+import unittest
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+from ocudu_cuda_isac.episodes import framework_pusch as importer  # noqa: E402
+from ocudu_cuda_isac.evaluation import framework_pusch as framework  # noqa: E402
+from ocudu_cuda_isac.evaluation import receivers  # noqa: E402
+from ocudu_cuda_isac.evaluation import trained_filter as tf  # noqa: E402
+
+ADAPTER = ROOT / "adapters/aerial_framework"
+INNER = {"slot_number": 7, "n_dmrs_id": 0, "start_prb": 0, "n_prb": 273, "qam_bits": 2, "dmrs_sym_idxs": [2, 11],
+         "energy": 2.0}
+# The static hashes of the three filters of step I-10 for the grant above, formed by the adapter as it was before
+# this step touched it (the tree of 2026-12-16): an engine of that step is still the engine of its record.
+STATIC_OF_I10 = {"free_energy_filter": "32bab46762d79a6c4cf348c5397a09448b6ea50d2d1cf209dd980cbc9c166e91",
+                 "weighted_threshold_filter": "33f1ffb7e2e1befdcdc73d67f3546ecbc1ca79f4e4f8e8538fc649e4154658cb",
+                 "identity_filter": "de161261ea80fa79dfbfec1a10a8bfa47cae22474c3b48504edc2f2cb502ef25"}
+
+
+def load_adapter(name):
+    spec = importlib.util.spec_from_file_location(f"adapter_i18_{name}", ADAPTER / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+replay = load_adapter("replay")
+tap = replay.tap
+entries = tap.filter_entries
+
+
+def read_stand_in(where):
+    """What the reader of the pin returns for a model directory, as far as an engine record takes it."""
+    values = json.loads((Path(where) / "model_config.yaml").read_text())
+    return types.SimpleNamespace(model_dir=str(where), **{key: values.get(key) for key in entries.HYPERPARAMETERS})
+
+
+def write_entry(root, name, weights=b"weights of a fit", gain=1.0, **record):
+    """One entry below out/ of a copy of the pinned tree, as the tool of the step writes it."""
+    where = Path(root) / entries.AREA / name
+    where.mkdir(parents=True)
+    (where / "model_params.flax").write_bytes(weights)
+    (where / "model_config.yaml").write_text(json.dumps({key: index for index, key in enumerate(entries.HYPERPARAMETERS)}))
+    made = {"schema": entries.ENTRY_SCHEMA, "entry": name, "method": entries.METHOD,
+            "model": {"files": {item: entries.file_sha256(where / item) for item in entries.MODEL_FILES}},
+            "gain": {"value": gain}}
+    made.update(record)
+    (where / entries.ENTRY_FILE).write_text(json.dumps(made))
+    return where
+
+
+class Names(unittest.TestCase):
+    """The names of an entry are the same in the adapter, the records, the importer and the receiver comparison."""
+
+    def test_the_entry_names_of_the_adapter_are_those_of_the_records(self):
+        self.assertEqual(entries.NAMES, tf.ENTRY_NAMES)
+        self.assertEqual((entries.PROBE, entries.RELEASED, entries.METHOD), (tf.PROBE, tf.RELEASED, tf.METHOD))
+        self.assertEqual(entries.names(), tf.ENTRY_NAMES + (tf.PROBE,))
+        self.assertEqual(tuple(entries.MODEL_FILES), tf.MODEL_FILES)
+        self.assertEqual(entries.ENTRY_SCHEMA, tf.ENTRY_SCHEMA)
+        self.assertEqual(set(tf.ENTRY_SHORT), set(entries.names()))
+
+    def test_the_three_filters_of_step_i10_stay_the_filters_of_its_study_and_the_entries_stand_behind_them(self):
+        self.assertEqual(tap.FILTERS, framework.FILTERS)
+        self.assertEqual(tap.FILTERS, importer.FILTERS)
+        self.assertEqual(tap.filter_names(), tap.FILTERS + entries.names())
+        self.assertEqual(importer.FILTER_NAMES, tap.filter_names())
+        self.assertEqual(importer.FILTER_NAMES[:3], importer.FILTERS)          # an index of a filter of I-10 is unchanged
+        for name in tap.FILTERS:
+            self.assertEqual(tap.filter_method(name), name)
+            self.assertFalse(entries.is_entry(name))
+        for name in entries.names():
+            self.assertEqual(tap.filter_method(name), "ai_tukey_filter")
+        self.assertFalse(entries.is_entry("ai_tukey_filter_c"))
+        with self.assertRaisesRegex(entries.EntryError, "is no entry of the trained filter"):
+            entries.directory("free_energy_filter", "/tree")
+
+    def test_a_cell_of_the_receiver_comparison_names_an_entry_by_its_short_name(self):
+        self.assertEqual(receivers.cell_id("aerial_framework", "o3", "free_energy_filter"), "f9-100-framework-o3-free_energy")
+        for name, cell in tf.cell_ids(tuple(tf.ENTRIES)).items():
+            self.assertEqual(receivers.cell_id("aerial_framework", "o3", name), cell)
+        self.assertEqual(receivers.cell_id("aerial_framework", "o3", tf.RELEASED), "f9-100-framework-o3-ai_tukey_released")
+        with self.assertRaisesRegex(receivers.ReceiversError, "names its channel filter, not 'no_filter'"):
+            receivers.cell_id("aerial_framework", "o3", "no_filter")
+
+
+class Models(unittest.TestCase):
+    """An entry is one model: both of its files, with the hashes of its record."""
+
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.root = Path(scratch.name)
+
+    def test_an_entry_is_loaded_with_both_files_held_to_its_record(self):
+        where = write_entry(self.root, "ai_tukey_filter", gain=0.25)
+        entry = entries.load("ai_tukey_filter", self.root)
+        self.assertEqual((entry["directory"], entry["gain"]), (where, 0.25))
+        self.assertEqual(entry["files"]["model_params.flax"], entries.file_sha256(where / "model_params.flax"))
+        self.assertEqual(entries.gain_of("ai_tukey_filter", self.root), 0.25)
+        self.assertEqual(entries.gain_of("free_energy_filter", self.root), 1.0)
+        self.assertEqual(entries.config("ai_tukey_filter", self.root, read_stand_in).model_dir, str(where))
+
+    def test_an_entry_without_a_model_is_refused(self):
+        with self.assertRaisesRegex(entries.EntryError, "the entry ai_tukey_filter has no readable entry.json"):
+            entries.load("ai_tukey_filter", self.root)
+        with self.assertRaisesRegex(entries.EntryError, "needs a trained model"):
+            entries.identity("ai_tukey_filter", self.root, read_stand_in)
+        with self.assertRaisesRegex(entries.EntryError, "AERIAL_FRAMEWORK_ROOT is not set"):
+            entries.area("")
+
+    def test_an_entry_with_one_file_of_two_is_refused_with_the_name_of_the_file(self):
+        for missing in entries.MODEL_FILES:
+            root = self.root / missing
+            where = write_entry(root, "ai_tukey_filter_site")
+            (where / missing).unlink()
+            with self.assertRaisesRegex(entries.EntryError, f"holds no {missing} below .*a model is both of its files"):
+                entries.load("ai_tukey_filter_site", root)
+
+    def test_an_entry_with_a_file_of_another_hash_is_refused_with_the_name_of_the_file(self):
+        where = write_entry(self.root, "ai_tukey_filter_b")
+        (where / "model_params.flax").write_bytes(b"weights of another fit")
+        with self.assertRaisesRegex(entries.EntryError, "model_params.flax of the entry ai_tukey_filter_b has the hash "
+                                                        ".*the file is not the one that was fitted"):
+            entries.load("ai_tukey_filter_b", self.root)
+        root = self.root / "config"
+        where = write_entry(root, "ai_tukey_filter_b")
+        (where / "model_config.yaml").write_text("{}")
+        with self.assertRaisesRegex(entries.EntryError, "model_config.yaml of the entry ai_tukey_filter_b has the hash"):
+            entries.load("ai_tukey_filter_b", root)
+
+    def test_an_entry_names_its_gain_and_a_supplied_model_who_supplied_it(self):
+        for value in (0.0, -1.0, float("inf"), None, "1"):
+            root = self.root / f"gain-{value}"
+            write_entry(root, "ai_tukey_filter", gain=value)
+            with self.assertRaisesRegex(entries.EntryError, "names no gain of the entry"):
+                entries.load("ai_tukey_filter", root)
+        write_entry(self.root, entries.RELEASED)
+        with self.assertRaisesRegex(entries.EntryError, "is a model that was supplied, and .* does not say by whom"):
+            entries.load(entries.RELEASED, self.root)
+        root = self.root / "supplied"
+        write_entry(root, entries.RELEASED, supplied_by="NVIDIA, by a named release")
+        self.assertEqual(entries.load(entries.RELEASED, root)["record"]["supplied_by"], "NVIDIA, by a named release")
+        root = self.root / "other"
+        write_entry(root, "ai_tukey_filter", entry="ai_tukey_filter_b")
+        with self.assertRaisesRegex(entries.EntryError, "is no filter-entry/v1 record of the entry ai_tukey_filter"):
+            entries.load("ai_tukey_filter", root)
+
+
+class Engines(unittest.TestCase):
+    """What an engine is lowered with: the record of step I-10 for its filters, and the model by hash for an entry."""
+
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.root = Path(scratch.name)
+        kept = entries.identity
+        entries.identity = lambda name, root=None, read=None: kept(name, self.root, read_stand_in)
+        self.addCleanup(lambda: setattr(entries, "identity", kept))
+
+    def test_the_three_filters_of_step_i10_keep_their_static_hashes(self):
+        for name, wanted in STATIC_OF_I10.items():
+            record = replay.static_record(INNER, name)
+            self.assertEqual(record, {"inner": INNER, "channel_filter_method": name,
+                                      "channel_filter_config": tap.FILTER_CONFIGS[name]})
+            self.assertEqual(replay.sha256_of(record), wanted)
+
+    def test_the_record_of_an_entry_names_the_method_of_the_pin_and_its_model_by_hash(self):
+        where = write_entry(self.root, "ai_tukey_filter_site")
+        record = replay.static_record(INNER, "ai_tukey_filter_site")
+        self.assertEqual(record["channel_filter_method"], "ai_tukey_filter")
+        self.assertEqual(record["channel_filter_config"]["model"],
+                         {item: entries.file_sha256(where / item) for item in entries.MODEL_FILES})
+        self.assertEqual(sorted(record["channel_filter_config"]["hyperparameters"]), sorted(entries.HYPERPARAMETERS))
+        self.assertNotIn(str(self.root), json.dumps(record))                   # no path and no name of an entry is in it
+
+    def test_an_engine_of_one_model_is_refused_for_the_record_of_another(self):
+        write_entry(self.root, "ai_tukey_filter", b"the model of the seed 42")
+        lowered = replay.sha256_of(replay.static_record(INNER, "ai_tukey_filter"))
+        self.assertEqual(replay.sha256_of(replay.static_record(INNER, "ai_tukey_filter")), lowered)
+        write_entry(self.root, "ai_tukey_filter_b", b"the model of the seed 43")
+        self.assertNotEqual(replay.sha256_of(replay.static_record(INNER, "ai_tukey_filter_b")), lowered)
+        # The same model under two names is one engine identity, and another model under one name is another.
+        write_entry(self.root, "ai_tukey_filter_site", b"the model of the seed 42")
+        self.assertEqual(replay.sha256_of(replay.static_record(INNER, "ai_tukey_filter_site")), lowered)
+        other = self.root / "second"
+        write_entry(other, "ai_tukey_filter", b"another model in the directory of the first")
+        entries.identity = lambda name, root=None, read=None, kept=entries.load: {
+            "hyperparameters": {}, "model": dict(kept(name, other)["files"])}
+        self.assertNotEqual(replay.sha256_of(replay.static_record(INNER, "ai_tukey_filter")), lowered)
+
+    def test_the_replay_refuses_an_engine_whose_static_hash_is_not_that_of_its_grant_and_filter(self):
+        # The condition of command_replay, on the record of an engine and the grant of its slot index.
+        write_entry(self.root, "ai_tukey_filter", b"the model that the engine was lowered for")
+        engine = {"static_sha256": replay.sha256_of(replay.static_record(INNER, "ai_tukey_filter"))}
+        where = self.root / entries.AREA / "ai_tukey_filter"
+        (where / "model_params.flax").write_bytes(b"the model of a later fit")
+        record = json.loads((where / entries.ENTRY_FILE).read_text())
+        record["model"]["files"]["model_params.flax"] = entries.file_sha256(where / "model_params.flax")
+        (where / entries.ENTRY_FILE).write_text(json.dumps(record))
+        self.assertNotEqual(engine["static_sha256"], replay.sha256_of(replay.static_record(INNER, "ai_tukey_filter")))
+        text = (ADAPTER / "replay.py").read_text()
+        self.assertIn('engine.get("static_sha256") != sha256_of(static_record(grant["receiver"]["inner"], args.filter))', text)
+
+
+class Gain(unittest.TestCase):
+    """The gain of an entry: on the grid ahead of the engine, and out of the three estimates behind it."""
+
+    def test_a_grid_under_a_gain_is_single_precision_cast_to_half_once_and_a_gain_of_one_is_no_change(self):
+        grid = np.linspace(-2.0, 2.0, 64, dtype=np.float16).reshape(4, 16)
+        same, made = entries.scaled(grid, 1.0)
+        self.assertIs(same, grid)
+        self.assertEqual(made, {"gain": 1.0, "parts": 64, "inexact": 0})
+        half, made = entries.scaled(grid, 0.5)
+        self.assertEqual(half.dtype, np.float16)
+        self.assertTrue(np.array_equal(half, (grid.astype(np.float32) * np.float32(0.5)).astype(np.float16)))
+        self.assertEqual((made["gain"], made["parts"], made["inexact"]), (0.5, 64, 0))
+        _, made = entries.scaled(grid, 1.0 / 3.0)
+        self.assertGreater(made["inexact"], 0)
+
+    def test_a_gain_that_puts_a_part_beyond_half_precision_is_refused(self):
+        grid = np.full((2, 2), 1000.0, dtype=np.float16)
+        with self.assertRaisesRegex(entries.EntryError, "4 of 4 parts of the grid lie beyond half precision"):
+            entries.scaled(grid, 100.0)
+
+    def test_the_gain_is_taken_out_of_the_three_estimates_and_of_nothing_else(self):
+        outputs = [np.full(4, 8.0, dtype=np.float16) for _ in tap.OUTPUTS]
+        self.assertTrue(set(entries.SCALED_OUTPUTS) <= set(tap.OUTPUTS))
+        self.assertEqual(tuple(entries.SCALED_OUTPUTS), tuple(tap.ESTIMATES))
+        made = dict(zip(tap.OUTPUTS, entries.unscaled(outputs, tap.OUTPUTS, 4.0)))
+        for name, value in made.items():
+            self.assertEqual(value.dtype, np.float16, name)
+            self.assertEqual(float(value[0]), 2.0 if name in entries.SCALED_OUTPUTS else 8.0, name)
+        self.assertEqual([float(value[0]) for value in entries.unscaled(outputs, tap.OUTPUTS, 1.0)], [8.0] * len(outputs))
+
+
+if __name__ == "__main__":
+    unittest.main()

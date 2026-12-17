@@ -27,6 +27,11 @@ this repository is imported, and no file of the Framework is edited.
 An engine names its cell and the hash of the static arguments it was lowered with. A stimulus of
 another cell is refused with both names, and so is one whose slot index has no engine.
 Nothing here is timed: a run of this tool supports no latency statement.
+
+--filter takes the three filters of step I-10 and the entries of the trained filter of step I-18
+(filter_entries.py). An entry is found by its name alone, below out/ of the copy of the pinned
+tree. Its model is in the static arguments of its engines by hash, and its gain is applied to
+the grid ahead of the engine and taken out of the estimates behind it, outside the engine.
 """
 
 import argparse
@@ -85,8 +90,15 @@ def read_grid(directory, record, item):
 
 
 def static_record(inner, method):
-    """What an engine is lowered with, as a record: the static arguments of a grant and the channel filter."""
-    return {"inner": inner, "channel_filter_method": method, "channel_filter_config": tap.FILTER_CONFIGS[method]}
+    """What an engine is lowered with, as a record: the static arguments of a grant and the channel filter.
+
+    For the three filters of step I-10 it is the record of that step, key for key. For an entry of
+    the trained filter it names the method of the pin and, as its configuration, the
+    hyperparameters that the pin read and the two files of the model by hash: an engine that was
+    lowered for one model has another hash than the record of another.
+    """
+    return {"inner": inner, "channel_filter_method": tap.filter_method(method),
+            "channel_filter_config": tap.filter_record(method)}
 
 
 def engine_name(kind, method, slot, level):
@@ -252,6 +264,8 @@ def command_lower(args):
         function = {"tap": lambda: tap.pusch_tap, "receiver": tap.receiver_function,
                     "module": lambda: tap.module_receiver(layout)}[args.kind]()
         grid = read_grid(args.stimulus, record, first[slot])
+        # An engine of an entry is lowered on the grid as its replay hands it over: under the gain of the entry.
+        grid, _ = tap.filter_entries.scaled(grid, tap.filter_entries.gain_of(args.filter))
         _, reference, engine = tap.lower(function, name, (np.ascontiguousarray(grid),),
                                          tap.static_inputs(grant["receiver"]["inner"], args.filter), directory, level,
                                          args.compile_timeout)
@@ -259,6 +273,9 @@ def command_lower(args):
                       static_sha256=sha256_of(static), grant_record_sha256=grant["record_sha256"],
                       lowered_on={"stimulus_sha256": record["sha256"], "sequence": first[slot]["sequence"]},
                       output_names=list(tap.OUTPUTS if args.kind == "tap" else tap.RECEIVER_OUTPUTS))
+        if tap.filter_entries.is_entry(args.filter):
+            engine["entry"] = {"name": args.filter, "method": tap.filter_entries.METHOD,
+                               "gain": tap.filter_entries.gain_of(args.filter)}
         if args.kind == "module":
             engine["soft_bit_layout"] = module_proof(reference[0], grant, layout)
             try:
@@ -355,8 +372,14 @@ def command_replay(args):
     if output.exists():
         raise ReplayError(f"{output} already exists. A replay is never overwritten.")
     by_slot, level = slots_of(record), args.level
+    # --slot keeps the grids of some slot indices: the quick check of step I-18 proves a probe on one of them.
+    wanted = set(args.slot or [])
+    if wanted - set(by_slot):
+        raise ReplayError(f"the stimulus holds the slot indices {sorted(by_slot)}, and not every one of {sorted(wanted)}")
     held = {}
     for slot, (_, grant) in sorted(by_slot.items()):
+        if wanted and slot not in wanted:
+            continue
         directory = engines / engine_name("tap", args.filter, slot, level)
         if not (directory / "engine.json").is_file():
             cells = sorted(path.name for path in Path(args.engines).iterdir() if path.is_dir()) \
@@ -375,14 +398,22 @@ def command_replay(args):
                               f"the slot index {slot} gives")
         held[slot] = {"executable": executable, "engine": engine, "session": None, "name": directory.name,
                       "static": tap.static_inputs(grant["receiver"]["inner"], args.filter)}
+    # The gain of an entry of the trained filter: one for the three filters of step I-10, whose replay is unchanged.
+    gain = tap.filter_entries.gain_of(args.filter)
+    cast = {"gain": gain, "grids": 0, "parts": 0, "inexact": 0}
     (output / "est").mkdir(parents=True)
     chosen = record["opportunities"][:args.limit] if args.limit else record["opportunities"]
+    chosen = [item for item in chosen if not wanted or item["slot"] in wanted]
     executor, fallback, lines, compared, began = args.executor, None, [], set(), time.monotonic()
     with (output / "replay.jsonl").open("w", encoding="ascii") as stream:
         for item in chosen:
             grant, slot = record["grants"][item["grant_id"]], item["slot"]
             engine = held[slot]
             grid = read_grid(args.stimulus, record, item)
+            if gain != 1.0:
+                grid, made = tap.filter_entries.scaled(grid, gain)
+                cast.update(grids=cast["grids"] + 1, parts=cast["parts"] + made["parts"],
+                            inexact=cast["inexact"] + made["inexact"])
             outputs = None
             if executor == "session":
                 try:
@@ -394,6 +425,10 @@ def command_replay(args):
                     executor = "pin"
             if outputs is None:
                 outputs = tap.execute_pin(engine["executable"], (grid,), engine["engine"]["outputs"])
+            # An engine is held against its reference on what it returned, under the gain. What is written and
+            # decoded is at the level of the stimulus: the gain is taken out of the estimates here.
+            raw = outputs
+            outputs = tap.filter_entries.unscaled(raw, tap.OUTPUTS, gain)
             found = dict(zip(tap.OUTPUTS, outputs))
             ok, payload, block_errors = decode(found["llr"], grant["receiver"]["outer"], grant["receiver"]["inner"]["qam_bits"])
             files = {}
@@ -417,14 +452,14 @@ def command_replay(args):
                 reference = [np.asarray(value) for value in tap.pusch_tap(np.asarray(grid), *engine["static"])]
                 ref_ok, ref_payload, ref_errors = decode(reference[0], grant["receiver"]["outer"],
                                                          grant["receiver"]["inner"]["qam_bits"])
-                line["reference"] = {"agreement": tap.agreement(outputs, reference),
+                line["reference"] = {"agreement": tap.agreement(raw, reference),
                                      "decode": decode_record(ref_ok, ref_payload, ref_errors, grant)}
             stream.write(json.dumps(line, sort_keys=True) + "\n")
             lines.append(line)
     summary = {
         "schema": REPLAY_SCHEMA, "label": record["label"], "stimulus_id": record["stimulus_id"],
         "stimulus_sha256": record["sha256"], "cell": record["cell"], "channel_filter": args.filter,
-        "channel_filter_config": tap.FILTER_CONFIGS[args.filter], "executor": executor, "executor_fallback": fallback,
+        "channel_filter_config": tap.filter_record(args.filter), "executor": executor, "executor_fallback": fallback,
         "engines": {str(slot): {"name": item["name"], "files": item["engine"]["files"],
                                 "builder_level": item["engine"]["builder_level"],
                                 "static_sha256": item["engine"]["static_sha256"], "gpu": item["engine"]["gpu"]}
@@ -435,6 +470,14 @@ def command_replay(args):
         "references": sum(line["reference"] is not None for line in lines),
         "lines_sha256": tap.file_sha256(output / "replay.jsonl"), "seconds": round(time.monotonic() - began, 1),
         "timing": "nothing of this run is a latency: the replay is untimed"}
+    if tap.filter_entries.is_entry(args.filter):
+        entry = tap.filter_entries.load(args.filter)
+        summary["entry"] = {"name": args.filter, "method": tap.filter_entries.METHOD, "model": entry["files"],
+                            "gain": cast, "record_sha256": tap.file_sha256(entry["directory"] / tap.filter_entries.ENTRY_FILE),
+                            "states": "the grid of every opportunity was multiplied by the gain of the entry ahead of the "
+                                      "engine, in single precision and cast to half precision once, and the three "
+                                      "estimates were divided by it behind the engine. An engine is held against its "
+                                      "reference under the gain"}
     (output / "replay.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="ascii")
     print(f"replay: {summary['opportunities']} grids of {record['stimulus_id']} through {args.filter}, "
           f"{summary['decoded']} returned the original transport block, executor {executor}")
@@ -452,7 +495,7 @@ def main(argv=None):
     vector.add_argument("--tree", required=True, type=Path, help="the copy of the pinned tree")
     vector.add_argument("--tv", default="TVnr_7204_cuPhyMax.h5", help="the vector of the fixture of the pin")
     vector.add_argument("--engines", required=True, type=Path)
-    vector.add_argument("--filter", default="free_energy_filter", choices=tap.FILTERS)
+    vector.add_argument("--filter", default="free_energy_filter", choices=tap.FILTERS)  # the vector of the pin: I-10
     vector.add_argument("--jax-platform", default="cuda")
     vector.add_argument("--level", type=int, default=None)
     vector.add_argument("--compile-timeout", type=int, default=1800)
@@ -463,7 +506,7 @@ def main(argv=None):
         command.add_argument("--limit", type=int, default=0, help="the first N grids, for a quick check")
     for command in (lower, replay):
         command.add_argument("--engines", required=True, type=Path)
-        command.add_argument("--filter", required=True, choices=tap.FILTERS)
+        command.add_argument("--filter", required=True, choices=tap.filter_names())
         command.add_argument("--jax-platform", default="cuda")
     lower.add_argument("--kind", default="tap", choices=KINDS)
     lower.add_argument("--tree", type=Path, default=None, help="the copy of the pinned tree, for --kind module")
@@ -474,11 +517,12 @@ def main(argv=None):
     replay.add_argument("--reference", default="first", choices=("first", "every", "none"),
                         help="where the same function is run without lowering and compared")
     replay.add_argument("--executor", default="session", choices=("session", "pin"))
+    replay.add_argument("--slot", type=int, action="append", help="replay the grids of this slot index alone (repeatable)")
     args = parser.parse_args(argv)
     try:
         return {"describe": command_describe, "reference": command_reference, "lower": command_lower,
                 "lower-vector": command_lower_vector, "replay": command_replay}[args.command](args)
-    except (ReplayError, tap.TapError) as error:
+    except (ReplayError, tap.TapError, tap.filter_entries.EntryError) as error:
         print(f"replay: {error}", file=sys.stderr)
         return 2
     except Exception:  # noqa: BLE001 - the traceback of the pin is the evidence of a run that failed
