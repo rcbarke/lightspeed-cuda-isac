@@ -66,7 +66,7 @@ def record_of(study, fit="site-a", **changes):
               "history": {"train_loss": list(loss), "val_loss": list(loss)}, "model_epoch": best,
               "converged": {"converged": found, "last_share": study["convergence"]["last_share"]},
               "attempts": [{"attempt": 1}], "memory": {"peak_bytes": 1}, "seconds": {"fit": 1.0},
-              "host": {"name": "station-a", "protocol_host": "station"},
+              "host": {"name": "station-a", "protocol_host": "station", "jax": {"platform": "cpu", "devices": ["TFRT_CPU_0"]}},
               "model": {"files": {"model_params.flax": A, "model_config.yaml": B}}, "gain": gain,
               "trained_by": study["trained_by"]}
     for key, value in changes.items():
@@ -113,6 +113,9 @@ class Recipes(unittest.TestCase):
                 (lambda s: s["points"].update(group="held_out"), "frozen on validation negatives"),
                 (lambda s: s["timed"].update(level=0), "builder level 5"),
                 (lambda s: s["hosts"].update(rows="station"), "the Spark as the host of every engine"),
+                (lambda s: s["hosts"].pop("platform"), "declares the platforms of JAX in the order cuda, cpu"),
+                (lambda s: s["hosts"]["platform"].update(order=["cpu", "cuda"]), "in the order cuda, cpu"),
+                (lambda s: s["hosts"]["platform"].update(relative_tolerance=0), "the tolerance to which an operation"),
                 (lambda s: s.update(more=1), "exactly its fields: more")):
             study = copy.deepcopy(self.study)
             change(study)
@@ -178,7 +181,7 @@ class Fits(unittest.TestCase):
             tf.check_record(tf.sealed(record), self.study)
         again = dict(record, attempts=[{"attempt": 1}, {"attempt": 2}])
         tf.check_record(tf.sealed(again), self.study)
-        fell_back = dict(record, host={"name": "spark-a", "protocol_host": "spark"})
+        fell_back = dict(record, host={"name": "spark-a", "protocol_host": "spark", "jax": {"platform": "cuda"}})
         tf.check_record(tf.sealed(fell_back), self.study)
 
     def test_a_fit_with_fewer_steps_than_the_package_is_refused(self):
@@ -201,6 +204,9 @@ class Fits(unittest.TestCase):
     def test_a_record_names_its_host_the_route_of_its_dmrs_its_model_and_who_trained_it(self):
         record = record_of(self.study, "site-a")
         for change, said in ((dict(host={"name": "x", "protocol_host": "laptop"}), "names its host"),
+                             (dict(host={"name": "x", "protocol_host": "station"}), "names the platform of JAX that made it"),
+                             (dict(host={"name": "x", "protocol_host": "station", "jax": {"platform": "tpu"}}),
+                              "names the platform of JAX that made it: cuda or cpu"),
                              (dict(dmrs={"route": "copied"}), "plugin or handed_over"),
                              (dict(model={"files": {"model_params.flax": A}}), "the two files of its model by hash"),
                              (dict(trained_by=" "), "who trained it"),
@@ -271,8 +277,8 @@ class Entries(unittest.TestCase):
     def test_an_entry_names_its_model_by_hash_its_gain_and_its_fit(self):
         entry = self.entry("package-a")
         self.assertEqual(entry["model"]["files"], {"model_params.flax": A, "model_config.yaml": B})
-        self.assertEqual((entry["fit"]["id"], entry["fit"]["host"]["name"], entry["fit"]["dmrs_route"]),
-                         ("package-a", "station-a", "handed_over"))
+        self.assertEqual((entry["fit"]["id"], entry["fit"]["host"]["name"], entry["fit"]["dmrs_route"],
+                          entry["fit"]["jax_platform"]), ("package-a", "station-a", "handed_over", "cpu"))
         self.assertEqual(entry["gain"]["value"], 0.5)
         for change, said in ((dict(model={"files": {"model_params.flax": A}}), "names the two files of its model by hash"),
                              (dict(gain={"value": 0.0}), "names its gain"),
@@ -291,8 +297,9 @@ class Entries(unittest.TestCase):
         entry = self.entry("site-a")
         self.assertEqual(tf.check_row(self.row(entry))["channel_filter"], "ai_tukey_filter_site")
         configuration = tf.configuration_of(entry)
-        self.assertEqual((configuration["model"], configuration["gain"], configuration["fit"]["host"]),
-                         ({"model_params.flax": A, "model_config.yaml": B}, 1.0, "station-a"))
+        self.assertEqual((configuration["model"], configuration["gain"], configuration["fit"]["host"],
+                          configuration["fit"]["platform"]),
+                         ({"model_params.flax": A, "model_config.yaml": B}, 1.0, "station-a", "cpu"))
         for change, said in (
                 (dict(trained_configuration=None), "does not name its trained configuration by the hashes of its model"),
                 (dict(trained_configuration=dict(configuration, model={"model_params.flax": A})), "by the hashes of its model"),
@@ -422,18 +429,27 @@ class Approval(unittest.TestCase):
 
     def test_an_approval_of_another_plan_or_without_its_route_starts_no_job(self):
         cost = {"schema": "filter-cost/v1", "plan_sha256": A, "hosts": {}}
-        approval = tf.approval_of(A, cost, "Unit Gate", "2026-12-17T00:00:00Z", "station", "handed_over", 2)
+        approval = tf.approval_of(A, cost, "Unit Gate", "2026-12-17T00:00:00Z", "station", "handed_over", 2,
+                                  jax_platform="cpu")
         self.assertEqual(tf.check_approval(approval, A)["jobs"], 2)
+        self.assertEqual(approval["jax_platform"], "cpu")
+        with self.assertRaisesRegex(tf.FilterRecordError, "the platform of JAX and how many fits run side by side"):
+            tf.approval_of(A, cost, "Unit Gate", "2026-12-17T00:00:00Z", "station", "handed_over", 2)
+        older = {key: value for key, value in approval.items() if key not in ("jax_platform", "sha256")}
+        with self.assertRaisesRegex(tf.FilterRecordError, "the route of the DM-RS and the platform of JAX"):
+            tf.check_approval(tf.sealed(older), A)
         self.assertEqual(approval["cost_sha256"], tf.sha256_of(cost))
         with self.assertRaisesRegex(tf.FilterRecordError, "a changed plan is reviewed and approved again"):
             tf.check_approval(approval, B)
         with self.assertRaisesRegex(tf.FilterRecordError, "with the hash it names"):
             tf.check_approval(dict(approval, jobs=4), A)
-        for change in (dict(fits_host="laptop"), dict(dmrs_route="copied"), dict(by=" "), dict(jobs=0)):
-            arguments = dict(dict(fits_host="station", dmrs_route="plugin", by="Unit Gate", jobs=1), **change)
+        for change in (dict(fits_host="laptop"), dict(dmrs_route="copied"), dict(by=" "), dict(jobs=0),
+                       dict(jax_platform="tpu")):
+            arguments = dict(dict(fits_host="station", dmrs_route="plugin", by="Unit Gate", jobs=1, jax_platform="cuda"),
+                             **change)
             with self.assertRaisesRegex(tf.FilterRecordError, "an approval names who gave it"):
                 tf.approval_of(A, cost, arguments["by"], "2026-12-17T00:00:00Z", arguments["fits_host"],
-                               arguments["dmrs_route"], arguments["jobs"])
+                               arguments["dmrs_route"], arguments["jobs"], jax_platform=arguments["jax_platform"])
 
 
 def strict_read(path):

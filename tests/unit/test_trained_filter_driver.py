@@ -57,7 +57,28 @@ def write(path, value):
     return path
 
 
-def probe_of(host, generated, loss=(0.9, 0.5, 0.4, 0.35), route="plugin", sizes=((512, 40.0), (2048, 150.0))):
+def about_of(cuda=None, cpu=None):
+    """What describe of the container answers of JAX: every operation ok on a platform unless one is named."""
+    names = ("elementwise", "dot_eager", "dot_jit", "dense_general", "attention", "fft", "adam_step")
+    found = {platform: {name: dict({"result": "ok", "largest_relative": 2e-7, "device": device, "error": None},
+                                   **(changed or {}).get(name, {})) for name in names}
+             for platform, device, changed in (("cuda", "cuda:0", cuda), ("cpu", "TFRT_CPU_0", cpu))}
+    return {"jax": {"version": "0.5.3", "tolerance": 0.02, "operations": found,
+                    "platforms": [platform for platform in found
+                                  if all(item["result"] == "ok" for item in found[platform].values())],
+                    "devices": {"cuda": "cuda:0", "cpu": "TFRT_CPU_0"}},
+            "gpu": {"name": "NVIDIA GB300", "compute_capability": "10.3"}}
+
+
+# What the GB300 answered on 2026-12-17: XLA ended the process of every matrix product, in the words of ptxas.
+PTXAS = ("Status: INTERNAL: ptxas exited with non-zero error code 65280, output: ptxas /tmp/tempfile, line 34; error   : "
+         "Instruction 'tcgen05.alloc' not supported on .target 'sm_101'")
+DIED = {"result": "died SIGABRT", "largest_relative": None, "device": None, "error": PTXAS}
+GB300 = {name: DIED for name in ("dot_eager", "dot_jit", "dense_general", "attention")}
+
+
+def probe_of(host, generated, loss=(0.9, 0.5, 0.4, 0.35), route="plugin", sizes=((512, 40.0), (2048, 150.0)),
+             platform="cuda"):
     """The record of the probe of one host, as run_probe of the tool writes it."""
     def size(channels, seconds, with_generator):
         return {"generator": {"channels": channels + 512, "seconds": channels / 100.0,
@@ -66,11 +87,12 @@ def probe_of(host, generated, loss=(0.9, 0.5, 0.4, 0.35), route="plugin", sizes=
                             "epoch_seconds": [seconds * 3, seconds, seconds, seconds], "steady_epoch_seconds": seconds,
                             "steady_epochs": 3, "peak_bytes": 4 * 2 ** 30 + channels * 2 ** 21}}
     return {"schema": tool.PROBE_SCHEMA, "label": tf.LABEL, "host": host,
-            "dmrs": {"route": route, "plugin_answered": route == "plugin"},
+            "dmrs": {"route": route, "plugin_answered": route == "plugin"}, "jax": {"platform": platform},
             "channels": {"directory": "results/runs/probe/channels", "generated_here": generated,
                          "from_host": None if generated else "station-a",
                          "files": {"train_data.safetensors": {"sha256": "1" * 64}}, "counts": {"train": 435, "val": 77}},
             "fit": {"history": {"train_loss": list(loss), "val_loss": list(loss)}, "epochs": 4, "steps": 56, "seconds": 90.0,
+                    "jax": {"platform": platform, "devices": ["cuda:0" if platform == "cuda" else "TFRT_CPU_0"]},
                     "seed": 42, "best_epoch": 4, "gpu": {"name": "NVIDIA GB300" if host is STATION else "NVIDIA GB10"},
                     "model": {"files": {"model_params.flax": ("2" if host is STATION else "3") * 64,
                                         "model_config.yaml": "4" * 64}}},
@@ -103,8 +125,10 @@ class Job:
             names += [f"models/{fit['entry']}/{name}" for name in tf.MODEL_FILES + ("trained_filter.json",)]
         write(self.ctx["fits_dir"] / tool.FILES_RECORD, tf.files_record(self.ctx["fits_dir"], "station-a", names))
         write(self.root / "approval.json", tf.approval_of(PLAN, {"schema": tool.COST_SCHEMA}, "Unit Gate",
-                                                          "2026-12-17T00:00:00Z", "station", "handed_over"))
-        write(self.ctx["probe_root"] / "station-a" / tool.PROBE_RECORD, probe_of(STATION, True, route="handed_over"))
+                                                          "2026-12-17T00:00:00Z", "station", "handed_over",
+                                                          jax_platform="cpu"))
+        write(self.ctx["probe_root"] / "station-a" / tool.PROBE_RECORD,
+              probe_of(STATION, True, route="handed_over", platform="cpu"))
         write(self.ctx["probe_root"] / "spark-a" / tool.PROBE_RECORD, probe_of(SPARK, False, (0.9, 0.5, 0.4001, 0.35)))
         write(self.ctx["job_dir"] / "job.json", {"plan": self.ctx["plan"], "commit": "f" * 40, "uncommitted": []})
         self.write_run()
@@ -163,6 +187,11 @@ class Job:
 
 def lines_of(grader, kind="FAIL"):
     return [line for line in grader.lines if line.startswith(kind)]
+
+
+def driver_lines(text):
+    """The lines of a grader that a case kept as one text, for lines_of."""
+    return type("Lines", (), {"lines": text.splitlines()})()
 
 
 class Configuration(unittest.TestCase):
@@ -254,6 +283,87 @@ class Routes(unittest.TestCase):
             self.assertEqual(tool.dmrs_route(ctx, self.REFUSED), ("handed_over", ctx["probe_root"] / "dmrs"))
             self.assertEqual(tool.dmrs_route(ctx, self.ANSWERED), ("plugin", None))
 
+    def test_the_platform_of_a_host_is_the_first_on_which_every_operation_of_the_trainer_passes(self):
+        ctx = {"study": tf.load_study(ROOT / "experiments/infocom_ws/addendum/filter/filter.json")}
+        self.assertEqual(tool.jax_platform(ctx, about_of()), "cuda")
+        station = about_of(cuda=GB300)
+        self.assertEqual(station["jax"]["platforms"], ["cpu"])
+        self.assertEqual(tool.jax_platform(ctx, station), "cpu")
+        said = tool.operations_said(station, "cuda")
+        self.assertIn("dot_eager died SIGABRT (Status: INTERNAL: ptxas exited", said)
+        self.assertIn("tcgen05.alloc' not supported on .target 'sm_101'", said)
+        self.assertNotIn("fft", said)
+        self.assertEqual(tool.operations_said(station, "cpu"), "every operation passed")
+        # A product that lives and is not that of NumPy is no pass: no flag of XLA is a platform.
+        wrong = about_of(cuda={"dot_eager": {"result": "wrong", "largest_relative": 0.31}})
+        self.assertEqual(tool.jax_platform(ctx, wrong), "cpu")
+        self.assertIn("dot_eager wrong, 0.31 from NumPy", tool.operations_said(wrong, "cuda"))
+        neither = about_of(cuda=GB300, cpu={"fft": {"result": "exit 1", "error": "ImportError: no jax"}})
+        self.assertIsNone(tool.jax_platform(ctx, neither))
+        with self.assertRaisesRegex(tool.JobError, "pass on no platform of JAX on this host. On cuda: dot_eager died "
+                                                   "SIGABRT.* On cpu: fft exit 1 .ImportError: no jax."):
+            tool.need_platform(dict(ctx), neither, ROOT / "results/runs/x/describe.log")
+        self.assertIsNone(tool.jax_platform(ctx, {"jax": {"computed": True}}))      # the answer of an older container tool
+
+    def test_the_environment_case_states_what_the_gpu_refused_and_passes_on_the_platform_that_holds(self):
+        study = tf.load_study(ROOT / "experiments/infocom_ws/addendum/filter/filter.json")
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            write(root / "area" / driver.fr.BUILD_RECORD, {"image": "image-of-the-pin", "parts": {
+                "configure": {"status": 0}, "build-untimed": {"status": 0}}})
+            write(root / "probe" / "dmrs" / "dmrs.json", {"schema": "filter-dmrs/v1"})
+            answer = {"sionna": {"found": True, "version": "1.2.1"},
+                      "dmrs": {"answered": False, "problem": "RuntimeError", "tensorrt": ["[TRT] [E] SM 103 is not supported"]}}
+            kept = tool.describe
+            self.addCleanup(lambda: setattr(tool, "describe", kept))
+
+            def case(about):
+                tool.describe = lambda ctx, log: dict(about, **answer)
+                ctx = {"study": study, "host": STATION, "fw": {"area": root / "area"}, "probe_root": root / "probe",
+                       "plan": {"pin": {"commit": "ec862e6" + "0" * 33, "files": {"trainer.py": "1" * 64}}}}
+                grader = driver.Grader()
+                passed = driver.run_environment({"ctx": ctx, "out": root / "out", "half": "fits",
+                                                 "config": {"mode": "check"}}, grader)
+                return passed, "\n".join(grader.lines), ctx
+
+            passed, text, ctx = case(about_of(cuda=GB300))                  # the GB300 on 2026-12-17
+            self.assertTrue(passed, text)
+            self.assertEqual(ctx["platform"], "cpu")
+            self.assertIn("NOTE  I-18 environment on the platform cuda of JAX, NVIDIA GB300 (compute capability 10.3), these "
+                          "operations of the trainer do not pass: dot_eager died SIGABRT (Status: INTERNAL: ptxas", text)
+            self.assertIn("PASS  I-18 environment jax: JAX 0.5.3 passes every operation that the trainer asks of it on the "
+                          "platform cpu of this host (TFRT_CPU_0)", text)
+            self.assertIn("the route handed_over", text)
+            passed, text, ctx = case(about_of())                             # a GPU that JAX knows
+            self.assertTrue(passed, text)
+            self.assertEqual(ctx["platform"], "cuda")
+            self.assertNotIn("do not pass", text)
+            passed, text, ctx = case(about_of(cuda=GB300, cpu={"fft": {"result": "exit 1", "error": "no jax"}}))
+            self.assertFalse(passed)
+            self.assertIn("FAIL  I-18 environment jax: the operations of the trainer pass on no platform of JAX", text)
+            self.assertIn("FAIL  I-18 environment jax", lines_of(driver_lines(text))[0])
+
+    def test_a_command_that_computes_with_jax_is_given_the_platform_of_its_host_and_no_other_command_is(self):
+        said = []
+        kept = tool.fr.docker
+        tool.fr.docker = lambda plan, script, log, timeout, mounts=(): (said.append(script), (0, ""))[1]
+        self.addCleanup(lambda: setattr(tool.fr, "docker", kept))
+        settings = {"mount": "/pin", "python": "venv/bin/python", "adapter_mount": "/adapter", "env_file": "env"}
+        ctx = {"fw": {"study": {"framework": settings}}, "platform": "cpu"}
+        for command in ("fit", "predict", "features", "generate", "describe", "dmrs", "channels"):
+            tool.fit_tool(ctx, command, ["--output", "/out"], "log", 60, [])
+        prefix = "RAN_ENV_PYTHON_FILE=/pin/env /pin/venv/bin/python /adapter/filter_fit.py "
+        self.assertEqual(said[:4], [prefix + f"--jax-platform cpu {command} --output /out"
+                                    for command in ("fit", "predict", "features", "generate")])
+        self.assertEqual(said[4:], [prefix + f"{command} --output /out" for command in ("describe", "dmrs", "channels")])
+        del said[:]
+        tool.fit_tool({"fw": ctx["fw"]}, "fit", [], "log", 60, [])
+        self.assertEqual(said, [prefix + "fit"])
+        adapter = (ROOT / "adapters/aerial_framework/filter_fit.py").read_text()
+        self.assertIn('parser.add_argument("--jax-platform", default="cuda", choices=PLATFORMS)', adapter)
+        self.assertIn('PLATFORMS = ("cuda", "cpu")', adapter)
+        self.assertEqual(tf.PLATFORMS, ("cuda", "cpu"))
+
     def test_the_commands_between_the_hosts_carry_the_dmrs_there_and_the_probe_and_the_fits_back(self):
         ctx = {"probe_root": ROOT / "results/runs/i18-probe-0123", "fits_dir": ROOT / "results/runs/i18-fits-4567"}
         first, second, third = tool.commands_between_hosts(ctx, "user@station:checkout/")
@@ -333,13 +443,16 @@ class Cost(unittest.TestCase):
         cost = json.loads((out / "cost.json").read_text())
         self.assertEqual((cost["schema"], cost["plan_sha256"], sorted(cost["hosts"])), (tool.COST_SCHEMA, PLAN, ["spark", "station"]))
         self.assertEqual(cost["hosts"]["station"]["dmrs_route"], "handed_over")
+        self.assertEqual((cost["hosts"]["station"]["jax_platform"], cost["hosts"]["spark"]["jax_platform"]), ("cpu", "cuda"))
         self.assertEqual(cost["hosts"]["station"]["fits"]["package-a"]["channels"], 65536)
         self.assertIn(cost["fallback_package_channels"], (2048, 4096, 8192, 16384))
         self.assertEqual(cost["hosts"]["spark"]["fallback"]["package_channels"], cost["fallback_package_channels"])
         self.assertEqual(cost["rows"]["validation"], {"captures": 4, "opportunities": 4800})
         approval = tf.approval_of(PLAN, cost, "Unit Gate", "2026-12-17T00:00:00Z", "station",
-                                  cost["hosts"]["station"]["dmrs_route"])
+                                  cost["hosts"]["station"]["dmrs_route"],
+                                  jax_platform=cost["hosts"]["station"]["jax_platform"])
         self.assertEqual(tf.check_approval(approval, PLAN)["dmrs_route"], "handed_over")
+        self.assertEqual(approval["jax_platform"], "cpu")
         self.assertEqual(tool.package_channels(dict(ctx, host=STATION), approval), 65536)
         self.assertEqual(tool.package_channels(ctx, approval), cost["fallback_package_channels"])
         with self.assertRaisesRegex(tool.JobError, "the approval names no count of the channels of the package"):
@@ -375,6 +488,7 @@ class Gate(unittest.TestCase):
         text = "\n".join(grader.lines)
         self.assertIn("4 fits of station-a", text)
         self.assertIn("the DM-RS of the trainer by the route handed_over", text)
+        self.assertIn("by JAX on cpu", text)
         self.assertIn("a fit there is a fit here", text)
         _, grader = self.job.grade("rows")
         self.assertIn("4 rows on validation windows of 2 captures", "\n".join(grader.lines))

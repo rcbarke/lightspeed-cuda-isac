@@ -38,6 +38,16 @@
     "rows": "spark",
     "decided": "2026-12-17",
     "memory_fraction": "0.05",
+    "platform": {
+      "order": [
+        "cuda",
+        "cpu"
+      ],
+      "relative_tolerance": 0.02,
+      "decided": "2026-12-17",
+      "rule": "a fit is made by JAX on the first platform of this order on which every operation that the trainer asks of JAX passes on the host of the fit: a sum by elements, a matrix product called directly and under jit, the product of a dense layer with a kernel of three axes, the attention of the model, a transform by FFT and a step of Adam, each in a process of its own in the container of the pin and held to NumPy within the relative tolerance. The quick check asks, the approval names the platform, the job asks again and refuses another answer, and every fit and every prediction records the platform that made it. A fit on the CPU is the recipe as it is: its channels, its steps, its seeds and its file are those of the fit on a GPU, in single precision",
+      "read": "on the GB300 on 2026-12-17: JAX 0.5.3 of the pin does not know compute capability 10.3 and tells LLVM sm_101. It compiles a matrix product through Triton into the tcgen05 instructions of the Blackwell tensor cores, which ptxas 12.9.86 of the environment refuses under that target, and XLA ends the process. The sum, the transform and the step of Adam pass there. With the autotuning of XLA off the process lives and its matrix products are not those of NumPy, so no flag is set. Every operation passes on the CPU of that host, on which the trainer of the pin made the fit of the probe at 0.19 s a step"
+    },
     "fallback": {
       "host": "spark",
       "package_channels_at_most": 16384,

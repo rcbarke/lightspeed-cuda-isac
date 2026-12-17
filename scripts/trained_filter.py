@@ -201,10 +201,20 @@ def approval_of(ctx, path=None):
 
 
 # ---------------------------------------------------------------- the container
+# The commands of the container tool that compute with JAX, and so on the platform that the host was asked for.
+PLATFORM_COMMANDS = ("generate", "fit", "predict", "features")
+
+
 def fit_tool(ctx, command, arguments, log, timeout, mounts):
-    """One command of the adapter's filter_fit.py in the container of the pin. Returns (status, last line)."""
+    """One command of the adapter's filter_fit.py in the container of the pin. Returns (status, last line).
+
+    A command that computes with JAX is given the platform of this host, ctx["platform"], once a
+    caller has asked the container for it. Without one it runs as the pin sets JAX, on the GPU.
+    """
     settings = ctx["fw"]["study"]["framework"]
-    words = [f"{settings['mount']}/{settings['python']}", f"{settings['adapter_mount']}/filter_fit.py", command, *arguments]
+    chosen = ["--jax-platform", ctx["platform"]] if ctx.get("platform") and command in PLATFORM_COMMANDS else []
+    words = [f"{settings['mount']}/{settings['python']}", f"{settings['adapter_mount']}/filter_fit.py", *chosen, command,
+             *arguments]
     script = f"RAN_ENV_PYTHON_FILE={settings['mount']}/{settings['env_file']} " + shlex.join(str(word) for word in words)
     return fr.docker(ctx["fw"], script, log, timeout, mounts)
 
@@ -227,8 +237,9 @@ def describe(ctx, log):
     """What the container answers before anything long is asked of it: JAX on the device, the DM-RS plugin on the
     call of the trainer, and Sionna for the generator."""
     call = ctx["study"]["dmrs"]["call"]
-    status, last = fit_tool(ctx, "describe", ["--slot-number", call["slot_number"], "--n-dmrs-id", call["n_dmrs_id"]], log,
-                            1800, [])
+    status, last = fit_tool(ctx, "describe", ["--slot-number", call["slot_number"], "--n-dmrs-id", call["n_dmrs_id"],
+                                              "--operations-tolerance",
+                                              ctx["study"]["hosts"]["platform"]["relative_tolerance"]], log, 3600, [])
     need(status, last, log, "the description of the container")
     text = Path(log).read_text(errors="replace")
     try:
@@ -238,6 +249,36 @@ def describe(ctx, log):
     if not made["dmrs"]["answered"]:
         made["dmrs"]["tensorrt"] = tensorrt_lines(log)
     return made
+
+
+def jax_platform(ctx, about):
+    """The platform of JAX of this host, by the rule of the study: the first of its order on which every operation
+    that the trainer asks of JAX passed in the container, or None."""
+    passed = (about.get("jax") or {}).get("platforms") or []
+    return next((name for name in ctx["study"]["hosts"]["platform"]["order"] if name in passed), None)
+
+
+def operations_said(about, platform):
+    """What did not pass on one platform, in the words of the container: 'dot_eager died SIGABRT (its line); ...'."""
+    found = ((about.get("jax") or {}).get("operations") or {}).get(platform) or {}
+    failed = [(name, item) for name, item in found.items() if item.get("result") != "ok"]
+    if not found:
+        return "the container named no operation"
+    return "; ".join(f"{name} {item.get('result')}"
+                     + (f", {item['largest_relative']:.3g} from NumPy" if item.get("result") == "wrong" else "")
+                     + (f" ({fr.printable(item['error'], 260)})" if item.get("error") else "")
+                     for name, item in failed) or "every operation passed"
+
+
+def need_platform(ctx, about, log):
+    """The platform of this host, set for every later command, or a refusal that says what JAX answered."""
+    platform = jax_platform(ctx, about)
+    if platform is None:
+        raise JobError("the operations of the trainer pass on no platform of JAX on this host. "
+                       + " ".join(f"On {name}: {operations_said(about, name)}." for name in records.PLATFORMS)
+                       + f" ({fr.shown(log)}). A fit is made where JAX computes what the trainer asks of it")
+    ctx["platform"] = platform
+    return platform
 
 
 def dmrs_route(ctx, about):
@@ -330,9 +371,8 @@ def run_probe(ctx, logs, say=say_line):
         return read_json(here / PROBE_RECORD)
     probe = study["probe"]
     about = describe(ctx, logs / "probe-describe.log")
-    if not (about.get("jax") or {}).get("computed"):
-        raise JobError(f"JAX computes nothing on the device of this host: {(about.get('jax') or {}).get('problem')} "
-                       f"({fr.shown(logs / 'probe-describe.log')}). A fit is made where JAX computes")
+    platform = need_platform(ctx, about, logs / "probe-describe.log")
+    say(f"  probe: JAX on the platform {platform} of this host, by the rule of the study")
     route, handed = dmrs_route(ctx, about)
     if route is None:
         said = "; ".join(about["dmrs"].get("tensorrt") or []) or about["dmrs"].get("problem")
@@ -352,7 +392,10 @@ def run_probe(ctx, logs, say=say_line):
         say(f"  probe: {generated['counts']['train']} training channels generated in {generated['seconds']:.0f} s")
     made = fit(ctx, probe["base"]["trainer"], {"paths.dataset_dir": str(channels), "training.seed": probe["seed"]},
                here / "fit", logs / "probe-fit.log", handed if route == "handed_over" else None, mounts=[channels])
-    say(f"  probe: {made['epochs']} epochs in {made['seconds']:.0f} s on {made['gpu'].get('name')}, validation loss "
+    if made["jax"].get("platform") != platform:
+        raise JobError(f"the fit of the probe was made by JAX on {made['jax'].get('platform')}, and the platform of this "
+                       f"host is {platform} ({fr.shown(logs / 'probe-fit.log')})")
+    say(f"  probe: {made['epochs']} epochs in {made['seconds']:.0f} s by JAX on {platform}, validation loss "
         + ", ".join(f"{value:.5f}" for value in made["history"]["val_loss"]))
     second = probe["second_size"]
     larger = generate(ctx, probe["base"]["generator"], {"prng_seed": probe["seed"], "train_total": second["channels"]},
@@ -363,6 +406,9 @@ def run_probe(ctx, logs, say=say_line):
     files = {name: {"sha256": fr.digest(channels / name), "bytes": (channels / name).stat().st_size}
              for name in records.CHANNEL_FILES + ("dataset_config.yaml",)}
     record = {"schema": PROBE_SCHEMA, "label": records.LABEL, "host": ctx["host"], "container": about,
+              "jax": {"platform": platform, "devices": made["jax"].get("devices"),
+                      "not_passed": {name: operations_said(about, name) for name in records.PLATFORMS
+                                     if name not in about["jax"]["platforms"]}},
               "dmrs": {"route": route, "files": made["dmrs"].get("files"),
                        "plugin_answered": bool(about["dmrs"]["answered"]),
                        "said": about["dmrs"].get("tensorrt") or about["dmrs"].get("problem")},
@@ -436,6 +482,7 @@ def host_cost(study, probe, package_channels=None):
     package = study["pin"]["package_recipe"]
     count = package_channels or package["channels"]
     made = {"host": probe["host"], "gpu": probe["fit"]["gpu"].get("name"), "dmrs_route": probe["dmrs"]["route"],
+            "jax_platform": probe["jax"]["platform"],
             "measured": probe["sizes"], "fits": {}, "generator": None,
             "basis": "the seconds of an epoch behind the first and the peak memory, each as a line through two sizes "
                      "of the configuration of the tutorial of the pin, which has batches of 32 where the package has "
@@ -600,7 +647,8 @@ def fit_one(ctx, item, bodies, route, handed, logs, say):
         "attempts": attempts,
         "memory": {"peak_bytes": made["memory"]["peak_bytes"], "jax_memory_fraction": made["jax"]["memory_fraction"]},
         "seconds": {"fit": made["seconds"], "epochs": made["epoch_seconds"]},
-        "host": dict(ctx["host"], gpu=made["gpu"], versions=made["versions"]),
+        "host": dict(ctx["host"], gpu=made["gpu"], versions=made["versions"],
+                     jax={"platform": made["jax"].get("platform"), "devices": made["jax"].get("devices")}),
         "model": {"files": made["model"]["files"], "parameters": made["parameters"],
                   "best_validation_loss": made["best_val_loss"]},
         "gain": gain, "trained_by": study["trained_by"]})
@@ -640,9 +688,14 @@ def command_fits(ctx, args):
             fr.write_json(fits_dir / "job.json", {"schema": "filter-fits-job/v1", "plan": ctx["plan"], "host": ctx["host"],
                                                   "commit": commit, "uncommitted": changed[:20], "created_utc": fr.utc_now(),
                                                   "approval_sha256": approval["sha256"], "jobs": jobs})
-        about = describe(ctx, logs / f"describe-{int(time.time())}.log")
-        if not (about.get("jax") or {}).get("computed"):
-            raise JobError(f"JAX computes nothing on the device of this host: {(about.get('jax') or {}).get('problem')}")
+        described = logs / f"describe-{int(time.time())}.log"
+        about = describe(ctx, described)
+        platform = need_platform(ctx, about, described)
+        if platform != approval["jax_platform"]:
+            raise JobError(f"the approval names the platform {approval['jax_platform']} of JAX for the fits, and on this "
+                           f"host the rule of the study gives {platform}. On {approval['jax_platform']}: "
+                           f"{operations_said(about, approval['jax_platform'])}. A changed platform is approved again")
+        say_line(f"trained_filter: the fits by JAX on the platform {platform} of this host, as the approval names it")
         route, handed = dmrs_route(ctx, about)
         if route != approval["dmrs_route"]:
             raise JobError(f"the approval names the route {approval['dmrs_route']} for the DM-RS of the trainer, and on "
@@ -769,7 +822,9 @@ def probe_entry(ctx, record):
         "epochs": made["epochs"], "steps": made["steps"], "history": made["history"], "model_epoch": best,
         "converged": {"converged": found, "last_share": ctx["study"]["convergence"]["last_share"]},
         "attempts": [], "memory": {"peak_bytes": made["memory"]["peak_bytes"]}, "seconds": {"fit": made["seconds"]},
-        "host": dict(record["host"], gpu=made["gpu"]), "model": {"files": made["model"]["files"]},
+        "host": dict(record["host"], gpu=made["gpu"], jax={"platform": made["jax"].get("platform"),
+                                                              "devices": made["jax"].get("devices")}),
+        "model": {"files": made["model"]["files"]},
         "gain": {"value": 1.0, "formed_from": None}, "trained_by": ctx["study"]["trained_by"]})
     return fit_record
 
@@ -1109,8 +1164,12 @@ def prove(ctx, base, setup, name, entry, slots, say, fits_predict=None):
             mine = predict(ctx, ctx["entry_area"] / name, fits_predict["inputs"], out / "predict" / f"{name}.json",
                            out / "logs" / f"predict-{name}.log")
             found = window_parity(mine, fits_predict["theirs"], tolerance["window"])
+            platforms = {"here": (mine.get("jax") or {}).get("platform"),
+                         "there": (fits_predict["theirs"].get("jax") or {}).get("platform")}
             point("hosts", found["within"], **{key: value for key, value in found.items() if key != "within"},
-                  states=study["proof"]["hosts_point"][:200] + f" Largest difference of the window {found.get('largest')}")
+                  platforms=platforms,
+                  states=study["proof"]["hosts_point"][:200] + f" Largest difference of the window {found.get('largest')}, "
+                  f"by JAX on {platforms['here']} here and on {platforms['there']} there")
         except Exception as error:  # noqa: BLE001
             point("hosts", False, states=f"{type(error).__name__}: {fr.printable(error, 500)}")
     wanted = study["proof"]["points"]
@@ -1456,6 +1515,11 @@ def command_run(ctx, args):
     setup = driver_setup(ctx, base, job / "proof")
     slots = study["proof"]["slots"]
     with fr.Host(job.name, args.host_held, logs / "lock.log"):
+        # ---- the platform of JAX of this host, for what it computes beside its engines: the inputs of a model by
+        # the trainer's function and the window of a model on the fixed inputs.
+        described = logs / f"describe-{int(time.time())}.log"
+        platform = need_platform(ctx, describe(ctx, described), described)
+        say_line(f"trained_filter: JAX on the platform {platform} of this host")
         # ---- take: the models against the list that the host of the fits wrote.
         fits, held = taken(ctx)
         if not stage_record(ctx, "take").is_file():
@@ -1615,15 +1679,20 @@ def command_approve(ctx, args):
     if cost.get("schema") != COST_SCHEMA or cost.get("plan_sha256") != ctx["plan"]["sha256"]:
         raise JobError(f"{args.cost} is no {COST_SCHEMA} record of the plan {ctx['plan']['sha256'][:16]} that the tree holds: "
                        "the cost of a changed plan is measured again")
-    route = args.dmrs_route or (cost.get("hosts", {}).get(args.fits_host) or {}).get("dmrs_route")
+    measured = cost.get("hosts", {}).get(args.fits_host) or {}
+    route = args.dmrs_route or measured.get("dmrs_route")
     if route not in records.DMRS_ROUTES:
         raise JobError("the cost names no route of the DM-RS on the host of the fits: name it with --dmrs-route")
+    platform = args.jax_platform or measured.get("jax_platform")
+    if platform not in records.PLATFORMS:
+        raise JobError("the cost names no platform of JAX on the host of the fits: its quick check has not passed there, "
+                       "or name it with --jax-platform")
     approval = records.approval_of(ctx["plan"]["sha256"], cost, args.by, fr.utc_now(), args.fits_host, route, args.jobs,
-                                   args.note)
+                                   args.note, platform)
     fr.write_json(APPROVAL, approval)
     print(f"trained_filter: the cost of the plan {ctx['plan']['sha256'][:16]} is approved by {args.by}: the fits on the "
-          f"{args.fits_host}, {args.jobs} side by side, the DM-RS of the trainer by the route {route} ({fr.shown(APPROVAL)}). "
-          "Commit it with the step, push, and pull on the host of the fits")
+          f"{args.fits_host} by JAX on {platform}, {args.jobs} side by side, the DM-RS of the trainer by the route {route} "
+          f"({fr.shown(APPROVAL)}). Commit it with the step, push, and pull on the host of the fits")
     return 0
 
 
@@ -1663,6 +1732,8 @@ def main(argv=None):
     approve.add_argument("--cost", required=True, type=Path, help="cost.json of make check-i18 on the Spark")
     approve.add_argument("--fits-host", default="station", choices=records.HOSTS)
     approve.add_argument("--dmrs-route", choices=records.DMRS_ROUTES)
+    approve.add_argument("--jax-platform", choices=records.PLATFORMS,
+                         help="the platform of JAX of the fits (default: the one that the cost measured on their host)")
     approve.add_argument("--jobs", type=int, default=1, help="how many fits run side by side")
     approve.add_argument("--note")
     fits = commands.add_parser("fits")

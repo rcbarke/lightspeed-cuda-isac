@@ -220,19 +220,131 @@ def handed_dmrs(directory):
 
 
 # ---------------------------------------------------------------- commands
+# What the trainer of the pin asks of JAX, each as a program of its own: a sum by elements, a matrix product called
+# directly and under jit, the product of a Flax dense layer with a kernel of three axes (the one that the attention
+# of the model makes), the attention itself, a transform by FFT, and one step of Adam. Each prints how far its result
+# lies from that of NumPy, relative to the largest value, and the device that JAX named.
+OPERATIONS_PRELUDE = """
+import numpy as np, jax, jax.numpy as jnp
+rng = np.random.default_rng(0)
+def apart(found, wanted):
+    found, wanted = np.asarray(found), np.asarray(wanted)
+    if found.shape != wanted.shape or not np.isfinite(found).all():
+        return float("inf")
+    return float(np.max(np.abs(found - wanted))) / (float(np.max(np.abs(wanted))) or 1.0)
+"""
+OPERATIONS = {
+    "elementwise": """
+x = jnp.arange(1024, dtype=jnp.float32)
+error = abs(float(jnp.sum(x * x)) - 357389824.0) / 357389824.0
+""",
+    "dot_eager": """
+a = rng.standard_normal((64, 64)).astype(np.float32); b = rng.standard_normal((64, 64)).astype(np.float32)
+error = apart(jnp.dot(jnp.asarray(a), jnp.asarray(b)), a.astype(np.float64) @ b.astype(np.float64))
+""",
+    "dot_jit": """
+a = rng.standard_normal((32, 64, 64)).astype(np.float32); b = rng.standard_normal((64, 64)).astype(np.float32)
+f = jax.jit(lambda p, q: jnp.einsum("bij,jk->bik", p, q))
+error = apart(f(jnp.asarray(a), jnp.asarray(b)), a.astype(np.float64) @ b.astype(np.float64))
+""",
+    "dense_general": """
+a = rng.standard_normal((1, 64, 64)).astype(np.float32); k = rng.standard_normal((64, 4, 16)).astype(np.float32)
+error = apart(jnp.tensordot(jnp.asarray(a), jnp.asarray(k), axes=1),
+              np.tensordot(a.astype(np.float64), k.astype(np.float64), axes=1))
+""",
+    "attention": """
+import flax.linen as nn
+m = nn.MultiHeadDotProductAttention(num_heads=4, qkv_features=64)
+x = jnp.asarray(rng.standard_normal((1, 64, 64)).astype(np.float32))
+y = np.asarray(m.apply(m.init(jax.random.PRNGKey(0), x), x))
+error = 0.0 if y.shape == (1, 64, 64) and np.isfinite(y).all() else float("inf")
+""",
+    "fft": """
+x = (rng.standard_normal((4, 2048)) + 1j * rng.standard_normal((4, 2048))).astype(np.complex64)
+error = apart(jnp.fft.ifft(jnp.asarray(x), axis=-1), np.fft.ifft(x.astype(np.complex128), axis=-1))
+""",
+    "adam_step": """
+import flax.linen as nn, optax
+m = nn.Dense(8); x = jnp.ones((16, 64), jnp.float32); p = m.init(jax.random.PRNGKey(0), x)
+opt = optax.adam(1e-3); s = opt.init(p)
+@jax.jit
+def step(p, s, x):
+    loss, g = jax.value_and_grad(lambda q: jnp.mean(m.apply(q, x) ** 2))(p)
+    u, s = opt.update(g, s)
+    return optax.apply_updates(p, u), s, loss
+p, s, loss = step(p, s, x)
+error = 0.0 if np.isfinite(float(loss)) else float("inf")
+""",
+}
+OPERATIONS_ENDING = """
+print("RESULT", repr(error), str(jax.devices()[0]))
+"""
+PLATFORMS = ("cuda", "cpu")
+ERROR_WORDS = ("ptxas", "Check failed", "INTERNAL:", "FATAL", "out of memory")
+CLEARED = ("JAX_PLATFORMS", "XLA_FLAGS", "XLA_PYTHON_CLIENT_MEM_FRACTION", "XLA_PYTHON_CLIENT_PREALLOCATE",
+           "XLA_PYTHON_CLIENT_ALLOCATOR")
+
+
+def no_core():
+    import resource
+
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+
+
+def operation(platform, name, tolerance, where, timeout=600):
+    """One operation of the trainer on one platform of JAX, in a process of its own: a process that XLA ends takes
+    nothing else with it. Returns {"result", "largest_relative", "device", "error", "seconds"}."""
+    import signal
+
+    env = {key: value for key, value in os.environ.items() if key not in CLEARED}
+    env.update(JAX_PLATFORMS=platform, XLA_PYTHON_CLIENT_MEM_FRACTION="0.05")
+    began = time.monotonic()
+    try:
+        done = subprocess.run([sys.executable, "-c", OPERATIONS_PRELUDE + OPERATIONS[name] + OPERATIONS_ENDING], env=env,
+                              cwd=str(where), capture_output=True, text=True, errors="replace", timeout=timeout,
+                              check=False, preexec_fn=no_core)
+        status, out, err = done.returncode, done.stdout, done.stderr
+    except subprocess.TimeoutExpired as error:
+        status, out, err = None, str(error.stdout or ""), str(error.stderr or "")
+    made = {"result": None, "largest_relative": None, "device": None, "error": None,
+            "seconds": round(time.monotonic() - began, 1)}
+    said = [line.split(None, 2) for line in out.splitlines() if line.startswith("RESULT ")]
+    if status == 0 and said and len(said[-1]) == 3:
+        made["largest_relative"], made["device"] = float(said[-1][1]), said[-1][2]
+        made["result"] = "ok" if made["largest_relative"] <= tolerance else "wrong"
+    elif status is None:
+        made["result"] = "timeout"
+    elif status < 0:
+        made["result"] = "died " + signal.Signals(-status).name
+    else:
+        made["result"] = f"exit {status}"
+    if made["result"] not in ("ok", "wrong"):
+        lines = [line.strip() for line in err.splitlines() if any(word in line for word in ERROR_WORDS)]
+        made["error"] = (lines or [line.strip() for line in err.splitlines() if line.strip()][-1:] or ["no line"])[0][:400]
+    return made
+
+
+def operations(tolerance, platforms=PLATFORMS):
+    """Every operation on every platform, and the platforms on which all of them pass."""
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as where:
+        found = {platform: {name: operation(platform, name, tolerance, where) for name in OPERATIONS}
+                 for platform in platforms}
+    return {"tolerance": tolerance, "operations": found,
+            "platforms": [platform for platform in platforms
+                          if all(item["result"] == "ok" for item in found[platform].values())],
+            "devices": {platform: next((item["device"] for item in found[platform].values() if item["device"]), None)
+                        for platform in platforms}}
+
+
 def command_describe(args):
     made = {"python": sys.version.split()[0], "utc": utc_now(), "gpu": tap.gpu(), "versions": tap.versions()}
     tap.configure_jax(args.jax_platform)
-    try:
-        import jax
-        from jax import numpy as jnp
-
-        value = float(jnp.sum(jnp.arange(1024, dtype=jnp.float32) ** 2))
-        made["jax"] = {"version": jax.__version__, "devices": [str(device) for device in jax.devices()],
-                       "platform": os.environ.get("JAX_PLATFORMS"), "sum_of_squares": value,
-                       "computed": abs(value - 357389824.0) <= 4096.0}
-    except Exception as error:  # noqa: BLE001 - whatever JAX raises on this device is the answer
-        made["jax"] = {"computed": False, "problem": f"{type(error).__name__}: {error}"[:600]}
+    # JAX is asked in processes of their own and for what the trainer asks of it. A sum by elements alone passed on
+    # a GPU on which the first matrix product of the model ended the process (the GB300, 2026-12-17).
+    made["jax"] = dict(operations(args.operations_tolerance), version=made["versions"].get("jax"))
+    made["jax"]["computed"] = "cuda" in made["jax"]["platforms"]
     try:
         r_dmrs, scr_seq = dmrs_by_plugin(args.slot_number, args.n_dmrs_id)
         made["dmrs"] = {"answered": True, "call": {"slot_number": args.slot_number, "n_dmrs_id": args.n_dmrs_id},
@@ -291,6 +403,8 @@ def command_generate(args):
 
         tf.random.set_seed(args.seed)
         seeded["tensorflow"] = args.seed
+        # Which devices TensorFlow computes the channels on: a build without CUDA names no GPU, and says so here.
+        seeded["tensorflow_gpus"] = [device.name for device in tf.config.list_physical_devices("GPU")]
     except Exception as error:  # noqa: BLE001 - a body is held by hash, whatever seeds it
         seeded["tensorflow_problem"] = f"{type(error).__name__}: {error}"[:200]
     try:
@@ -392,7 +506,8 @@ def command_fit(args):
            "epoch_seconds": [second - first for first, second in zip(marks[:-1], marks[1:])],
            "memory": {"peak_bytes": peak_memory()}, "dmrs": dmrs,
            "model": {"directory": str(checkpoints), "files": model},
-           "jax": {"version": jax.__version__, "devices": [str(device) for device in jax.devices()],
+           "jax": {"version": jax.__version__, "platform": os.environ.get("JAX_PLATFORMS"),
+                   "devices": [str(device) for device in jax.devices()],
                    "memory_fraction": os.environ.get("XLA_PYTHON_CLIENT_MEM_FRACTION")},
            "gpu": tap.gpu(), "versions": tap.versions(), "utc": utc_now()}
     write_json(out / "fit.json", fit)
@@ -576,6 +691,7 @@ def command_channels(args):
 
 
 def command_predict(args):
+    import jax
     import numpy as np
 
     tap.configure_jax(args.jax_platform)
@@ -596,6 +712,7 @@ def command_predict(args):
             "alpha": [float(value) for value in np.asarray(alpha).ravel()],
             "function": "the Transformer of the model alone, by the loader and the apply of the pin: the one learned part "
                         "of the filter, in JAX, with no plugin and no engine",
+            "jax": {"platform": os.environ.get("JAX_PLATFORMS"), "devices": [str(device) for device in jax.devices()]},
             "gpu": tap.gpu(), "versions": tap.versions(), "utc": utc_now()}
     write_json(args.output, made)
     print(f"predict: {made['count']} windows by the model of {args.model}")
@@ -604,10 +721,12 @@ def command_predict(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="The generator and the trainer of the trained filter of step I-18.")
-    parser.add_argument("--jax-platform", default="cuda")
+    parser.add_argument("--jax-platform", default="cuda", choices=PLATFORMS)
     commands = parser.add_subparsers(dest="command", required=True)
     describe = commands.add_parser("describe")
     dmrs = commands.add_parser("dmrs")
+    describe.add_argument("--operations-tolerance", type=float, default=0.02,
+                          help="how far an operation of the trainer may lie from NumPy, relative to the largest value")
     for command in (describe, dmrs):
         command.add_argument("--slot-number", type=int, default=0)
         command.add_argument("--n-dmrs-id", type=int, default=0)

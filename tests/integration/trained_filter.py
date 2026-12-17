@@ -180,11 +180,23 @@ def run_environment(setup, grader):
     about = tool.describe(ctx, out / "logs" / "describe.log")
     setup["container"] = about
     gpu, jax, sionna, dmrs = about.get("gpu", {}), about.get("jax", {}), about.get("sionna", {}), about.get("dmrs", {})
-    grader.check(name, "jax", bool(jax.get("computed")),
-                 f"JAX {jax.get('version')} computes on {gpu.get('name')} (compute capability "
-                 f"{gpu.get('compute_capability')}) in the container: devices {jax.get('devices')}"
-                 if jax.get("computed") else f"JAX computes nothing on the device of this host: {jax.get('problem')}. A fit "
-                                             "is made where JAX computes: the fits fall back to the Spark")
+    platform = tool.jax_platform(ctx, about)
+    setup["platform"] = ctx["platform"] = platform
+    asked = ", ".join((jax.get("operations") or {}).get("cpu") or {}) or "none"
+    for other in records.PLATFORMS:
+        if platform is not None and other != platform and other not in (jax.get("platforms") or []) \
+                and records.PLATFORMS.index(other) < records.PLATFORMS.index(platform):
+            grader.note(name, f"on the platform {other} of JAX, {gpu.get('name')} (compute capability "
+                              f"{gpu.get('compute_capability')}), these operations of the trainer do not pass: "
+                              f"{tool.operations_said(about, other)}")
+    grader.check(name, "jax", platform is not None,
+                 f"JAX {jax.get('version')} passes every operation that the trainer asks of it on the platform {platform} "
+                 f"of this host ({(jax.get('devices') or {}).get(platform)}), each in a process of its own and within "
+                 f"{jax.get('tolerance')} of NumPy: {asked}. By the rule of the study the fits and the predictions of this "
+                 "host are made on it, and the approval names it"
+                 if platform is not None else
+                 "the operations of the trainer pass on no platform of JAX on this host. "
+                 + " ".join(f"On {other}: {tool.operations_said(about, other)}." for other in records.PLATFORMS))
     grader.check(name, "generator", bool(sionna.get("found")),
                  f"the generator of the pin finds Sionna {sionna.get('version')}, in a process of its own"
                  if sionna.get("found") else f"the environment of the pin holds no Sionna: {sionna.get('problem')}")
@@ -228,7 +240,8 @@ def run_probe(setup, grader):
                  + (" that this host generated" if record["channels"]["generated_here"] else
                     f" that {record['channels']['from_host']} generated, read by hash")
                  + f": {made['epochs']} epochs and {made['steps']} steps in {made['seconds']:.0f} s on "
-                 f"{made['gpu'].get('name')}, the DM-RS of the trainer by the route {record['dmrs']['route']}; validation "
+                 f"{made['gpu'].get('name')} by JAX on the platform {record['jax']['platform']}, the DM-RS of the trainer by "
+                 f"the route {record['dmrs']['route']}; validation "
                  "loss by epoch " + ", ".join(f"{value:.5f}" for value in made["history"]["val_loss"])
                  + f"; the model of the trainer is that of epoch {made['best_epoch']}")
     for index, size in enumerate(record["sizes"]):
@@ -249,7 +262,8 @@ def run_probe(setup, grader):
     setup["parity"] = found
     first = ", ".join(f"{row['loss']} {row['here']:.5f} here and {row['there']:.5f} there" for row in found.get("first_epoch", []))
     grader.check(name, "two hosts", found["within"],
-                 f"the fit of the probe on {found.get('hosts')}, on the same channels by hash and under one seed: the "
+                 f"the fit of the probe on {found.get('hosts')}, by JAX on {record['jax']['platform']} here and on "
+                 f"{(other[0].get('jax') or {}).get('platform')} there, on the same channels by hash and under one seed: the "
                  f"loss of every one of {found.get('epochs')} epochs lies within {found.get('tolerance')}, the largest "
                  f"difference {found.get('largest', float('nan')):.2e}; at the first epoch {first}; the two models "
                  + ("have the same bytes" if found.get("same_model") else "differ in their bytes, as two devices do")
@@ -503,7 +517,8 @@ def run_cost(setup, grader):
     for role, item in sorted(hosts.items()):
         said = "; ".join(f"{fit} {hours(found['hours'])} at {found['epochs']} epochs on {found['channels']} channels, peak "
                          f"{gib(found['peak_bytes'])}" for fit, found in item["fits"].items())
-        grader.note(name, f"the fits on the {role} ({item['host']['name']}, {item['gpu']}), one behind the other: "
+        grader.note(name, f"the fits on the {role} ({item['host']['name']}, {item['gpu']}, JAX on "
+                          f"{item['jax_platform']}), one behind the other: "
                           f"{hours(item['hours']['fits_one_behind_the_other'])}, and "
                           f"{hours(item['hours']['with_every_fit_made_once_more'])} where every fit is made once more with "
                           f"twice the epochs; the generator {hours(item['hours']['generator'])}"
@@ -543,7 +558,8 @@ def run_fits(setup, grader):
         grader.note(name, f"{record['fit']} ({entry}): the recipe {record['recipe']} on {record['host']['name']}, "
                           f"{record['channels']['counts']['train']} training channels, {record['epochs']} epochs and "
                           f"{record['steps']} steps in {record['seconds']['fit'] / 3600:.2f} h, the model of epoch "
-                          f"{record['model_epoch']} at a validation loss of {record['model'].get('best_validation_loss')}; "
+                          f"{record['model_epoch']} at a validation loss of {record['model'].get('best_validation_loss')}, "
+                          f"by JAX on {record['host']['jax']['platform']}; "
                           f"{stated}; gain {record['gain']['value']:.4f}; the DM-RS of the trainer by the route "
                           f"{record['dmrs']['route']}; differs from the file of the package in "
                           f"{sorted(record['config']['differs'])}")

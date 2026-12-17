@@ -75,6 +75,8 @@ POINT_GROUP = "validation"
 SYMBOLS, ANTENNAS = 14, 4
 HOSTS = ("spark", "station")
 DMRS_ROUTES = ("plugin", "handed_over")
+# The platforms of JAX that a fit is made on, in the order in which a host is asked for them.
+PLATFORMS = ("cuda", "cpu")
 TIMED_LEVEL = 5
 TIMED_KIND = "module"
 TIMED_MODES = ("stream", "graph")
@@ -256,6 +258,11 @@ def check_study(study):
             or not _count(convergence.get("again_times")) or not isinstance(convergence.get("differs"), list) \
             or not isinstance(hosts["fallback"].get("differs"), list):
         raise FilterRecordError("the study declares when a fit has converged and how often it is made once more")
+    platform = hosts.get("platform")
+    if not isinstance(platform, dict) or platform.get("order") != list(PLATFORMS) \
+            or not _number(platform.get("relative_tolerance")) or not 0 < platform["relative_tolerance"] < 1:
+        raise FilterRecordError(f"the study declares the platforms of JAX in the order {', '.join(PLATFORMS)}, with the "
+                                "tolerance to which an operation of the trainer is held on each")
     if (study["gain"] or {}).get("group") != GAIN_GROUP:
         raise FilterRecordError(f"the gain of an entry is formed from the group {GAIN_GROUP} alone")
     proof = study["proof"]
@@ -509,6 +516,8 @@ def check_record(record, study=None):
     if not isinstance(record["host"], dict) or not _text(record["host"].get("name")) \
             or record["host"].get("protocol_host") not in HOSTS:
         raise FilterRecordError("a fit names its host")
+    if (record["host"].get("jax") or {}).get("platform") not in PLATFORMS:
+        raise FilterRecordError("a fit names the platform of JAX that made it: " + " or ".join(PLATFORMS))
     if (record["dmrs"] or {}).get("route") not in DMRS_ROUTES:
         raise FilterRecordError("a fit says where the DM-RS of its trainer came from: " + " or ".join(DMRS_ROUTES))
     if not _text(record["trained_by"]):
@@ -569,7 +578,8 @@ def entry_record(name, record, record_sha256, supplied_by=None):
             "model": {"files": dict(record["model"]["files"])}, "gain": record["gain"],
             "fit": {"id": record["fit"], "recipe": record["recipe"], "host": record["host"],
                     "record_sha256": record_sha256, "trained_by": record["trained_by"],
-                    "converged": record["converged"]["converged"], "dmrs_route": record["dmrs"]["route"]}}
+                    "converged": record["converged"]["converged"], "dmrs_route": record["dmrs"]["route"],
+                    "jax_platform": (record["host"].get("jax") or {}).get("platform")}}
     if supplied_by is not None:
         made["supplied_by"] = supplied_by
     return check_entry(made)
@@ -597,6 +607,7 @@ def configuration_of(entry):
     return {"entry": entry["entry"], "method": METHOD, "model": dict(entry["model"]["files"]),
             "gain": entry["gain"]["value"], "fit": {"id": entry["fit"]["id"], "recipe": entry["fit"]["recipe"],
                                                     "host": entry["fit"]["host"]["name"],
+                                                    "platform": entry["fit"].get("jax_platform"),
                                                     "trained_by": entry["fit"]["trained_by"]}}
 
 
@@ -772,15 +783,17 @@ def pair_refusal(pair):
 
 
 # ---------------------------------------------------------------- the approval of the cost
-def approval_of(plan_sha256, cost, by, utc, fits_host, dmrs_route, jobs=1, note=None):
+def approval_of(plan_sha256, cost, by, utc, fits_host, dmrs_route, jobs=1, note=None, jax_platform=None):
     """The recorded approval of what the job costs: the plan it binds, the cost that was reviewed, the host of the
-    fits and where the DM-RS of the trainer comes from. A changed plan is approved again (rule 8)."""
-    if fits_host not in HOSTS or dmrs_route not in DMRS_ROUTES or not _count(jobs, 1) or not _text(by):
-        raise FilterRecordError("an approval names who gave it, the host of the fits, the route of the DM-RS and how "
-                                "many fits run side by side")
+    fits, where the DM-RS of the trainer comes from and the platform of JAX that fits. A changed plan is approved
+    again (rule 8)."""
+    if fits_host not in HOSTS or dmrs_route not in DMRS_ROUTES or jax_platform not in PLATFORMS or not _count(jobs, 1) \
+            or not _text(by):
+        raise FilterRecordError("an approval names who gave it, the host of the fits, the route of the DM-RS, the "
+                                "platform of JAX and how many fits run side by side")
     return sealed({"schema": APPROVAL_SCHEMA, "index": INDEX, "label": LABEL, "plan_sha256": plan_sha256,
                    "cost_sha256": sha256_of(cost), "cost": cost, "approved_by": by, "utc": utc, "fits_host": fits_host,
-                   "dmrs_route": dmrs_route, "jobs": jobs, "note": note})
+                   "dmrs_route": dmrs_route, "jax_platform": jax_platform, "jobs": jobs, "note": note})
 
 
 def check_approval(approval, plan_sha256):
@@ -791,8 +804,9 @@ def check_approval(approval, plan_sha256):
     if approval.get("plan_sha256") != plan_sha256:
         raise FilterRecordError(f"the approval is of the plan {str(approval.get('plan_sha256'))[:16]}, and the tree holds "
                                 f"the plan {plan_sha256[:16]}: a changed plan is reviewed and approved again")
-    if approval.get("fits_host") not in HOSTS or approval.get("dmrs_route") not in DMRS_ROUTES:
-        raise FilterRecordError("the approval names the host of the fits and the route of the DM-RS")
+    if approval.get("fits_host") not in HOSTS or approval.get("dmrs_route") not in DMRS_ROUTES \
+            or approval.get("jax_platform") not in PLATFORMS:
+        raise FilterRecordError("the approval names the host of the fits, the route of the DM-RS and the platform of JAX")
     return approval
 
 
