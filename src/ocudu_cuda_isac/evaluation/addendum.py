@@ -52,6 +52,7 @@ METRICS_SCHEMA = "ws-addendum-metrics/v1"
 FINDINGS_SCHEMA = "ws-addendum-findings/v1"
 NOTES_SCHEMA = "ws-addendum-notes/v1"
 ARCHIVES_SCHEMA = "ws-addendum-archives/v1"
+MAP_SCHEMA = "ws-addendum-map/v1"
 SEAL_OF_VERSION_1 = "bbea9c4d8c3cad00"
 STEPS = ("I-18", "I-19")
 UNITS = {"I-18": "framework-tukey-100", "I-19": "neuralmti-100"}
@@ -61,7 +62,8 @@ POINT_GROUP = "validation"
 POINTS = ("version_1", "own_point")
 VERDICTS = ("confirmed", "refined", "not confirmed", "not measured")
 KINDS = ("radio_comparable", "cost", "sensing_after_recalibration", "recipes_consistent", "threshold_sensitivity",
-         "suppressor_null", "classical_competitive", "path_before_geometry")
+         "suppressor_null", "classical_competitive", "path_before_geometry", "detector_window", "map_separability",
+         "classical_under_drift")
 # What a probe of the map behind the network can say of one interval, in the order in which each is asked.
 PROBE_READINGS = ("no_numbers", "blank", "above_the_threshold", "outside_the_evaluated_band", "below_the_threshold")
 STUDY_FIELDS = ("schema", "index", "selector", "label", "tickets", "decided", "records", "protocol", "grading_group",
@@ -159,9 +161,16 @@ def check_study(study):
         seen.add(item["id"])
     if sorted(item["kind"] for item in study["expectations"]) != sorted(KINDS):
         raise AddendumRecordError("the study holds one expectation of each kind: " + ", ".join(KINDS))
-    question = _fields(study["question"], ("statement", "axes", "carried", "left_to"), "question")
+    question = _fields(study["question"], ("statement", "axes", "starting_points", "carried", "left_to"), "question")
     if not _text(question["statement"]) or not isinstance(question["axes"], list) or len(question["axes"]) < 2:
         raise AddendumRecordError("question states what the addendum hands to the longer study, with its axes")
+    points = question["starting_points"]
+    if not isinstance(points, list) or not points \
+            or any(not isinstance(item, dict) or sorted(item) != ["axis", "from", "what"] or item["axis"] not in question["axes"]
+                   or item["from"] not in seen or not _text(item["what"]) for item in points) \
+            or {item["axis"] for item in points} != set(question["axes"]):
+        raise AddendumRecordError("question names a starting point on each of its axes, each with the expectation of "
+                                  "this study that it is read from: the question is asked from what was measured")
     archives = _fields(study["archives"], ("limit_bytes", "records", "roots", "set", "set_id", "never"), "archives")
     if type(archives["limit_bytes"]) is not int or archives["limit_bytes"] <= 0 or not isinstance(archives["never"], list):
         raise AddendumRecordError("archives states the largest size of one archive, as the owner stated it, and what is "
@@ -637,6 +646,71 @@ def probe_separation(present, absent):
             "median_absent": rd.middle([value for value in absent if value is not None])}
 
 
+def map_separation(lines, sampling):
+    """What the network leaves of a mover, with no detector, on the decided intervals of one condition.
+
+    lines are those of probe_run: each with its entry, its label and the peak of the search
+    region over the floor before the network and behind it. The area under the curve of each
+    statistic asks for no threshold; the difference, behind minus before, is formed on the same
+    intervals, and each has its interval by the resampling of the protocol over the entries
+    that hold both classes, as a row of the reduction has.
+    """
+    def area(found, key):
+        scores = [line[key] for line in found]
+        return rd.area_under_curve(scores, [line["label"] for line in found])[0]
+
+    made = {"before_the_network": probe_separation([line["region_before_db"] for line in lines if line["label"]],
+                                                   [line["region_before_db"] for line in lines if not line["label"]]),
+            "behind_the_network": probe_separation([line["region_after_db"] for line in lines if line["label"]],
+                                                   [line["region_after_db"] for line in lines if not line["label"]])}
+    by_entry = {}
+    for line in lines:
+        by_entry.setdefault(line["episode_id"], []).append(line)
+    names = sorted(name for name, found in by_entry.items() if {bool(line["label"]) for line in found} == {True, False})
+    before, behind, apart = [], [], []
+    for picks in rd.draws(len(names), sampling["count"], sampling["seed"]) if names else []:
+        found = [line for index in picks for line in by_entry[names[index]]]
+        one, two = area(found, "region_before_db"), area(found, "region_after_db")
+        if one is not None and two is not None:
+            before.append(one)
+            behind.append(two)
+            apart.append(two - one)
+    # The interval rule is that of the reduction of version 1, as it is.
+    made["before_the_network"]["interval"] = rd._interval(before, sampling["confidence"])
+    made["behind_the_network"]["interval"] = rd._interval(behind, sampling["confidence"])
+    first, second = made["before_the_network"]["area_under_curve"], made["behind_the_network"]["area_under_curve"]
+    made["behind_minus_before"] = {"difference": None if first is None or second is None else second - first,
+                                   "interval": rd._interval(apart, sampling["confidence"]), "entries": len(names),
+                                   "paired": True}
+    made["decision"] = rd.decision_of(made["behind_minus_before"]["interval"])
+    return made
+
+
+def check_map(record, checkpoint_sha256=None):
+    """Check a ws-addendum-map/v1 record and return it: the readings of the map behind the network on the held-out
+    entries of the unit. It is stated under the label addendum, and it is no arm and no row of F15."""
+    if not isinstance(record, dict) or record.get("schema") != MAP_SCHEMA or record.get("label") != LABEL \
+            or record.get("graded") is not False or record.get("group") != GROUP:
+        raise AddendumRecordError(f"the record is no {MAP_SCHEMA} record of {GROUP} entries under the label {LABEL} that "
+                                  "grades nothing")
+    if record.get("sha256") != sha256_of({key: value for key, value in record.items() if key != "sha256"}):
+        raise AddendumRecordError("the record of the map does not have the hash it names")
+    try:
+        if checkpoint_sha256 is not None and record["checkpoint_sha256"] != checkpoint_sha256:
+            raise AddendumRecordError("the map was read behind another checkpoint than the addendum froze")
+        for name, run in record["runs"].items():
+            if run["state"] not in ("ran", "blocked") or (run["state"] == "blocked") != _text(run.get("reason")):
+                raise AddendumRecordError(f"the run {name} of the map ran, or is blocked with what the run showed")
+            if run["state"] == "ran" and (sum(run["readings"].values()) != run["intervals"]
+                                          or sorted(run["readings"]) != sorted(PROBE_READINGS)
+                                          or len(run["lines"]) != run["intervals"]):
+                raise AddendumRecordError(f"the run {name} of the map gives one reading of "
+                                          + ", ".join(PROBE_READINGS) + " to every decided interval, with its line")
+    except (KeyError, TypeError) as error:
+        raise AddendumRecordError(f"the record of the map is incomplete: {error!r}") from None
+    return record
+
+
 def probe_run(notes, members, cadence, blank_below_db=0.0):
     """One run of the probe as its record holds it: a reading for every decided interval, and what the detector and
     the network did there.
@@ -942,8 +1016,96 @@ def _path(item, metrics):
     return _verdict(item, "confirmed", measured,
                     f"the probe gives every decided validation interval one reading: {said}. With the stage on, {where}, "
                     "under the detection file that the pin ships. A count of zero is read against that before a cause "
-                    "is named, and the geometry of the room is named as a cause by no record of this step: what the "
-                    "probe did not vary is listed")
+                    "is named. What this step states is where the detector looks and where the returns of the room lie; "
+                    "the propagation of the room is named as a cause by no record of this step, and what the probe did "
+                    "not vary is listed")
+
+
+def _window(item, metrics):
+    held = metrics["suppressor"].get("map")
+    ran = {name: run for name, run in ((held or {}).get("runs") or {}).items() if run["state"] == "ran"}
+    if not ran:
+        return _verdict(item, "not measured", None if not held else {name: run["reason"] for name, run in held["runs"].items()},
+                        "the map behind the network was not read on the held-out entries of the unit")
+    wanted, measured, least, above = item["criterion"], {}, 1.0, 0
+    for name, run in sorted(ran.items()):
+        share = run["readings"]["outside_the_evaluated_band"] / run["intervals"] if run["intervals"] else 0.0
+        measured[name] = {"intervals": run["intervals"], "readings": run["readings"], "outside_the_evaluated_band_share": share,
+                          "evaluated_path_m": run["detector"]["evaluated_path_m"],
+                          "strongest_cell_path_m": run["strongest_cell"]["path_m"],
+                          "strongest_cell_evaluated": run["strongest_cell"]["evaluated"]}
+        least, above = min(least, share), above + run["readings"]["above_the_threshold"]
+    first = next(iter(ran.values()))
+    band = first["detector"]["evaluated_path_m"]
+    said = "; ".join(f"{name}: " + ", ".join(f"{count} {reading}" for reading, count in sorted(run["readings"].items()) if count)
+                     + f" of {run['intervals']}" for name, run in sorted(ran.items()))
+    where = "no cell" if band is None else f"path lengths of {band[0]:.1f} to {band[1]:.1f} m"
+    reach = first["strongest_cell"]["path_m"]
+    text = (f"on the decided held-out intervals, {said}; the detector of the pin evaluates {where}"
+            + ("" if not reach else f", and the strongest cell outside zero Doppler lies at {reach[0]:.1f} to {reach[2]:.1f} m"))
+    if least >= wanted["outside_share_at_least"] and not above:
+        return _verdict(item, "confirmed", measured, text + ": the count of zero of the arm with the checkpoint is that of "
+                        "a detector that evaluates no cell where a return of the room lies, under the detection file that "
+                        "the pin ships")
+    return _verdict(item, "refined", measured, text + f", where a share of {wanted['outside_share_at_least']:g} outside the "
+                    "evaluated band and no observation were declared")
+
+
+def _separability(item, metrics):
+    held = metrics["suppressor"].get("map")
+    run = ((held or {}).get("runs") or {}).get(item["criterion"]["run"])
+    if not run or run["state"] != "ran" or not run.get("separation"):
+        return _verdict(item, "not measured", None, "the map behind the network was not read on the held-out entries of "
+                                                    "the unit, or its run of record is a blocked cell")
+    wanted, found = item["criterion"], run["separation"]
+    measured = {condition: {key: {name: part[key].get(name) for name in ("area_under_curve", "interval", "difference",
+                                                                         "target_present", "target_absent", "entries")
+                                  if name in part[key]}
+                            for key in ("before_the_network", "behind_the_network", "behind_minus_before")}
+                for condition, part in sorted(found.items())}
+    clean, drift = found[wanted["clean"]], found[wanted["drift"]]
+    lowered = clean["behind_minus_before"]["interval"]
+    raised = drift["behind_minus_before"]["interval"]
+    if lowered is None or raised is None:
+        return _verdict(item, "not measured", measured, "a condition holds no entry with both classes")
+    said = "; ".join(
+        f"under {name} the peak of the search region over the floor separates the intervals with a target from those "
+        f"without one with an area of {part['before_the_network']['area_under_curve']:.3f} before the network and "
+        f"{part['behind_the_network']['area_under_curve']:.3f} behind it, a difference of "
+        f"{part['behind_minus_before']['difference']:+.3f} [{part['behind_minus_before']['interval'][0]:+.3f}, "
+        f"{part['behind_minus_before']['interval'][1]:+.3f}]" for name, part in sorted(found.items()))
+    gains = [name for name, part in sorted(found.items()) if part["behind_minus_before"]["interval"][0] > 0]
+    if gains:
+        return _verdict(item, "not confirmed", measured, said + ". Behind the network the statistic separates better under "
+                        + " and ".join(gains) + ": the network gives the room a separability that the chain without it "
+                        "lacks there")
+    held_clean = clean["before_the_network"]["area_under_curve"] >= wanted["clean_before_at_least"] and lowered[1] < 0
+    held_drift = max(drift["before_the_network"]["area_under_curve"],
+                     drift["behind_the_network"]["area_under_curve"]) <= wanted["drift_at_most"] and raised[0] <= 0 <= raised[1]
+    return _verdict(item, "confirmed" if held_clean and held_drift else "refined", measured,
+                    said + ". It asks nothing of a detector, and it is no detection: by it the network gives the room no "
+                    "separability that the chain without it lacks" + ("" if held_clean and held_drift else
+                                                                    ", and the declared bounds are not all met"))
+
+
+def _under_drift(item, metrics):
+    wanted = item["criterion"]
+    row = next((row for row in metrics["suppressor"]["rows"] if row["id"] == wanted["row"]), None)
+    if row is None or row["state"] != "decided":
+        return _verdict(item, "not measured", None, f"the row {wanted['row']} was not decided on held-out entries")
+    present, absent = row["detection"]["target_present"], row["detection"]["target_absent"]
+    point = next((entry for entry in metrics["suppressor"]["rows"] if entry["id"] == wanted["blocked_row"]), None)
+    measured = {"detected": present["detected"], "of": present["of"], "alerts": absent["alerts"], "alerts_of": absent["of"],
+                "row_at_its_point": None if point is None else point["state"]}
+    share = absent["alerts"] / absent["of"] if absent["of"] else 0.0
+    said = (f"under the drift of the file of the pin the chain without the network, as shipped, alerts on "
+            f"{absent['alerts']} of {absent['of']} decided held-out intervals without a target and detects "
+            f"{present['detected']} of {present['of']} with one; its row at a point of its own is "
+            f"{measured['row_at_its_point']}, since validation gave it none")
+    return _verdict(item, "confirmed" if share >= wanted["alert_share_at_least"] else "refined", measured,
+                    said + (": the classical chain is a detector of the room on the estimates as they are, and has no "
+                            "operating point under that drift" if share >= wanted["alert_share_at_least"] else
+                            f", where an alert share of at least {wanted['alert_share_at_least']:g} was declared"))
 
 
 def expectations_of(study, metrics, findings):
@@ -955,7 +1117,10 @@ def expectations_of(study, metrics, findings):
                "threshold_sensitivity": lambda item: _sensitivity(item, metrics),
                "suppressor_null": lambda item: _null(item, metrics),
                "classical_competitive": lambda item: _classical(item, metrics),
-               "path_before_geometry": lambda item: _path(item, metrics)}
+               "path_before_geometry": lambda item: _path(item, metrics),
+               "detector_window": lambda item: _window(item, metrics),
+               "map_separability": lambda item: _separability(item, metrics),
+               "classical_under_drift": lambda item: _under_drift(item, metrics)}
     made = []
     for item in study["expectations"]:
         try:
@@ -983,7 +1148,12 @@ def carried_forward(study, metrics, expectations):
             if mine is not None and (area is None or mine > area):
                 best, area = name, mine
     verdicts = {item["id"]: item["verdict"] for item in expectations}
+    said = {item["id"]: item.get("why") for item in expectations}
     return {"statement": question["statement"], "axes": question["axes"], "left_to": question["left_to"],
+            # A starting point is read from an expectation, so it stands with the verdict that the held-out rows
+            # gave that expectation: one that was not confirmed is handed on as that.
+            "starting_points": [dict(item, verdict=verdicts.get(item["from"]), measured=said.get(item["from"]))
+                                for item in question["starting_points"]],
             "carried": {"channel_filter": {"control": metrics["filter"]["default"], "trained": best,
                                            "by": "the largest median area under the curve of the frozen artifact on "
                                                  "held-out windows, which asks for no threshold; stated, and no claim",
@@ -991,9 +1161,10 @@ def carried_forward(study, metrics, expectations):
                         "suppressor": {"control": sp.BASE_ARM, "learned": sp.ARMS[1],
                                        "by": question["carried"]}},
             "rests_on": verdicts, "label": LABEL,
-            "not_said": "that a learned stage is better or worse than a classical one in general, that the room is the "
-                        "cause of a null, or anything of another scene: the question is asked, and this record answers "
-                        "none of it"}
+            "not_said": "that a learned stage is better or worse than a classical one in general, that the propagation "
+                        "of the room is the cause of a null, what the network would report under a detection file "
+                        "that was fitted to the room, or anything of another scene: the question is asked, and this "
+                        "record answers none of it"}
 
 
 # ---------------------------------------------------------------- the archives
@@ -1044,5 +1215,6 @@ def archive_problems(lines, files, never=()):
 __all__ = ["AddendumRecordError", "check_study", "comparisons_of", "freeze_refusal", "record_of", "check_record",
            "frozen_threshold", "threshold_refusal", "mixed_points", "fits_spread", "claim_with_fits", "tallies_of",
            "checker_view", "check_row", "check_pair", "suppressor_rows", "pair_finding", "probe_reading",
-           "probe_separation", "probe_run", "check_probe", "timed_summary", "expectations_of", "carried_forward",
+           "probe_separation", "probe_run", "map_separation", "check_probe", "check_map", "timed_summary",
+           "expectations_of", "carried_forward",
            "archive_names", "archive_problems"]

@@ -106,6 +106,13 @@ class Grader:
         return [item for item in self.results if not item["passed"] and case in (None, item["case"])]
 
 
+def interval_text(found):
+    if not found or found.get("difference") is None:
+        return "none"
+    interval = found.get("interval")
+    return f"{found['difference']:+.3f}" + ("" if not interval else f" [{interval[0]:+.3f}, {interval[1]:+.3f}]")
+
+
 def load_config(path, root=ROOT):
     try:
         config = json.loads(Path(path).read_text(encoding="ascii"))
@@ -202,6 +209,12 @@ def run_ready(setup, grader):
                            if run["state"] == "ran" else "blocked")
             for name, run in sorted(record["probe"]["runs"].items()))
         if record["probe"] else "would not be in the addendum: the cause of the null would stay not established"))
+    for name, held in sorted(((record["probe"] or {}).get("separation_with_intervals") or {}).items()):
+        grader.note("ready", f"the probe, {name}, with no detector, on validation entries: " + "; ".join(
+            f"{condition}: the area under the curve is {part['before_the_network']['area_under_curve']:.3f} before the "
+            f"network and {part['behind_the_network']['area_under_curve']:.3f} behind it, a difference of "
+            + interval_text(part["behind_minus_before"]) + f" over {part['behind_minus_before']['entries']} entries"
+            for condition, part in sorted(held["separation"].items())))
     grader.note("ready", "nothing was written: python scripts/ws_addendum.py freeze --by NAME writes the record, once")
 
 
@@ -257,6 +270,15 @@ def run_collection(setup, grader):
                         for name, found in sorted(cell["decided"].items()) if name.startswith("cnn-")], 2))
         grader.check("collection", f"{unit['id']}_summary", summary is not None,
                      said or f"the unit left no {tool.SUMMARY_FILE}")
+        if summary and "rows" in summary:
+            held = summary.get("map") or {}
+            grader.check("collection", f"{unit['id']}_map", bool(held) and all(run["state"] == "ran" for run in held.values()),
+                         "the unit left no record of the map behind the network on held-out entries" if not held else
+                         "the map behind the network was read on the held-out traces of the unit: " + "; ".join(
+                             f"{name}: " + (", ".join(f"{count} {reading}" for reading, count in sorted(run["readings"].items())
+                                                      if count) + f" of {run['intervals']} decided intervals"
+                                            if run["state"] == "ran" else "blocked")
+                             for name, run in sorted(held.items())))
         parity = rec.load_or_none(directory.parents[1] / tool.PARITY_FILE)
         if any(step.get("adapter") == "framework_replay" for step in unit["steps"]):
             apart = {} if parity is None else {name: item["problem"] for name, item in parity["entries"].items()
@@ -293,6 +315,13 @@ def run_reduction(setup, grader):
                  metrics["filter"]["held_to_the_reduction_of_record"]["differ"] == 0,
                  f"{metrics['filter']['held_to_the_reduction_of_record']['with_a_row_of_record']} rows of version 1 that this "
                  "step formed for a comparison have the value that the reduction of record states (rule 56)")
+    for name, run in sorted(((metrics["suppressor"].get("map") or {}).get("runs") or {}).items()):
+        if run["state"] == "ran":
+            grader.note("reduction", f"the map behind the network, {name}, with no detector, on held-out entries: " + "; ".join(
+                f"{condition}: the area under the curve is {part['before_the_network']['area_under_curve']:.3f} before "
+                f"the network and {part['behind_the_network']['area_under_curve']:.3f} behind it, a difference of "
+                + interval_text(part["behind_minus_before"]) + f", decision {part['decision']}"
+                for condition, part in sorted(run["separation"].items())))
     for text in metrics["problems"]:
         grader.note("reduction", text)
     for item in metrics["filter"]["refused"]:

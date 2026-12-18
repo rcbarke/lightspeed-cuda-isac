@@ -144,7 +144,11 @@ class Gate(unittest.TestCase):
                      "tree, is bbea9c4d8c3cad00", "PASS  I-20 tree files_of_version_1:",
                      "PASS  I-20 ready steps_accepted: I-18: BUILD ACCEPTED", "PASS  I-20 ready entries: 4 entries",
                      "PASS  I-20 ready points_of_version_1:", "PASS  I-20 ready comparisons: 20 comparisons would be frozen",
-                     "PASS  I-20 ready probe: the probe of the map ran", "NOTE  I-20 ready nothing was written"):
+                     "PASS  I-20 ready probe: the probe of the map ran", "NOTE  I-20 ready nothing was written",
+                     "PASS  I-20 tree study: the declared study passes its checker with 11 expectations",
+                     "NOTE  I-20 ready the probe, as_shipped, with no detector, on validation entries: as_estimated: the "
+                     "area under the curve is 1.000 before the network and 1.000 behind it, a difference of +0.000 "
+                     "[+0.000, +0.000] over 2 entries"):
             self.assertIn(text, said)
 
     def test_a_step_that_is_not_accepted_fails_the_quick_check_by_name(self):
@@ -179,7 +183,12 @@ class Gate(unittest.TestCase):
                      "PASS  I-20 collection parity: the validation scores of 4 of 4 entries",
                      "PASS  I-20 reduction same_bytes:", "PASS  I-20 reduction comparisons: 20 of 20 frozen comparisons",
                      "PASS  I-20 reduction expectations: e1-filter-radio", "PASS  I-20 notes files: 2 files",
-                     "PASS  I-20 archives records:", "PASS  I-20 archives set:", "NOTE  I-20 archives nothing was packed"):
+                     "PASS  I-20 archives records:", "PASS  I-20 archives set:", "NOTE  I-20 archives nothing was packed",
+                     f"PASS  I-20 collection {double.SUPPRESSOR_UNIT}_map: the map behind the network was read on the "
+                     "held-out traces of the unit: as_shipped: 8 outside_the_evaluated_band of 8 decided intervals",
+                     "NOTE  I-20 reduction the map behind the network, as_shipped, with no detector, on held-out entries: "
+                     "as_estimated: the area under the curve is 1.000 before the network and 1.000 behind it",
+                     "e9-detector-window confirmed"):
             self.assertIn(text, said)
         manifest = json.loads((self.out / "gate" / driver.OUTPUT / "manifest.json").read_text(encoding="ascii"))
         self.assertIn("nothing: no unit of the lists", manifest["launched"])

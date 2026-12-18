@@ -473,7 +473,8 @@ def suppressor_block(ctx):
                                    for arm, item in arms.items()}
                        for condition, arms in frozen["points"]["conditions"].items()},
             "validation_rows": frozen["validation_rows"], "pair_of_record": frozen["pair_of_record"],
-            "rows": [], "pairs": [], "not_paired": [], "floor": None, "time_per_interval": None, "probe": frozen_probe(ctx)}
+            "rows": [], "pairs": [], "not_paired": [], "floor": None, "time_per_interval": None, "probe": frozen_probe(ctx),
+            "map": None}
     if path is None or not path.is_file():
         ctx.problems.append(f"the unit {ad.UNITS['I-19']} left no rows on this host: python scripts/ws_addendum.py run")
         return made
@@ -490,7 +491,8 @@ def suppressor_block(ctx):
     except (ad.AddendumRecordError, sp.SuppressorError, KeyError) as error:
         raise ReduceError(f"a row of {sp.FAMILY} of the unit is refused: {error}") from None
     made.update(rows=unit["rows"], pairs=unit["pairs"], not_paired=unit["not_paired"], floor=unit["floor"],
-                time_per_interval=unit["time_per_interval"], entries=unit["entries"], cadence=unit["cadence"])
+                time_per_interval=unit["time_per_interval"], entries=unit["entries"], cadence=unit["cadence"],
+                map=map_block(ctx, directory, frozen))
     return made
 
 
@@ -500,7 +502,44 @@ def frozen_probe(ctx):
     if not bound:
         return None
     return {"group": bound["group"], "record": bound["record"], "sha256": bound["sha256"], "runs": bound["runs"],
-            "separation": bound.get("separation"), "not_varied": bound.get("not_varied"), "region": bound.get("region")}
+            "separation": bound.get("separation"), "separation_with_intervals": bound.get("separation_with_intervals"),
+            "not_varied": bound.get("not_varied"), "region": bound.get("region")}
+
+
+def map_block(ctx, directory, frozen):
+    """The map behind the network on the held-out entries, as the unit left it, with the separation that the lines
+    of each run form: the area under the curve before the network and behind it, by the resampling of the protocol.
+
+    None where the unit left no record of the map, with a problem: the expectations that are
+    read from it are then not measured. The lines stay in the record of the unit.
+    """
+    path = directory / "job" / tool.MAP_FILE
+    if not path.is_file():
+        ctx.problems.append(f"the unit {ad.UNITS['I-19']} left no record of the map behind the network on this host: "
+                            "python scripts/ws_addendum.py run")
+        return None
+    found = ctx.addendum.opened(path)
+    try:
+        ad.check_map(found, frozen["checkpoint"]["sha256"])
+    except ad.AddendumRecordError as error:
+        raise ReduceError(f"{ctx.addendum.shown(path)} is refused: {error}") from None
+    if found["addendum_seal"] != ctx.record["seal"]["sha256"] or found["points_record_sha256"] != frozen["points"]["sha256"]:
+        raise ReduceError(f"{ctx.addendum.shown(path)} is not the record of the map behind this freeze")
+    runs = {}
+    for name, run in sorted(found["runs"].items()):
+        held = {key: run.get(key) for key in ("state", "reason", "flags", "intervals", "readings",
+                                              "skipped_by_the_application", "detector", "strongest_cell", "network")}
+        if run["state"] == "ran":
+            held["separation"] = {
+                condition: ad.map_separation([line for line in run["lines"] if line["condition"] == condition],
+                                             ctx.sampling)
+                for condition in sorted({line["condition"] for line in run["lines"]})}
+        runs[name] = held
+    return {"group": found["group"], "record": ctx.addendum.shown(path), "sha256": found["sha256"],
+            "region": found["region"], "blank_below_db": found["blank_below_db"], "runs": runs,
+            "of_the_validation_probe": found.get("of_the_validation_probe"),
+            "what": "readings of the map and a statistic of it that asks nothing of a detector: no arm, no row of "
+                    f"{sp.FAMILY} and no detection"}
 
 
 def suppressor_findings(ctx, block):
@@ -628,6 +667,21 @@ def numbers_of(metrics, findings):
         present, absent = row["detection"]["target_present"], row["detection"]["target_absent"]
         put(f"suppressor.{row['id']}.detected", present["detected"], present["of"], tree, f"suppressor.rows[{row['id']}]")
         put(f"suppressor.{row['id']}.alerts", absent["alerts"], absent["of"], tree, f"suppressor.rows[{row['id']}]")
+    for name, run in sorted(((metrics["suppressor"].get("map") or {}).get("runs") or {}).items()):
+        if run["state"] != "ran":
+            continue
+        where, note = f"suppressor.map.runs.{name}", "a reading of the map behind the network: no row and no detection"
+        for reading, count in sorted(run["readings"].items()):
+            put(f"suppressor.map.{name}.{reading}", count, run["intervals"], tree, f"{where}.readings.{reading}", note=note)
+        for condition, part in sorted(run["separation"].items()):
+            for key in ("before_the_network", "behind_the_network"):
+                put(f"suppressor.map.{name}.{condition}.auc.{key}", part[key]["area_under_curve"],
+                    part[key]["target_present"] + part[key]["target_absent"], tree,
+                    f"{where}.separation.{condition}.{key}.area_under_curve",
+                    note="a statistic of the map with no detector: no detection")
+            put(f"suppressor.map.{name}.{condition}.auc.behind_minus_before", part["behind_minus_before"]["difference"],
+                part["behind_minus_before"]["entries"], tree,
+                f"{where}.separation.{condition}.behind_minus_before.difference", note=f"decision: {part['decision']}")
     for item in findings["comparisons"]:
         if item.get("effect"):
             put(f"comparison.{item['id']}.detected_share", item["effect"]["detected_share"], None,
@@ -652,6 +706,13 @@ def interval_text(found):
         return "-"
     interval = found.get("interval")
     return f"{found['difference']:+.4f}" + ("" if not interval else f" [{interval[0]:+.4f}, {interval[1]:+.4f}]")
+
+
+def area_text(found):
+    if not found or found.get("area_under_curve") is None:
+        return "-"
+    interval = found.get("interval")
+    return f"{found['area_under_curve']:.4f}" + ("" if not interval else f" [{interval[0]:.4f}, {interval[1]:.4f}]")
 
 
 def notes_text(metrics, findings):
@@ -753,6 +814,41 @@ def notes_text(metrics, findings):
         lines += table(["Run", "Readings of the decided intervals", "Path lengths that the detector evaluates",
                         "Strongest cell evaluated", "Blocked"], rows)
         lines += ["", "Not varied by the probe: " + "; ".join(probe.get("not_varied") or []) + "."]
+    held = suppressor.get("map")
+    lines += ["", "## The learned suppressor: the map behind the network on held-out entries", ""]
+    if held is None:
+        lines += ["The unit left no record of the map on this host: what the detector evaluates and what the network "
+                  "leaves of a mover are stated on validation entries alone, by the probe."]
+    else:
+        lines += [f"The readings of the probe on the {held['group']} traces of the unit, behind the freeze, by the same "
+                  "launches and rules: " + held["what"] + ".", ""]
+        rows = []
+        for name, run in sorted(held["runs"].items()):
+            if run["state"] != "ran":
+                rows.append([name, "blocked", "-", "-", cp.printable(run["reason"], 200)])
+                continue
+            band, reach = run["detector"].get("evaluated_path_m"), run["strongest_cell"]["path_m"]
+            rows.append([name, ", ".join(f"{count} {reading}" for reading, count in sorted(run["readings"].items()) if count)
+                         + f" of {run['intervals']}",
+                         "none" if band is None else f"{band[0]:.1f} to {band[1]:.1f} m",
+                         "-" if not reach else f"{reach[0]:.1f} to {reach[2]:.1f} m (median {reach[1]:.1f}); "
+                         f"{run['strongest_cell']['evaluated']} of {run['strongest_cell']['of']} evaluated", ""])
+        lines += table(["Run", "Readings of the decided intervals", "Path lengths that the detector evaluates",
+                        "Strongest cell outside zero Doppler", "Blocked"], rows)
+        lines += ["", "The peak of the search region over the floor of the map, with no detector: the area under the "
+                  "curve between the intervals with a target and those without one, with the interval of the "
+                  "resampling of the protocol over entries. It is a statistic of the map and no detection.", ""]
+        rows = []
+        before = (probe or {}).get("separation_with_intervals") or {}
+        for group, runs in ((held["group"], {name: run.get("separation") for name, run in held["runs"].items()}),
+                            ("validation, before the freeze", {name: item["separation"] for name, item in before.items()})):
+            for name, found in sorted(runs.items()):
+                for condition, part in sorted((found or {}).items()):
+                    rows.append([group, name, condition, area_text(part["before_the_network"]),
+                                 area_text(part["behind_the_network"]), interval_text(part["behind_minus_before"]),
+                                 part["decision"], part["behind_minus_before"]["entries"]])
+        lines += table(["Group", "Run", "Condition", "Area before the network", "Area behind the network",
+                        "Behind minus before", "Decision", "Entries"], rows)
     lines += ["", "## Every frozen comparison", "",
               "The difference is the row minus its control, as a share, the median over the seeds of the frozen chain "
               "for a filter and the paired difference over entries for the released chain, with its interval.", ""]
@@ -773,7 +869,10 @@ def notes_text(metrics, findings):
                     for item in findings["expectations"]])
     question = findings["question"]
     carried = question["carried"]["channel_filter"]
-    lines += ["", "## The question that is handed to the longer study", "", question["statement"] + ".", "",
+    lines += ["", "## The question that is handed to the longer study", "", question["statement"] + ".", ""]
+    lines += table(["Axis", "Starting point", "Read from", "Verdict of that expectation"],
+                   [[item["axis"], item["what"], item["from"], item["verdict"]] for item in question["starting_points"]])
+    lines += ["",
               "Axes: " + ", ".join(question["axes"]) + f". Carried: the channel filter {carried['control']} as the control "
               f"and {carried['trained']} as the trained one ({carried['by']}); "
               f"{question['carried']['suppressor']['by']}. Left to: {question['left_to']}.", "",

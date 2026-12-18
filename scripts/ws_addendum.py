@@ -82,6 +82,9 @@ ROWS_FILE = "rows.json"
 ACCEPTING = ("ACCEPTED", "BUILD ACCEPTED")
 # The stages of the job of I-19 that a stage of the held-out unit calls as they are, and the two that it holds itself.
 COPIED_STAGE, ROWS_STAGE = "points", "rows"
+# A stage of the held-out unit that the job of I-19 does not have: the probe of the map behind the network, on the
+# held-out traces of the unit, behind the freeze.
+MAP_STAGE, MAP_FILE = "map", "map.json"
 
 
 class AddendumError(ValueError):
@@ -320,12 +323,14 @@ def resolve_unit(unit, lists, cells, campaign_lists, tables, root=ROOT):
         if own:
             import run_srs_suppressor as tool
 
-            unknown = [name for name in step.get("stages") or [] if name not in tool.RUNNERS]
+            unknown = [name for name in step.get("stages") or [] if name not in tool.RUNNERS and name != MAP_STAGE]
             if unknown or not step.get("stages"):
                 raise AddendumError(f"step {number} of the unit {unit['id']} names the stage {(unknown or [None])[0]!r}, "
                                     f"which is no stage of the job of {sp.INDEX}")
             said.append(f"step {number}, stage {step['adapter']} at {step['cell']}: " + ", ".join(step["stages"])
-                        + f", by the functions of the job of {sp.INDEX} on the group {ENTRIES}")
+                        + (f", by the probe of the map, with its declared runs, on the traces of the group {ENTRIES}"
+                           if step["stages"] == [MAP_STAGE] else
+                           f", by the functions of the job of {sp.INDEX} on the group {ENTRIES}"))
         elif step["kind"] == "stage" and step["adapter"] == "framework_replay":
             for name in step.get("filters") or []:
                 if name not in framework.FILTERS and name not in records.ENTRY_NAMES:
@@ -680,7 +685,16 @@ def freeze(root=ROOT, by=None, say=print, probe=None, without_probe=False, place
             raise AddendumError(f"the probe {shown(path, root)} is refused: {error}") from None
         if found["points_sha256"] != suppressor["points"]["sha256"]:
             raise AddendumError(f"the probe {shown(path, root)} read the traces of another job than the kept one")
+        declared = study["suppressor"]["probe"]
+        if sorted(found["runs"]) != sorted(item["id"] for item in declared["runs"]) \
+                or found.get("blank_below_db") != declared["blank_below_db"]:
+            raise AddendumError(f"the probe {shown(path, root)} is not the probe that the study declares: its runs are "
+                                + ", ".join(sorted(found["runs"])) + ". Run it again: python scripts/ws_addendum.py probe")
         bound = {"record": shown(path, root), "sha256": found["sha256"], "file_sha256": cp.file_sha256(path),
+                 # The study may gain an expectation between the probe and the freeze, from what the probe showed: the
+                 # probe says which study it was run under, and the freeze holds the one that it is frozen under.
+                 "study_sha256_at_the_probe": found.get("study_sha256"),
+                 "map_probe_sha256": found.get("map_probe_sha256"),
                  "group": found["group"], "region": found["region"], "separation": found["separation"],
                  "not_varied": found["not_varied"],
                  "runs": {name: {key: run.get(key) for key in ("state", "reason", "flags", "readings", "intervals",
@@ -693,6 +707,8 @@ def freeze(root=ROOT, by=None, say=print, probe=None, without_probe=False, place
             raise AddendumError(f"the tool {name} of the declared study is not in this tree")
         tools[name] = cp.file_sha256(root / name)
     protocol = ws.Records(root / RECORDS).protocol
+    if bound is not None:
+        bound["separation_with_intervals"] = probe_intervals(path, found, dict(protocol["resampling"]), root)
     body = {
         "protocol": {"protocol": protocol["protocol"], "version": protocol["version"]}, "protocol_seal": seal,
         "grading_group": study["grading_group"],
@@ -732,6 +748,127 @@ def freeze(root=ROOT, by=None, say=print, probe=None, without_probe=False, place
 
 
 # ---------------------------------------------------------------- the probe of the map behind the network
+def probe_intervals(path, found, sampling, root):
+    """The separation that the probe states, with its intervals: formed by the freeze from the lines that the probe
+    left beside its record, by the rule and the resampling that the reduction uses on the held-out lines.
+
+    A run whose lines are not on this host is left out, and None is returned where no run has
+    them: the record of the probe then stands with its areas alone. Lines that do not form the
+    areas of the record are those of another probe, and the freeze stops.
+    """
+    made = {}
+    for name, run in sorted(found["runs"].items()):
+        file = Path(path).parent / f"{name}.lines.jsonl"
+        if run["state"] != "ran" or not file.is_file():
+            continue
+        lines = [json.loads(line) for line in file.read_text(encoding="ascii").splitlines() if line.strip()]
+        formed = {condition: ad.map_separation([line for line in lines if line["condition"] == condition], sampling)
+                  for condition in sorted({line["condition"] for line in lines})}
+        for condition, part in formed.items():
+            for key in ("before_the_network", "behind_the_network"):
+                stated = ((run.get("separation") or {}).get(condition) or {}).get(key) or {}
+                if len(lines) != run["intervals"] or stated.get("area_under_curve") != part[key]["area_under_curve"]:
+                    raise AddendumError(f"{shown(file, root)} holds other lines than the record of the probe was formed "
+                                        f"from: {len(lines)} lines for {run['intervals']} decided intervals, or another "
+                                        f"area under {condition}, {key}")
+        made[name] = {"lines": shown(file, root), "lines_sha256": cp.file_sha256(file), "separation": formed}
+    return made or None
+
+
+def region_of(sup_study, carrier_hz):
+    """The search region of the study of I-19 on the axes of the SDK: path lengths from zero to the path of its delay
+    bound, and range rates within its Doppler bound."""
+    return {"path_m": [0.0, sp.SPEED_OF_LIGHT_M_S * sup_study["search_region"]["delay_bound_ns"] * 1e-9],
+            "range_rate_mps": sp.SPEED_OF_LIGHT_M_S * sup_study["search_region"]["doppler_bound_hz"] / carrier_hz}
+
+
+def probe_parts(tool, work, sup_study, declared, region, out, root, say, named="probe"):
+    """The launches of the probe on the traces of one job, and what each run found: (runs, the lines of each run).
+
+    work is the job whose traces are read: the kept job of I-19 before the freeze, on validation
+    entries, and the job of the held-out unit behind it. A launch that has its record is read and
+    never made twice. The caller holds the host.
+    """
+    baseline_tool, arm, runs, levels = tool.baseline_tool, sp.ARMS[1], {}, {}
+    for item in declared["runs"]:
+        flags = [str(word) for word in tool.flags_of(work, arm)] + list(item["flags"])
+        parts, reason = {}, None
+        for condition in declared["conditions"]:
+            for case in declared["cases"]:
+                name = f"{item['id']}/{condition}/{case}"
+                where = out / item["id"] / condition / case
+                if not (where / "run.json").is_file():
+                    if where.exists():
+                        shutil.rmtree(where)
+                    where.mkdir(parents=True)
+                    argv = [str(word) for word in tool.common_arguments(work, tool.trace_name(condition, case))] \
+                        + flags + ["--device", sup_study["run"]["device"], "-o", str(where / "out")]
+                    write_json(where / "request.json", {"schema": "suppressor-map-probe-request/v1", "name": name,
+                                                        "argv": argv, "region": region})
+                    command = [work.sdk.python, "-I", work.sdk.adapter / "map_probe.py", "--request",
+                               where / "request.json", "--output", where / "run.partial.json"]
+                    status, last = tool.launch(command, where / "probe.log", work.sdk.study["timeout_s"],
+                                               baseline_tool.sdk_env(), cwd=where)
+                    if status != 0 or not (where / "run.partial.json").is_file():
+                        reason = (f"the probe ended with status {status} on {name}: {last} "
+                                  f"({shown(where / 'probe.log', root)})")
+                        break
+                    (where / "run.partial.json").rename(where / "run.json")
+                made = cp.load_json(where / "run.json")
+                if made.get("observer_faults"):
+                    reason = f"an observer of the probe met a fault on {name}: {made['observer_faults'][0]}"
+                    break
+                try:
+                    parts[(condition, case)] = ad.probe_run(made["intervals"], work.members(case), work.cadence,
+                                                            declared["blank_below_db"])
+                except ad.AddendumRecordError as error:
+                    reason = f"{name}: {error}"
+                    break
+                parts[(condition, case)]["results"] = made.get("results")
+                parts[(condition, case)]["software"] = made.get("software")
+            if reason:
+                break
+        if reason:
+            runs[item["id"]] = {"state": "blocked", "reason": reason, "flags": flags, "what": item["what"]}
+            say(f"  {named} {item['id']}: blocked: {cp.printable(reason, 300)}")
+            continue
+        readings = {name: sum(part["readings"][name] for part in parts.values()) for name in ad.PROBE_READINGS}
+        lines = [dict(line, condition=condition) for (condition, _), part in sorted(parts.items())
+                 for line in part["lines"]]
+        first = next(iter(parts.values()))
+        separation = {}
+        for condition in declared["conditions"]:
+            mine = [line for line in lines if line["condition"] == condition]
+            separation[condition] = {
+                key: ad.probe_separation([line[field] for line in mine if line["label"]],
+                                         [line[field] for line in mine if not line["label"]])
+                for key, field in (("before_the_network", "region_before_db"), ("behind_the_network", "region_after_db"))}
+        paths = [line["strongest_cell_of_the_detector"]["path_m"] for line in lines
+                 if line["strongest_cell_of_the_detector"]]
+        runs[item["id"]] = {
+            "state": "ran", "reason": None, "flags": flags, "what": item["what"],
+            "intervals": sum(part["intervals"] for part in parts.values()), "readings": readings,
+            "skipped_by_the_application": sum(part["skipped_by_the_application"] for part in parts.values()),
+            "detector": dict(first["detector"], same_in_every_interval=all(
+                part["detector"]["same_in_every_interval"] and part["detector"]["evaluated_range_bins"]
+                == first["detector"]["evaluated_range_bins"] for part in parts.values())),
+            "strongest_cell": {"evaluated": sum(part["strongest_cell"]["evaluated"] for part in parts.values()),
+                               "of": sum(part["strongest_cell"]["of"] for part in parts.values()),
+                               "path_m": [min(paths), sorted(paths)[len(paths) // 2], max(paths)] if paths else None},
+            "network": {f"{condition}/{case}": part["network"] for (condition, case), part in sorted(parts.items())},
+            "separation": separation,
+            "by_part": {f"{condition}/{case}": {"intervals": part["intervals"], "readings": part["readings"],
+                                                "results": part["results"]}
+                        for (condition, case), part in sorted(parts.items())},
+            "software": first["software"]}
+        levels[item["id"]] = lines
+        say(f"  {named} {item['id']}: " + ", ".join(f"{count} {name}" for name, count in readings.items() if count)
+            + f" of {runs[item['id']]['intervals']} decided intervals; the detector evaluates "
+            + ("no cell" if first["detector"]["evaluated_path_m"] is None else
+               "path lengths of {:.1f} to {:.1f} m".format(*first["detector"]["evaluated_path_m"])))
+    return runs, levels
+
+
 def probe(root=ROOT, say=print, host_held=False, out=None, tool=None, quick=False, study_path=None, kept_dir=None):
     """The probe of the map on the validation traces of the kept job of I-19. Returns the record.
 
@@ -747,7 +884,6 @@ def probe(root=ROOT, say=print, host_held=False, out=None, tool=None, quick=Fals
     declared = study["suppressor"]["probe"]
     if tool is None:
         import run_srs_suppressor as tool
-    baseline_tool = tool.baseline_tool
     plan_, sup_study, protocol = tool.resolve(study_path, probe=quick)
     lists, _ = load_lists(root / study["lists"])
     kept = lists["kept"][study["steps"]["I-19"]["kept"]]
@@ -761,9 +897,7 @@ def probe(root=ROOT, say=print, host_held=False, out=None, tool=None, quick=Fals
     work = tool.Job(plan_, sup_study, protocol, job, say)
     record, weights = work.checkpoint()
     points = sp.check_points(work.read("points"), record["weights"]["sha256"])
-    carrier = work.resource["carrier"]["carrier_hz"]
-    region = {"path_m": [0.0, sp.SPEED_OF_LIGHT_M_S * sup_study["search_region"]["delay_bound_ns"] * 1e-9],
-              "range_rate_mps": sp.SPEED_OF_LIGHT_M_S * sup_study["search_region"]["doppler_bound_hz"] / carrier}
+    region = region_of(sup_study, work.resource["carrier"]["carrier_hz"])
     request_of = {"plan_sha256": plan_["sha256"], "points_sha256": points["sha256"],
                   "checkpoint_sha256": record["weights"]["sha256"], "declared": declared, "region": region,
                   "map_probe_sha256": cp.file_sha256(work.sdk.adapter / "map_probe.py"),
@@ -773,84 +907,8 @@ def probe(root=ROOT, say=print, host_held=False, out=None, tool=None, quick=Fals
         say(f"  probe: done ({shown(out / PROBE_RECORD, root)})")
         return cp.load_json(out / PROBE_RECORD)
     out.mkdir(parents=True, exist_ok=True)
-    arm, runs, levels = sp.ARMS[1], {}, {}
     with tool.Host(out.name, host_held, out / f"lock-{utc_now().replace(':', '')}.log"):
-        for item in declared["runs"]:
-            flags = [str(word) for word in tool.flags_of(work, arm)] + list(item["flags"])
-            parts, reason = {}, None
-            for condition in declared["conditions"]:
-                for case in declared["cases"]:
-                    name = f"{item['id']}/{condition}/{case}"
-                    where = out / item["id"] / condition / case
-                    if not (where / "run.json").is_file():
-                        if where.exists():
-                            shutil.rmtree(where)
-                        where.mkdir(parents=True)
-                        argv = [str(word) for word in tool.common_arguments(work, tool.trace_name(condition, case))] \
-                            + flags + ["--device", sup_study["run"]["device"], "-o", str(where / "out")]
-                        write_json(where / "request.json", {"schema": "suppressor-map-probe-request/v1", "name": name,
-                                                            "argv": argv, "region": region})
-                        command = [work.sdk.python, "-I", work.sdk.adapter / "map_probe.py", "--request",
-                                   where / "request.json", "--output", where / "run.partial.json"]
-                        status, last = tool.launch(command, where / "probe.log", work.sdk.study["timeout_s"],
-                                                   baseline_tool.sdk_env(), cwd=where)
-                        if status != 0 or not (where / "run.partial.json").is_file():
-                            reason = (f"the probe ended with status {status} on {name}: {last} "
-                                      f"({shown(where / 'probe.log', root)})")
-                            break
-                        (where / "run.partial.json").rename(where / "run.json")
-                    made = cp.load_json(where / "run.json")
-                    if made.get("observer_faults"):
-                        reason = f"an observer of the probe met a fault on {name}: {made['observer_faults'][0]}"
-                        break
-                    try:
-                        parts[(condition, case)] = ad.probe_run(made["intervals"], work.members(case), work.cadence,
-                                                                declared["blank_below_db"])
-                    except ad.AddendumRecordError as error:
-                        reason = f"{name}: {error}"
-                        break
-                    parts[(condition, case)]["results"] = made.get("results")
-                    parts[(condition, case)]["software"] = made.get("software")
-                if reason:
-                    break
-            if reason:
-                runs[item["id"]] = {"state": "blocked", "reason": reason, "flags": flags, "what": item["what"]}
-                say(f"  probe {item['id']}: blocked: {cp.printable(reason, 300)}")
-                continue
-            readings = {name: sum(part["readings"][name] for part in parts.values()) for name in ad.PROBE_READINGS}
-            lines = [dict(line, condition=condition) for (condition, _), part in sorted(parts.items())
-                     for line in part["lines"]]
-            first = next(iter(parts.values()))
-            separation = {}
-            for condition in declared["conditions"]:
-                mine = [line for line in lines if line["condition"] == condition]
-                separation[condition] = {
-                    key: ad.probe_separation([line[field] for line in mine if line["label"]],
-                                             [line[field] for line in mine if not line["label"]])
-                    for key, field in (("before_the_network", "region_before_db"), ("behind_the_network", "region_after_db"))}
-            paths = [line["strongest_cell_of_the_detector"]["path_m"] for line in lines
-                     if line["strongest_cell_of_the_detector"]]
-            runs[item["id"]] = {
-                "state": "ran", "reason": None, "flags": flags, "what": item["what"],
-                "intervals": sum(part["intervals"] for part in parts.values()), "readings": readings,
-                "skipped_by_the_application": sum(part["skipped_by_the_application"] for part in parts.values()),
-                "detector": dict(first["detector"], same_in_every_interval=all(
-                    part["detector"]["same_in_every_interval"] and part["detector"]["evaluated_range_bins"]
-                    == first["detector"]["evaluated_range_bins"] for part in parts.values())),
-                "strongest_cell": {"evaluated": sum(part["strongest_cell"]["evaluated"] for part in parts.values()),
-                                   "of": sum(part["strongest_cell"]["of"] for part in parts.values()),
-                                   "path_m": [min(paths), sorted(paths)[len(paths) // 2], max(paths)] if paths else None},
-                "network": {f"{condition}/{case}": part["network"] for (condition, case), part in sorted(parts.items())},
-                "separation": separation,
-                "by_part": {f"{condition}/{case}": {"intervals": part["intervals"], "readings": part["readings"],
-                                                    "results": part["results"]}
-                            for (condition, case), part in sorted(parts.items())},
-                "software": first["software"]}
-            levels[item["id"]] = lines
-            say(f"  probe {item['id']}: " + ", ".join(f"{count} {name}" for name, count in readings.items() if count)
-                + f" of {runs[item['id']]['intervals']} decided intervals; the detector evaluates "
-                + ("no cell" if first["detector"]["evaluated_path_m"] is None else
-                   "path lengths of {:.1f} to {:.1f} m".format(*first["detector"]["evaluated_path_m"])))
+        runs, levels = probe_parts(tool, work, sup_study, declared, region, out, root, say)
     for name, lines in levels.items():
         (out / f"{name}.lines.jsonl").write_text("".join(json.dumps(line, sort_keys=True) + "\n" for line in lines),
                                                  encoding="ascii")
@@ -858,7 +916,7 @@ def probe(root=ROOT, say=print, host_held=False, out=None, tool=None, quick=Fals
     made = {"schema": ad.PROBE_SCHEMA, "index": ad.INDEX, "label": LABEL, "graded": False, "group": ad.POINT_GROUP,
             "mode": plan_["mode"], "plan_sha256": plan_["sha256"], "points_sha256": points["sha256"],
             "checkpoint_sha256": record["weights"]["sha256"], "study_sha256": request_of["study_sha256"],
-            "map_probe_sha256": request_of["map_probe_sha256"], "job": shown(job, root), "arm": arm,
+            "map_probe_sha256": request_of["map_probe_sha256"], "job": shown(job, root), "arm": sp.ARMS[1],
             "detection_file": points["detection_file"], "region": region, "cadence": work.cadence,
             "blank_below_db": declared["blank_below_db"], "runs": runs,
             "separation": ran[0]["separation"] if ran else None, "not_varied": declared["not_varied"],
@@ -961,16 +1019,15 @@ def stage_unit(root, args, say=print, tool=None, record=None):
         raise AddendumError("the checkpoint on this host is not the one that the addendum froze: a run with another file "
                             "is no arm")
 
+    def record_of(stage):
+        return job / {ROWS_STAGE: ROWS_FILE, MAP_STAGE: MAP_FILE}.get(stage, tool.RECORDS.get(stage, f"{stage}.json"))
+
     def one(stage):
-        if stage == ROWS_STAGE:
-            target = job / ROWS_FILE
-        else:
-            target = work.record(stage)
+        target = record_of(stage)
         if target.is_file():
             say(f"ws_addendum: {stage}: done ({shown(target, root)})")
             return
-        earlier = [before for before in stages_before(unit, stage) if not (
-            job / (ROWS_FILE if before == ROWS_STAGE else tool.RECORDS[before])).is_file()]
+        earlier = [before for before in stages_before(unit, stage) if not record_of(before).is_file()]
         if earlier:
             raise AddendumError(f"the stage {stage} needs the record of the stage {earlier[0]} first")
         say(f"ws_addendum: {stage}: started {utc_now()}")
@@ -983,6 +1040,8 @@ def stage_unit(root, args, say=print, tool=None, record=None):
                 "nothing is searched on a held-out entry")
         elif stage == ROWS_STAGE:
             rows_stage(tool, work, validated, record, target, say)
+        elif stage == MAP_STAGE:
+            map_stage(tool, work, study, record, target, root, say)
         else:
             tool.RUNNERS[stage](work)
 
@@ -992,7 +1051,7 @@ def stage_unit(root, args, say=print, tool=None, record=None):
             one(stage)
     with tool.Host(f"{STAGE}-{unit['id']}", bool(getattr(args, "host_held", False)) or not locked,
                    job / f"lock-{utc_now().replace(':', '')}.log"):
-        if locked and any(not work.record(stage).is_file() for stage in locked):
+        if locked and any(not record_of(stage).is_file() for stage in locked):
             if not (job / tool.VERIFY_FILE).is_file() and (kept_dir / tool.VERIFY_FILE).is_file():
                 # The environment was proven by the validation job: its proof is held here, and the environment of
                 # this start is held against it. The tests of the SDK are not run a second time.
@@ -1009,6 +1068,46 @@ def stages_before(unit, stage):
     """The stages of a unit of this tool that come before one of them, over all of its steps, in their order."""
     order = [name for step in unit["steps"] for name in step.get("stages") or []]
     return order[:order.index(stage)]
+
+
+def map_stage(tool, work, sup_study, record, target, root, say):
+    """The map behind the network on the held-out traces of the unit: every decided interval with one reading.
+
+    The launches, the observers and the readings are those of the probe that was run on the
+    validation traces before the freeze, by the same functions, with the runs that the frozen
+    study declares. It states what the detector of the pin evaluates on the graded group and,
+    with no detector, what the network leaves of a mover. No arm and no row of F15.
+    """
+    declared = load_study(root)["suppressor"]["probe"]
+    region = region_of(sup_study, work.resource["carrier"]["carrier_hz"])
+    checkpoint, _ = work.checkpoint()
+    runs, levels = probe_parts(tool, work, sup_study, declared, region, work.directory / MAP_STAGE, root, say, MAP_STAGE)
+    for name, run in runs.items():
+        if run["state"] == "ran":
+            run["lines"] = levels[name]
+    made = {"schema": ad.MAP_SCHEMA, "index": ad.INDEX, "label": LABEL, "graded": False, "group": ENTRIES,
+            "unit": work.plan["campaign"]["unit"], "plan_sha256": work.plan["sha256"],
+            "addendum_seal": record["seal"]["sha256"], "protocol_seal": record["protocol_seal"],
+            "checkpoint_sha256": checkpoint["weights"]["sha256"],
+            "points_record_sha256": record["suppressor"]["points"]["sha256"], "arm": sp.ARMS[1],
+            "map_probe_sha256": cp.file_sha256(work.sdk.adapter / "map_probe.py"), "region": region,
+            "cadence": work.cadence, "blank_below_db": declared["blank_below_db"], "runs": runs,
+            "not_varied": declared["not_varied"],
+            "of_the_validation_probe": None if not record.get("probe") else record["probe"]["sha256"],
+            "what": "the readings of the probe of the map on the held-out entries of the unit, behind the freeze: no arm, "
+                    "no row of F15, and nothing is searched or thresholded",
+            "host": platform.node(), "utc": utc_now()}
+    made["sha256"] = ad.sha256_of(made)
+    try:
+        ad.check_map(made, record["suppressor"]["checkpoint"]["sha256"])
+    except ad.AddendumRecordError as error:
+        raise AddendumError(f"the record of the map on held-out entries is refused: {error}") from None
+    blocked = [f"{name}: {run['reason']}" for name, run in runs.items() if run["state"] != "ran"]
+    if blocked:
+        raise AddendumError("a run of the map on held-out entries did not end, and its launches are kept for the next "
+                            "start: " + "; ".join(blocked))
+    write_once(target, made)
+    say(f"  map: {shown(target, root)} ({made['sha256'][:16]})")
 
 
 def rows_stage(tool, work, validated, record, target, say):
@@ -1123,6 +1222,10 @@ def unit_summary(root, unit, job, line):
         made.update(family=sp.FAMILY, entries=rows["entries"], occasions=rows["occasions"],
                     rows={row["id"]: {"state": row["state"], "detection": row["detection"]} for row in rows["rows"]},
                     pairs=len(rows["pairs"]), rows_record_sha256=rows["sha256"])
+        if (job / MAP_FILE).is_file():
+            found = cp.load_json(job / MAP_FILE)
+            made.update(map={name: {key: run.get(key) for key in ("state", "intervals", "readings")}
+                             for name, run in found["runs"].items()}, map_record_sha256=found["sha256"])
         return made
     for cell in cells:
         replayed = cp.load_json(job / cell / "framework.json")

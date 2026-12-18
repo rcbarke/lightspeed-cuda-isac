@@ -576,7 +576,7 @@
    ],
    "built": true,
    "built_in": "I-20",
-   "title": "the held-out entries of ws_srs_sdk_100 through the released SRS chain of the pinned Aerial ISAC SDK with and without its learned suppressor, in early access, at the cell of its checkpoint, under both conditions of the receive chain, as shipped and at the points that I-19 froze on validation negatives, with the control of the phase compensation and the floor of the stored channel. Every record of it carries the label addendum",
+   "title": "the held-out entries of ws_srs_sdk_100 through the released SRS chain of the pinned Aerial ISAC SDK with and without its learned suppressor, in early access, at the cell of its checkpoint, under both conditions of the receive chain, as shipped and at the points that I-19 froze on validation negatives, with the control of the phase compensation, the floor of the stored channel and the readings of the map behind the network. Every record of it carries the label addendum",
    "covers": [
     {
      "ids": [
@@ -631,6 +631,16 @@
       "rows"
      ],
      "what": "the rows of F15 on the held-out entries with the fields of baseline-row/v1, each at the operating point of its validation row, the pair of each condition and point as a table of exact counts, and the record of the unit, formed by the module of the addendum and held to the checkers of I-19"
+    },
+    {
+     "kind": "stage",
+     "adapter": "neuralmti",
+     "cell": "sdk_100mhz",
+     "kept": "i19",
+     "stages": [
+      "map"
+     ],
+     "what": "the map behind the network on the held-out traces of the unit, by the probe that was run on the validation traces before the freeze: every decided interval with one reading, the cells that the detector of the pin evaluates, and, with no detector, how far the peak of the search region over the floor separates the intervals with a target from those without one, before the network and behind it. No arm and no row of F15, and nothing is searched or thresholded"
     }
    ],
    "inputs": {
@@ -722,6 +732,30 @@
      }
     },
     {
+     "glob": "map/*/*/*/run.json",
+     "keys": {
+      "set": "ws_srs_sdk_100",
+      "cell": "sdk_100mhz",
+      "source": "srs",
+      "pattern": null,
+      "receiver": "aerial_isac_sdk",
+      "stage": "o1_grid",
+      "kind": "notes of the map behind the network"
+     }
+    },
+    {
+     "glob": "map/*/*/*/out/*",
+     "keys": {
+      "set": "ws_srs_sdk_100",
+      "cell": "sdk_100mhz",
+      "source": "srs",
+      "pattern": null,
+      "receiver": "aerial_isac_sdk",
+      "stage": "o1_grid",
+      "kind": "results document of the SDK, observed"
+     }
+    },
+    {
      "glob": "*.json",
      "keys": {
       "set": "ws_srs_sdk_100",
@@ -753,6 +787,7 @@
   "The unit is run on the entries held_out under the seal of version 1, which is the name that admits the group, and decides on the validation and the held-out entries in one pass, as the collection of version 1 did for the three filters. The sealed campaign runs no rehearsal behind the freeze: the validation rows of I-18 are those of its own job.",
   "A launch of the unit on held-out entries without the frozen record of the addendum is refused by the tool of the addendum, scripts/ws_addendum.py.",
   "The unit neuralmti-100 is run by the tool of the addendum and not by the stage tool, which holds no adapter for its arms: python scripts/ws_addendum.py stage names the frozen protocol for its process by its seal, as the stage tool does, and the frozen record of the addendum, which the module of I-19 asks for the group held_out. It searches nothing: the stage points is a copy of the frozen record of the validation job, held to the hash that the freeze names.",
-  "A kept job of a step of the addendum, I-18 or I-19, is named here and in no lists of the campaign. Every other kept job is named by the directory that the lists of the campaign hold (rule 59)."
+  "A kept job of a step of the addendum, I-18 or I-19, is named here and in no lists of the campaign. Every other kept job is named by the directory that the lists of the campaign hold (rule 59).",
+  "The unit neuralmti-100 gained a fourth step on 2026-12-18, before the freeze, from what the probe of the map showed on validation entries: with the stage on, the detector of the pin evaluated path lengths of 57.3 to 72.0 m alone, and the strongest return of the room lay at 18.3 m or less in every decided interval. The step reads the map on the held-out traces of the unit by the same probe, so that the cause of a count of zero is stated on the group that the rows are counted on."
  ]
 }

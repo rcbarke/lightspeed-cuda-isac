@@ -17,7 +17,9 @@ the tree holds them, frozen, and beside them what a host would hold at the freez
   the gates      a gate record of each step of stage R1, with the fields of scripts/ws_gate.sh
   the probe      the command probe of scripts/ws_addendum.py itself on the kept job, with the
                  process of isac-sdk answered by notes of the shape that
-                 baselines/aerial_isac_sdk/map_probe.py writes, which the SDK-side module holds
+                 baselines/aerial_isac_sdk/map_probe.py writes, which the SDK-side module holds.
+                 The fourth step of the held-out unit, the map behind the network, starts the
+                 same process and is answered by the same notes
 
 The collection is then that of scripts/ws_addendum.py itself, through its command run, with a
 site that answers the two commands that a unit starts: the sealed stage tool, in whose place
@@ -35,6 +37,7 @@ probe of it that the quick job of the doubles traced. No case reads a result of 
 """
 
 import argparse
+import contextlib
 import json
 from pathlib import Path
 import shutil
@@ -251,20 +254,23 @@ class Suppressor:
         shutil.copyfile(self.job / "cells.jsonl", root / tool.CELL_FILES["I-19"])
         return target
 
-    def held_out(self, root, record, kept, out, steps=(1, 2, 3), said=None):
-        """The held-out half of the unit, by the stage command of the tool of the addendum, into out."""
+    def held_out(self, root, record, kept, out, steps=(1, 2, 3, 4), said=None):
+        """The held-out half of the unit, by the stage command of the tool of the addendum, into out. Its fourth step
+        reads the map behind the network, by the launches of the probe, which are answered here."""
         job_tool.addendum_record = lambda: record
-        for step in steps:
-            args = argparse.Namespace(unit=SUPPRESSOR_UNIT, step=step, job=out, entries=tool.ENTRIES,
-                                      protocol=tool.SEAL_OF_VERSION_1, host_held=True, quick=True, study=self.study_path,
-                                      kept=kept, lists=None)
-            tool.stage_unit(root, args, (said.append if said is not None else (lambda text: None)), tool=job_tool,
-                            record=record)
+        with self.answered():
+            for step in steps:
+                args = argparse.Namespace(unit=SUPPRESSOR_UNIT, step=step, job=out, entries=tool.ENTRIES,
+                                          protocol=tool.SEAL_OF_VERSION_1, host_held=True, quick=True,
+                                          study=self.study_path, kept=kept, lists=None)
+                tool.stage_unit(root, args, (said.append if said is not None else (lambda text: None)), tool=job_tool,
+                                record=record)
         return out
 
-    def probe(self, root, kept, out, said=None):
-        """The command probe of the tool of the addendum on the kept job. The process of isac-sdk that it starts is
-        answered here: for a request, the notes that map_probe.py writes of the members of its trace."""
+    @contextlib.contextmanager
+    def answered(self):
+        """Answer the process of isac-sdk that a probe of the map starts: for a request, the notes that map_probe.py
+        writes of the members of its trace. Every other launch is that of the doubles of I-19."""
         baseline, inner = job_tool.baseline_tool, job_tool.baseline_tool.launch
 
         def launch(command, log, timeout, env=None, cwd=None):
@@ -286,10 +292,15 @@ class Suppressor:
 
         baseline.launch = launch
         try:
-            return tool.probe(root, (said.append if said is not None else (lambda text: None)), True, out, job_tool, True,
-                              self.study_path, kept)
+            yield
         finally:
             baseline.launch = inner
+
+    def probe(self, root, kept, out, said=None):
+        """The command probe of the tool of the addendum on the kept job."""
+        with self.answered():
+            return tool.probe(root, (said.append if said is not None else (lambda text: None)), True, out, job_tool, True,
+                              self.study_path, kept)
 
     def close(self):
         job_tool.addendum_record = self.saved
@@ -384,6 +395,8 @@ class World:
             if not without_probe:
                 self.probe = self.suppressor.probe(self.root, self.kept, self.root / tool.RUNS / "i20-probe-unit",
                                                    self.probe_said)
+            # The launches of the probe before the freeze, apart from those of the map on held-out entries behind it.
+            self.probe_launches = len(self.suppressor.probed)
         except Exception:
             self.close()
             raise

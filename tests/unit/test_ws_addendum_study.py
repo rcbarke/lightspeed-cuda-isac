@@ -97,6 +97,10 @@ class Tree(unittest.TestCase):
         self.assertEqual((study["index"], study["selector"], study["label"]), ("I-20", "study_metrics", "addendum"))
         self.assertEqual(sorted(item["kind"] for item in study["expectations"]), sorted(ad.KINDS))
         self.assertEqual(study["question"]["axes"], ["scene_geometry", "isac_architecture"])
+        # The question is asked from what was measured: a starting point on each axis, each read from an expectation.
+        points = study["question"]["starting_points"]
+        self.assertEqual({item["axis"] for item in points}, set(study["question"]["axes"]))
+        self.assertTrue({item["from"] for item in points} <= {item["id"] for item in study["expectations"]})
         for name in study["tools"]:
             self.assertTrue((ROOT / name).is_file(), name)
         for name in ("scripts/ws_addendum.py", "scripts/ws_addendum_reduce.py", "baselines/aerial_isac_sdk/map_probe.py",
@@ -110,6 +114,9 @@ class Tree(unittest.TestCase):
                 (lambda made: made["grading_group"].update(group="reserve"), "the group reserve is read by no run"),
                 (lambda made: made["filter"]["points"].update(group="held_out"), "frozen on validation negatives"),
                 (lambda made: made["expectations"].pop(), "one expectation of each kind"),
+                (lambda made: made["question"]["starting_points"][0].update({"from": "e0-none"}),
+                 "a starting point on each of its axes"),
+                (lambda made: made["question"]["starting_points"].pop(0), "a starting point on each of its axes"),
                 (lambda made: made["expectations"][0]["criterion"].pop("said"), "the criterion that a held-out row"),
                 (lambda made: made["archives"]["roots"][0].update(path="/etc"), "by a path below the tree"),
                 (lambda made: made["decision"].update(resampling="another"), "the rule of the protocol")):
@@ -122,9 +129,13 @@ class Tree(unittest.TestCase):
         self.assertEqual([unit["id"] for unit in lists["units"]], list(ad.UNITS.values()))
         self.assertEqual(counts["by_list"]["dataset"]["built"], 2)
         unit = lists["units"][1]
-        self.assertEqual([step["adapter"] for step in unit["steps"]], ["neuralmti"] * 3)
+        self.assertEqual([step["adapter"] for step in unit["steps"]], ["neuralmti"] * 4)
         self.assertEqual([name for step in unit["steps"] for name in step["stages"]],
-                         ["set", "occasions", "export", "traces", "shipped", "points", "detect", "timing", "oracle", "rows"])
+                         ["set", "occasions", "export", "traces", "shipped", "points", "detect", "timing", "oracle", "rows",
+                          "map"])
+        # The map behind the network is read behind the rows, by a step of its own, and its launches have their records.
+        self.assertEqual(unit["steps"][3]["stages"], [tool.MAP_STAGE])
+        self.assertIn("map/*/*/*/run.json", [item["glob"] for item in unit["records"]])
         cells = tool.all_cells(ROOT, tool.load_study(ROOT))
         self.assertEqual({index: len(found) for index, found in cells.items()}, {"I-18": 40, "I-19": 8})
         self.assertEqual(sorted(unit["covers"][0]["ids"]), sorted(cell["id"] for cell in cells["I-19"]))
@@ -212,6 +223,140 @@ class Rules(unittest.TestCase):
         found = ad.probe_separation([40.0, 39.0, None], [6.0, 5.0])
         self.assertEqual((found["area_under_curve"], found["target_present"], found["target_absent"]), (1.0, 2, 2))
 
+    def map_lines(self, entries=8, kept=False, drift=False):
+        """Lines of one condition of a run of the map: every entry with two decided intervals of each class.
+
+        Before the network a target stands clear of the floor. Behind it the level of a target is
+        lowered into the levels of the intervals without one, or, with kept, both are lowered
+        alike. Under drift both classes hold a residue of the same levels, before and behind.
+        """
+        lines = []
+        for number in range(entries):
+            for interval in (8, 9):
+                for label in (1, 0):
+                    if drift:
+                        before = 26.0 + 0.4 * ((3 * number + 5 * label) % entries) + 0.01 * interval
+                        behind = before - 12.0
+                    else:
+                        before = (21.0 if label else 5.0) + 0.1 * number + 0.01 * interval
+                        behind = before - 3.0 if kept else \
+                            (2.0 + 0.6 * number if label else 2.3 + 0.26 * number) + 0.01 * interval
+                    lines.append({"episode_id": f"ep-{number:02d}", "case": "p" if label else "n", "label": label,
+                                  "interval": interval, "region_before_db": before, "region_after_db": behind})
+        return lines
+
+    def test_the_separation_of_the_map_is_formed_with_no_detector_and_with_the_resampling_of_the_protocol(self):
+        sampling = {"unit": "episode", "seed": 20261209, "count": 300, "confidence": 0.95}
+        lines = self.map_lines()
+        found = ad.map_separation(lines, sampling)
+        before, behind, apart = (found[key] for key in ("before_the_network", "behind_the_network", "behind_minus_before"))
+        self.assertEqual((before["area_under_curve"], before["target_present"], before["target_absent"]), (1.0, 16, 16))
+        # Of the 64 pairs of an entry with a target and one without, 44 stay ordered behind the network.
+        self.assertAlmostEqual(behind["area_under_curve"], 44.0 / 64.0)
+        self.assertAlmostEqual(apart["difference"], behind["area_under_curve"] - 1.0)
+        self.assertEqual((apart["entries"], apart["paired"]), (8, True))
+        self.assertLessEqual(apart["interval"][0], apart["difference"])
+        self.assertLess(apart["interval"][1], 0.0)
+        self.assertEqual(found["decision"], "difference")
+        self.assertEqual(before["interval"], [1.0, 1.0])
+        # The same lines and the same seed form the same intervals, and an entry with one class enters no resample.
+        self.assertEqual(ad.map_separation(lines, sampling), found)
+        alone = lines + [dict(lines[0], episode_id="ep-alone", label=1)]
+        self.assertEqual(ad.map_separation(alone, sampling)["behind_minus_before"]["entries"], 8)
+        # Under a residue that both classes hold, neither map separates and no difference is claimed.
+        drift = ad.map_separation(self.map_lines(drift=True), sampling)
+        self.assertEqual(drift["before_the_network"]["area_under_curve"], 0.5)
+        self.assertEqual(drift["behind_minus_before"]["difference"], 0.0)
+        self.assertEqual(drift["decision"], "none")
+        empty = ad.map_separation([], sampling)
+        self.assertEqual((empty["behind_minus_before"]["interval"], empty["decision"]), (None, "no interval"))
+
+    def map_metrics(self, clean=None, drift=None, outside=64, above=0):
+        """The part of the metrics that the three expectations of the map read, with the separation of each condition."""
+        sampling = {"unit": "episode", "seed": 20261209, "count": 300, "confidence": 0.95}
+        readings = dict({name: 0 for name in ad.PROBE_READINGS}, outside_the_evaluated_band=outside,
+                        above_the_threshold=above, below_the_threshold=64 - outside - above)
+        run = {"state": "ran", "reason": None, "intervals": 64, "readings": readings,
+               "detector": {"evaluated_path_m": [57.3, 72.0]},
+               "strongest_cell": {"evaluated": 64 - outside, "of": 64, "path_m": [0.0, 4.9, 18.3]},
+               "separation": {"as_estimated": ad.map_separation(clean or self.map_lines(), sampling),
+                              "rx_drift": ad.map_separation(drift or self.map_lines(drift=True), sampling)}}
+        row = {"id": "f15-sdk-svd-drift-shipped", "state": "decided",
+               "detection": {"target_present": {"detected": 58, "of": 64}, "target_absent": {"alerts": 55, "of": 64}}}
+        return {"suppressor": {"map": {"runs": {"as_shipped": run}},
+                               "rows": [row, {"id": "f15-sdk-svd-drift-point", "state": "blocked"}]}}
+
+    def verdict_of(self, kind, metrics):
+        study = tool.load_study(ROOT)
+        item = next(item for item in study["expectations"] if item["kind"] == kind)
+        return ad.expectations_of({"expectations": [item]}, metrics, [])[0]
+
+    def test_a_count_of_zero_is_read_with_the_cells_that_the_detector_evaluates(self):
+        found = self.verdict_of("detector_window", self.map_metrics())
+        self.assertEqual(found["verdict"], "confirmed")
+        self.assertIn("as_shipped: 64 outside_the_evaluated_band of 64", found["why"])
+        self.assertIn("path lengths of 57.3 to 72.0 m", found["why"])
+        self.assertIn("the strongest cell outside zero Doppler lies at 0.0 to 18.3 m", found["why"])
+        self.assertEqual(found["measured"]["as_shipped"]["outside_the_evaluated_band_share"], 1.0)
+        # An observation, or a share of intervals whose strongest cell the detector did evaluate, refines it.
+        self.assertEqual(self.verdict_of("detector_window", self.map_metrics(outside=63, above=1))["verdict"], "refined")
+        self.assertEqual(self.verdict_of("detector_window", self.map_metrics(outside=40))["verdict"], "refined")
+        self.assertEqual(self.verdict_of("detector_window", {"suppressor": {"map": None}})["verdict"], "not measured")
+        blocked = {"suppressor": {"map": {"runs": {"as_shipped": {"state": "blocked", "reason": "status 1"}}}}}
+        self.assertEqual(self.verdict_of("detector_window", blocked)["measured"], {"as_shipped": "status 1"})
+
+    def test_what_the_network_leaves_of_a_mover_is_stated_with_no_detector_and_a_gain_is_not_confirmed(self):
+        found = self.verdict_of("map_separability", self.map_metrics())
+        self.assertEqual(found["verdict"], "confirmed")
+        self.assertIn("It asks nothing of a detector, and it is no detection", found["why"])
+        self.assertEqual(found["measured"]["as_estimated"]["before_the_network"]["area_under_curve"], 1.0)
+        self.assertEqual(found["measured"]["rx_drift"]["behind_minus_before"]["difference"], 0.0)
+        # The network leaves the separation as it was: the declared bounds are not all met, and nothing is claimed.
+        kept = self.verdict_of("map_separability", self.map_metrics(clean=self.map_lines(kept=True)))
+        self.assertEqual(kept["verdict"], "refined")
+        self.assertIn("the declared bounds are not all met", kept["why"])
+        # Behind the network the statistic separates better under a condition: the expectation is not confirmed.
+        raised = [dict(line, region_after_db=line["region_after_db"] + (9.0 if line["label"] else 0.0))
+                  for line in self.map_lines(drift=True)]
+        gain = self.verdict_of("map_separability", self.map_metrics(drift=raised))
+        self.assertEqual(gain["verdict"], "not confirmed")
+        self.assertIn("separates better under rx_drift", gain["why"])
+        self.assertEqual(self.verdict_of("map_separability", {"suppressor": {"map": None}})["verdict"], "not measured")
+
+    def test_the_classical_chain_under_the_drift_is_read_from_its_row_as_shipped(self):
+        found = self.verdict_of("classical_under_drift", self.map_metrics())
+        self.assertEqual((found["verdict"], found["measured"]["alerts"], found["measured"]["row_at_its_point"]),
+                         ("confirmed", 55, "blocked"))
+        self.assertIn("alerts on 55 of 64 decided held-out intervals without a target", found["why"])
+        self.assertIn("has no operating point under that drift", found["why"])
+        metrics = self.map_metrics()
+        metrics["suppressor"]["rows"][0]["detection"]["target_absent"]["alerts"] = 3
+        self.assertEqual(self.verdict_of("classical_under_drift", metrics)["verdict"], "refined")
+        metrics["suppressor"]["rows"][0]["state"] = "blocked"
+        self.assertEqual(self.verdict_of("classical_under_drift", metrics)["verdict"], "not measured")
+
+    def test_a_record_of_the_map_is_one_of_held_out_entries_that_grades_nothing_with_a_line_for_every_interval(self):
+        readings = dict({name: 0 for name in ad.PROBE_READINGS}, outside_the_evaluated_band=2)
+        made = {"schema": ad.MAP_SCHEMA, "label": "addendum", "graded": False, "group": "held_out",
+                "checkpoint_sha256": "c" * 64,
+                "runs": {"as_shipped": {"state": "ran", "reason": None, "intervals": 2, "readings": readings,
+                                        "lines": [{"label": 1}, {"label": 0}]},
+                         "ta_window_median": {"state": "blocked", "reason": "the probe ended with status 1"}}}
+        made["sha256"] = ad.sha256_of(made)
+        self.assertIs(ad.check_map(made, "c" * 64), made)
+        self.assertIn("another checkpoint", refused(lambda: ad.check_map(made, "d" * 64)))
+        for change, said in ((dict(group="validation"), "of held_out entries under the label addendum"),
+                             (dict(graded=True), "grades nothing"),
+                             (dict(schema=ad.PROBE_SCHEMA), f"no {ad.MAP_SCHEMA} record")):
+            other = dict(made, **change)
+            other["sha256"] = ad.sha256_of({key: value for key, value in other.items() if key != "sha256"})
+            self.assertIn(said, refused(lambda other=other: ad.check_map(other)))
+        short = copy.deepcopy(made)
+        short["runs"]["as_shipped"]["lines"].pop()
+        short["sha256"] = ad.sha256_of({key: value for key, value in short.items() if key != "sha256"})
+        self.assertIn("to every decided interval, with its line", refused(lambda: ad.check_map(short)))
+        self.assertIn("does not have the hash it names", refused(lambda: ad.check_map(dict(made, host="x"))))
+
     def test_a_probe_is_a_record_of_validation_entries_that_grades_nothing(self):
         made = {"schema": ad.PROBE_SCHEMA, "label": "addendum", "graded": False, "group": "validation",
                 "checkpoint_sha256": "c" * 64,
@@ -297,6 +442,19 @@ class Flow(unittest.TestCase):
         held["without_probe"] = refused(world.freeze)
         shutil.move(root / "probe-aside", probe)
         held["without_a_name"] = refused(lambda: world.freeze(by=" "))
+        record = probe / tool.PROBE_RECORD
+        kept_probe = record.read_bytes()
+        other = double.read(record)
+        other["runs"]["another_run"] = other["runs"].pop("ta_window_median")
+        other["sha256"] = ad.sha256_of({key: value for key, value in other.items() if key != "sha256"})
+        double.write(record, other)
+        held["another_probe"] = refused(world.freeze)
+        record.write_bytes(kept_probe)
+        lines = probe / "as_shipped.lines.jsonl"
+        kept_lines = lines.read_bytes()
+        lines.write_bytes(kept_lines.replace(b'"region_before_db": 6.0', b'"region_before_db": 60.0'))
+        held["other_lines"] = refused(world.freeze)
+        lines.write_bytes(kept_lines)
         early = world.host_dir() / "units" / double.UNIT / "job"
         early.mkdir(parents=True)
         held["behind_a_read"] = refused(world.freeze)
@@ -318,8 +476,13 @@ class Flow(unittest.TestCase):
         # ---- the collection
         suppressor_double.LAUNCHED.clear()
         cls.stage_said = []
-        world.held_out = world.suppressor.held_out(root, cls.record, world.kept, root / double.STAGED / "held-out-job",
-                                                   said=cls.stage_said)
+        out = root / double.STAGED / "held-out-job"
+        world.suppressor.held_out(root, cls.record, world.kept, out, steps=(1, 2), said=cls.stage_said)
+        held["map_before_rows"] = refused(lambda: world.suppressor.held_out(root, cls.record, world.kept, out, steps=(4,)))
+        world.held_out = world.suppressor.held_out(root, cls.record, world.kept, out, said=cls.stage_said)
+        launched = len(world.suppressor.probed)
+        world.suppressor.held_out(root, cls.record, world.kept, out, steps=(4,))
+        held["map_again"] = len(world.suppressor.probed) - launched
         cls.launched = [list(words) for words in suppressor_double.LAUNCHED]
         world.site.fail_at = (double.UNIT, 3)
         cls.first_said = []
@@ -430,8 +593,8 @@ class Flow(unittest.TestCase):
                                                       "rx_drift/negatives", "rx_drift/positives"])
             self.assertEqual(run["separation"]["rx_drift"]["behind_the_network"]["area_under_curve"], 1.0)
         self.assertEqual(made["runs"]["ta_window_median"]["flags"][-2:], ["--ta-mode", "window_median"])
-        self.assertEqual(len(world.suppressor.probed), 8)
-        for words in world.suppressor.probed:
+        self.assertEqual(world.probe_launches, 8)
+        for words in world.suppressor.probed[:world.probe_launches]:
             request = double.read(words[words.index("--request") + 1])
             capture = request["argv"][request["argv"].index("--capture") + 1]
             self.assertTrue(capture.startswith(str(world.kept)), "the probe reads the traces of the kept job")
@@ -442,6 +605,58 @@ class Flow(unittest.TestCase):
         self.assertEqual(self.record["probe"]["sha256"], made["sha256"])
         self.assertIn("probe as_shipped: 16 outside_the_evaluated_band of 16 decided intervals",
                       "\n".join(world.probe_said))
+        # The freeze holds the study that the probe was run under beside the one that it freezes, and forms the
+        # intervals of the separation from the lines that the probe left, which are those of its record.
+        bound = self.record["probe"]
+        self.assertEqual(bound["study_sha256_at_the_probe"], made["study_sha256"])
+        self.assertEqual(bound["map_probe_sha256"], cp.file_sha256(ROOT / "baselines/aerial_isac_sdk/map_probe.py"))
+        held = bound["separation_with_intervals"]
+        self.assertEqual(sorted(held), ["as_shipped", "ta_window_median"])
+        part = held["as_shipped"]["separation"]["as_estimated"]
+        self.assertEqual(part["before_the_network"]["area_under_curve"],
+                         made["runs"]["as_shipped"]["separation"]["as_estimated"]["before_the_network"]["area_under_curve"])
+        self.assertEqual((part["behind_minus_before"]["entries"], part["decision"]), (2, "none"))
+        self.assertEqual(held["as_shipped"]["lines_sha256"],
+                         cp.file_sha256(world.root / tool.RUNS / "i20-probe-unit" / "as_shipped.lines.jsonl"))
+
+    def test_a_probe_that_is_not_the_declared_one_or_whose_lines_are_others_is_refused_by_the_freeze(self):
+        self.assertIn("is not the probe that the study declares", self.held["another_probe"])
+        self.assertIn("holds other lines than the record of the probe was formed from", self.held["other_lines"])
+
+    def test_the_map_behind_the_network_is_read_on_the_held_out_traces_behind_the_freeze(self):
+        world, job = self.world, self.world.held_out
+        made = double.read(job / tool.MAP_FILE)
+        self.assertIs(ad.check_map(made, self.record["suppressor"]["checkpoint"]["sha256"]), made)
+        self.assertEqual((made["group"], made["graded"], made["addendum_seal"]),
+                         ("held_out", False, self.record["seal"]["sha256"]))
+        self.assertEqual(made["of_the_validation_probe"], world.probe["sha256"])
+        self.assertEqual(sorted(made["runs"]), sorted(world.probe["runs"]))
+        launches = world.suppressor.probed[world.probe_launches:]
+        self.assertEqual(len(launches), 8)
+        for words in launches:
+            request = double.read(words[words.index("--request") + 1])
+            capture = request["argv"][request["argv"].index("--capture") + 1]
+            self.assertTrue(capture.startswith(str(job)), "the map is read on the traces of the held-out unit")
+            self.assertFalse(capture.startswith(str(world.kept)))
+            self.assertTrue(Path(words[words.index("--output") + 1]).is_relative_to(job / tool.MAP_STAGE))
+            self.assertNotIn("--pfa", request["argv"], "nothing is searched or thresholded by it")
+        for run in made["runs"].values():
+            self.assertEqual(len(run["lines"]), run["intervals"])
+            self.assertEqual({line["condition"] for line in run["lines"]}, {"as_estimated", "rx_drift"})
+        self.assertIn("map as_shipped:", "\n".join(self.stage_said))
+        # The step is behind the rows, and a start that finds its record makes no launch.
+        self.assertIn("the stage map needs the record of the stage rows first", self.held["map_before_rows"])
+        self.assertEqual(self.held["map_again"], 0)
+        # The reduction forms the separation of each run from its lines, and the summary of the unit names the record.
+        block = self.metrics["suppressor"]["map"]
+        self.assertEqual((block["group"], block["sha256"]), ("held_out", made["sha256"]))
+        run = block["runs"]["as_shipped"]
+        self.assertNotIn("lines", run)
+        self.assertEqual(sorted(run["separation"]), ["as_estimated", "rx_drift"])
+        self.assertEqual(run["separation"]["as_estimated"]["behind_minus_before"]["entries"], run["intervals"] // 8)
+        summary = double.read(world.host_dir() / "units" / double.SUPPRESSOR_UNIT / "summary.json")
+        self.assertEqual(summary["map_record_sha256"], made["sha256"])
+        self.assertEqual(summary["map"]["as_shipped"]["readings"], made["runs"]["as_shipped"]["readings"])
 
     # ---------------------------------------------------------------- the collection
     def test_the_unit_of_the_suppressor_copies_the_frozen_points_and_searches_nothing(self):
@@ -630,16 +845,25 @@ class Flow(unittest.TestCase):
         self.assertTrue(set(verdicts.values()) <= set(ad.VERDICTS))
         self.assertEqual((verdicts["e1-filter-radio"], verdicts["e2-filter-cost"], verdicts["e8-suppressor-path"]),
                          ("confirmed", "confirmed", "confirmed"))
+        # The double answers the probe with a map whose strongest cell the detector leaves unevaluated, and with a
+        # network that lowers nothing: the window is confirmed, and the separation, which did not fall, is refined.
+        self.assertEqual((verdicts["e9-detector-window"], verdicts["e10-map-separability"]), ("confirmed", "refined"))
+        self.assertIn(verdicts["e11-classical-under-drift"], ("confirmed", "refined", "not measured"))
         path = next(item for item in self.findings["expectations"] if item["id"] == "e8-suppressor-path")
         self.assertIn("as_shipped: 16 outside_the_evaluated_band; ta_window_median: 16 outside_the_evaluated_band",
                       path["why"])
         self.assertIn("path lengths from 57.3 to 72.0 m", path["why"])
-        self.assertIn("the geometry of the room is named as a cause by no record of this step", path["why"])
+        self.assertIn("the propagation of the room is named as a cause by no record of this step", path["why"])
         question = self.findings["question"]
         self.assertEqual(question["axes"], ["scene_geometry", "isac_architecture"])
         self.assertEqual(question["carried"]["channel_filter"]["control"], "free_energy_filter")
         self.assertIn(question["carried"]["channel_filter"]["trained"], double.ENTRIES)
         self.assertIn("that a learned stage is better or worse than a classical one in general", question["not_said"])
+        self.assertIn("what the network would report under a detection file that was fitted to the room", question["not_said"])
+        points = {item["from"]: item for item in question["starting_points"]}
+        self.assertEqual(points["e9-detector-window"]["verdict"], verdicts["e9-detector-window"])
+        self.assertEqual(points["e9-detector-window"]["axis"], "scene_geometry")
+        self.assertTrue(points["e11-classical-under-drift"]["measured"])
 
     def test_a_row_of_version_1_with_another_value_than_the_reduction_of_record_is_named_with_both(self):
         path = self.world.root / "experiments/infocom_ws/manuscript/metrics.json"
@@ -685,10 +909,17 @@ class Flow(unittest.TestCase):
         text = (out / "notes.md").read_text(encoding="ascii")
         for head in ("## The trained channel filter: the frozen chain on the filtered estimate",
                      "## The learned suppressor: the rows of F15 on held-out entries",
-                     "## The learned suppressor: what the detector of the pin evaluates", "## Every frozen comparison",
+                     "## The learned suppressor: what the detector of the pin evaluates",
+                     "## The learned suppressor: the map behind the network on held-out entries", "## Every frozen comparison",
                      "## The question that is handed to the longer study"):
             self.assertIn(head, text)
         self.assertIn("57.3 to 72.0 m of 0 to 129 m", text)
+        self.assertIn("| held_out | as_shipped | as_estimated | 1.0000 [1.0000, 1.0000] |", text)
+        self.assertIn("| validation, before the freeze | as_shipped | rx_drift |", text)
+        self.assertIn("| scene_geometry |", text)
+        reading = next(item for item in numbers if item["key"] == "suppressor.map.as_shipped.outside_the_evaluated_band")
+        self.assertEqual((reading["value"], reading["of"], reading["group"]), (reading["of"], reading["of"], "held_out"))
+        self.assertTrue(any(item["key"] == "suppressor.map.as_shipped.rx_drift.auc.behind_minus_before" for item in numbers))
         record = double.read(self.world.root / reduce_tool.REDUCTION_DIR / reduce_tool.NOTES_RECORD)
         self.assertEqual(record["files"]["notes.md"], reduce_tool.red.text_sha256(text))
 

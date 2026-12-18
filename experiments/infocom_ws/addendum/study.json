@@ -152,6 +152,14 @@
    ],
    "read_at_the_pin": "aerial_isac.pipeline.detection.neural_mti_cfar and aerial_isac.sensing.peak.ca_cfar, v1.1.0: with the stage on, the map is a crop of the span of the checkpoint, from path length zero, and the detector does not wrap over its range edges; a cell within the guard and the training window of an edge that does not wrap is left unevaluated, with no detection and a noise estimate of zero. The detection file of the pin sets a training extent of 48.9 m of path length. On a development host, with the pinned SDK on its CPU and a stand-in network of the SDK's own class, the detector then evaluated path lengths of 57 to 72 m of the 129 m of the map, reported a synthetic mover at 65 m with the stage on and reported none at 30 m, which the same chain without the stage reported in every interval, 40 dB over the median behind the stand-in network. The probe states the same numbers on the validation traces of the room with the released checkpoint",
    "what": "why the chain with the checkpoint reports nothing was not established by I-19: no run looked at the map behind the network. The probe runs the measured application of the pin in one process, with its own functions and nothing replaced but the pool of processes, which is a loop here, and observes what the detection chain hands to the stage, what comes back and what the detector of the pin does with it: the share of cells that are no numbers, the peak over the median of the map, the strongest cell outside zero Doppler before and behind the network, the cells that the detector evaluates at all, and what it finds over the whole map. Beside them it states, for the search region of the study and with no detector, how far the peak over the floor separates the intervals with a target from those without one, before the network and behind it. It is a diagnostic on validation entries, run before the freeze: no arm, no row and no result"
+  },
+  "map": {
+   "group": "held_out",
+   "stage": "map",
+   "record": "map.json",
+   "run_of_record": "as_shipped",
+   "what": "the readings of the probe on the held-out traces of the unit, behind the freeze, by the same launches, observers and rules, with the runs that the probe declares: one reading for every decided interval, the cells that the detector of the pin evaluates, and the peak of the search region over the floor of the map before the network and behind it. The reduction forms the area under the curve of that peak between the intervals with a target and those without one, with an interval by the resampling of the protocol over entries. No arm, no row of F15, no threshold and no search: it says on the graded group why a count is zero, and it is no detection",
+   "statistic": "the largest cell of the search region of the study outside the zero-Doppler notch of the stage, over the floor of the map, which is the median of its cells outside that notch, in dB, for one decided interval, as baselines/aerial_isac_sdk/map_probe.py forms it; the area under the curve asks for no threshold, and the difference, behind the network minus before it, is paired over the entries that hold both classes"
   }
  },
  "decision": {
@@ -251,7 +259,8 @@
     "group": "validation",
     "detected": "0 of 128 in every row",
     "alerts": "0 of 128 in every row",
-    "read_from": "srs_suppressor.json of I-19"
+    "read_from": "srs_suppressor.json of I-19",
+    "read_with": "the probe of 2026-12-18: the count is that of the detector under the detection file of the pin, which evaluated no cell within 57.3 m of path length (e9). It is counted as it is, and it is no statement about the network"
    },
    "criterion": {
     "said": "confirmed where every decided row of the arm with the checkpoint holds no detection and no alert on held-out entries; refined where one holds an observation, with its counts"
@@ -266,7 +275,8 @@
     "detected": "124 of 128",
     "alerts": "5 of 128",
     "cfar_pfa": "1.41e-02",
-    "read_from": "srs_suppressor.json of I-19"
+    "read_from": "srs_suppressor.json of I-19",
+    "read_with": "the probe of 2026-12-18: on the estimates as they are, the map that the chain hands to the network separates the 128 intervals with a target from the 128 without one with an area under the curve of 0.997, with no detector. Under the drift of the file of the pin the same chain has no operating point (e11)"
    },
    "criterion": {
     "row": "f15-sdk-svd-est-point",
@@ -281,19 +291,124 @@
    "statement": "what the map behind the network holds, and what the detector of the pin evaluates of it, is read before a cause of the null is named: the release says that its training export and its detection chain render maps differently",
    "preliminary": {
     "group": "validation",
-    "read": "the null is neither a short history nor the trace writer of this study; no run looked at the map behind the network. Read at the pin on 2026-12-18: with the stage on the detector does not wrap over the range edges of the cropped map and leaves the cells within its guard and its training window of an edge unevaluated",
-    "read_from": "the page of I-19, two diagnostics outside the tree, and the pinned source"
+    "read": "the probe ran on the Spark on 2026-12-18, before the freeze: 512 of 512 decided intervals read outside_the_evaluated_band in both runs, as shipped and with the timing alignment of the training chain, with no observation on the whole map. The one difference of the two paths that the application offers as a setting moves no reading, and no area under the curve by more than 0.011. The antenna combination, the phase gate, the crop and the impairments of the training export were not varied",
+    "read_from": "probe.json of the probe of the map of 2026-12-18 on the Spark, 18c15b197592de33"
    },
    "criterion": {
-    "said": "confirmed where the probe ran before the freeze and gives every decided interval one reading: a map of no numbers, a blank map, an observation above the threshold, a strongest cell that the detector does not evaluate, or a level under the threshold, with the path lengths that the detector evaluates. The geometry of the room is named as a cause by no record of this step: the probe says what it did not vary"
+    "said": "confirmed where the probe ran before the freeze and gives every decided interval one reading: a map of no numbers, a blank map, an observation above the threshold, a strongest cell that the detector does not evaluate, or a level under the threshold, with the path lengths that the detector evaluates. What this step states is where the detector looks and where the returns of the room lie; the propagation of the room is named as a cause by no record of this step, and the probe says what it did not vary"
+   }
+  },
+  {
+   "id": "e9-detector-window",
+   "kind": "detector_window",
+   "statement": "the count of zero of the arm with the checkpoint is that of a detector that evaluates no cell where a return of the room lies: with the stage on, under the detection file that the pin ships, the detector evaluates path lengths of about 57 to 72 m, and the strongest return of the room outside zero Doppler lies within 19 m",
+   "preliminary": {
+    "group": "validation",
+    "outside_the_evaluated_band": "512 of 512 decided intervals, in both runs",
+    "observations_on_the_whole_map": 0,
+    "evaluated_path_m": [
+     57.3,
+     72.0
+    ],
+    "evaluated_cells_share": 0.121,
+    "guard_bins": [
+     10,
+     6
+    ],
+    "training_bins": [
+     12,
+     41
+    ],
+    "map_cells": [
+     128,
+     107
+    ],
+    "strongest_cell_path_m": {
+     "least": 0.0,
+     "median": 4.9,
+     "largest": 18.3
+    },
+    "strongest_cell_evaluated": "0 of 512",
+    "read_from": "probe.json of the probe of the map of 2026-12-18 on the Spark, 18c15b197592de33"
+   },
+   "criterion": {
+    "outside_share_at_least": 0.95,
+    "said": "confirmed where, in every run of the map that ran on held-out entries, at least 0.95 of the decided intervals read outside_the_evaluated_band and none reads above_the_threshold; refined otherwise, with the readings; not measured where no run of the map ran"
+   }
+  },
+  {
+   "id": "e10-map-separability",
+   "kind": "map_separability",
+   "statement": "by a statistic that asks nothing of a detector, the peak of the search region over the floor of the map, the network gives the room no separability that the chain without it lacks: on the estimates as they are the map before the network separates the intervals with a target from those without one, and the map behind it separates them less; under the drift of the file of the pin neither does",
+   "preliminary": {
+    "group": "validation",
+    "run": "as_shipped",
+    "entries": 64,
+    "intervals_of_a_class": 128,
+    "as_estimated": {
+     "before_the_network": "0.997 [0.991, 1.000]",
+     "behind_the_network": "0.893 [0.847, 0.939]",
+     "behind_minus_before": "-0.103 [-0.148, -0.060]",
+     "median_peak_over_floor_db": "21.4 with a target and 5.4 without one before the network, 9.9 and 2.4 behind it"
+    },
+    "rx_drift": {
+     "before_the_network": "0.564 [0.532, 0.601]",
+     "behind_the_network": "0.598 [0.552, 0.649]",
+     "behind_minus_before": "+0.034 [-0.018, +0.087]",
+     "median_peak_over_floor_db": "28.0 with a target and 26.0 without one before the network, 16.0 and 13.7 behind it"
+    },
+    "read_from": "as_shipped.lines.jsonl of the probe of 2026-12-18, with the resampling of the protocol"
+   },
+   "criterion": {
+    "run": "as_shipped",
+    "clean": "as_estimated",
+    "drift": "rx_drift",
+    "clean_before_at_least": 0.95,
+    "drift_at_most": 0.7,
+    "said": "not confirmed where, under either condition, the interval of the difference of the area under the curve, behind the network minus before it, lies above zero: the network then gives the room a separability that the chain without it lacks there, and the notes say so with its size. Confirmed where, on the estimates as they are, the area before the network is at least 0.95 and the interval of the difference lies below zero, and where, under the drift, both areas are at most 0.7 and the interval of the difference holds zero. Refined otherwise, with the areas. It is a statement about a statistic of the map and no detection"
+   }
+  },
+  {
+   "id": "e11-classical-under-drift",
+   "kind": "classical_under_drift",
+   "statement": "under the drift of the file of the pin the chain without the network has no operating point in the room: as shipped it alerts on most intervals without a target, so that the classical chain is competitive on the estimates as they are and under no drift of the receiver",
+   "preliminary": {
+    "group": "validation",
+    "detected": "115 of 128",
+    "alerts": "111 of 128",
+    "at_its_point": "none: 105 of 128 intervals without a target alert at the lower bound of the search, a probability of false alarm of 1e-15",
+    "read_from": "srs_suppressor.json of I-19"
+   },
+   "criterion": {
+    "row": "f15-sdk-svd-drift-shipped",
+    "blocked_row": "f15-sdk-svd-drift-point",
+    "alert_share_at_least": 0.5,
+    "said": "confirmed where the chain without the network, as shipped under the drift, alerts on at least 0.5 of the decided held-out intervals without a target; refined otherwise, with its counts; not measured where the row was not decided. Its row at a point of its own stays the blocked cell that validation made it"
    }
   }
  ],
  "question": {
-  "statement": "which of the algorithms that this study holds is the one to run in which environment: under which scene geometry and which sensing architecture does a learned stage give the receiver or the sensor something that a classical one does not, at the false-alarm point, the radio side and the cost in time that this study reports for each",
+  "statement": "which of the algorithms that this study holds is the one to run in which environment: under which scene geometry and which sensing architecture does a learned stage give the receiver or the sensor something that a classical one does not, at the false-alarm point, the radio side and the cost in time that this study reports for each. The addendum hands over two measured starting points. The released detection chain has a scale of its own, a map of 129 m of path length and a detector that evaluates 57 to 72 m of it, and the room has another, returns within 19 m: at which extent of a scene, and under which detection file, does the learned stage see a mover at all. And the classical chain detects the walkers of the room on the estimates as they are and holds no operating point under the drift of the receiver, where the learned stage lowered the residue and the walker alike: which architecture of timing and phase between the sensing nodes leaves a residue that a learned stage removes and a classical one does not",
   "axes": [
    "scene_geometry",
    "isac_architecture"
+  ],
+  "starting_points": [
+   {
+    "axis": "scene_geometry",
+    "from": "e9-detector-window",
+    "what": "the extent of the scene against the window of the detector: the path lengths that the detector evaluates, against those at which a mover of the scene returns"
+   },
+   {
+    "axis": "isac_architecture",
+    "from": "e11-classical-under-drift",
+    "what": "the drift between the nodes of the sensing architecture, and the detection file with it: the condition under which the classical chain has no operating point"
+   },
+   {
+    "axis": "isac_architecture",
+    "from": "e5-filter-thresholds",
+    "what": "where a detection threshold is fitted: a threshold that is carried across receivers or across fits of a learned filter against one that is frozen for the chain that it reads"
+   }
   ],
   "carried": "the released chain without the network at its frozen point as the classical control, and the checkpoint as the learned arm, read again in the scene of its training and under the path that its release names",
   "left_to": "docs/dev/DEVELOPMENT_DIGITAL_TWIN.md: S6.15, S6.5, S10.2 and the tickets that the plan of the addendum names for what it leaves to the twin. The workshop paper keeps the one room of the study, for parity with the published baseline, and asks the question without answering it"
@@ -371,7 +486,12 @@
   "The operating point of a held-out row of F15 is the statement of its validation row. The checker of I-19 holds the alerts of a row against the count that the rule allowed among validation negatives, so it reads a held-out row with its alerts capped at that count, and the row keeps its own count with the excess beside it.",
   "The timed pair is that of I-18 and is not measured again: it is the figure of a build acceptance.",
   "The probe of the map is a diagnostic on validation entries. It is run before the freeze and bound by it, or it is out of the addendum.",
-  "A count of zero of the arm with the checkpoint is a count of the released detection chain under the detection file of the pin, and is read with the path lengths that its detector evaluates. It is no statement about what the network does to a walker of the room: that is what the probe states with no detector, and what the longer study asks."
+  "A count of zero of the arm with the checkpoint is a count of the released detection chain under the detection file of the pin, and is read with the path lengths that its detector evaluates. It is no statement about what the network does to a walker of the room: that is what the probe states with no detector, and what the longer study asks.",
+  "The study gained three expectations on 2026-12-18, before the freeze, from the probe of the map on validation entries: e9, e10 and e11. The criteria of e1 to e5 and the bounds of e7 are those of the first declaration: the quick check and the probe gave no figure of theirs that the validation rows of I-18 and I-19 had not given.",
+  "The probe on the Spark stays the declared probe: its runs, its cases, its conditions and its observer are unchanged, so the freeze binds its record with the hash of the study that it was run under beside it.",
+  "The map is read again on the held-out traces of the unit, behind the freeze, so that e9 and e10 are stated on the group that the rows of F15 are counted on. Their bounds were set from validation entries alone.",
+  "The area under the curve of e10 is a property of a statistic of the map that this step chose: the largest cell of the search region over the floor of the map. Another statistic may separate otherwise, and no detector is claimed from it.",
+  "No detection file of this study's own is run: a detector with a guard and a training extent fitted to the room would be a changed product. The probe showed what such a file would meet: on the estimates as they are, in 85 of 128 validation intervals with a target the strongest cell behind the network lies within 8.5 m of path length, which is the guard of the shipped detector and one training cell from the edge of the map that does not wrap. It is left to the longer study, as a starting point of its first axis."
  ],
  "note": "The declared study of implementation index I-20 (docs/dev/DEVELOPMENT_PEER_REVIEW.md). It is written before the freeze and bound by it: python scripts/ws_addendum.py freeze holds this file by hash, so that the criterion of every expectation stands before a held-out entry of the addendum is read. An expectation is what the validation rows of I-18 and I-19 led the owner to expect, and its verdict is confirmed, refined, not confirmed or not measured. None of them is a claim that a learned stage is better or worse than a classical one."
 }
