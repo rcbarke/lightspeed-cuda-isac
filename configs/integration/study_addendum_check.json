@@ -1,0 +1,15 @@
+{
+  "schema": "integration-config/study_addendum/v1",
+  "selector": "study_metrics",
+  "index": "I-20",
+  "mode": "ready",
+  "records": "experiments/infocom_ws",
+  "expect": {
+    "seal_16": "bbea9c4d8c3cad00",
+    "units": 2,
+    "cells": 48,
+    "expectations": 8,
+    "entries_at_most": 5,
+    "comparisons_of_the_suppressor": 4
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "ws-gate/v1",
+  "index": "I-20",
+  "selector": "study_metrics",
+  "tickets": [
+    "S9.1",
+    "S9.4",
+    "S9.2",
+    "S9.3"
+  ],
+  "title": "the addendum to protocol W version 1 frozen, collected, reduced and indexed: its record written once behind the seal of version 1, with every trained configuration, checkpoint, set, study, operating point, comparison and criterion of the two learned stages by hash before a held-out entry of it is read; its two units, the trained channel filter of the pinned Aerial Framework and the learned suppressor of the pinned Aerial ISAC SDK, each run once on the held-out entries, where nothing is searched, fitted or thresholded; their rows beside those of version 1, every frozen comparison with its interval, every expectation of the declared study with its verdict and the question that is handed to the longer study; the notes for the manuscript; and two indexes with the lists of their archives",
+  "unit": [
+    "tests/unit/test_ws_addendum.py",
+    "tests/unit/test_ws_addendum_study.py",
+    "tests/unit/test_study_addendum_driver.py",
+    "tests/unit/test_ws_addendum_sdk.py"
+  ],
+  "documents": true,
+  "build": [],
+  "driver": {
+    "script": "tests/integration/study_addendum.py",
+    "config": "configs/integration/study_addendum.json",
+    "check_config": "configs/integration/study_addendum_check.json",
+    "output": "study_addendum",
+    "holds_host": false
+  },
+  "built": false,
+  "deployed": false,
+  "accepts": "ACCEPTED",
+  "closes": "The addendum of 2026-12-16 to protocol W version 1 is frozen, collected and reduced, and the seal of version 1 holds, with every file that it holds by hash unchanged. experiments/infocom_ws/addendum/addendum.json was written once, under a seal of its own: both steps of stage R1 with the runs that accepted them, the cells and the lists by hash, every trained configuration of the fourth channel filter with its fit and its point on validation negatives, the point of each filter of version 1 formed by the same rule from its validation scores, the checkpoint, the profile, the set, the study and the frozen points of the suppressor, the comparisons with the decision rule and the resampling of the protocol, the declared study with the criterion of every expectation, every blocked cell with what a run showed, and the tools by hash. Behind it both units ran once on the held-out entries, framework-tukey-100 by the sealed stage tool as it is and neuralmti-100 by the functions of the job of I-19 at the frozen points, with the state of the host recorded at both ends, and nothing was searched, fitted or thresholded. The validation scores of every entry of the trained filter are those of the job of I-18 on the windows that both hold. metrics.json and findings.json of the addendum hold the rows of the trained filter at the thresholds of the paper and at a point of its own, the radio side by noise level, the rows of F15 with their pairs, every frozen comparison exactly as frozen with its interval, null and adverse beside the others, each expectation with its verdict and the question on scene geometry and sensing architecture that is handed to the longer study; a reduction of this host forms them again byte for byte. The notes hold every number with its file, its field, its denominator and its label, and the two indexes are held against the files on the host. Every row carries the label addendum, and none grades a claim of version 1. Stated and no condition: every number of a row. Nothing was uploaded: what is published is the owner's to decide. Next: the patch that records the acceptance writes the page of the addendum under docs/interfaces and registers the entries of I-18 and I-19 in the ablation registry."
+}

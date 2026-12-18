@@ -2,8 +2,8 @@
  "schema": "ws-campaign-lists/v1",
  "index": "I-15",
  "protocol": "W",
- "decided": "2026-12-17",
- "note": "The lists of the addendum of 2026-12-16 to protocol W version 1, written by implementation index I-18 and extended by I-20 (docs/dev/DEVELOPMENT_PEER_REVIEW.md). They are no lists of the protocol: the protocol holds experiments/infocom_ws/campaign/lists.json by hash, and that file is not edited. This file carries the index, the protocol and the results root that the sealed checker of lists asks of every lists file; its units need no unit, since a need must stand in the same file, and they select their cells by identifier, since a selector by axis is held to the sealed registry. A unit of it is run once, by I-20, behind the freeze of the addendum, by the sealed stage tool as it is, with --lists.",
+ "decided": "2026-12-18",
+ "note": "The lists of the addendum of 2026-12-16 to protocol W version 1, written by implementation index I-18 and extended by I-20 (docs/dev/DEVELOPMENT_PEER_REVIEW.md). They are no lists of the protocol: the protocol holds experiments/infocom_ws/campaign/lists.json by hash, and that file is not edited. This file carries the index, the protocol and the results root that the sealed checker of lists asks of every lists file; its units need no unit, since a need must stand in the same file, and they select their cells by identifier, since a selector by axis is held to the sealed registry. A unit of it is run once, by I-20, behind the freeze of the addendum: framework-tukey-100 by the sealed stage tool as it is, with --lists, and neuralmti-100, for whose arms that tool holds no adapter, by the tool of the addendum through the functions of the job of I-19. One command starts both and resumes them: python scripts/ws_addendum.py run.",
  "results_root": "results/infocom_ws",
  "hosts": {
   "spark": {
@@ -27,6 +27,22 @@
    "record": "job.json",
    "host": "spark",
    "plan_sha256_16": "971867f556664d11"
+  },
+  "i18": {
+   "index": "I-18",
+   "directory": "results/runs/i18-filter-1a032800c89eca0f",
+   "record": "filter_run.json",
+   "host": "spark",
+   "plan_sha256_16": "1a032800c89eca0f",
+   "note": "a kept job of the addendum itself, which the lists of the campaign do not hold: the job of the Spark of I-18, with the four entries, their proof, their validation rows and the points of their own"
+  },
+  "i19": {
+   "index": "I-19",
+   "directory": "results/runs/i19-suppressor-ca5b6a5a68c9104d",
+   "record": "srs_suppressor.json",
+   "host": "spark",
+   "plan_sha256_16": "ca5b6a5a68c9104d",
+   "note": "a kept job of the addendum itself, which the lists of the campaign do not hold: the job of I-19, with the validation rows of F15 and the frozen record of its points"
   }
  },
  "units": [
@@ -329,14 +345,16 @@
     ],
     "kept": [
      "i06",
-     "i065"
+     "i065",
+     "i18"
     ],
     "files": [
      "experiments/infocom_ws/framework/framework.json",
      "experiments/infocom_ws/matrix/matrix.json",
      "experiments/infocom_ws/matrix/controls.json",
      "experiments/infocom_ws/addendum/filter/filter.json",
-     "experiments/infocom_ws/addendum/filter/cells.jsonl"
+     "experiments/infocom_ws/addendum/filter/cells.jsonl",
+     "experiments/infocom_ws/addendum/study.json"
     ]
    },
    "timeout_s": 86400,
@@ -548,6 +566,175 @@
     }
    ],
    "note": "The stage reads the captures of the unit pusch-100 of the collection of version 1, which it names as its source: that unit is reached by a link in the directory of the units of the addendum, and nothing is written below it. No filter of version 1 is replayed."
+  },
+  {
+   "id": "neuralmti-100",
+   "list": "dataset",
+   "host": "spark",
+   "states": [
+    "full_device"
+   ],
+   "built": true,
+   "built_in": "I-20",
+   "title": "the held-out entries of ws_srs_sdk_100 through the released SRS chain of the pinned Aerial ISAC SDK with and without its learned suppressor, in early access, at the cell of its checkpoint, under both conditions of the receive chain, as shipped and at the points that I-19 froze on validation negatives, with the control of the phase compensation and the floor of the stored channel. Every record of it carries the label addendum",
+   "covers": [
+    {
+     "ids": [
+      "f15-sdk-svd-drift-shipped",
+      "f15-sdk-nmti-drift-shipped",
+      "f15-sdk-svd-drift-point",
+      "f15-sdk-nmti-drift-point",
+      "f15-sdk-svd-est-shipped",
+      "f15-sdk-nmti-est-shipped",
+      "f15-sdk-svd-est-point",
+      "f15-sdk-nmti-est-point"
+     ]
+    }
+   ],
+   "needs": [],
+   "repetitions": 1,
+   "lock": "runner",
+   "steps": [
+    {
+     "kind": "stage",
+     "adapter": "neuralmti",
+     "cell": "sdk_100mhz",
+     "kept": "i19",
+     "stages": [
+      "set",
+      "occasions",
+      "export",
+      "traces"
+     ],
+     "what": "the set held to its manifest by every hash, the occasions of its held-out entries by the stage of I-07, the export of I-08 and the traces of both conditions, each member a UE of its own, by the functions of the job of I-19 with the group held_out, behind the frozen record of the addendum"
+    },
+    {
+     "kind": "stage",
+     "adapter": "neuralmti",
+     "cell": "sdk_100mhz",
+     "kept": "i19",
+     "stages": [
+      "shipped",
+      "points",
+      "detect",
+      "timing",
+      "oracle"
+     ],
+     "what": "both arms as shipped, then at the points that the frozen record holds, with the control of the phase compensation, the time of an interval and the floor of the stored channel, by the functions of the job of I-19. The stage points copies the frozen record of the validation job and searches nothing"
+    },
+    {
+     "kind": "stage",
+     "adapter": "neuralmti",
+     "cell": "sdk_100mhz",
+     "kept": "i19",
+     "stages": [
+      "rows"
+     ],
+     "what": "the rows of F15 on the held-out entries with the fields of baseline-row/v1, each at the operating point of its validation row, the pair of each condition and point as a table of exact counts, and the record of the unit, formed by the module of the addendum and held to the checkers of I-19"
+    }
+   ],
+   "inputs": {
+    "kept": [
+     "i19"
+    ],
+    "files": [
+     "experiments/infocom_ws/addendum/suppressor/suppressor.json",
+     "experiments/infocom_ws/addendum/suppressor/checkpoint.json",
+     "experiments/infocom_ws/addendum/suppressor/cells.jsonl",
+     "experiments/infocom_ws/addendum/study.json",
+     "configs/cells/sdk_100mhz.json",
+     "configs/episodes/ws_srs_sdk_100.json"
+    ]
+   },
+   "timeout_s": 28800,
+   "owed": null,
+   "records": [
+    {
+     "glob": "trace/*/*/srs_iq.trace",
+     "keys": {
+      "set": "ws_srs_sdk_100",
+      "cell": "sdk_100mhz",
+      "source": "srs",
+      "pattern": null,
+      "receiver": "aerial_isac_sdk",
+      "stage": "o1_grid",
+      "kind": "trace of the SDK's writer"
+     }
+    },
+    {
+     "glob": "trace/*/*/trace.json",
+     "keys": {
+      "set": "ws_srs_sdk_100",
+      "cell": "sdk_100mhz",
+      "source": "srs",
+      "pattern": null,
+      "receiver": "aerial_isac_sdk",
+      "stage": "o1_grid",
+      "kind": "record of a trace"
+     }
+    },
+    {
+     "glob": "runs/*/*/*/out/*",
+     "keys": {
+      "set": "ws_srs_sdk_100",
+      "cell": "sdk_100mhz",
+      "source": "srs",
+      "pattern": null,
+      "receiver": "aerial_isac_sdk",
+      "stage": "o1_grid",
+      "kind": "results document of the SDK"
+     }
+    },
+    {
+     "glob": "runs/*/*/*/run.json",
+     "keys": {
+      "set": "ws_srs_sdk_100",
+      "cell": "sdk_100mhz",
+      "source": "srs",
+      "pattern": null,
+      "receiver": "aerial_isac_sdk",
+      "stage": "o1_grid",
+      "kind": "record of a run of the SDK"
+     }
+    },
+    {
+     "glob": "decisions/*.jsonl",
+     "keys": {
+      "set": "ws_srs_sdk_100",
+      "cell": "sdk_100mhz",
+      "source": "srs",
+      "pattern": null,
+      "receiver": "aerial_isac_sdk",
+      "stage": "o1_grid",
+      "kind": "decisions of the released chain"
+     }
+    },
+    {
+     "glob": "oracle/*.jsonl",
+     "keys": {
+      "set": "ws_srs_sdk_100",
+      "cell": "sdk_100mhz",
+      "source": "srs",
+      "pattern": null,
+      "receiver": "stored channel",
+      "stage": "o0_reference",
+      "kind": "the floor of the stored channel"
+     }
+    },
+    {
+     "glob": "*.json",
+     "keys": {
+      "set": "ws_srs_sdk_100",
+      "cell": "sdk_100mhz",
+      "source": "srs",
+      "pattern": null,
+      "receiver": "aerial_isac_sdk",
+      "stage": null,
+      "kind": "record of a stage of the unit"
+     }
+    }
+   ],
+   "note": "The set is no set of protocol W, so the unit names it by the files of its study and its configuration, and the stage set of the job of I-19 holds the traced set to its manifest by every hash before an entry is read. The validation rows of the family are those of the kept job of I-19, and nothing of them is run again."
   }
  ],
  "blocked": [],
@@ -564,6 +751,8 @@
  },
  "readings": [
   "The unit is run on the entries held_out under the seal of version 1, which is the name that admits the group, and decides on the validation and the held-out entries in one pass, as the collection of version 1 did for the three filters. The sealed campaign runs no rehearsal behind the freeze: the validation rows of I-18 are those of its own job.",
-  "A launch of the unit on held-out entries without the frozen record of the addendum is refused by the tool of the addendum, scripts/ws_addendum.py."
+  "A launch of the unit on held-out entries without the frozen record of the addendum is refused by the tool of the addendum, scripts/ws_addendum.py.",
+  "The unit neuralmti-100 is run by the tool of the addendum and not by the stage tool, which holds no adapter for its arms: python scripts/ws_addendum.py stage names the frozen protocol for its process by its seal, as the stage tool does, and the frozen record of the addendum, which the module of I-19 asks for the group held_out. It searches nothing: the stage points is a copy of the frozen record of the validation job, held to the hash that the freeze names.",
+  "A kept job of a step of the addendum, I-18 or I-19, is named here and in no lists of the campaign. Every other kept job is named by the directory that the lists of the campaign hold (rule 59)."
  ]
 }

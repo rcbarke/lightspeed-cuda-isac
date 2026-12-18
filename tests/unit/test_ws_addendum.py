@@ -104,9 +104,15 @@ class Lists(unittest.TestCase):
         self.assertEqual(tables, {"stage": set(stage.STAGES), "decide": set(stage.DECIDERS)})
         said = addendum.resolve_unit(unit_of(lists), lists, cells, campaign, tables)
         self.assertEqual(len([line for line in said if line.startswith("step ")]), 13)
-        self.assertIn("under ai_tukey_filter, ai_tukey_filter_b, ai_tukey_filter_site, ai_tukey_filter_site_b", said[2])
+        self.assertIn("under ai_tukey_filter, ai_tukey_filter_b, ai_tukey_filter_site, ai_tukey_filter_site_b",
+                      next(line for line in said if line.startswith("step 1,")))
         for name in ("i06", "i065"):
             self.assertEqual(lists["kept"][name]["directory"], campaign["kept"][name]["directory"])
+        # I-20 gave the unit the job of I-18 as an input: a kept job of the addendum itself, which the lists of the
+        # campaign do not hold and these lists name alone.
+        self.assertNotIn("i18", campaign["kept"])
+        self.assertIn("kept job of I-18: results/runs/i18-filter-1a032800c89eca0f", said[2])
+        self.assertIn("a kept job of the addendum itself", said[2])
 
     def test_a_unit_is_refused_for_an_adapter_a_kept_job_a_filter_a_cell_or_a_sample_that_is_not_its_own(self):
         cells = addendum.load_cells(ROOT / addendum.CELL_FILES["I-18"], ws.families_of(ws.Records(RECORDS).protocol))

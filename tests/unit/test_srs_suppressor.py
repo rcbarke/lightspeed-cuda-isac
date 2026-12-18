@@ -532,11 +532,16 @@ class PlannedCellTests(unittest.TestCase):
         moved["run"]["axes"]["cell"] = "ota_100mhz"
         self.assertIn("is no planned cell of F15", sp.check(lambda: sp.check_cell_line(moved, STUDY)))
 
-    def test_the_step_ships_no_list_of_the_addendum_and_edits_neither_its_lists_nor_its_tool(self):
-        # The tool of the addendum, which I-18 builds, hands every line of a cell list to the sealed checker of a
-        # cell. A list of F15 in the tree would be refused there, so the lines are those of the job of this step
-        # and are set into the lists by I-20.
-        self.assertFalse((ROOT / "experiments/infocom_ws/addendum/suppressor/cells.jsonl").exists())
+    def test_the_cells_that_i20_set_into_the_tree_are_the_lines_that_this_step_forms(self):
+        # The tool of the addendum, as I-18 built it, handed every line of a cell list to the sealed checker of a
+        # cell, which refuses a cell of F15: this step shipped no list, and its lines were those of its job. I-20
+        # extended that tool to hold a line of F15 to the checker of this module and set the lines into the tree.
+        # They are the lines that this module forms of the study, and no other.
+        path = ROOT / "experiments/infocom_ws/addendum/suppressor/cells.jsonl"
+        held = [json.loads(text) for text in path.read_text(encoding="ascii").splitlines() if text.strip()]
+        self.assertEqual(held, sp.cell_lines(STUDY))
+        self.assertEqual(path.read_text(encoding="ascii"),
+                         "".join(json.dumps(line, sort_keys=True) + "\n" for line in sp.cell_lines(STUDY)))
 
 
 if __name__ == "__main__":

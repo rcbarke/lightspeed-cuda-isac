@@ -1,0 +1,377 @@
+{
+ "schema": "ws-addendum-study/v1",
+ "index": "I-20",
+ "selector": "study_metrics",
+ "label": "addendum",
+ "tickets": [
+  "S9.1",
+  "S9.4",
+  "S9.2",
+  "S9.3"
+ ],
+ "decided": "2026-12-18",
+ "records": "experiments/infocom_ws",
+ "protocol": {
+  "protocol": "W",
+  "version": 1,
+  "seal_16": "bbea9c4d8c3cad00"
+ },
+ "grading_group": {
+  "group": "held_out",
+  "decided": "2026-12-16",
+  "reason": "the addendum changes no threshold, split or rule of version 1: it adds arms under them, so its rows are counted on the windows that the rows of the paper are counted on. Those entries were read by version 1, so what keeps a row honest is the order: every fit, point and criterion is frozen by hash before a held-out entry of the addendum is read. The group reserve is read by no run"
+ },
+ "steps": {
+  "I-18": {
+   "study": "experiments/infocom_ws/addendum/filter/filter.json",
+   "cells": "experiments/infocom_ws/addendum/filter/cells.jsonl",
+   "kept": "i18",
+   "record": "filter_run.json",
+   "unit": "framework-tukey-100",
+   "gate": "i18"
+  },
+  "I-19": {
+   "study": "experiments/infocom_ws/addendum/suppressor/suppressor.json",
+   "cells": "experiments/infocom_ws/addendum/suppressor/cells.jsonl",
+   "kept": "i19",
+   "record": "srs_suppressor.json",
+   "unit": "neuralmti-100",
+   "gate": "i19"
+  }
+ },
+ "lists": "experiments/infocom_ws/addendum/lists.json",
+ "filter": {
+  "cell": "ota_100mhz",
+  "short": "100",
+  "default": "free_energy_filter",
+  "version_1": {
+   "unit": "framework-100",
+   "deepsig_unit": "pusch-100",
+   "filters": {
+    "free_energy_filter": "free_energy",
+    "weighted_threshold_filter": "weighted_threshold",
+    "identity_filter": "identity"
+   },
+   "reduction": "experiments/infocom_ws/manuscript/metrics.json",
+   "what": "the rows of the three filters of version 1 and of DeepSig-OCUDU are read from the records that the index of the dataset of version 1 names and are never formed by a replay. A row of them that this step forms for a comparison is held to the value that the reduction of record states, and a difference stops the step (rule 56)"
+  },
+  "artifacts": {
+   "version_1": {
+    "trained_on": "o3_executed",
+    "arm": "o3",
+    "what": "the frozen CNN of I-06 that was fitted on the executed estimate of DeepSig-OCUDU, read on the filtered estimate of the second receiver at the threshold that its fit froze: the row of F9 as the reduction of version 1 forms it for the three filters"
+   },
+   "own_point": {
+    "trained_on": "o2_pilot_ls",
+    "arm": "o3",
+    "what": "the frozen CNN of I-06 that the study of the Framework names, fitted on the pilot least squares of DeepSig-OCUDU, read on the filtered estimate of the second receiver at a point of the filter's own: the threshold that I-18 froze on the validation negatives of the same filter. For the three filters of version 1 the point is formed by the freeze from the validation scores of the dataset of version 1, by the same rule. The same artifact at the threshold that its fit froze on the other receiver is stated beside it as the carried threshold"
+   }
+  },
+  "points": {
+   "group": "validation",
+   "target": 0.01,
+   "rule": "allowed = floor(target * negatives), and the threshold is the score of the validation negative that ranks allowed + 1 from the top. A score equal to its threshold is no alert. Nothing is thresholded on a held-out entry"
+  },
+  "parity": {
+   "adapter": "cnn",
+   "arm": "o3",
+   "what": "the pass of an entry is of record where the validation scores of the unit, for the artifact of the point of its own, are those of the job of I-18 on the windows that both hold, by the parity rule and the tolerances of the lists: both replay the same grids through the same engines. Where they are not, no row of that entry is formed at a point of its own, both values are stated and the cause is established before anything else is run"
+  },
+  "radio": {
+   "levels_db": [
+    10,
+    20,
+    30
+   ],
+   "what": "the transport blocks that came back, by their payload, and the SINR behind the equalizer, by noise level, from the lines of the replay; the error of the filtered estimate and of the least squares against the stored channel from the records of the captures. No count of code blocks is formed: the two flags of the outer receiver of the pin cannot fail"
+  },
+  "mirror": {
+   "linear": [
+    "p1",
+    "p2",
+    "p4",
+    "p8",
+    "p8s1"
+   ],
+   "statistics": {
+    "energy": "template_energy",
+    "nearest": "template_energy_nearest",
+    "delay": "template_delay"
+   },
+   "what": "the heads and the statistics of I-06.5 on the estimates under each entry, at the thresholds of version 1 alone: the mirror rows of F13 and F14, stated beside those of version 1 and compared by nothing"
+  }
+ },
+ "suppressor": {
+  "cell": "sdk_100mhz",
+  "short": "sdk",
+  "stages": [
+   "set",
+   "occasions",
+   "export",
+   "traces",
+   "shipped",
+   "detect",
+   "timing",
+   "oracle"
+  ],
+  "frozen_stage": "points",
+  "validation": "the validation half of the unit is the kept job of I-19, read by its record and by the hash of its frozen points: a run of the SDK that has its record is never made twice. The unit launches the SDK on the held-out entries alone, by the functions of that job, behind the frozen record of the addendum, and searches nothing",
+  "probe": {
+   "group": "validation",
+   "cases": [
+    "positives",
+    "negatives"
+   ],
+   "conditions": [
+    "as_estimated",
+    "rx_drift"
+   ],
+   "blank_below_db": 1.0,
+   "region": "the search region of the study on the axes of the SDK: path lengths from zero to the path of its delay bound and range rates within its Doppler bound, outside the zero-Doppler notch of the stage",
+   "runs": [
+    {
+     "id": "as_shipped",
+     "flags": [],
+     "what": "the arm with the checkpoint as the pin ships its detection file, with an observer on the step of the detection chain that hands a map to the network and takes one back, and one on the detection of the map that comes back"
+    },
+    {
+     "id": "ta_window_median",
+     "flags": [
+      "--ta-mode",
+      "window_median"
+     ],
+     "what": "the same with the timing alignment that the checkpoint was trained with, the median of a window, by the flag of the measured application: the one difference of the two paths that the application offers as a setting"
+    }
+   ],
+   "not_varied": [
+    "the antenna combination: the detection chain sums the power of the antennas, and the checkpoint was trained on the mean of their magnitudes. The application has no setting for it",
+    "the phase gate of the training export, which the measured application does not report",
+    "the crop of the training export at 65 m of path length: the stage sees 0 to about 129 m",
+    "the impairments of the training export, which that export applies itself: the traces of this study carry those of the file of the pin, applied by impair_csi, or none",
+    "the window of the detector: the guard and the training extent of the detection file that the pin ships are run as they are, and a detection file of this study's own would be a changed product"
+   ],
+   "read_at_the_pin": "aerial_isac.pipeline.detection.neural_mti_cfar and aerial_isac.sensing.peak.ca_cfar, v1.1.0: with the stage on, the map is a crop of the span of the checkpoint, from path length zero, and the detector does not wrap over its range edges; a cell within the guard and the training window of an edge that does not wrap is left unevaluated, with no detection and a noise estimate of zero. The detection file of the pin sets a training extent of 48.9 m of path length. On a development host, with the pinned SDK on its CPU and a stand-in network of the SDK's own class, the detector then evaluated path lengths of 57 to 72 m of the 129 m of the map, reported a synthetic mover at 65 m with the stage on and reported none at 30 m, which the same chain without the stage reported in every interval, 40 dB over the median behind the stand-in network. The probe states the same numbers on the validation traces of the room with the released checkpoint",
+   "what": "why the chain with the checkpoint reports nothing was not established by I-19: no run looked at the map behind the network. The probe runs the measured application of the pin in one process, with its own functions and nothing replaced but the pool of processes, which is a loop here, and observes what the detection chain hands to the stage, what comes back and what the detector of the pin does with it: the share of cells that are no numbers, the peak over the median of the map, the strongest cell outside zero Doppler before and behind the network, the cells that the detector evaluates at all, and what it finds over the whole map. Beside them it states, for the search region of the study and with no detector, how far the peak over the floor separates the intervals with a target from those without one, before the network and behind it. It is a diagnostic on validation entries, run before the freeze: no arm, no row and no result"
+  }
+ },
+ "decision": {
+  "rule": "the decision rule of the protocol: the paired difference over episodes, claimed where its interval excludes zero. For a chain that is fitted, the CNN of I-06, also larger than the spread of a fit in every seed, as the reduction of version 1 holds it",
+  "resampling": "protocol",
+  "fits": "a row of a trained configuration is the row of a fitted component: a difference of two filters is claimed only where it is also larger than the spread of two fits of that recipe in every seed of the frozen chain, and is stated without a claim where one fit was made (rule 15 of the study)",
+  "pairs": "a pair of the released chain is stated as a table of exact counts on the decided intervals, with the paired difference over entries of the detected share and of the alert share. A comparison whose arm holds no operating point is blocked with what the run showed, and the pair as shipped stands beside it"
+ },
+ "expectations": [
+  {
+   "id": "e1-filter-radio",
+   "kind": "radio_comparable",
+   "statement": "the trained channel filter is a working filter of the receiver of the pin: the radio side under it is that of the default filter",
+   "preliminary": {
+    "group": "validation",
+    "blocks_returned": "6,912 of 6,912 under each of four entries",
+    "sinr_db": "within 0.6 dB of the default filter at 10, 20 and 30 dB",
+    "read_from": "filter_run.json of I-18"
+   },
+   "criterion": {
+    "sinr_db_within": 1.0,
+    "blocks": "every transport block of the held-out captures comes back under every entry",
+    "said": "confirmed where every transport block comes back and the mean SINR behind the equalizer lies within 1.0 dB of the default filter at every noise level; refined where the blocks come back and the SINR lies further; not confirmed where a block is lost"
+   }
+  },
+  {
+   "id": "e2-filter-cost",
+   "kind": "cost",
+   "statement": "the trained filter costs about 100 us of median service time of the PUSCH pipeline of the pin beside the default filter",
+   "preliminary": {
+    "stream_us": [
+     402.0,
+     514.9
+    ],
+    "graph_us": [
+     369.7,
+     462.5
+    ],
+    "calls": 20,
+    "read_from": "the timed pair of I-18"
+   },
+   "criterion": {
+    "added_median_us": [
+     50.0,
+     200.0
+    ],
+    "said": "stated from the frozen record of the timed pair of I-18 and measured by nothing here: confirmed where the added median lies between 50 and 200 us in both modes. It is the figure of a build acceptance and supports no latency statement"
+   }
+  },
+  {
+   "id": "e3-filter-sensing",
+   "kind": "sensing_after_recalibration",
+   "statement": "once the detector is read at a point of the filter's own, the trained filter gives the frozen chain no detection that the default filter does not give it",
+   "preliminary": {
+    "group": "validation",
+    "detected_at_own_point": "1,094 to 1,152 of 1,152",
+    "alerts": 11,
+    "area_under_curve": "0.9967 to 1.0000",
+    "read_from": "filter_run.json of I-18"
+   },
+   "criterion": {
+    "said": "confirmed where no trained configuration differs from the default filter at a point of its own by the decision rule of the protocol and the rule of two fits; refined where one does, with its sign"
+   }
+  },
+  {
+   "id": "e4-filter-recipes",
+   "kind": "recipes_consistent",
+   "statement": "the fit on the channels of the room and the fit by the recipe of the package give the frozen chain the same rows",
+   "preliminary": {
+    "group": "validation",
+    "read": "the two recipes lie closer than the two seeds of a recipe",
+    "read_from": "filter_run.json of I-18"
+   },
+   "criterion": {
+    "said": "confirmed where no comparison of the room's configuration with that of the package is claimed, at either point; refined where one is"
+   }
+  },
+  {
+   "id": "e5-filter-thresholds",
+   "kind": "threshold_sensitivity",
+   "statement": "a detection threshold that was carried from the other receiver is moved more by the seed of a fit of the filter than by its recipe",
+   "preliminary": {
+    "group": "validation",
+    "alerts_seed_42": "363 to 520 of 1,152",
+    "alerts_seed_43": "35 to 200 of 1,152",
+    "read_from": "filter_run.json of I-18"
+   },
+   "criterion": {
+    "said": "confirmed where, at the carried threshold, the alerts of the two fits of a recipe lie further apart in the median over the seeds of the frozen chain than those of the two recipes under one seed of a fit; refined otherwise. It is stated and explained by nothing"
+   }
+  },
+  {
+   "id": "e6-suppressor-null",
+   "kind": "suppressor_null",
+   "statement": "with checkpoint v0.1.0 the released detection chain reports no observation: it removes every alert and every detection",
+   "preliminary": {
+    "group": "validation",
+    "detected": "0 of 128 in every row",
+    "alerts": "0 of 128 in every row",
+    "read_from": "srs_suppressor.json of I-19"
+   },
+   "criterion": {
+    "said": "confirmed where every decided row of the arm with the checkpoint holds no detection and no alert on held-out entries; refined where one holds an observation, with its counts"
+   }
+  },
+  {
+   "id": "e7-classical",
+   "kind": "classical_competitive",
+   "statement": "without the network the released chain detects the walkers of the room at an operating point of its own",
+   "preliminary": {
+    "group": "validation",
+    "detected": "124 of 128",
+    "alerts": "5 of 128",
+    "cfar_pfa": "1.41e-02",
+    "read_from": "srs_suppressor.json of I-19"
+   },
+   "criterion": {
+    "row": "f15-sdk-svd-est-point",
+    "detected_share_at_least": 0.9,
+    "alert_share_at_most": 0.1,
+    "said": "confirmed where the chain without the network, on the estimates as they are and at the point that was frozen on validation, detects at least 0.9 of the decided held-out intervals and alerts on at most 0.1 of them; refined otherwise, with its counts"
+   }
+  },
+  {
+   "id": "e8-suppressor-path",
+   "kind": "path_before_geometry",
+   "statement": "what the map behind the network holds, and what the detector of the pin evaluates of it, is read before a cause of the null is named: the release says that its training export and its detection chain render maps differently",
+   "preliminary": {
+    "group": "validation",
+    "read": "the null is neither a short history nor the trace writer of this study; no run looked at the map behind the network. Read at the pin on 2026-12-18: with the stage on the detector does not wrap over the range edges of the cropped map and leaves the cells within its guard and its training window of an edge unevaluated",
+    "read_from": "the page of I-19, two diagnostics outside the tree, and the pinned source"
+   },
+   "criterion": {
+    "said": "confirmed where the probe ran before the freeze and gives every decided interval one reading: a map of no numbers, a blank map, an observation above the threshold, a strongest cell that the detector does not evaluate, or a level under the threshold, with the path lengths that the detector evaluates. The geometry of the room is named as a cause by no record of this step: the probe says what it did not vary"
+   }
+  }
+ ],
+ "question": {
+  "statement": "which of the algorithms that this study holds is the one to run in which environment: under which scene geometry and which sensing architecture does a learned stage give the receiver or the sensor something that a classical one does not, at the false-alarm point, the radio side and the cost in time that this study reports for each",
+  "axes": [
+   "scene_geometry",
+   "isac_architecture"
+  ],
+  "carried": "the released chain without the network at its frozen point as the classical control, and the checkpoint as the learned arm, read again in the scene of its training and under the path that its release names",
+  "left_to": "docs/dev/DEVELOPMENT_DIGITAL_TWIN.md: S6.15, S6.5, S10.2 and the tickets that the plan of the addendum names for what it leaves to the twin. The workshop paper keeps the one room of the study, for parity with the published baseline, and asks the question without answering it"
+ },
+ "archives": {
+  "limit_bytes": 126800000000,
+  "records": "every trained configuration with the configuration, the record and the log of its fit, the records of both units, the traces of the SDK's writer with its results, the timed pair, the kept jobs of I-18 and I-19 as far as a row rests on them, the probe of the map, the record of the addendum, the reduction and the notes. The limit of one archive is the size of the largest archive that was published of version 1, 126.80 GB, the set of the further sources at the cell of 100 MHz (docs/interfaces/WS_DATASET.md): it stands in for the size that the owner states, and he states another by this field before the freeze",
+  "roots": [
+   {
+    "archive": "addendum-units",
+    "path": "results/infocom_ws/a1",
+    "what": "the campaign record, the sessions and both units of the addendum, an archive for each unit. The link to the unit of the collection of version 1 is followed by nothing"
+   },
+   {
+    "archive": "addendum-i18-fits",
+    "path": "results/runs/i18-fits-1a032800c89eca0f",
+    "what": "every trained configuration with the configuration, the record and the log of its fit, and the channels of a fit where they lie there"
+   },
+   {
+    "archive": "addendum-i18-filter",
+    "path": "results/runs/i18-filter-1a032800c89eca0f",
+    "what": "the kept job of I-18: the entries, their proof, the validation rows, the points and the timed pair"
+   },
+   {
+    "archive": "addendum-i19-suppressor",
+    "path": "results/runs/i19-suppressor-ca5b6a5a68c9104d",
+    "what": "the kept job of I-19: the validation traces of the SDK's writer with its results, the frozen points and the rows"
+   },
+   {
+    "archive": "addendum-probe",
+    "path": "results/runs/i20-probe-*",
+    "what": "the probe of the map behind the network, where it ran"
+   },
+   {
+    "archive": "addendum-records",
+    "path": "experiments/infocom_ws/addendum",
+    "what": "the declared study, the lists, the cells, the frozen record of the addendum and its reduction"
+   }
+  ],
+  "set": "the set ws_srs_sdk_100, whole, with its group reserve, packed by group and by trajectory",
+  "set_id": "ws_srs_sdk_100",
+  "never": [
+   ".engine",
+   "neural_mti.pt",
+   ".pt"
+  ]
+ },
+ "tools": [
+  "scripts/ws_addendum.py",
+  "scripts/ws_addendum_reduce.py",
+  "src/ocudu_cuda_isac/evaluation/addendum.py",
+  "baselines/aerial_isac_sdk/map_probe.py",
+  "scripts/run_srs_suppressor.py",
+  "src/ocudu_cuda_isac/evaluation/srs_suppressor.py",
+  "src/ocudu_cuda_isac/episodes/srs_suppressor.py",
+  "baselines/aerial_isac_sdk/members_trace.py",
+  "baselines/aerial_isac_sdk/to_trace.py",
+  "scripts/trained_filter.py",
+  "src/ocudu_cuda_isac/evaluation/trained_filter.py",
+  "adapters/aerial_framework/filter_entries.py",
+  "adapters/aerial_framework/tap.py",
+  "adapters/aerial_framework/replay.py",
+  "scripts/ws_stage.py",
+  "scripts/ws_records.py",
+  "src/ocudu_cuda_isac/evaluation/reduction.py"
+ ],
+ "not_in": [
+  "a model of NVIDIA for the fourth filter, ai_tukey_filter_released: in the addendum only where it arrived and passed its proof before the freeze",
+  "a checkpoint adapted by the tools of the pin, svd_neural_mti_adapted: in the addendum only where it exists before the freeze",
+  "the release on its own example, where the environment of the SDK does not trace: a blocked cell with the message of the run"
+ ],
+ "readings": [
+  "The thresholds of version 1 are read as the reduction of version 1 reads them for the three filters: the CNN that was fitted on the executed estimate of DeepSig-OCUDU, on the filtered estimate of the second receiver. The point of a filter of its own is that of I-18, which froze it for the CNN that the study of the Framework names, fitted on the pilot least squares. Both artifacts are frozen artifacts of I-06, and no pair mixes the two points.",
+  "The validation half of the unit of the suppressor is the kept job of I-19. The stage tool decides on validation and held-out entries in one pass because it cannot do otherwise behind the freeze; the functions of the job of I-19 read one group, and its validation runs have their records.",
+  "The operating point of a held-out row of F15 is the statement of its validation row. The checker of I-19 holds the alerts of a row against the count that the rule allowed among validation negatives, so it reads a held-out row with its alerts capped at that count, and the row keeps its own count with the excess beside it.",
+  "The timed pair is that of I-18 and is not measured again: it is the figure of a build acceptance.",
+  "The probe of the map is a diagnostic on validation entries. It is run before the freeze and bound by it, or it is out of the addendum.",
+  "A count of zero of the arm with the checkpoint is a count of the released detection chain under the detection file of the pin, and is read with the path lengths that its detector evaluates. It is no statement about what the network does to a walker of the room: that is what the probe states with no detector, and what the longer study asks."
+ ],
+ "note": "The declared study of implementation index I-20 (docs/dev/DEVELOPMENT_PEER_REVIEW.md). It is written before the freeze and bound by it: python scripts/ws_addendum.py freeze holds this file by hash, so that the criterion of every expectation stands before a held-out entry of the addendum is read. An expectation is what the validation rows of I-18 and I-19 led the owner to expect, and its verdict is confirmed, refined, not confirmed or not measured. None of them is a claim that a learned stage is better or worse than a classical one."
+}
