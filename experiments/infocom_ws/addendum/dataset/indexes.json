@@ -1,0 +1,152 @@
+{
+ "addendum_seal": "89e612844232472d8afaaad3db29ce6957357dfbb6177c1e835947e10cb8c4df",
+ "index": "I-20",
+ "indexes": {
+  "records": {
+   "archives": {
+    "addendum-i18-filter": {
+     "bytes": 11227581470,
+     "files": 58590
+    },
+    "addendum-i18-fits": {
+     "bytes": 3273185,
+     "files": 28
+    },
+    "addendum-i19-suppressor": {
+     "bytes": 23901311120,
+     "files": 538
+    },
+    "addendum-probe": {
+     "bytes": 13470060,
+     "files": 37
+    },
+    "addendum-records": {
+     "bytes": 1421376,
+     "files": 17
+    },
+    "addendum-unit-framework-tukey-100": {
+     "bytes": 12293775490,
+     "files": 83941
+    },
+    "addendum-unit-neuralmti-100": {
+     "bytes": 11792600370,
+     "files": 339
+    },
+    "addendum-units": {
+     "bytes": 191405,
+     "files": 11
+    }
+   },
+   "bytes": 59233624476,
+   "file": "records.index.jsonl",
+   "in_the_tree": false,
+   "index_bytes": 87159762,
+   "lines": 143501,
+   "sha256": "c9cdf3dbbe4cd09d0dd59dd34a31d1c34e7eadfe4f45c5a5b2608ac21bcd8992"
+  },
+  "set": {
+   "archives": {
+    "set-ws_srs_sdk_100-held_out-ws-held-out-lawnmower-x7": {
+     "bytes": 17263330520,
+     "files": 32
+    },
+    "set-ws_srs_sdk_100-held_out-ws-held-out-random-301": {
+     "bytes": 17263467646,
+     "files": 32
+    },
+    "set-ws_srs_sdk_100-held_out-ws-held-out-random-302-fast": {
+     "bytes": 17263474732,
+     "files": 32
+    },
+    "set-ws_srs_sdk_100-held_out-ws-held-out-spiral-3": {
+     "bytes": 17263309302,
+     "files": 32
+    },
+    "set-ws_srs_sdk_100-manifest": {
+     "bytes": 201554,
+     "files": 1
+    },
+    "set-ws_srs_sdk_100-reserve-ws-reserve-lawnmower-y7": {
+     "bytes": 2157905210,
+     "files": 4
+    },
+    "set-ws_srs_sdk_100-reserve-ws-reserve-random-401": {
+     "bytes": 2157932101,
+     "files": 4
+    },
+    "set-ws_srs_sdk_100-training-ws-training-lawnmower-x12": {
+     "bytes": 2157905234,
+     "files": 4
+    },
+    "set-ws_srs_sdk_100-training-ws-training-lawnmower-x9-fast": {
+     "bytes": 2157905956,
+     "files": 4
+    },
+    "set-ws_srs_sdk_100-training-ws-training-lawnmower-y6-slow": {
+     "bytes": 2157911186,
+     "files": 4
+    },
+    "set-ws_srs_sdk_100-training-ws-training-lawnmower-y8": {
+     "bytes": 2157904429,
+     "files": 4
+    },
+    "set-ws_srs_sdk_100-training-ws-training-random-101": {
+     "bytes": 2157934101,
+     "files": 4
+    },
+    "set-ws_srs_sdk_100-training-ws-training-random-102": {
+     "bytes": 2157933805,
+     "files": 4
+    },
+    "set-ws_srs_sdk_100-training-ws-training-random-103": {
+     "bytes": 2157933749,
+     "files": 4
+    },
+    "set-ws_srs_sdk_100-training-ws-training-random-104-fast": {
+     "bytes": 2157935842,
+     "files": 4
+    },
+    "set-ws_srs_sdk_100-training-ws-training-spiral-3-slow": {
+     "bytes": 2157905190,
+     "files": 4
+    },
+    "set-ws_srs_sdk_100-training-ws-training-spiral-4": {
+     "bytes": 2157906389,
+     "files": 4
+    },
+    "set-ws_srs_sdk_100-validation-ws-validation-lawnmower-y5": {
+     "bytes": 34526581008,
+     "files": 64
+    },
+    "set-ws_srs_sdk_100-validation-ws-validation-random-201": {
+     "bytes": 34526936846,
+     "files": 64
+    },
+    "set-ws_srs_sdk_100-validation-ws-validation-random-202-slow": {
+     "bytes": 34526942725,
+     "files": 64
+    },
+    "set-ws_srs_sdk_100-validation-ws-validation-spiral-3": {
+     "bytes": 34526594197,
+     "files": 64
+    }
+   },
+   "bytes": 233055851722,
+   "file": "set.index.jsonl",
+   "in_the_tree": true,
+   "index_bytes": 232278,
+   "lines": 433,
+   "sha256": "2ab1272949043595d214e5871f7799a64b4178b87cb422e3b6572b6891f2ecd7"
+  }
+ },
+ "label": "addendum",
+ "limit_bytes": 126800000000,
+ "never": [
+  ".engine",
+  "neural_mti.pt",
+  ".pt",
+  "ada7014720d718f8a917bad3099cbcfd072a497d84c9a71979af9a54f89d9d4b"
+ ],
+ "remote_limit_bytes": 50000000,
+ "schema": "ws-addendum-archives/v1"
+}

@@ -1,0 +1,13 @@
+{
+ "addendum_seal": "89e612844232472d8afaaad3db29ce6957357dfbb6177c1e835947e10cb8c4df",
+ "files": {
+  "notes.md": "dd6f0c51b91fa7ad03b17c012c804abf3adb1d6cc37b5c89060a4a48e1d34269",
+  "numbers.json": "4f72245fc19fb9064ca843d2ef6b60d1ae61bd1726b694b2ebeafcda9c0f5abd"
+ },
+ "index": "I-20",
+ "label": "addendum",
+ "metrics_sha256": "482a2727d8e4da0c9fbf5acc5d4f5233b0eaaf10330e8cb8b147207923f63fd2",
+ "numbers": 370,
+ "schema": "ws-addendum-notes/v1",
+ "states": "no sentence of the paper: the paper is written outside the repository"
+}

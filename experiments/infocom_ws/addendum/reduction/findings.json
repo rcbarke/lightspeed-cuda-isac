@@ -1,0 +1,4440 @@
+{
+ "addendum_seal": "89e612844232472d8afaaad3db29ce6957357dfbb6177c1e835947e10cb8c4df",
+ "blocked": [
+  {
+   "id": "c4-drift-point",
+   "of": "comparison",
+   "reason": "the arm svd holds no operating point under rx_drift: the rule of the operating point is not met within the declared search: at cfar.pfa 1.00e-15, its lower bound, 105 of 128 decided validation negatives alert, and 5 are allowed"
+  },
+  {
+   "id": "f15-sdk-svd-drift-point",
+   "of": "row of F15",
+   "reason": "the rule of the operating point is not met within the declared search: at cfar.pfa 1.00e-15, its lower bound, 105 of 128 decided validation negatives alert, and 5 are allowed"
+  },
+  {
+   "id": "release-example",
+   "of": "the release on its own example",
+   "reason": "the command of the page of the pin, detect-simulated on its own example, ended with status 1 in the environment of this step: \"ModuleNotFoundError: No module named 'mitsuba'\". The environment is installed with the extra measured, and the example is traced by the ray tracer of the SDK"
+  },
+  {
+   "id": "ai_tukey_filter_released",
+   "of": "a model of NVIDIA for the fourth filter",
+   "reason": "no model was supplied and proven before the freeze: it is out of the addendum"
+  },
+  {
+   "id": "svd_neural_mti_adapted",
+   "of": "a checkpoint adapted by the tools of the pin",
+   "reason": "the kept job of I-19 holds no row of an adapted checkpoint, so none passed its preflight before the freeze: it is out of the addendum"
+  }
+ ],
+ "comparisons": [
+  {
+   "control": "f9-100-deepsig-o3",
+   "decided": {
+    "decision": "none",
+    "exceeds_spread": [
+     false,
+     false,
+     false
+    ],
+    "fits": {
+     "package": 2
+    },
+    "interval_excludes_zero": [
+     false,
+     false,
+     false
+    ],
+    "one_sign": true,
+    "spread": 0.006944444444444444,
+    "spread_of_two_fits": 0.0017361111111111605,
+    "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+   },
+   "decision": "none",
+   "effect": {
+    "alert_share": 0.1875,
+    "alert_share_by_seed": [
+     0.38715277777777773,
+     0.171875,
+     0.1875
+    ],
+    "detected_share": 0.0,
+    "detected_share_by_seed": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "entry": "ai_tukey_filter",
+   "family": "F9",
+   "fits": {
+    "package": 2
+   },
+   "group": "held_out",
+   "id": "c1-ai_tukey",
+   "kind": 1,
+   "label": "addendum",
+   "pairs": [
+    {
+     "alerts": {
+      "difference": 0.38715277777777773,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.2847222222222222,
+       0.4930555555555555
+      ],
+      "paired": true,
+      "shares": [
+       0.3975694444444444,
+       0.010416666666666666
+      ]
+     },
+     "control": {
+      "alerts": 6,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 229,
+      "area_under_curve": 0.9832356770833334,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": 0.171875,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.10243055555555555,
+       0.24826388888888892
+      ],
+      "paired": true,
+      "shares": [
+       0.17708333333333334,
+       0.005208333333333333
+      ]
+     },
+     "control": {
+      "alerts": 3,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 102,
+      "area_under_curve": 0.9983181423611112,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": 0.1875,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.1076388888888889,
+       0.2743055555555556
+      ],
+      "paired": true,
+      "shares": [
+       0.19791666666666666,
+       0.010416666666666666
+      ]
+     },
+     "control": {
+      "alerts": 6,
+      "area_under_curve": 0.9986346209490741,
+      "detected": 567,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.00520833333333337,
+       0.00520833333333337
+      ],
+      "paired": true,
+      "shares": [
+       0.984375,
+       0.984375
+      ]
+     },
+     "row": {
+      "alerts": 114,
+      "area_under_curve": 0.9918469087577161,
+      "detected": 567,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    }
+   ],
+   "point": "version_1",
+   "row": "f9-100-framework-o3-ai_tukey",
+   "spread_of_a_fit_of_the_cnn": 0.006944444444444444,
+   "spread_of_two_fits": 0.0017361111111111605,
+   "varies": [
+    "host"
+   ],
+   "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+  },
+  {
+   "control": "f9-100-framework-o3-free_energy",
+   "decided": {
+    "decision": "none",
+    "exceeds_spread": [
+     false,
+     false,
+     false
+    ],
+    "fits": {
+     "package": 2
+    },
+    "interval_excludes_zero": [
+     false,
+     false,
+     false
+    ],
+    "one_sign": true,
+    "spread": 0.006944444444444444,
+    "spread_of_two_fits": 0.0017361111111111605,
+    "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+   },
+   "decision": "none",
+   "effect": {
+    "alert_share": 0.18576388888888887,
+    "alert_share_by_seed": [
+     0.3645833333333333,
+     0.171875,
+     0.18576388888888887
+    ],
+    "detected_share": 0.0,
+    "detected_share_by_seed": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "entry": "ai_tukey_filter",
+   "family": "F9",
+   "fits": {
+    "package": 2
+   },
+   "group": "held_out",
+   "id": "c2-ai_tukey-version_1",
+   "kind": 2,
+   "label": "addendum",
+   "pairs": [
+    {
+     "alerts": {
+      "difference": 0.3645833333333333,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.26215277777777773,
+       0.47048611111111116
+      ],
+      "paired": true,
+      "shares": [
+       0.3975694444444444,
+       0.03298611111111111
+      ]
+     },
+     "control": {
+      "alerts": 19,
+      "area_under_curve": 0.9999879436728395,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 229,
+      "area_under_curve": 0.9832356770833334,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": 0.171875,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.10243055555555555,
+       0.24826388888888892
+      ],
+      "paired": true,
+      "shares": [
+       0.17708333333333334,
+       0.005208333333333333
+      ]
+     },
+     "control": {
+      "alerts": 3,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 102,
+      "area_under_curve": 0.9983181423611112,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": 0.18576388888888887,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.10590277777777776,
+       0.2743055555555555
+      ],
+      "paired": true,
+      "shares": [
+       0.19791666666666666,
+       0.012152777777777778
+      ]
+     },
+     "control": {
+      "alerts": 7,
+      "area_under_curve": 0.9976821711033951,
+      "detected": 567,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.984375,
+       0.984375
+      ]
+     },
+     "row": {
+      "alerts": 114,
+      "area_under_curve": 0.9918469087577161,
+      "detected": 567,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    }
+   ],
+   "point": "version_1",
+   "row": "f9-100-framework-o3-ai_tukey",
+   "spread_of_a_fit_of_the_cnn": 0.006944444444444444,
+   "spread_of_two_fits": 0.0017361111111111605,
+   "varies": [
+    "channel_filter"
+   ],
+   "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+  },
+  {
+   "control": "f9-100-framework-o3-free_energy",
+   "decided": {
+    "decision": "none",
+    "exceeds_spread": [
+     true,
+     true,
+     true
+    ],
+    "fits": {
+     "package": 2
+    },
+    "interval_excludes_zero": [
+     false,
+     true,
+     false
+    ],
+    "one_sign": true,
+    "spread": 0.006944444444444444,
+    "spread_of_two_fits": 0.04340277777777779,
+    "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+   },
+   "decision": "none",
+   "effect": {
+    "alert_share": -0.005208333333333334,
+    "alert_share_by_seed": [
+     -0.005208333333333334,
+     -0.0017361111111111119,
+     -0.005208333333333334
+    ],
+    "detected_share": -0.01736111111111116,
+    "detected_share_by_seed": [
+     -0.00868055555555558,
+     -0.04340277777777779,
+     -0.01736111111111116
+    ]
+   },
+   "entry": "ai_tukey_filter",
+   "family": "F9",
+   "fits": {
+    "package": 2
+   },
+   "group": "held_out",
+   "id": "c2-ai_tukey-own_point",
+   "kind": 2,
+   "label": "addendum",
+   "pairs": [
+    {
+     "alerts": {
+      "difference": -0.005208333333333334,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.01388888888888889,
+       0.003472222222222222
+      ],
+      "paired": true,
+      "shares": [
+       0.006944444444444444,
+       0.012152777777777778
+      ]
+     },
+     "control": {
+      "alerts": 7,
+      "area_under_curve": 0.9997498312114198,
+      "detected": 572,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": -0.00868055555555558,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.02604166666666663,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.984375,
+       0.9930555555555556
+      ]
+     },
+     "row": {
+      "alerts": 4,
+      "area_under_curve": 0.9975555796682098,
+      "detected": 567,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": -0.0017361111111111119,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.012152777777777776,
+       0.008680555555555556
+      ],
+      "paired": true,
+      "shares": [
+       0.006944444444444444,
+       0.008680555555555556
+      ]
+     },
+     "control": {
+      "alerts": 5,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": -0.04340277777777779,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.07465277777777779,
+       -0.01736111111111116
+      ],
+      "paired": true,
+      "shares": [
+       0.9565972222222222,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 4,
+      "area_under_curve": 0.9946349344135802,
+      "detected": 551,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": -0.005208333333333334,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.015625,
+       0.005208333333333334
+      ],
+      "paired": true,
+      "shares": [
+       0.006944444444444444,
+       0.012152777777777778
+      ]
+     },
+     "control": {
+      "alerts": 7,
+      "area_under_curve": 0.9999909577546297,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": -0.01736111111111116,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.04861111111111116,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.9826388888888888,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 4,
+      "area_under_curve": 0.9989330150462963,
+      "detected": 566,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    }
+   ],
+   "point": "own_point",
+   "row": "f9-100-framework-o3-ai_tukey",
+   "spread_of_a_fit_of_the_cnn": 0.006944444444444444,
+   "spread_of_two_fits": 0.04340277777777779,
+   "varies": [
+    "channel_filter"
+   ],
+   "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+  },
+  {
+   "control": "f9-100-deepsig-o3",
+   "decided": {
+    "decision": "none",
+    "exceeds_spread": [
+     false,
+     false,
+     false
+    ],
+    "fits": {
+     "package": 2
+    },
+    "interval_excludes_zero": [
+     false,
+     false,
+     false
+    ],
+    "one_sign": true,
+    "spread": 0.006944444444444444,
+    "spread_of_two_fits": 0.0017361111111111605,
+    "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+   },
+   "decision": "none",
+   "effect": {
+    "alert_share": -0.001736111111111111,
+    "alert_share_by_seed": [
+     0.027777777777777783,
+     -0.001736111111111111,
+     -0.003472222222222222
+    ],
+    "detected_share": 0.0,
+    "detected_share_by_seed": [
+     0.0,
+     0.0,
+     -0.0017361111111111605
+    ]
+   },
+   "entry": "ai_tukey_filter_b",
+   "family": "F9",
+   "fits": {
+    "package": 2
+   },
+   "group": "held_out",
+   "id": "c1-ai_tukey_b",
+   "kind": 1,
+   "label": "addendum",
+   "pairs": [
+    {
+     "alerts": {
+      "difference": 0.027777777777777783,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.008680555555555556,
+       0.050347222222222224
+      ],
+      "paired": true,
+      "shares": [
+       0.03819444444444445,
+       0.010416666666666666
+      ]
+     },
+     "control": {
+      "alerts": 6,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 22,
+      "area_under_curve": 0.9999819155092593,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": -0.001736111111111111,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.005208333333333334,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.003472222222222222,
+       0.005208333333333333
+      ]
+     },
+     "control": {
+      "alerts": 3,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 2,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": -0.003472222222222222,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.010416666666666668,
+       0.003472222222222222
+      ],
+      "paired": true,
+      "shares": [
+       0.006944444444444444,
+       0.010416666666666666
+      ]
+     },
+     "control": {
+      "alerts": 6,
+      "area_under_curve": 0.9986346209490741,
+      "detected": 567,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": -0.0017361111111111605,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.006944444444444531,
+       0.003472222222222321
+      ],
+      "paired": true,
+      "shares": [
+       0.9826388888888888,
+       0.984375
+      ]
+     },
+     "row": {
+      "alerts": 4,
+      "area_under_curve": 0.9976339457947531,
+      "detected": 566,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    }
+   ],
+   "point": "version_1",
+   "row": "f9-100-framework-o3-ai_tukey_b",
+   "spread_of_a_fit_of_the_cnn": 0.006944444444444444,
+   "spread_of_two_fits": 0.0017361111111111605,
+   "varies": [
+    "host"
+   ],
+   "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+  },
+  {
+   "control": "f9-100-framework-o3-free_energy",
+   "decided": {
+    "decision": "none",
+    "exceeds_spread": [
+     false,
+     false,
+     false
+    ],
+    "fits": {
+     "package": 2
+    },
+    "interval_excludes_zero": [
+     false,
+     false,
+     false
+    ],
+    "one_sign": true,
+    "spread": 0.006944444444444444,
+    "spread_of_two_fits": 0.0017361111111111605,
+    "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+   },
+   "decision": "none",
+   "effect": {
+    "alert_share": -0.001736111111111111,
+    "alert_share_by_seed": [
+     0.005208333333333336,
+     -0.001736111111111111,
+     -0.005208333333333334
+    ],
+    "detected_share": 0.0,
+    "detected_share_by_seed": [
+     0.0,
+     0.0,
+     -0.0017361111111111605
+    ]
+   },
+   "entry": "ai_tukey_filter_b",
+   "family": "F9",
+   "fits": {
+    "package": 2
+   },
+   "group": "held_out",
+   "id": "c2-ai_tukey_b-version_1",
+   "kind": 2,
+   "label": "addendum",
+   "pairs": [
+    {
+     "alerts": {
+      "difference": 0.005208333333333336,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.010416666666666668,
+       0.020833333333333336
+      ],
+      "paired": true,
+      "shares": [
+       0.03819444444444445,
+       0.03298611111111111
+      ]
+     },
+     "control": {
+      "alerts": 19,
+      "area_under_curve": 0.9999879436728395,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 22,
+      "area_under_curve": 0.9999819155092593,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": -0.001736111111111111,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.005208333333333334,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.003472222222222222,
+       0.005208333333333333
+      ]
+     },
+     "control": {
+      "alerts": 3,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 2,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": -0.005208333333333334,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.012152777777777776,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.006944444444444444,
+       0.012152777777777778
+      ]
+     },
+     "control": {
+      "alerts": 7,
+      "area_under_curve": 0.9976821711033951,
+      "detected": 567,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": -0.0017361111111111605,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.00520833333333337,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.9826388888888888,
+       0.984375
+      ]
+     },
+     "row": {
+      "alerts": 4,
+      "area_under_curve": 0.9976339457947531,
+      "detected": 566,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    }
+   ],
+   "point": "version_1",
+   "row": "f9-100-framework-o3-ai_tukey_b",
+   "spread_of_a_fit_of_the_cnn": 0.006944444444444444,
+   "spread_of_two_fits": 0.0017361111111111605,
+   "varies": [
+    "channel_filter"
+   ],
+   "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+  },
+  {
+   "control": "f9-100-framework-o3-free_energy",
+   "decided": {
+    "decision": "none",
+    "exceeds_spread": [
+     false,
+     false,
+     false
+    ],
+    "fits": {
+     "package": 2
+    },
+    "interval_excludes_zero": [
+     false,
+     false,
+     false
+    ],
+    "one_sign": true,
+    "spread": 0.006944444444444444,
+    "spread_of_two_fits": 0.04340277777777779,
+    "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+   },
+   "decision": "none",
+   "effect": {
+    "alert_share": 0.0,
+    "alert_share_by_seed": [
+     0.0017361111111111101,
+     -0.003472222222222223,
+     0.0
+    ],
+    "detected_share": 0.0,
+    "detected_share_by_seed": [
+     -0.00347222222222221,
+     0.0,
+     0.0
+    ]
+   },
+   "entry": "ai_tukey_filter_b",
+   "family": "F9",
+   "fits": {
+    "package": 2
+   },
+   "group": "held_out",
+   "id": "c2-ai_tukey_b-own_point",
+   "kind": 2,
+   "label": "addendum",
+   "pairs": [
+    {
+     "alerts": {
+      "difference": 0.0017361111111111101,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.005208333333333334,
+       0.008680555555555558
+      ],
+      "paired": true,
+      "shares": [
+       0.013888888888888888,
+       0.012152777777777778
+      ]
+     },
+     "control": {
+      "alerts": 7,
+      "area_under_curve": 0.9997498312114198,
+      "detected": 572,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": -0.00347222222222221,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.01041666666666663,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.9895833333333334,
+       0.9930555555555556
+      ]
+     },
+     "row": {
+      "alerts": 8,
+      "area_under_curve": 0.9996081693672839,
+      "detected": 570,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": -0.003472222222222223,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.008680555555555556,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.005208333333333333,
+       0.008680555555555556
+      ]
+     },
+     "control": {
+      "alerts": 5,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 3,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.005208333333333333,
+       0.005208333333333332
+      ],
+      "paired": true,
+      "shares": [
+       0.012152777777777778,
+       0.012152777777777778
+      ]
+     },
+     "control": {
+      "alerts": 7,
+      "area_under_curve": 0.9999909577546297,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 7,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    }
+   ],
+   "point": "own_point",
+   "row": "f9-100-framework-o3-ai_tukey_b",
+   "spread_of_a_fit_of_the_cnn": 0.006944444444444444,
+   "spread_of_two_fits": 0.04340277777777779,
+   "varies": [
+    "channel_filter"
+   ],
+   "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+  },
+  {
+   "control": "f9-100-deepsig-o3",
+   "decided": {
+    "decision": "none",
+    "exceeds_spread": [
+     false,
+     false,
+     false
+    ],
+    "fits": {
+     "site": 2
+    },
+    "interval_excludes_zero": [
+     false,
+     false,
+     false
+    ],
+    "one_sign": false,
+    "spread": 0.006944444444444444,
+    "spread_of_two_fits": 0.00520833333333337,
+    "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+   },
+   "decision": "none",
+   "effect": {
+    "alert_share": 0.2222222222222222,
+    "alert_share_by_seed": [
+     0.3125,
+     0.2222222222222222,
+     0.16666666666666669
+    ],
+    "detected_share": 0.0,
+    "detected_share_by_seed": [
+     0.0,
+     0.0,
+     0.0017361111111111605
+    ]
+   },
+   "entry": "ai_tukey_filter_site",
+   "family": "F9",
+   "fits": {
+    "site": 2
+   },
+   "group": "held_out",
+   "id": "c1-ai_tukey_site",
+   "kind": 1,
+   "label": "addendum",
+   "pairs": [
+    {
+     "alerts": {
+      "difference": 0.3125,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.21180555555555555,
+       0.4149305555555555
+      ],
+      "paired": true,
+      "shares": [
+       0.3229166666666667,
+       0.010416666666666666
+      ]
+     },
+     "control": {
+      "alerts": 6,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 186,
+      "area_under_curve": 0.9934262876157407,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": 0.2222222222222222,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.1388888888888889,
+       0.3107638888888889
+      ],
+      "paired": true,
+      "shares": [
+       0.22743055555555555,
+       0.005208333333333333
+      ]
+     },
+     "control": {
+      "alerts": 3,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 131,
+      "area_under_curve": 0.9982880015432098,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": 0.16666666666666669,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0954861111111111,
+       0.24305555555555558
+      ],
+      "paired": true,
+      "shares": [
+       0.17708333333333334,
+       0.010416666666666666
+      ]
+     },
+     "control": {
+      "alerts": 6,
+      "area_under_curve": 0.9986346209490741,
+      "detected": 567,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0017361111111111605,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.005208333333333259,
+       0.01041666666666663
+      ],
+      "paired": true,
+      "shares": [
+       0.9861111111111112,
+       0.984375
+      ]
+     },
+     "row": {
+      "alerts": 102,
+      "area_under_curve": 0.9915002893518519,
+      "detected": 568,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    }
+   ],
+   "point": "version_1",
+   "row": "f9-100-framework-o3-ai_tukey_site",
+   "spread_of_a_fit_of_the_cnn": 0.006944444444444444,
+   "spread_of_two_fits": 0.00520833333333337,
+   "varies": [
+    "host"
+   ],
+   "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+  },
+  {
+   "control": "f9-100-framework-o3-free_energy",
+   "decided": {
+    "decision": "none",
+    "exceeds_spread": [
+     false,
+     false,
+     false
+    ],
+    "fits": {
+     "site": 2
+    },
+    "interval_excludes_zero": [
+     false,
+     false,
+     false
+    ],
+    "one_sign": false,
+    "spread": 0.006944444444444444,
+    "spread_of_two_fits": 0.00520833333333337,
+    "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+   },
+   "decision": "none",
+   "effect": {
+    "alert_share": 0.2222222222222222,
+    "alert_share_by_seed": [
+     0.2899305555555556,
+     0.2222222222222222,
+     0.16493055555555555
+    ],
+    "detected_share": 0.0,
+    "detected_share_by_seed": [
+     0.0,
+     0.0,
+     0.0017361111111111605
+    ]
+   },
+   "entry": "ai_tukey_filter_site",
+   "family": "F9",
+   "fits": {
+    "site": 2
+   },
+   "group": "held_out",
+   "id": "c2-ai_tukey_site-version_1",
+   "kind": 2,
+   "label": "addendum",
+   "pairs": [
+    {
+     "alerts": {
+      "difference": 0.2899305555555556,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.19444444444444445,
+       0.3871527777777778
+      ],
+      "paired": true,
+      "shares": [
+       0.3229166666666667,
+       0.03298611111111111
+      ]
+     },
+     "control": {
+      "alerts": 19,
+      "area_under_curve": 0.9999879436728395,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 186,
+      "area_under_curve": 0.9934262876157407,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": 0.2222222222222222,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.1388888888888889,
+       0.3107638888888889
+      ],
+      "paired": true,
+      "shares": [
+       0.22743055555555555,
+       0.005208333333333333
+      ]
+     },
+     "control": {
+      "alerts": 3,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 131,
+      "area_under_curve": 0.9982880015432098,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": 0.16493055555555555,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.09375,
+       0.24131944444444445
+      ],
+      "paired": true,
+      "shares": [
+       0.17708333333333334,
+       0.012152777777777778
+      ]
+     },
+     "control": {
+      "alerts": 7,
+      "area_under_curve": 0.9976821711033951,
+      "detected": 567,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0017361111111111605,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.00520833333333337
+      ],
+      "paired": true,
+      "shares": [
+       0.9861111111111112,
+       0.984375
+      ]
+     },
+     "row": {
+      "alerts": 102,
+      "area_under_curve": 0.9915002893518519,
+      "detected": 568,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    }
+   ],
+   "point": "version_1",
+   "row": "f9-100-framework-o3-ai_tukey_site",
+   "spread_of_a_fit_of_the_cnn": 0.006944444444444444,
+   "spread_of_two_fits": 0.00520833333333337,
+   "varies": [
+    "channel_filter"
+   ],
+   "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+  },
+  {
+   "control": "f9-100-framework-o3-free_energy",
+   "decided": {
+    "decision": "none",
+    "exceeds_spread": [
+     true,
+     true,
+     false
+    ],
+    "fits": {
+     "site": 2
+    },
+    "interval_excludes_zero": [
+     true,
+     true,
+     false
+    ],
+    "one_sign": true,
+    "spread": 0.006944444444444444,
+    "spread_of_two_fits": 0.06423611111111116,
+    "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+   },
+   "decision": "none",
+   "effect": {
+    "alert_share": -0.005208333333333334,
+    "alert_share_by_seed": [
+     -0.005208333333333334,
+     0.003472222222222222,
+     -0.005208333333333334
+    ],
+    "detected_share": -0.01215277777777779,
+    "detected_share_by_seed": [
+     -0.01215277777777779,
+     -0.06423611111111116,
+     -0.00347222222222221
+    ]
+   },
+   "entry": "ai_tukey_filter_site",
+   "family": "F9",
+   "fits": {
+    "site": 2
+   },
+   "group": "held_out",
+   "id": "c2-ai_tukey_site-own_point",
+   "kind": 2,
+   "label": "addendum",
+   "pairs": [
+    {
+     "alerts": {
+      "difference": -0.005208333333333334,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.013888888888888888,
+       0.0017361111111111119
+      ],
+      "paired": true,
+      "shares": [
+       0.006944444444444444,
+       0.012152777777777778
+      ]
+     },
+     "control": {
+      "alerts": 7,
+      "area_under_curve": 0.9997498312114198,
+      "detected": 572,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": -0.01215277777777779,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.02256944444444442,
+       -0.00347222222222221
+      ],
+      "paired": true,
+      "shares": [
+       0.9809027777777778,
+       0.9930555555555556
+      ]
+     },
+     "row": {
+      "alerts": 4,
+      "area_under_curve": 0.9986738040123457,
+      "detected": 565,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": 0.003472222222222222,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.008680555555555556,
+       0.017361111111111112
+      ],
+      "paired": true,
+      "shares": [
+       0.012152777777777778,
+       0.008680555555555556
+      ]
+     },
+     "control": {
+      "alerts": 5,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": -0.06423611111111116,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.10243055555555558,
+       -0.03125
+      ],
+      "paired": true,
+      "shares": [
+       0.9357638888888888,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 7,
+      "area_under_curve": 0.9961932146990741,
+      "detected": 539,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": -0.005208333333333334,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.015625,
+       0.006944444444444444
+      ],
+      "paired": true,
+      "shares": [
+       0.006944444444444444,
+       0.012152777777777778
+      ]
+     },
+     "control": {
+      "alerts": 7,
+      "area_under_curve": 0.9999909577546297,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": -0.00347222222222221,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.00868055555555558,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.9965277777777778,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 4,
+      "area_under_curve": 0.9997407889660493,
+      "detected": 574,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    }
+   ],
+   "point": "own_point",
+   "row": "f9-100-framework-o3-ai_tukey_site",
+   "spread_of_a_fit_of_the_cnn": 0.006944444444444444,
+   "spread_of_two_fits": 0.06423611111111116,
+   "varies": [
+    "channel_filter"
+   ],
+   "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+  },
+  {
+   "control": "f9-100-deepsig-o3",
+   "decided": {
+    "decision": "none",
+    "exceeds_spread": [
+     false,
+     false,
+     false
+    ],
+    "fits": {
+     "site": 2
+    },
+    "interval_excludes_zero": [
+     false,
+     false,
+     false
+    ],
+    "one_sign": true,
+    "spread": 0.006944444444444444,
+    "spread_of_two_fits": 0.00520833333333337,
+    "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+   },
+   "decision": "none",
+   "effect": {
+    "alert_share": 0.005208333333333334,
+    "alert_share_by_seed": [
+     0.036458333333333336,
+     -0.003472222222222222,
+     0.005208333333333334
+    ],
+    "detected_share": 0.0,
+    "detected_share_by_seed": [
+     0.0,
+     0.0,
+     -0.00347222222222221
+    ]
+   },
+   "entry": "ai_tukey_filter_site_b",
+   "family": "F9",
+   "fits": {
+    "site": 2
+   },
+   "group": "held_out",
+   "id": "c1-ai_tukey_site_b",
+   "kind": 1,
+   "label": "addendum",
+   "pairs": [
+    {
+     "alerts": {
+      "difference": 0.036458333333333336,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.012152777777777776,
+       0.06770833333333333
+      ],
+      "paired": true,
+      "shares": [
+       0.046875,
+       0.010416666666666666
+      ]
+     },
+     "control": {
+      "alerts": 6,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 27,
+      "area_under_curve": 0.9999698591820988,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": -0.003472222222222222,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.008680555555555556,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.001736111111111111,
+       0.005208333333333333
+      ]
+     },
+     "control": {
+      "alerts": 3,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 1,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": 0.005208333333333334,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.012152777777777776
+      ],
+      "paired": true,
+      "shares": [
+       0.015625,
+       0.010416666666666666
+      ]
+     },
+     "control": {
+      "alerts": 6,
+      "area_under_curve": 0.9986346209490741,
+      "detected": 567,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": -0.00347222222222221,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.00868055555555558,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.9809027777777778,
+       0.984375
+      ]
+     },
+     "row": {
+      "alerts": 9,
+      "area_under_curve": 0.9973717206790124,
+      "detected": 565,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    }
+   ],
+   "point": "version_1",
+   "row": "f9-100-framework-o3-ai_tukey_site_b",
+   "spread_of_a_fit_of_the_cnn": 0.006944444444444444,
+   "spread_of_two_fits": 0.00520833333333337,
+   "varies": [
+    "host"
+   ],
+   "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+  },
+  {
+   "control": "f9-100-framework-o3-free_energy",
+   "decided": {
+    "decision": "none",
+    "exceeds_spread": [
+     false,
+     false,
+     false
+    ],
+    "fits": {
+     "site": 2
+    },
+    "interval_excludes_zero": [
+     false,
+     false,
+     false
+    ],
+    "one_sign": true,
+    "spread": 0.006944444444444444,
+    "spread_of_two_fits": 0.00520833333333337,
+    "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+   },
+   "decision": "none",
+   "effect": {
+    "alert_share": 0.003472222222222222,
+    "alert_share_by_seed": [
+     0.013888888888888888,
+     -0.003472222222222222,
+     0.003472222222222222
+    ],
+    "detected_share": 0.0,
+    "detected_share_by_seed": [
+     0.0,
+     0.0,
+     -0.00347222222222221
+    ]
+   },
+   "entry": "ai_tukey_filter_site_b",
+   "family": "F9",
+   "fits": {
+    "site": 2
+   },
+   "group": "held_out",
+   "id": "c2-ai_tukey_site_b-version_1",
+   "kind": 2,
+   "label": "addendum",
+   "pairs": [
+    {
+     "alerts": {
+      "difference": 0.013888888888888888,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.032986111111111105
+      ],
+      "paired": true,
+      "shares": [
+       0.046875,
+       0.03298611111111111
+      ]
+     },
+     "control": {
+      "alerts": 19,
+      "area_under_curve": 0.9999879436728395,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 27,
+      "area_under_curve": 0.9999698591820988,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": -0.003472222222222222,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.008680555555555556,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.001736111111111111,
+       0.005208333333333333
+      ]
+     },
+     "control": {
+      "alerts": 3,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 1,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": 0.003472222222222222,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.008680555555555556
+      ],
+      "paired": true,
+      "shares": [
+       0.015625,
+       0.012152777777777778
+      ]
+     },
+     "control": {
+      "alerts": 7,
+      "area_under_curve": 0.9976821711033951,
+      "detected": 567,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": -0.00347222222222221,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.00868055555555558,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.9809027777777778,
+       0.984375
+      ]
+     },
+     "row": {
+      "alerts": 9,
+      "area_under_curve": 0.9973717206790124,
+      "detected": 565,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    }
+   ],
+   "point": "version_1",
+   "row": "f9-100-framework-o3-ai_tukey_site_b",
+   "spread_of_a_fit_of_the_cnn": 0.006944444444444444,
+   "spread_of_two_fits": 0.00520833333333337,
+   "varies": [
+    "channel_filter"
+   ],
+   "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+  },
+  {
+   "control": "f9-100-framework-o3-free_energy",
+   "decided": {
+    "decision": "none",
+    "exceeds_spread": [
+     false,
+     false,
+     false
+    ],
+    "fits": {
+     "site": 2
+    },
+    "interval_excludes_zero": [
+     false,
+     false,
+     false
+    ],
+    "one_sign": true,
+    "spread": 0.006944444444444444,
+    "spread_of_two_fits": 0.06423611111111116,
+    "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+   },
+   "decision": "none",
+   "effect": {
+    "alert_share": -0.0017361111111111119,
+    "alert_share_by_seed": [
+     0.0017361111111111101,
+     -0.003472222222222223,
+     -0.0017361111111111119
+    ],
+    "detected_share": 0.0,
+    "detected_share_by_seed": [
+     -0.00347222222222221,
+     0.0,
+     0.0
+    ]
+   },
+   "entry": "ai_tukey_filter_site_b",
+   "family": "F9",
+   "fits": {
+    "site": 2
+   },
+   "group": "held_out",
+   "id": "c2-ai_tukey_site_b-own_point",
+   "kind": 2,
+   "label": "addendum",
+   "pairs": [
+    {
+     "alerts": {
+      "difference": 0.0017361111111111101,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.005208333333333334,
+       0.008680555555555558
+      ],
+      "paired": true,
+      "shares": [
+       0.013888888888888888,
+       0.012152777777777778
+      ]
+     },
+     "control": {
+      "alerts": 7,
+      "area_under_curve": 0.9997498312114198,
+      "detected": 572,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": -0.00347222222222221,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.01041666666666663,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.9895833333333334,
+       0.9930555555555556
+      ]
+     },
+     "row": {
+      "alerts": 8,
+      "area_under_curve": 0.9996654369212963,
+      "detected": 570,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": -0.003472222222222223,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.008680555555555556,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.005208333333333333,
+       0.008680555555555556
+      ]
+     },
+     "control": {
+      "alerts": 5,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 3,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": -0.0017361111111111119,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.006944444444444446,
+       0.0034722222222222238
+      ],
+      "paired": true,
+      "shares": [
+       0.010416666666666666,
+       0.012152777777777778
+      ]
+     },
+     "control": {
+      "alerts": 7,
+      "area_under_curve": 0.9999909577546297,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 6,
+      "area_under_curve": 0.9999939718364198,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    }
+   ],
+   "point": "own_point",
+   "row": "f9-100-framework-o3-ai_tukey_site_b",
+   "spread_of_a_fit_of_the_cnn": 0.006944444444444444,
+   "spread_of_two_fits": 0.06423611111111116,
+   "varies": [
+    "channel_filter"
+   ],
+   "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+  },
+  {
+   "control": "f9-100-framework-o3-ai_tukey",
+   "decided": {
+    "decision": "none",
+    "exceeds_spread": [
+     false,
+     false,
+     false
+    ],
+    "fits": {
+     "package": 2,
+     "site": 2
+    },
+    "interval_excludes_zero": [
+     false,
+     false,
+     false
+    ],
+    "one_sign": false,
+    "spread": 0.006944444444444444,
+    "spread_of_two_fits": 0.00520833333333337,
+    "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+   },
+   "decision": "none",
+   "effect": {
+    "alert_share": -0.020833333333333315,
+    "alert_share_by_seed": [
+     -0.07465277777777773,
+     0.05034722222222221,
+     -0.020833333333333315
+    ],
+    "detected_share": 0.0,
+    "detected_share_by_seed": [
+     0.0,
+     0.0,
+     0.0017361111111111605
+    ]
+   },
+   "entry": "ai_tukey_filter_site",
+   "family": "F9",
+   "fits": {
+    "package": 2,
+    "site": 2
+   },
+   "group": "held_out",
+   "id": "c3-a-version_1",
+   "kind": 3,
+   "label": "addendum",
+   "pairs": [
+    {
+     "alerts": {
+      "difference": -0.07465277777777773,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.24131944444444448,
+       0.0920138888888889
+      ],
+      "paired": true,
+      "shares": [
+       0.3229166666666667,
+       0.3975694444444444
+      ]
+     },
+     "control": {
+      "alerts": 229,
+      "area_under_curve": 0.9832356770833334,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 186,
+      "area_under_curve": 0.9934262876157407,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": 0.05034722222222221,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.08159722222222221,
+       0.18055555555555552
+      ],
+      "paired": true,
+      "shares": [
+       0.22743055555555555,
+       0.17708333333333334
+      ]
+     },
+     "control": {
+      "alerts": 102,
+      "area_under_curve": 0.9983181423611112,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 131,
+      "area_under_curve": 0.9982880015432098,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": -0.020833333333333315,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.15104166666666666,
+       0.10416666666666669
+      ],
+      "paired": true,
+      "shares": [
+       0.17708333333333334,
+       0.19791666666666666
+      ]
+     },
+     "control": {
+      "alerts": 114,
+      "area_under_curve": 0.9918469087577161,
+      "detected": 567,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0017361111111111605,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.00520833333333337
+      ],
+      "paired": true,
+      "shares": [
+       0.9861111111111112,
+       0.984375
+      ]
+     },
+     "row": {
+      "alerts": 102,
+      "area_under_curve": 0.9915002893518519,
+      "detected": 568,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    }
+   ],
+   "point": "version_1",
+   "row": "f9-100-framework-o3-ai_tukey_site",
+   "spread_of_a_fit_of_the_cnn": 0.006944444444444444,
+   "spread_of_two_fits": 0.00520833333333337,
+   "varies": [
+    "channels_of_the_fit"
+   ],
+   "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+  },
+  {
+   "control": "f9-100-framework-o3-ai_tukey",
+   "decided": {
+    "decision": "none",
+    "exceeds_spread": [
+     false,
+     true,
+     true
+    ],
+    "fits": {
+     "package": 2,
+     "site": 2
+    },
+    "interval_excludes_zero": [
+     false,
+     false,
+     false
+    ],
+    "one_sign": false,
+    "spread": 0.006944444444444444,
+    "spread_of_two_fits": 0.06423611111111116,
+    "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+   },
+   "decision": "none",
+   "effect": {
+    "alert_share": 0.0,
+    "alert_share_by_seed": [
+     0.0,
+     0.005208333333333334,
+     0.0
+    ],
+    "detected_share": -0.00347222222222221,
+    "detected_share_by_seed": [
+     -0.00347222222222221,
+     -0.02083333333333337,
+     0.01388888888888895
+    ]
+   },
+   "entry": "ai_tukey_filter_site",
+   "family": "F9",
+   "fits": {
+    "package": 2,
+    "site": 2
+   },
+   "group": "held_out",
+   "id": "c3-a-own_point",
+   "kind": 3,
+   "label": "addendum",
+   "pairs": [
+    {
+     "alerts": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.006944444444444444,
+       0.006944444444444444
+      ],
+      "paired": true,
+      "shares": [
+       0.006944444444444444,
+       0.006944444444444444
+      ]
+     },
+     "control": {
+      "alerts": 4,
+      "area_under_curve": 0.9975555796682098,
+      "detected": 567,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": -0.00347222222222221,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.01909722222222221,
+       0.015625
+      ],
+      "paired": true,
+      "shares": [
+       0.9809027777777778,
+       0.984375
+      ]
+     },
+     "row": {
+      "alerts": 4,
+      "area_under_curve": 0.9986738040123457,
+      "detected": 565,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": 0.005208333333333334,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.006944444444444444,
+       0.017361111111111112
+      ],
+      "paired": true,
+      "shares": [
+       0.012152777777777778,
+       0.006944444444444444
+      ]
+     },
+     "control": {
+      "alerts": 4,
+      "area_under_curve": 0.9946349344135802,
+      "detected": 551,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": -0.02083333333333337,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.04861111111111105,
+       0.0017361111111111605
+      ],
+      "paired": true,
+      "shares": [
+       0.9357638888888888,
+       0.9565972222222222
+      ]
+     },
+     "row": {
+      "alerts": 7,
+      "area_under_curve": 0.9961932146990741,
+      "detected": 539,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.010416666666666668,
+       0.012152777777777776
+      ],
+      "paired": true,
+      "shares": [
+       0.006944444444444444,
+       0.006944444444444444
+      ]
+     },
+     "control": {
+      "alerts": 4,
+      "area_under_curve": 0.9989330150462963,
+      "detected": 566,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.01388888888888895,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.03993055555555558
+      ],
+      "paired": true,
+      "shares": [
+       0.9965277777777778,
+       0.9826388888888888
+      ]
+     },
+     "row": {
+      "alerts": 4,
+      "area_under_curve": 0.9997407889660493,
+      "detected": 574,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    }
+   ],
+   "point": "own_point",
+   "row": "f9-100-framework-o3-ai_tukey_site",
+   "spread_of_a_fit_of_the_cnn": 0.006944444444444444,
+   "spread_of_two_fits": 0.06423611111111116,
+   "varies": [
+    "channels_of_the_fit"
+   ],
+   "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+  },
+  {
+   "control": "f9-100-framework-o3-ai_tukey_b",
+   "decided": {
+    "decision": "none",
+    "exceeds_spread": [
+     false,
+     false,
+     false
+    ],
+    "fits": {
+     "package": 2,
+     "site": 2
+    },
+    "interval_excludes_zero": [
+     false,
+     false,
+     false
+    ],
+    "one_sign": true,
+    "spread": 0.006944444444444444,
+    "spread_of_two_fits": 0.00520833333333337,
+    "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+   },
+   "decision": "none",
+   "effect": {
+    "alert_share": 0.008680555555555552,
+    "alert_share_by_seed": [
+     0.008680555555555552,
+     -0.001736111111111111,
+     0.008680555555555556
+    ],
+    "detected_share": 0.0,
+    "detected_share_by_seed": [
+     0.0,
+     0.0,
+     -0.0017361111111110494
+    ]
+   },
+   "entry": "ai_tukey_filter_site_b",
+   "family": "F9",
+   "fits": {
+    "package": 2,
+    "site": 2
+   },
+   "group": "held_out",
+   "id": "c3-b-version_1",
+   "kind": 3,
+   "label": "addendum",
+   "pairs": [
+    {
+     "alerts": {
+      "difference": 0.008680555555555552,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0017361111111111101,
+       0.019097222222222224
+      ],
+      "paired": true,
+      "shares": [
+       0.046875,
+       0.03819444444444445
+      ]
+     },
+     "control": {
+      "alerts": 22,
+      "area_under_curve": 0.9999819155092593,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 27,
+      "area_under_curve": 0.9999698591820988,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": -0.001736111111111111,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.005208333333333334,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.001736111111111111,
+       0.003472222222222222
+      ]
+     },
+     "control": {
+      "alerts": 2,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 1,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": 0.008680555555555556,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.001736111111111111,
+       0.017361111111111112
+      ],
+      "paired": true,
+      "shares": [
+       0.015625,
+       0.006944444444444444
+      ]
+     },
+     "control": {
+      "alerts": 4,
+      "area_under_curve": 0.9976339457947531,
+      "detected": 566,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": -0.0017361111111110494,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.00520833333333337,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.9809027777777778,
+       0.9826388888888888
+      ]
+     },
+     "row": {
+      "alerts": 9,
+      "area_under_curve": 0.9973717206790124,
+      "detected": 565,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    }
+   ],
+   "point": "version_1",
+   "row": "f9-100-framework-o3-ai_tukey_site_b",
+   "spread_of_a_fit_of_the_cnn": 0.006944444444444444,
+   "spread_of_two_fits": 0.00520833333333337,
+   "varies": [
+    "channels_of_the_fit"
+   ],
+   "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+  },
+  {
+   "control": "f9-100-framework-o3-ai_tukey_b",
+   "decided": {
+    "decision": "none",
+    "exceeds_spread": [
+     false,
+     false,
+     false
+    ],
+    "fits": {
+     "package": 2,
+     "site": 2
+    },
+    "interval_excludes_zero": [
+     false,
+     false,
+     false
+    ],
+    "one_sign": true,
+    "spread": 0.006944444444444444,
+    "spread_of_two_fits": 0.06423611111111116,
+    "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+   },
+   "decision": "none",
+   "effect": {
+    "alert_share": 0.0,
+    "alert_share_by_seed": [
+     0.0,
+     0.0,
+     -0.0017361111111111119
+    ],
+    "detected_share": 0.0,
+    "detected_share_by_seed": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "entry": "ai_tukey_filter_site_b",
+   "family": "F9",
+   "fits": {
+    "package": 2,
+    "site": 2
+   },
+   "group": "held_out",
+   "id": "c3-b-own_point",
+   "kind": 3,
+   "label": "addendum",
+   "pairs": [
+    {
+     "alerts": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.013888888888888888,
+       0.013888888888888888
+      ]
+     },
+     "control": {
+      "alerts": 8,
+      "area_under_curve": 0.9996081693672839,
+      "detected": 570,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.9895833333333334,
+       0.9895833333333334
+      ]
+     },
+     "row": {
+      "alerts": 8,
+      "area_under_curve": 0.9996654369212963,
+      "detected": 570,
+      "reported_by": "count",
+      "seed": 20261213,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.005208333333333333,
+       0.005208333333333333
+      ]
+     },
+     "control": {
+      "alerts": 3,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 3,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261214,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    },
+    {
+     "alerts": {
+      "difference": -0.0017361111111111119,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.005208333333333334,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.010416666666666666,
+       0.012152777777777778
+      ]
+     },
+     "control": {
+      "alerts": 7,
+      "area_under_curve": 1.0,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     },
+     "detected": {
+      "difference": 0.0,
+      "episodes": 72,
+      "held_by_one_row": 0,
+      "interval": [
+       0.0,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       1.0,
+       1.0
+      ]
+     },
+     "row": {
+      "alerts": 6,
+      "area_under_curve": 0.9999939718364198,
+      "detected": 576,
+      "reported_by": "count",
+      "seed": 20261215,
+      "target_absent": 576,
+      "target_present": 576
+     }
+    }
+   ],
+   "point": "own_point",
+   "row": "f9-100-framework-o3-ai_tukey_site_b",
+   "spread_of_a_fit_of_the_cnn": 0.006944444444444444,
+   "spread_of_two_fits": 0.06423611111111116,
+   "varies": [
+    "channels_of_the_fit"
+   ],
+   "why": "not larger than the spread of a fit in every seed, or its interval holds zero in a seed, or the seeds disagree in sign"
+  },
+  {
+   "control": "f15-sdk-svd-drift-point",
+   "decision": "blocked",
+   "effect": null,
+   "entry": null,
+   "family": "F15",
+   "group": "held_out",
+   "id": "c4-drift-point",
+   "kind": 4,
+   "label": "addendum",
+   "point": "at_point",
+   "row": "f15-sdk-nmti-drift-point",
+   "varies": [
+    "suppressor"
+   ],
+   "why": "the arm svd holds no operating point under rx_drift: the rule of the operating point is not met within the declared search: at cfar.pfa 1.00e-15, its lower bound, 105 of 128 decided validation negatives alert, and 5 are allowed"
+  },
+  {
+   "alerts": {
+    "difference": -0.828125,
+    "episodes": 32,
+    "held_by_one_row": 0,
+    "interval": [
+     -0.921875,
+     -0.734375
+    ],
+    "paired": true,
+    "shares": [
+     0.0,
+     0.828125
+    ]
+   },
+   "control": "f15-sdk-svd-drift-shipped",
+   "decision": "difference",
+   "decision_alerts": "difference",
+   "detected": {
+    "difference": -0.96875,
+    "episodes": 32,
+    "held_by_one_row": 0,
+    "interval": [
+     -1.0,
+     -0.921875
+    ],
+    "paired": true,
+    "shares": [
+     0.0,
+     0.96875
+    ]
+   },
+   "effect": {
+    "alert_share": -0.828125,
+    "detected_share": -0.96875
+   },
+   "entry": null,
+   "family": "F15",
+   "group": "held_out",
+   "id": "c4-drift-shipped",
+   "kind": 4,
+   "label": "addendum",
+   "members": 64,
+   "of_record": true,
+   "point": "as_shipped",
+   "row": "f15-sdk-nmti-drift-shipped",
+   "table": {
+    "target_absent": {
+     "both": 0,
+     "first_only": 0,
+     "neither": 11,
+     "not_compared": 0,
+     "second_only": 53
+    },
+    "target_present": {
+     "both": 0,
+     "first_only": 0,
+     "neither": 2,
+     "not_compared": 0,
+     "second_only": 62
+    }
+   },
+   "varies": [
+    "suppressor"
+   ],
+   "why": "the released chain is fitted by nothing here, so the decision is that of the interval of the protocol: the paired difference over entries, claimed where its interval excludes zero"
+  },
+  {
+   "alerts": {
+    "difference": -0.125,
+    "episodes": 32,
+    "held_by_one_row": 0,
+    "interval": [
+     -0.203125,
+     -0.0625
+    ],
+    "paired": true,
+    "shares": [
+     0.0,
+     0.125
+    ]
+   },
+   "control": "f15-sdk-svd-est-point",
+   "decision": "difference",
+   "decision_alerts": "difference",
+   "detected": {
+    "difference": -1.0,
+    "episodes": 32,
+    "held_by_one_row": 0,
+    "interval": [
+     -1.0,
+     -1.0
+    ],
+    "paired": true,
+    "shares": [
+     0.0,
+     1.0
+    ]
+   },
+   "effect": {
+    "alert_share": -0.125,
+    "detected_share": -1.0
+   },
+   "entry": null,
+   "family": "F15",
+   "group": "held_out",
+   "id": "c5-est-point",
+   "kind": 5,
+   "label": "addendum",
+   "members": 64,
+   "of_record": false,
+   "point": "at_point",
+   "row": "f15-sdk-nmti-est-point",
+   "table": {
+    "target_absent": {
+     "both": 0,
+     "first_only": 0,
+     "neither": 56,
+     "not_compared": 0,
+     "second_only": 8
+    },
+    "target_present": {
+     "both": 0,
+     "first_only": 0,
+     "neither": 0,
+     "not_compared": 0,
+     "second_only": 64
+    }
+   },
+   "varies": [
+    "suppressor"
+   ],
+   "why": "the released chain is fitted by nothing here, so the decision is that of the interval of the protocol: the paired difference over entries, claimed where its interval excludes zero"
+  },
+  {
+   "alerts": {
+    "difference": 0.0,
+    "episodes": 32,
+    "held_by_one_row": 0,
+    "interval": [
+     0.0,
+     0.0
+    ],
+    "paired": true,
+    "shares": [
+     0.0,
+     0.0
+    ]
+   },
+   "control": "f15-sdk-svd-est-shipped",
+   "decision": "difference",
+   "decision_alerts": "none",
+   "detected": {
+    "difference": -0.921875,
+    "episodes": 32,
+    "held_by_one_row": 0,
+    "interval": [
+     -0.984375,
+     -0.84375
+    ],
+    "paired": true,
+    "shares": [
+     0.0,
+     0.921875
+    ]
+   },
+   "effect": {
+    "alert_share": 0.0,
+    "detected_share": -0.921875
+   },
+   "entry": null,
+   "family": "F15",
+   "group": "held_out",
+   "id": "c5-est-shipped",
+   "kind": 5,
+   "label": "addendum",
+   "members": 64,
+   "of_record": false,
+   "point": "as_shipped",
+   "row": "f15-sdk-nmti-est-shipped",
+   "table": {
+    "target_absent": {
+     "both": 0,
+     "first_only": 0,
+     "neither": 64,
+     "not_compared": 0,
+     "second_only": 0
+    },
+    "target_present": {
+     "both": 0,
+     "first_only": 0,
+     "neither": 5,
+     "not_compared": 0,
+     "second_only": 59
+    }
+   },
+   "varies": [
+    "suppressor"
+   ],
+   "why": "the released chain is fitted by nothing here, so the decision is that of the interval of the protocol: the paired difference over entries, claimed where its interval excludes zero"
+  }
+ ],
+ "decision": {
+  "fits": "a row of a trained configuration is the row of a fitted component: a difference of two filters is claimed only where it is also larger than the spread of two fits of that recipe in every seed of the frozen chain, and is stated without a claim where one fit was made (rule 15 of the study)",
+  "pairs": "a pair of the released chain is stated as a table of exact counts on the decided intervals, with the paired difference over entries of the detected share and of the alert share. A comparison whose arm holds no operating point is blocked with what the run showed, and the pair as shipped stands beside it",
+  "resampling": "protocol",
+  "resampling_of_the_protocol": {
+   "confidence": 0.95,
+   "count": 10000,
+   "seed": 20261209,
+   "unit": "episode"
+  },
+  "rule": "the decision rule of the protocol: the paired difference over episodes, claimed where its interval excludes zero. For a chain that is fitted, the CNN of I-06, also larger than the spread of a fit in every seed, as the reduction of version 1 holds it"
+ },
+ "decisions": {
+  "blocked": 1,
+  "difference": 3,
+  "none": 16
+ },
+ "expectations": [
+  {
+   "criterion": {
+    "blocks": "every transport block of the held-out captures comes back under every entry",
+    "said": "confirmed where every transport block comes back and the mean SINR behind the equalizer lies within 1.0 dB of the default filter at every noise level; refined where the blocks come back and the SINR lies further; not confirmed where a block is lost",
+    "sinr_db_within": 1.0
+   },
+   "group": "held_out",
+   "id": "e1-filter-radio",
+   "kind": "radio_comparable",
+   "label": "addendum",
+   "measured": {
+    "blocks_not_returned": 0,
+    "by_entry": {
+     "ai_tukey_filter": {
+      "all": {
+       "decoded": 3456,
+       "grids": 3456,
+       "minus_the_default_db": -0.16179129426125982,
+       "post_eq_sinr_db_mean": 25.80013741000935
+      },
+      "snr_db=10": {
+       "decoded": 1152,
+       "grids": 1152,
+       "minus_the_default_db": -0.06769843233956507,
+       "post_eq_sinr_db_mean": 16.023484733369614
+      },
+      "snr_db=20": {
+       "decoded": 1152,
+       "grids": 1152,
+       "minus_the_default_db": -0.5110703756411894,
+       "post_eq_sinr_db_mean": 25.505396645930077
+      },
+      "snr_db=30": {
+       "decoded": 1152,
+       "grids": 1152,
+       "minus_the_default_db": 0.0933949251969679,
+       "post_eq_sinr_db_mean": 35.871530850728355
+      }
+     },
+     "ai_tukey_filter_b": {
+      "all": {
+       "decoded": 3456,
+       "grids": 3456,
+       "minus_the_default_db": -0.013593075176078884,
+       "post_eq_sinr_db_mean": 25.94833562909453
+      },
+      "snr_db=10": {
+       "decoded": 1152,
+       "grids": 1152,
+       "minus_the_default_db": -0.056065758897201334,
+       "post_eq_sinr_db_mean": 16.035117406811978
+      },
+      "snr_db=20": {
+       "decoded": 1152,
+       "grids": 1152,
+       "minus_the_default_db": -0.02035827934741974,
+       "post_eq_sinr_db_mean": 25.996108742223846
+      },
+      "snr_db=30": {
+       "decoded": 1152,
+       "grids": 1152,
+       "minus_the_default_db": 0.035644812716377317,
+       "post_eq_sinr_db_mean": 35.813780738247765
+      }
+     },
+     "ai_tukey_filter_site": {
+      "all": {
+       "decoded": 3456,
+       "grids": 3456,
+       "minus_the_default_db": -0.00713897744814318,
+       "post_eq_sinr_db_mean": 25.954789726822465
+      },
+      "snr_db=10": {
+       "decoded": 1152,
+       "grids": 1152,
+       "minus_the_default_db": -0.16482517454359424,
+       "post_eq_sinr_db_mean": 15.926357991165585
+      },
+      "snr_db=20": {
+       "decoded": 1152,
+       "grids": 1152,
+       "minus_the_default_db": 0.04772962795363611,
+       "post_eq_sinr_db_mean": 26.064196649524902
+      },
+      "snr_db=30": {
+       "decoded": 1152,
+       "grids": 1152,
+       "minus_the_default_db": 0.09567861424552149,
+       "post_eq_sinr_db_mean": 35.87381453977691
+      }
+     },
+     "ai_tukey_filter_site_b": {
+      "all": {
+       "decoded": 3456,
+       "grids": 3456,
+       "minus_the_default_db": 0.031744498897484874,
+       "post_eq_sinr_db_mean": 25.993673203168093
+      },
+      "snr_db=10": {
+       "decoded": 1152,
+       "grids": 1152,
+       "minus_the_default_db": -0.056662221749625985,
+       "post_eq_sinr_db_mean": 16.034520943959553
+      },
+      "snr_db=20": {
+       "decoded": 1152,
+       "grids": 1152,
+       "minus_the_default_db": 0.023015552096897096,
+       "post_eq_sinr_db_mean": 26.039482573668163
+      },
+      "snr_db=30": {
+       "decoded": 1152,
+       "grids": 1152,
+       "minus_the_default_db": 0.1288801663451693,
+       "post_eq_sinr_db_mean": 35.90701609187656
+      }
+     }
+    },
+    "largest_sinr_difference_db": 0.5110703756411894
+   },
+   "preliminary": {
+    "blocks_returned": "6,912 of 6,912 under each of four entries",
+    "group": "validation",
+    "read_from": "filter_run.json of I-18",
+    "sinr_db": "within 0.6 dB of the default filter at 10, 20 and 30 dB"
+   },
+   "statement": "the trained channel filter is a working filter of the receiver of the pin: the radio side under it is that of the default filter",
+   "verdict": "confirmed",
+   "why": "every transport block came back, and the SINR behind the equalizer lies within 0.51 dB of the default filter at every noise level, where 1 dB was declared"
+  },
+  {
+   "criterion": {
+    "added_median_us": [
+     50.0,
+     200.0
+    ],
+    "said": "stated from the frozen record of the timed pair of I-18 and measured by nothing here: confirmed where the added median lies between 50 and 200 us in both modes. It is the figure of a build acceptance and supports no latency statement"
+   },
+   "group": "held_out",
+   "id": "e2-filter-cost",
+   "kind": "cost",
+   "label": "addendum",
+   "measured": {
+    "added_median_us": {
+     "graph": 92.737,
+     "stream": 112.848
+    },
+    "calls": 20,
+    "of": "the timed pair of I-18, one session"
+   },
+   "preliminary": {
+    "calls": 20,
+    "graph_us": [
+     369.7,
+     462.5
+    ],
+    "read_from": "the timed pair of I-18",
+    "stream_us": [
+     402.0,
+     514.9
+    ]
+   },
+   "statement": "the trained filter costs about 100 us of median service time of the PUSCH pipeline of the pin beside the default filter",
+   "verdict": "confirmed",
+   "why": "the pipeline of the pin with the filter serves a call 93 us slower in the mode graph and 113 us slower in the mode stream in the median, the figure of a build acceptance on its count of calls: no slot timing of the Framework, read against no deadline, and not measured again by this step"
+  },
+  {
+   "criterion": {
+    "said": "confirmed where no trained configuration differs from the default filter at a point of its own by the decision rule of the protocol and the rule of two fits; refined where one does, with its sign"
+   },
+   "group": "held_out",
+   "id": "e3-filter-sensing",
+   "kind": "sensing_after_recalibration",
+   "label": "addendum",
+   "measured": {
+    "ai_tukey_filter": {
+     "alert_share": -0.005208333333333334,
+     "decision": "none",
+     "detected_share": -0.01736111111111116
+    },
+    "ai_tukey_filter_b": {
+     "alert_share": 0.0,
+     "decision": "none",
+     "detected_share": 0.0
+    },
+    "ai_tukey_filter_site": {
+     "alert_share": -0.005208333333333334,
+     "decision": "none",
+     "detected_share": -0.01215277777777779
+    },
+    "ai_tukey_filter_site_b": {
+     "alert_share": -0.0017361111111111119,
+     "decision": "none",
+     "detected_share": 0.0
+    }
+   },
+   "preliminary": {
+    "alerts": 11,
+    "area_under_curve": "0.9967 to 1.0000",
+    "detected_at_own_point": "1,094 to 1,152 of 1,152",
+    "group": "validation",
+    "read_from": "filter_run.json of I-18"
+   },
+   "statement": "once the detector is read at a point of the filter's own, the trained filter gives the frozen chain no detection that the default filter does not give it",
+   "verdict": "confirmed",
+   "why": "at a point of its own no trained configuration differs from the default filter of the pin by more than the rule of the protocol and the spread of two fits claim"
+  },
+  {
+   "criterion": {
+    "said": "confirmed where no comparison of the room's configuration with that of the package is claimed, at either point; refined where one is"
+   },
+   "group": "held_out",
+   "id": "e4-filter-recipes",
+   "kind": "recipes_consistent",
+   "label": "addendum",
+   "measured": {
+    "c3-a-own_point": {
+     "decision": "none",
+     "detected_share": -0.00347222222222221
+    },
+    "c3-a-version_1": {
+     "decision": "none",
+     "detected_share": 0.0
+    },
+    "c3-b-own_point": {
+     "decision": "none",
+     "detected_share": 0.0
+    },
+    "c3-b-version_1": {
+     "decision": "none",
+     "detected_share": 0.0
+    }
+   },
+   "preliminary": {
+    "group": "validation",
+    "read": "the two recipes lie closer than the two seeds of a recipe",
+    "read_from": "filter_run.json of I-18"
+   },
+   "statement": "the fit on the channels of the room and the fit by the recipe of the package give the frozen chain the same rows",
+   "verdict": "confirmed",
+   "why": "the configuration of the room and that of the package differ in no comparison by more than the rule of the protocol and the spread of two fits claim"
+  },
+  {
+   "criterion": {
+    "said": "confirmed where, at the carried threshold, the alerts of the two fits of a recipe lie further apart in the median over the seeds of the frozen chain than those of the two recipes under one seed of a fit; refined otherwise. It is stated and explained by nothing"
+   },
+   "group": "held_out",
+   "id": "e5-filter-thresholds",
+   "kind": "threshold_sensitivity",
+   "label": "addendum",
+   "measured": {
+    "alerts_at_the_carried_threshold": {
+     "ai_tukey_filter": [
+      251,
+      227,
+      182
+     ],
+     "ai_tukey_filter_b": [
+      94,
+      17,
+      23
+     ],
+     "ai_tukey_filter_site": [
+      201,
+      192,
+      182
+     ],
+     "ai_tukey_filter_site_b": [
+      92,
+      28,
+      27
+     ],
+     "free_energy_filter": [
+      88,
+      43,
+      55
+     ],
+     "identity_filter": [
+      4,
+      3,
+      3
+     ],
+     "weighted_threshold_filter": [
+      215,
+      143,
+      151
+     ]
+    },
+    "allowed_by_the_rule": {
+     "ai_tukey_filter": {
+      "seed-20261213": 11,
+      "seed-20261214": 11,
+      "seed-20261215": 11
+     },
+     "ai_tukey_filter_b": {
+      "seed-20261213": 11,
+      "seed-20261214": 11,
+      "seed-20261215": 11
+     },
+     "ai_tukey_filter_site": {
+      "seed-20261213": 11,
+      "seed-20261214": 11,
+      "seed-20261215": 11
+     },
+     "ai_tukey_filter_site_b": {
+      "seed-20261213": 11,
+      "seed-20261214": 11,
+      "seed-20261215": 11
+     },
+     "free_energy_filter": {
+      "seed-20261213": 11,
+      "seed-20261214": 11,
+      "seed-20261215": 11
+     },
+     "identity_filter": {
+      "seed-20261213": 11,
+      "seed-20261214": 11,
+      "seed-20261215": 11
+     },
+     "weighted_threshold_filter": {
+      "seed-20261213": 11,
+      "seed-20261214": 11,
+      "seed-20261215": 11
+     }
+    },
+    "between_two_fits_of_a_recipe": [
+     157,
+     210,
+     159,
+     109,
+     164,
+     155
+    ],
+    "between_two_recipes_of_a_fit": [
+     50,
+     35,
+     0,
+     2,
+     11,
+     4
+    ],
+    "of": 576
+   },
+   "preliminary": {
+    "alerts_seed_42": "363 to 520 of 1,152",
+    "alerts_seed_43": "35 to 200 of 1,152",
+    "group": "validation",
+    "read_from": "filter_run.json of I-18"
+   },
+   "statement": "a detection threshold that was carried from the other receiver is moved more by the seed of a fit of the filter than by its recipe",
+   "verdict": "confirmed",
+   "why": "at a threshold that was carried from the other receiver, the alerts of two fits of one recipe lie 157 apart in the median over the seeds of the frozen chain, and those of two recipes under one seed of a fit 4: the seed of a fit moves the alerts more than its recipe does. It is stated and not explained"
+  },
+  {
+   "criterion": {
+    "said": "confirmed where every decided row of the arm with the checkpoint holds no detection and no alert on held-out entries; refined where one holds an observation, with its counts"
+   },
+   "group": "held_out",
+   "id": "e6-suppressor-null",
+   "kind": "suppressor_null",
+   "label": "addendum",
+   "measured": {
+    "detected_of_alerts_of": {
+     "f15-sdk-nmti-drift-point": [
+      0,
+      64,
+      0,
+      64
+     ],
+     "f15-sdk-nmti-drift-shipped": [
+      0,
+      64,
+      0,
+      64
+     ],
+     "f15-sdk-nmti-est-point": [
+      0,
+      64,
+      0,
+      64
+     ],
+     "f15-sdk-nmti-est-shipped": [
+      0,
+      64,
+      0,
+      64
+     ],
+     "x-sdk-nmti-drift-phase_none": [
+      0,
+      64,
+      0,
+      64
+     ],
+     "x-sdk-nmti-est-phase_none": [
+      0,
+      64,
+      0,
+      64
+     ]
+    }
+   },
+   "preliminary": {
+    "alerts": "0 of 128 in every row",
+    "detected": "0 of 128 in every row",
+    "group": "validation",
+    "read_from": "srs_suppressor.json of I-19",
+    "read_with": "the probe of 2026-12-18: the count is that of the detector under the detection file of the pin, which evaluated no cell within 57.3 m of path length (e9). It is counted as it is, and it is no statement about the network"
+   },
+   "statement": "with checkpoint v0.1.0 the released detection chain reports no observation: it removes every alert and every detection",
+   "verdict": "confirmed",
+   "why": "with checkpoint v0.1.0 the released chain reports no observation on any decided held-out interval, with a target or without one, in every row"
+  },
+  {
+   "criterion": {
+    "alert_share_at_most": 0.1,
+    "detected_share_at_least": 0.9,
+    "row": "f15-sdk-svd-est-point",
+    "said": "confirmed where the chain without the network, on the estimates as they are and at the point that was frozen on validation, detects at least 0.9 of the decided held-out intervals and alerts on at most 0.1 of them; refined otherwise, with its counts"
+   },
+   "group": "held_out",
+   "id": "e7-classical",
+   "kind": "classical_competitive",
+   "label": "addendum",
+   "measured": {
+    "alerts": 8,
+    "alerts_of": 64,
+    "detected": 64,
+    "floor_detected": 64,
+    "floor_of": 64,
+    "of": 64
+   },
+   "preliminary": {
+    "alerts": "5 of 128",
+    "cfar_pfa": "1.41e-02",
+    "detected": "124 of 128",
+    "group": "validation",
+    "read_from": "srs_suppressor.json of I-19",
+    "read_with": "the probe of 2026-12-18: on the estimates as they are, the map that the chain hands to the network separates the 128 intervals with a target from the 128 without one with an area under the curve of 0.997, with no detector. Under the drift of the file of the pin the same chain has no operating point (e11)"
+   },
+   "statement": "without the network the released chain detects the walkers of the room at an operating point of its own",
+   "verdict": "refined",
+   "why": "without the network the released chain detects 64 of 64 decided held-out intervals with 8 of 64 alerts at the point that was frozen on validation, where 0.9 and at most 0.1 were declared as shares, and the floor of the stored channel holds 64 of 64"
+  },
+  {
+   "criterion": {
+    "said": "confirmed where the probe ran before the freeze and gives every decided interval one reading: a map of no numbers, a blank map, an observation above the threshold, a strongest cell that the detector does not evaluate, or a level under the threshold, with the path lengths that the detector evaluates. What this step states is where the detector looks and where the returns of the room lie; the propagation of the room is named as a cause by no record of this step, and the probe says what it did not vary"
+   },
+   "group": "held_out",
+   "id": "e8-suppressor-path",
+   "kind": "path_before_geometry",
+   "label": "addendum",
+   "measured": {
+    "detector": {
+     "bin_m": 1.219858634440243,
+     "evaluated_cells_share": 0.12149532710280374,
+     "evaluated_path_m": [
+      57.33335581868505,
+      71.9716594319666
+     ],
+     "evaluated_range_bins": [
+      47,
+      59
+     ],
+     "guard_bins": [
+      10,
+      6
+     ],
+     "map": [
+      128,
+      107
+     ],
+     "map_path_m": [
+      0.0,
+      129.3050152506512
+     ],
+     "n_integrated": 1,
+     "pfa": 1e-12,
+     "reported_window_m": [
+      0.0,
+      125.0
+     ],
+     "same_in_every_interval": true,
+     "training_bins": [
+      12,
+      41
+     ],
+     "wrap": [
+      true,
+      false
+     ]
+    },
+    "group": "validation",
+    "network": {
+     "as_shipped": {
+      "as_estimated/negatives": {
+       "after_over_floor_db_median": -0.027489749309354137,
+       "attenuation_db_median": -10.986402615050725,
+       "before_over_floor_db_median": 6.100620064711137,
+       "not_numbers": 0,
+       "raised_cells": 1680,
+       "region_after_db_median": 2.3844482772983238,
+       "region_before_db_median": 5.402436328503528
+      },
+      "as_estimated/positives": {
+       "after_over_floor_db_median": 5.991053717899636,
+       "attenuation_db_median": -15.872489926255849,
+       "before_over_floor_db_median": 21.391702521667405,
+       "not_numbers": 0,
+       "raised_cells": 1591,
+       "region_after_db_median": 9.938869629755361,
+       "region_before_db_median": 21.391702521667405
+      },
+      "rx_drift/negatives": {
+       "after_over_floor_db_median": 7.70299886954003,
+       "attenuation_db_median": -22.380088368559274,
+       "before_over_floor_db_median": 25.99199603910399,
+       "not_numbers": 0,
+       "raised_cells": 1600,
+       "region_after_db_median": 13.685478942604167,
+       "region_before_db_median": 25.99199603910399
+      },
+      "rx_drift/positives": {
+       "after_over_floor_db_median": 7.236761572449075,
+       "attenuation_db_median": -23.355268441588244,
+       "before_over_floor_db_median": 28.007213342821508,
+       "not_numbers": 0,
+       "raised_cells": 1557,
+       "region_after_db_median": 16.03330398668932,
+       "region_before_db_median": 28.007213342821508
+      }
+     },
+     "ta_window_median": {
+      "as_estimated/negatives": {
+       "after_over_floor_db_median": -0.02482860160760519,
+       "attenuation_db_median": -10.98297910813886,
+       "before_over_floor_db_median": 6.100882311826982,
+       "not_numbers": 0,
+       "raised_cells": 1671,
+       "region_after_db_median": 2.3049643489720104,
+       "region_before_db_median": 5.39833199257802
+      },
+      "as_estimated/positives": {
+       "after_over_floor_db_median": 5.665871581036889,
+       "attenuation_db_median": -15.933263864282932,
+       "before_over_floor_db_median": 21.601789521232135,
+       "not_numbers": 0,
+       "raised_cells": 1569,
+       "region_after_db_median": 10.00209282736776,
+       "region_before_db_median": 21.601789521232135
+      },
+      "rx_drift/negatives": {
+       "after_over_floor_db_median": 7.700038085039926,
+       "attenuation_db_median": -22.421512156908392,
+       "before_over_floor_db_median": 26.02187005229186,
+       "not_numbers": 0,
+       "raised_cells": 1594,
+       "region_after_db_median": 13.835521485427227,
+       "region_before_db_median": 26.02187005229186
+      },
+      "rx_drift/positives": {
+       "after_over_floor_db_median": 7.160415131800388,
+       "attenuation_db_median": -22.544424742642303,
+       "before_over_floor_db_median": 27.660760356012496,
+       "not_numbers": 0,
+       "raised_cells": 1548,
+       "region_after_db_median": 16.32687369330962,
+       "region_before_db_median": 27.660760356012496
+      }
+     }
+    },
+    "not_varied": [
+     "the antenna combination: the detection chain sums the power of the antennas, and the checkpoint was trained on the mean of their magnitudes. The application has no setting for it",
+     "the phase gate of the training export, which the measured application does not report",
+     "the crop of the training export at 65 m of path length: the stage sees 0 to about 129 m",
+     "the impairments of the training export, which that export applies itself: the traces of this study carry those of the file of the pin, applied by impair_csi, or none",
+     "the window of the detector: the guard and the training extent of the detection file that the pin ships are run as they are, and a detection file of this study's own would be a changed product"
+    ],
+    "readings": {
+     "as_shipped": {
+      "above_the_threshold": 0,
+      "below_the_threshold": 0,
+      "blank": 0,
+      "no_numbers": 0,
+      "outside_the_evaluated_band": 512
+     },
+     "ta_window_median": {
+      "above_the_threshold": 0,
+      "below_the_threshold": 0,
+      "blank": 0,
+      "no_numbers": 0,
+      "outside_the_evaluated_band": 512
+     }
+    },
+    "separation": {
+     "as_estimated": {
+      "before_the_network": {
+       "area_under_curve": 0.9967041015625,
+       "median_absent": 5.402436328503528,
+       "median_present": 21.391702521667405,
+       "target_absent": 128,
+       "target_present": 128
+      },
+      "behind_the_network": {
+       "area_under_curve": 0.89337158203125,
+       "median_absent": 2.3844482772983238,
+       "median_present": 9.938869629755361,
+       "target_absent": 128,
+       "target_present": 128
+      }
+     },
+     "rx_drift": {
+      "before_the_network": {
+       "area_under_curve": 0.564453125,
+       "median_absent": 25.99199603910399,
+       "median_present": 28.007213342821508,
+       "target_absent": 128,
+       "target_present": 128
+      },
+      "behind_the_network": {
+       "area_under_curve": 0.59832763671875,
+       "median_absent": 13.685478942604167,
+       "median_present": 16.03330398668932,
+       "target_absent": 128,
+       "target_present": 128
+      }
+     }
+    },
+    "strongest_cell": {
+     "as_shipped": {
+      "evaluated": 0,
+      "of": 512,
+      "path_m": [
+       0.0,
+       4.879434537760517,
+       18.297879516601824
+      ]
+     },
+     "ta_window_median": {
+      "evaluated": 0,
+      "of": 512,
+      "path_m": [
+       0.0,
+       4.879434537760517,
+       18.297879516601824
+      ]
+     }
+    }
+   },
+   "preliminary": {
+    "group": "validation",
+    "read": "the probe ran on the Spark on 2026-12-18, before the freeze: 512 of 512 decided intervals read outside_the_evaluated_band in both runs, as shipped and with the timing alignment of the training chain, with no observation on the whole map. The one difference of the two paths that the application offers as a setting moves no reading, and no area under the curve by more than 0.011. The antenna combination, the phase gate, the crop and the impairments of the training export were not varied",
+    "read_from": "probe.json of the probe of the map of 2026-12-18 on the Spark, 18c15b197592de33"
+   },
+   "statement": "what the map behind the network holds, and what the detector of the pin evaluates of it, is read before a cause of the null is named: the release says that its training export and its detection chain render maps differently",
+   "verdict": "confirmed",
+   "why": "the probe gives every decided validation interval one reading: as_shipped: 512 outside_the_evaluated_band; ta_window_median: 512 outside_the_evaluated_band. With the stage on, the detector of the pin evaluates path lengths from 57.3 to 72.0 m of the 0 to 129 m that the stage hands it, 12 percent of its cells, under the detection file that the pin ships. A count of zero is read against that before a cause is named. What this step states is where the detector looks and where the returns of the room lie; the propagation of the room is named as a cause by no record of this step, and what the probe did not vary is listed"
+  },
+  {
+   "criterion": {
+    "outside_share_at_least": 0.95,
+    "said": "confirmed where, in every run of the map that ran on held-out entries, at least 0.95 of the decided intervals read outside_the_evaluated_band and none reads above_the_threshold; refined otherwise, with the readings; not measured where no run of the map ran"
+   },
+   "group": "held_out",
+   "id": "e9-detector-window",
+   "kind": "detector_window",
+   "label": "addendum",
+   "measured": {
+    "as_shipped": {
+     "evaluated_path_m": [
+      57.33335581868505,
+      71.9716594319666
+     ],
+     "intervals": 256,
+     "outside_the_evaluated_band_share": 1.0,
+     "readings": {
+      "above_the_threshold": 0,
+      "below_the_threshold": 0,
+      "blank": 0,
+      "no_numbers": 0,
+      "outside_the_evaluated_band": 256
+     },
+     "strongest_cell_evaluated": 0,
+     "strongest_cell_path_m": [
+      0.0,
+      4.879434537760517,
+      19.517738151041613
+     ]
+    },
+    "ta_window_median": {
+     "evaluated_path_m": [
+      57.33335581868505,
+      71.9716594319666
+     ],
+     "intervals": 256,
+     "outside_the_evaluated_band_share": 1.0,
+     "readings": {
+      "above_the_threshold": 0,
+      "below_the_threshold": 0,
+      "blank": 0,
+      "no_numbers": 0,
+      "outside_the_evaluated_band": 256
+     },
+     "strongest_cell_evaluated": 0,
+     "strongest_cell_path_m": [
+      0.0,
+      4.879434537760517,
+      19.517738151041613
+     ]
+    }
+   },
+   "preliminary": {
+    "evaluated_cells_share": 0.121,
+    "evaluated_path_m": [
+     57.3,
+     72.0
+    ],
+    "group": "validation",
+    "guard_bins": [
+     10,
+     6
+    ],
+    "map_cells": [
+     128,
+     107
+    ],
+    "observations_on_the_whole_map": 0,
+    "outside_the_evaluated_band": "512 of 512 decided intervals, in both runs",
+    "read_from": "probe.json of the probe of the map of 2026-12-18 on the Spark, 18c15b197592de33",
+    "strongest_cell_evaluated": "0 of 512",
+    "strongest_cell_path_m": {
+     "largest": 18.3,
+     "least": 0.0,
+     "median": 4.9
+    },
+    "training_bins": [
+     12,
+     41
+    ]
+   },
+   "statement": "the count of zero of the arm with the checkpoint is that of a detector that evaluates no cell where a return of the room lies: with the stage on, under the detection file that the pin ships, the detector evaluates path lengths of about 57 to 72 m, and the strongest return of the room outside zero Doppler lies within 19 m",
+   "verdict": "confirmed",
+   "why": "on the decided held-out intervals, as_shipped: 256 outside_the_evaluated_band of 256; ta_window_median: 256 outside_the_evaluated_band of 256; the detector of the pin evaluates path lengths of 57.3 to 72.0 m, and the strongest cell outside zero Doppler lies at 0.0 to 19.5 m: the count of zero of the arm with the checkpoint is that of a detector that evaluates no cell where a return of the room lies, under the detection file that the pin ships"
+  },
+  {
+   "criterion": {
+    "clean": "as_estimated",
+    "clean_before_at_least": 0.95,
+    "drift": "rx_drift",
+    "drift_at_most": 0.7,
+    "run": "as_shipped",
+    "said": "not confirmed where, under either condition, the interval of the difference of the area under the curve, behind the network minus before it, lies above zero: the network then gives the room a separability that the chain without it lacks there, and the notes say so with its size. Confirmed where, on the estimates as they are, the area before the network is at least 0.95 and the interval of the difference lies below zero, and where, under the drift, both areas are at most 0.7 and the interval of the difference holds zero. Refined otherwise, with the areas. It is a statement about a statistic of the map and no detection"
+   },
+   "group": "held_out",
+   "id": "e10-map-separability",
+   "kind": "map_separability",
+   "label": "addendum",
+   "measured": {
+    "as_estimated": {
+     "before_the_network": {
+      "area_under_curve": 0.98095703125,
+      "interval": [
+       0.949951171875,
+       1.0
+      ],
+      "target_absent": 64,
+      "target_present": 64
+     },
+     "behind_minus_before": {
+      "difference": -0.111572265625,
+      "entries": 32,
+      "interval": [
+       -0.16162109375,
+       -0.05615234375
+      ]
+     },
+     "behind_the_network": {
+      "area_under_curve": 0.869384765625,
+      "interval": [
+       0.81005859375,
+       0.93310546875
+      ],
+      "target_absent": 64,
+      "target_present": 64
+     }
+    },
+    "rx_drift": {
+     "before_the_network": {
+      "area_under_curve": 0.628662109375,
+      "interval": [
+       0.58935546875,
+       0.679931640625
+      ],
+      "target_absent": 64,
+      "target_present": 64
+     },
+     "behind_minus_before": {
+      "difference": -0.05078125,
+      "entries": 32,
+      "interval": [
+       -0.121826171875,
+       0.011962890625
+      ]
+     },
+     "behind_the_network": {
+      "area_under_curve": 0.577880859375,
+      "interval": [
+       0.503173828125,
+       0.657958984375
+      ],
+      "target_absent": 64,
+      "target_present": 64
+     }
+    }
+   },
+   "preliminary": {
+    "as_estimated": {
+     "before_the_network": "0.997 [0.991, 1.000]",
+     "behind_minus_before": "-0.103 [-0.148, -0.060]",
+     "behind_the_network": "0.893 [0.847, 0.939]",
+     "median_peak_over_floor_db": "21.4 with a target and 5.4 without one before the network, 9.9 and 2.4 behind it"
+    },
+    "entries": 64,
+    "group": "validation",
+    "intervals_of_a_class": 128,
+    "read_from": "as_shipped.lines.jsonl of the probe of 2026-12-18, with the resampling of the protocol",
+    "run": "as_shipped",
+    "rx_drift": {
+     "before_the_network": "0.564 [0.532, 0.601]",
+     "behind_minus_before": "+0.034 [-0.018, +0.087]",
+     "behind_the_network": "0.598 [0.552, 0.649]",
+     "median_peak_over_floor_db": "28.0 with a target and 26.0 without one before the network, 16.0 and 13.7 behind it"
+    }
+   },
+   "statement": "by a statistic that asks nothing of a detector, the peak of the search region over the floor of the map, the network gives the room no separability that the chain without it lacks: on the estimates as they are the map before the network separates the intervals with a target from those without one, and the map behind it separates them less; under the drift of the file of the pin neither does",
+   "verdict": "confirmed",
+   "why": "under as_estimated the peak of the search region over the floor separates the intervals with a target from those without one with an area of 0.981 before the network and 0.869 behind it, a difference of -0.112 [-0.162, -0.056]; under rx_drift the peak of the search region over the floor separates the intervals with a target from those without one with an area of 0.629 before the network and 0.578 behind it, a difference of -0.051 [-0.122, +0.012]. It asks nothing of a detector, and it is no detection: by it the network gives the room no separability that the chain without it lacks"
+  },
+  {
+   "criterion": {
+    "alert_share_at_least": 0.5,
+    "blocked_row": "f15-sdk-svd-drift-point",
+    "row": "f15-sdk-svd-drift-shipped",
+    "said": "confirmed where the chain without the network, as shipped under the drift, alerts on at least 0.5 of the decided held-out intervals without a target; refined otherwise, with its counts; not measured where the row was not decided. Its row at a point of its own stays the blocked cell that validation made it"
+   },
+   "group": "held_out",
+   "id": "e11-classical-under-drift",
+   "kind": "classical_under_drift",
+   "label": "addendum",
+   "measured": {
+    "alerts": 53,
+    "alerts_of": 64,
+    "detected": 62,
+    "of": 64,
+    "row_at_its_point": "blocked"
+   },
+   "preliminary": {
+    "alerts": "111 of 128",
+    "at_its_point": "none: 105 of 128 intervals without a target alert at the lower bound of the search, a probability of false alarm of 1e-15",
+    "detected": "115 of 128",
+    "group": "validation",
+    "read_from": "srs_suppressor.json of I-19"
+   },
+   "statement": "under the drift of the file of the pin the chain without the network has no operating point in the room: as shipped it alerts on most intervals without a target, so that the classical chain is competitive on the estimates as they are and under no drift of the receiver",
+   "verdict": "confirmed",
+   "why": "under the drift of the file of the pin the chain without the network, as shipped, alerts on 53 of 64 decided held-out intervals without a target and detects 62 of 64 with one; its row at a point of its own is blocked, since validation gave it none: the classical chain is a detector of the room on the estimates as they are, and has no operating point under that drift"
+  }
+ ],
+ "graded": false,
+ "group": "held_out",
+ "index": "I-20",
+ "label": "addendum",
+ "metrics_sha256": "482a2727d8e4da0c9fbf5acc5d4f5233b0eaaf10330e8cb8b147207923f63fd2",
+ "protocol_seal": "bbea9c4d8c3cad0052913779a8f6fc62aeaae6e29117b28735a5b5784f3d6ec6",
+ "question": {
+  "axes": [
+   "scene_geometry",
+   "isac_architecture"
+  ],
+  "carried": {
+   "channel_filter": {
+    "area_under_curve": 1.0,
+    "by": "the largest median area under the curve of the frozen artifact on held-out windows, which asks for no threshold; stated, and no claim",
+    "control": "free_energy_filter",
+    "trained": "ai_tukey_filter_b"
+   },
+   "suppressor": {
+    "by": "the released chain without the network at its frozen point as the classical control, and the checkpoint as the learned arm, read again in the scene of its training and under the path that its release names",
+    "control": "svd",
+    "learned": "svd_neural_mti"
+   }
+  },
+  "label": "addendum",
+  "left_to": "docs/dev/DEVELOPMENT_DIGITAL_TWIN.md: S6.15, S6.5, S10.2 and the tickets that the plan of the addendum names for what it leaves to the twin. The workshop paper keeps the one room of the study, for parity with the published baseline, and asks the question without answering it",
+  "not_said": "that a learned stage is better or worse than a classical one in general, that the propagation of the room is the cause of a null, what the network would report under a detection file that was fitted to the room, or anything of another scene: the question is asked, and this record answers none of it",
+  "rests_on": {
+   "e1-filter-radio": "confirmed",
+   "e10-map-separability": "confirmed",
+   "e11-classical-under-drift": "confirmed",
+   "e2-filter-cost": "confirmed",
+   "e3-filter-sensing": "confirmed",
+   "e4-filter-recipes": "confirmed",
+   "e5-filter-thresholds": "confirmed",
+   "e6-suppressor-null": "confirmed",
+   "e7-classical": "refined",
+   "e8-suppressor-path": "confirmed",
+   "e9-detector-window": "confirmed"
+  },
+  "starting_points": [
+   {
+    "axis": "scene_geometry",
+    "from": "e9-detector-window",
+    "measured": "on the decided held-out intervals, as_shipped: 256 outside_the_evaluated_band of 256; ta_window_median: 256 outside_the_evaluated_band of 256; the detector of the pin evaluates path lengths of 57.3 to 72.0 m, and the strongest cell outside zero Doppler lies at 0.0 to 19.5 m: the count of zero of the arm with the checkpoint is that of a detector that evaluates no cell where a return of the room lies, under the detection file that the pin ships",
+    "verdict": "confirmed",
+    "what": "the extent of the scene against the window of the detector: the path lengths that the detector evaluates, against those at which a mover of the scene returns"
+   },
+   {
+    "axis": "isac_architecture",
+    "from": "e11-classical-under-drift",
+    "measured": "under the drift of the file of the pin the chain without the network, as shipped, alerts on 53 of 64 decided held-out intervals without a target and detects 62 of 64 with one; its row at a point of its own is blocked, since validation gave it none: the classical chain is a detector of the room on the estimates as they are, and has no operating point under that drift",
+    "verdict": "confirmed",
+    "what": "the drift between the nodes of the sensing architecture, and the detection file with it: the condition under which the classical chain has no operating point"
+   },
+   {
+    "axis": "isac_architecture",
+    "from": "e5-filter-thresholds",
+    "measured": "at a threshold that was carried from the other receiver, the alerts of two fits of one recipe lie 157 apart in the median over the seeds of the frozen chain, and those of two recipes under one seed of a fit 4: the seed of a fit moves the alerts more than its recipe does. It is stated and not explained",
+    "verdict": "confirmed",
+    "what": "where a detection threshold is fitted: a threshold that is carried across receivers or across fits of a learned filter against one that is frozen for the chain that it reads"
+   }
+  ],
+  "statement": "which of the algorithms that this study holds is the one to run in which environment: under which scene geometry and which sensing architecture does a learned stage give the receiver or the sensor something that a classical one does not, at the false-alarm point, the radio side and the cost in time that this study reports for each. The addendum hands over two measured starting points. The released detection chain has a scale of its own, a map of 129 m of path length and a detector that evaluates 57 to 72 m of it, and the room has another, returns within 19 m: at which extent of a scene, and under which detection file, does the learned stage see a mover at all. And the classical chain detects the walkers of the room on the estimates as they are and holds no operating point under the drift of the receiver, where the learned stage lowered the residue and the walker alike: which architecture of timing and phase between the sensing nodes leaves a residue that a learned stage removes and a classical one does not"
+ },
+ "schema": "ws-addendum-findings/v1",
+ "selector": "study_metrics",
+ "states": "every frozen comparison, null and adverse beside the others. None of them is a claim that a learned stage is better or worse than a classical one: each is a stage of another party, run as released",
+ "verdicts": {
+  "e1-filter-radio": "confirmed",
+  "e10-map-separability": "confirmed",
+  "e11-classical-under-drift": "confirmed",
+  "e2-filter-cost": "confirmed",
+  "e3-filter-sensing": "confirmed",
+  "e4-filter-recipes": "confirmed",
+  "e5-filter-thresholds": "confirmed",
+  "e6-suppressor-null": "confirmed",
+  "e7-classical": "refined",
+  "e8-suppressor-path": "confirmed",
+  "e9-detector-window": "confirmed"
+ }
+}
