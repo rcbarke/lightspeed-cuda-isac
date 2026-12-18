@@ -1806,6 +1806,10 @@ def command_take(ctx, args):
 def command_status(ctx, args):
     command_plan(ctx, args)
     for name in STAGES[:-1]:
+        if name == "lower":
+            # An entry is lowered inside its proof, so this stage leaves no record of its own and a line of it
+            # could only say "not done", behind a finished job as well. The line of the proof says both.
+            continue
         path = stage_record(ctx, name)
         print(f"  stage {name}: " + ("done" if path.is_file() else "not done"))
     return 0
