@@ -151,7 +151,7 @@ The quick check before it took 1 min 21 s: `static` and the 32 tests of the unit
 | S6.12 | [Run the radar cube, clutter and CFAR chain as kernels, `native_spectral`](DEVELOPMENT_DIGITAL_TWIN.md#s6-12) | Twin | T3 | DT-13 | |
 | S6.13 | [Run covariance, Bartlett and MUSIC as kernels, `native_angle`](DEVELOPMENT_DIGITAL_TWIN.md#s6-13) | Twin | T3 | DT-15 | |
 | S6.14 | [Add the over-the-air cell beside the demonstration cell, `cell_profiles`](DEVELOPMENT_DIGITAL_TWIN.md#s6-14) | Twin | T2 | I-02, I-19, DT-06 | |
-| S6.15 | [Run NVIDIA's released SRS chain unmodified as the baseline, `srs_sdk_baseline`](DEVELOPMENT_DIGITAL_TWIN.md#s6-15) | Twin | T3 | I-08, I-19, DT-11, DT-12, OTA-15 | Again in H4 of the over-the-air document, as arm E of S11.4 |
+| S6.15 | [Run NVIDIA's released SRS chain unmodified as the baseline, `srs_sdk_baseline`](DEVELOPMENT_DIGITAL_TWIN.md#s6-15) | Twin | T3 | I-08, I-19, I-21, DT-11, DT-12, OTA-15 | Again in H4 of the over-the-air document, as arm E of S11.4 |
 | S7.1 | [Frame the socket stream and bound credits, `socket_bridge`](DEVELOPMENT_DIGITAL_TWIN.md#s7-1) | Twin | T7 | DT-34, DT-47 | |
 | S7.2 | [Stage the verbs path and establish timing, `verbs_clock`](DEVELOPMENT_DIGITAL_TWIN.md#s7-2) | Twin | T7 | DT-35, DT-47 | |
 | S7.3 | [Run two-host deployment and core controls, `two_spark`](DEVELOPMENT_DIGITAL_TWIN.md#s7-3) | Twin | T7 | DT-36, DT-46, DT-47, OTA-04 | Its arm with a core is run in H1 of the over-the-air document |

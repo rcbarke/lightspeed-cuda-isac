@@ -1,0 +1,140 @@
+{
+ "schema": "ws-controls-study/v1",
+ "index": "I-21",
+ "selector": "srs_sdk_baseline",
+ "label": "control",
+ "tickets": [
+  "S6.15"
+ ],
+ "decided": "2026-12-18",
+ "records": "experiments/infocom_ws",
+ "stands_behind": {
+  "protocol": "W",
+  "version": 1,
+  "seal_16": "bbea9c4d8c3cad00",
+  "addendum": "experiments/infocom_ws/addendum/addendum.json",
+  "step": "I-20"
+ },
+ "suppressor": {
+  "study": "experiments/infocom_ws/addendum/suppressor/suppressor.json",
+  "kept": "i19",
+  "unit": "neuralmti-100"
+ },
+ "arms": {
+  "svd_neural_mti": {
+   "flags": [
+    "--neural-mti",
+    "{checkpoint}"
+   ],
+   "what": "the measured application with the detection file of the pin and the released checkpoint v0.1.0"
+  },
+  "svd": {
+   "flags": [
+    "--no-neural-mti"
+   ],
+   "what": "the same command without the stage: the baseline that the page of the pin names"
+  }
+ },
+ "mover": {
+  "what": "a positive and a negative control of the released chain with the released weights. Three members from the closed form of the pin, aerial_isac.pipeline.channel_synth, each a direct path in white noise: one with a mover whose path stays inside the band that the detector of the pin evaluates with the stage on, one with the same mover at a path that stays outside it, and one with no mover. The path length of the mover changes at 5 m/s: a rate inside the 3 to 8.4 m/s that the release names for the speed of the targets of its training, whose path lengths change at up to twice their speed by the page of the pin, so that it is a rate that those targets produce. The measured application reads the trace with the checkpoint and with --no-neural-mti, at the false-alarm setting of the shipped file, under the observers of the probe of I-20. It reads no entry of a set, so it stands outside every group and behind no freeze but that of this step",
+  "members": [
+   {
+    "id": "inside_the_band",
+    "direct_path_m": 12.0,
+    "target_path_m": 69.0,
+    "target_rate_mps": -5.0,
+    "target_amplitude": 0.2
+   },
+   {
+    "id": "outside_the_band",
+    "direct_path_m": 12.0,
+    "target_path_m": 33.0,
+    "target_rate_mps": -5.0,
+    "target_amplitude": 0.2
+   },
+   {
+    "id": "no_mover",
+    "direct_path_m": 12.0,
+    "target_path_m": 45.0,
+    "target_rate_mps": 3.0,
+    "target_amplitude": 0.0
+   }
+  ],
+  "noise": 0.3,
+  "pfa": null,
+  "seed": 20261218,
+  "region": {
+   "path_m": [
+    0.0,
+    80.0
+   ],
+   "range_rate_mps": 8.27
+  },
+  "trained_rate_mps": [
+   3.0,
+   8.4
+  ],
+  "holds": "with the checkpoint, the mover inside the band is reported in every decided interval and the probe reads it as above_the_threshold, and the mover outside the band is reported in none and the probe reads it as outside_the_evaluated_band; without the stage both movers are reported in every decided interval; and the member with no mover is reported by neither arm. Then the chain with the released weights reports a target, and the band is what decides whether it does. Anything else does not hold: the record goes back to the owner and nothing else of this step is run"
+ },
+ "matched": {
+  "what": "a like-for-like comparison of the two maps of the arm with the stage: the map that the detection chain hands to the network, on the cells of the crop, and the map that comes back. Both are read in one process by one detector with one configuration, which the pair of the released chain does not offer: there the arm with the stage evaluates 13 of 107 range bins and the arm without it every cell. The detector departs from the detection file of the release, so its counts are those of this control and of no arm of the released chain, and they are not set beside the rows of F15",
+  "detector": {
+   "guard_width_range_cells": 0.0,
+   "guard_extent_range_m": 0.0,
+   "training_extent_range_m": 0.0
+  },
+  "statistic": "the CFAR of the shipped detection file as the application resolves it with the stage on, with its guard and its training extent along range set to zero: the noise estimate of a cell is that of the pin's own cfar_stage, the average of the cells of the same range column that lie beyond the guard along Doppler, which wraps. Every range cell of the cropped map is then evaluated. The statistic of a decided interval is the largest ratio of a cell to its noise estimate inside the region, in dB; a decision is that ratio against a threshold, and a ratio equal to its threshold is no alert",
+  "conditions": [
+   "as_estimated",
+   "rx_drift"
+  ],
+  "cases": [
+   "positives",
+   "negatives"
+  ],
+  "regions": {
+   "whole": "the search region of the study of I-19 on the axes of the SDK: path lengths from zero to the path of its delay bound and range rates within its Doppler bound, the cells at zero Doppler among them. It is the region in which the rows of F15 count an observation",
+   "outside_the_notch": "the same without the rows within one resolution cell of zero Doppler, the notch of the stage: the region of the statistic of the probe of I-20"
+  },
+  "primary": "whole",
+  "operating_point": {
+   "alerts": 5,
+   "of": 128,
+   "group": "validation",
+   "rule": "the count that the study of I-19 allows, 5 alerts among 128 decided validation negatives, as a share of the negatives that hold a score, rounded down. The threshold of a map under a condition is the score of its validation negative that ranks allowed + 1 from the top. Each map, each condition and each region has a threshold of its own, as each arm and each condition of I-19 has a point of its own. Nothing is thresholded on a held-out entry"
+  },
+  "grading_group": {
+   "group": "held_out",
+   "reason": "the rows that this control stands beside are counted on the held-out entries of the unit neuralmti-100, which I-20 read. What keeps the control honest is the order: the detector, the regions, the rule and every threshold are frozen by hash before a held-out trace is read by it. The group reserve is read by no run"
+  },
+  "decision": "the decision rule of the protocol on the paired difference over entries, behind the network minus before it, of the detected share and of the alert share at the frozen thresholds, claimed where its interval excludes zero. The area under the curve of the ratio, which asks for no threshold, is stated beside them with the same resampling. No expectation is declared: the control is a measurement, and both signs are stated as they fall"
+ },
+ "not_said": [
+  "anything about the released chain: the matched detector is not the detector of the release, and the rows of F15 stand as the addendum froze them",
+  "that the network is better or worse than the chain without it in general: one detector, one room, and walkers of whom most move within the first Doppler cell, slower than the speeds that the release names for its training",
+  "anything about another detector: a window along range, another estimator or another region may rank the two maps otherwise",
+  "anything about the path that the checkpoint was trained on, which the release says its results describe"
+ ],
+ "tools": [
+  "scripts/ws_controls.py",
+  "src/ocudu_cuda_isac/evaluation/controls.py",
+  "baselines/aerial_isac_sdk/suppressor_controls.py",
+  "baselines/aerial_isac_sdk/map_probe.py",
+  "baselines/aerial_isac_sdk/suppressor_vectors.py",
+  "baselines/aerial_isac_sdk/members_trace.py",
+  "baselines/aerial_isac_sdk/to_trace.py",
+  "scripts/run_srs_suppressor.py",
+  "scripts/ws_addendum.py",
+  "src/ocudu_cuda_isac/evaluation/addendum.py",
+  "src/ocudu_cuda_isac/evaluation/reduction.py"
+ ],
+ "readings": [
+  "The step edits no file that the addendum of I-20 holds by hash and writes nothing below a directory of its archives: its records lie in experiments/infocom_ws/controls and in a run directory of its own, and it reads the traces of the kept job of I-19 and of the unit neuralmti-100 where they are.",
+  "The band that the detector of the pin evaluates with the stage on is read as the configuration that the release ships with its parking-lot example, in early access, with a shared path for training and detection planned: by the owner's decision of 2026-12-18 the starting point of a platform that is expanding, and no universal setting. It is respected as shipped: the rows of F15 are not changed, and the control of a mover places a target where that configuration looks.",
+  "The matched detector changes one thing of the shipped CFAR, its window along range, and nothing along Doppler. A window along range cannot evaluate the first cells of a map whose range axis does not wrap, and the returns of the room lie there.",
+  "The primary region is the search region as the study of I-19 holds it, zero Doppler included, because the rows of F15 count an observation there. The region outside the notch of the stage is stated beside it.",
+  "The control is read on the held-out entries that I-20 read, behind a freeze of its own. The owner may name the group reserve in its place before the freeze of this step; nothing of it is read by this tool as built.",
+  "Targets inside the envelope that the release names for the checkpoint, its speeds and the scene of its training, are scope of the digital twin study (card S6.15) and are measured by nothing here beyond the synthetic mover."
+ ],
+ "note": "The declared study of implementation index I-21 (docs/dev/DEVELOPMENT_PEER_REVIEW.md). python scripts/ws_controls.py freeze holds this file by hash, with the record of the control of a mover and every threshold of the matched detector, before a held-out trace is read by it."
+}

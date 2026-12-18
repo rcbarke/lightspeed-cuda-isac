@@ -1,0 +1,13 @@
+{
+  "schema": "integration-config/study_controls/v1",
+  "selector": "srs_sdk_baseline",
+  "index": "I-21",
+  "mode": "ready",
+  "records": "experiments/infocom_ws",
+  "expect": {
+    "seal_16": "bbea9c4d8c3cad00",
+    "members": 3,
+    "regions": 2,
+    "thresholds": 8
+  }
+}

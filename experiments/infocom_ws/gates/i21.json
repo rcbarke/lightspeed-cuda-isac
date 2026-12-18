@@ -1,0 +1,26 @@
+{
+  "schema": "ws-gate/v1",
+  "index": "I-21",
+  "selector": "srs_sdk_baseline",
+  "tickets": [
+    "S6.15"
+  ],
+  "title": "the two controls of the learned suppressor of the pinned Aerial ISAC SDK, behind the frozen addendum: a synthetic mover inside and outside the band that the detector of the pin evaluates with the stage on, read with the released checkpoint and without the stage; and one detector, the CFAR of the shipped file with no window along range, applied alike to the map before the network and to the map behind it, with every threshold frozen on validation negatives before a held-out trace is read",
+  "unit": [
+    "tests/unit/test_ws_controls.py",
+    "tests/unit/test_ws_controls_sdk.py"
+  ],
+  "documents": true,
+  "build": [],
+  "driver": {
+    "script": "tests/integration/study_controls.py",
+    "config": "configs/integration/study_controls.json",
+    "check_config": "configs/integration/study_controls_check.json",
+    "output": "study_controls",
+    "holds_host": false
+  },
+  "built": false,
+  "deployed": false,
+  "accepts": "ACCEPTED",
+  "closes": "The two controls of the learned suppressor are frozen, collected and reduced behind the addendum of I-20, and no file that the addendum or version 1 holds by hash was edited. The control of a mover holds: with the released checkpoint the measured application reports a synthetic mover that lies inside the band that its detector evaluates and none that lies outside it, and without the stage it reports both. experiments/infocom_ws/controls/controls.json was written once, under a seal of its own, with the declared study, the record of the mover and every threshold of the matched detector by hash, before a held-out trace was read by it. The matched detector read the decided intervals of the validation and of the held-out traces, each map with every cell evaluated, and metrics.json, findings.json and notes.md of the controls hold, for each region and condition, the counts of the map before the network and of the map behind it at their frozen thresholds, the paired differences over entries with their intervals and the area under the curve; a reduction of this host forms them again byte for byte. Every record carries the label control and grades nothing: the matched detector is not the detector of the release, and the rows of F15 stand as the addendum froze them. Stated and no condition: every number of a control."
+}
