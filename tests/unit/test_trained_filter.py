@@ -33,11 +33,21 @@ import sys
 import tempfile
 import unittest
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:  # pragma: no cover - the unit gate of a step skips nothing on the host that accepts it
+    np = None
+
+NEEDS = "the channels of the room and the file that the trainer reads are formed with NumPy"
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-from ocudu_cuda_isac.episodes import filter_channels as fc  # noqa: E402
+# The hosted workflow runs the twin suite on two interpreters without NumPy, where this module loads, the cases
+# of the channel writer skip and the cases of the records run: episodes/filter_channels.py is NumPy where it is
+# imported, and evaluation/trained_filter.py is of the standard library. The cases of the driver take record_of
+# from this module, so it loads on every host.
+if np is not None:
+    from ocudu_cuda_isac.episodes import filter_channels as fc  # noqa: E402
 from ocudu_cuda_isac.evaluation import trained_filter as tf  # noqa: E402
 from ocudu_cuda_isac.evaluation import workshop as ws  # noqa: E402
 
@@ -475,6 +485,7 @@ def strict_read(path):
             for name, item in header.items()}, length
 
 
+@unittest.skipIf(np is None, NEEDS)
 class Channels(unittest.TestCase):
     """The channels of the room in the file, the axes and the level that the trainer reads."""
 

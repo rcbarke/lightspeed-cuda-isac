@@ -30,13 +30,24 @@ import tempfile
 import types
 import unittest
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:  # pragma: no cover - the unit gate of a step skips nothing on the host that accepts it
+    np = None
+
+NEEDS = "the gain of a grid and the noise level that the trainer is asked for are formed with NumPy"
+IMPORTED = "the importer and the receiver comparison, which know an entry by its name, are NumPy where they are imported"
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-from ocudu_cuda_isac.episodes import framework_pusch as importer  # noqa: E402
+# The hosted workflow runs the twin suite on two interpreters without NumPy, where this module loads: the adapter
+# and the records import the standard library and take NumPy inside their functions, so the cases of the names of
+# the adapter, of a model, of an engine and of the platform run there, and the cases of the importer, of the
+# receiver comparison, of the gain and of the noise level skip.
+if np is not None:
+    from ocudu_cuda_isac.episodes import framework_pusch as importer  # noqa: E402
+    from ocudu_cuda_isac.evaluation import receivers  # noqa: E402
 from ocudu_cuda_isac.evaluation import framework_pusch as framework  # noqa: E402
-from ocudu_cuda_isac.evaluation import receivers  # noqa: E402
 from ocudu_cuda_isac.evaluation import trained_filter as tf  # noqa: E402
 
 ADAPTER = ROOT / "adapters/aerial_framework"
@@ -93,6 +104,7 @@ class Names(unittest.TestCase):
         self.assertEqual(entries.ENTRY_SCHEMA, tf.ENTRY_SCHEMA)
         self.assertEqual(set(tf.ENTRY_SHORT), set(entries.names()))
 
+    @unittest.skipIf(np is None, IMPORTED)
     def test_the_three_filters_of_step_i10_stay_the_filters_of_its_study_and_the_entries_stand_behind_them(self):
         self.assertEqual(tap.FILTERS, framework.FILTERS)
         self.assertEqual(tap.FILTERS, importer.FILTERS)
@@ -108,6 +120,7 @@ class Names(unittest.TestCase):
         with self.assertRaisesRegex(entries.EntryError, "is no entry of the trained filter"):
             entries.directory("free_energy_filter", "/tree")
 
+    @unittest.skipIf(np is None, IMPORTED)
     def test_a_cell_of_the_receiver_comparison_names_an_entry_by_its_short_name(self):
         self.assertEqual(receivers.cell_id("aerial_framework", "o3", "free_energy_filter"), "f9-100-framework-o3-free_energy")
         for name, cell in tf.cell_ids(tuple(tf.ENTRIES)).items():
@@ -236,6 +249,7 @@ class Engines(unittest.TestCase):
         self.assertIn('engine.get("static_sha256") != sha256_of(static_record(grant["receiver"]["inner"], args.filter))', text)
 
 
+@unittest.skipIf(np is None, NEEDS)
 class Gain(unittest.TestCase):
     """The gain of an entry: on the grid ahead of the engine, and out of the three estimates behind it."""
 
@@ -267,6 +281,7 @@ class Gain(unittest.TestCase):
         self.assertEqual([float(value[0]) for value in entries.unscaled(outputs, tap.OUTPUTS, 1.0)], [8.0] * len(outputs))
 
 
+@unittest.skipIf(np is None, NEEDS)
 class NoiseLevel(unittest.TestCase):
     """The trainer is asked for the noise level of its own definition that adds the noise of an entry."""
 

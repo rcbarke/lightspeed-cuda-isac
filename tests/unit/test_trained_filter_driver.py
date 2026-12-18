@@ -30,6 +30,16 @@ import tempfile
 import unittest
 from unittest import mock
 
+try:
+    import numpy as np
+except ImportError:  # pragma: no cover - the unit gate of a step skips nothing on the host that accepts it
+    np = None
+
+NEEDS = "the inputs of the fits that the rehearsal hands the model of the probe are formed with NumPy"
+
+# The hosted workflow runs the twin suite on two interpreters without NumPy. The driver and the tool of the step
+# import it inside their functions, so this module loads there and every case runs but the one of the class
+# Rehearsal that has the tool write the inputs of the fits.
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -597,6 +607,7 @@ class Rehearsal(unittest.TestCase):
         self.assertIn("holds no model of a probe of this host", said[0])
         self.assertEqual(self.asked, [])
 
+    @unittest.skipIf(np is None, NEEDS)
     def test_the_window_of_the_probe_is_predicted_once_on_the_inputs_of_the_fits_and_a_failed_command_ends_the_job(self):
         model = self.root / "probe" / "station-a" / "fit" / "checkpoints"
         for name in tf.MODEL_FILES:
