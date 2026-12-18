@@ -260,6 +260,15 @@ class JobTests(unittest.TestCase):
         said = []
         self.assertEqual(tool.preflight(self.study, self.plan, said.append), 0)
         self.assertIn("holds this checkpoint already and is kept as it is", "\n".join(said))
+        # Every preflight has a directory of its own beside the weights that its study names. Two of one second
+        # do not meet, and the doubles write nothing below the build directory of the tree.
+        again = []
+        self.assertEqual(tool.preflight(self.study, self.plan, again.append), 0)
+        held = self.root / "weights" / "preflight"
+        self.assertGreaterEqual(len(list(held.iterdir())), 3)
+        for text in (self.preflight_said, "\n".join(said), "\n".join(again)):
+            self.assertIn(f"--request {held}/", text)
+            self.assertNotIn(str(ROOT / "build"), text)
 
     def test_a_cell_that_the_checkpoint_does_not_state_is_refused_before_a_set_is_planned(self):
         with tempfile.TemporaryDirectory(dir=self.root) as temp:

@@ -68,6 +68,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -233,8 +234,12 @@ def preflight(study, plan, say=print):
         raise JobError(f"the export of the pinned commit, {shown(sdk.export)}, is not made: make baseline-env")
     weights = checkpoint_path(study)
     weights.parent.mkdir(parents=True, exist_ok=True)
-    work = ROOT / "build" / "suppressor-preflight" / utc_now().replace(":", "")
-    (work / "work").mkdir(parents=True)
+    # Every preflight has a directory of its own, beside the weights that the study names: two preflights of one
+    # second do not meet, and a study whose paths lie elsewhere writes nothing below the build directory of the tree.
+    held = weights.parent / "preflight"
+    held.mkdir(exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix=utc_now().replace(":", "") + "-", dir=held))
+    (work / "work").mkdir()
     request = preflight_request(study, plan, sdk, weights, ws.AXES["cell"])
     (work / "request.json").write_text(json.dumps(request, indent=1, sort_keys=True) + "\n", encoding="ascii")
     command = [sdk.python, "-I", sdk.adapter / "suppressor_preflight.py", "--request", work / "request.json", "--work",
