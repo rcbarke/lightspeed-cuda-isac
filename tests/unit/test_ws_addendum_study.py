@@ -36,6 +36,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 try:
     import numpy as np
@@ -986,6 +987,49 @@ class Flow(unittest.TestCase):
         finally:
             named.unlink()
         self.assertIsNone(reduce_error(self.world, "index"))
+
+
+@unittest.skipIf(np is None, "the doubles of the job of I-19 need NumPy")
+class Checkout(unittest.TestCase):
+    """A checkout whose owner has frozen, collected and reduced the addendum: the gate of the step runs on it again."""
+
+    def test_a_copy_of_a_checkout_that_holds_the_frozen_record_starts_before_the_freeze(self):
+        # Met on the Spark on 2026-12-18: the acceptance of the step runs behind the freeze, on a checkout that holds
+        # the record, and the copy of the double took the record with it, so that its own probe and freeze refused.
+        self.assertEqual(double.PRODUCTS, (tool.RECORD_FILE, reduce_tool.REDUCTION_DIR, reduce_tool.DATASET_DIR))
+        inner = double.reduction_double.tree
+
+        def tree(target, *more):
+            made = inner(target, *more)
+            double.write(made / tool.RECORD_FILE, {"schema": "ws-addendum/v1", "of": "a host"})
+            double.write(made / reduce_tool.REDUCTION_DIR / reduce_tool.NOTES_RECORD, {"of": "a host"})
+            double.write(made / reduce_tool.DATASET_DIR / reduce_tool.INDEXES_RECORD, {"of": "a host"})
+            return made
+
+        with tempfile.TemporaryDirectory(prefix="i20-unit-") as temporary:
+            with mock.patch.object(double.reduction_double, "tree", tree):
+                world = double.World(Path(temporary) / "tree")
+            try:
+                for name in double.PRODUCTS:
+                    self.assertFalse((world.root / name).exists(), name)
+                self.assertTrue((world.root / tool.STUDY_FILE).is_file())
+                self.assertTrue((world.root / tool.LISTS_FILE).is_file())
+                record, _ = world.freeze()
+                self.assertEqual(record["frozen_by"], double.BY)
+            finally:
+                world.close()
+
+    def test_what_is_left_out_is_named_and_nothing_else_is_touched(self):
+        with tempfile.TemporaryDirectory(prefix="i20-unit-") as temporary:
+            root = Path(temporary)
+            kept = double.write(root / tool.STUDY_FILE, {"kept": True})
+            self.assertEqual(double.as_the_step_starts(root), [])
+            double.write(root / tool.RECORD_FILE, {"of": "a host"})
+            double.write(root / reduce_tool.DATASET_DIR / "set.index.jsonl", {"of": "a host"})
+            self.assertEqual(double.as_the_step_starts(root), [tool.RECORD_FILE, reduce_tool.DATASET_DIR])
+            self.assertEqual([path.relative_to(root).as_posix() for path in sorted(root.rglob("*")) if path.is_file()],
+                             [tool.STUDY_FILE])
+            self.assertTrue(kept.is_file())
 
 
 @unittest.skipIf(np is None, "the doubles of the job of I-19 need NumPy")

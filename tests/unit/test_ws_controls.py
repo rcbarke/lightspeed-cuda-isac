@@ -20,6 +20,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 try:
     import numpy as np
@@ -39,6 +40,8 @@ import ws_controls as tool  # noqa: E402
 STUDY = json.loads((ROOT / ct.STUDY_FILE).read_text(encoding="ascii"))
 SAMPLING = {"unit": "episode", "seed": 20261209, "count": 200, "confidence": 0.95}
 GATE = ROOT / "experiments/infocom_ws/gates/i21.json"
+# What the step leaves in a checkout behind its freeze: its record and its reduction.
+PRODUCTS = (ct.RECORD_FILE, ct.REDUCTION_DIR)
 
 
 def refused(action, *errors):
@@ -295,7 +298,18 @@ class Flow(unittest.TestCase):
 
         cls.double = double
         cls.temporary = tempfile.TemporaryDirectory(prefix="i21-unit-")
-        cls.world = world = double.World(Path(cls.temporary.name) / "tree")
+        inner = double.reduction_double.tree
+
+        def tree(target, *more):
+            # The checkout of an owner who has frozen and reduced both steps, as the acceptance of this step meets
+            # it: the copy holds what a host left behind the two freezes, and the flow starts before both.
+            made = inner(target, *more)
+            for name in (base.RECORD_FILE, ct.RECORD_FILE, f"{ct.REDUCTION_DIR}/metrics.json"):
+                double.write(made / name, {"of": "a host"})
+            return made
+
+        with mock.patch.object(double.reduction_double, "tree", tree):
+            cls.world = world = double.World(Path(cls.temporary.name) / "tree")
         try:
             cls.flow(world)
         except Exception:
@@ -330,6 +344,9 @@ class Flow(unittest.TestCase):
     def flow(cls, world):
         root, held = world.root, {}
         cls.held, cls.said, cls.counts = held, [], {"mover": 0, "matched": []}
+        # The tree is the one that the step starts from, whatever the checkout holds by now: what a host left behind
+        # the freeze of the controls is left out, as the double of I-20 leaves out what lies behind its own.
+        cls.left_out = cls.double.as_the_step_starts(root, PRODUCTS)
         study = json.loads((ROOT / ct.STUDY_FILE).read_text(encoding="ascii"))
         for name in [ct.STUDY_FILE] + study["tools"]:
             if not (root / name).is_file():
@@ -390,6 +407,14 @@ class Flow(unittest.TestCase):
     def tearDownClass(cls):
         cls.world.close()
         cls.temporary.cleanup()
+
+    def test_the_flow_starts_before_both_freezes_on_a_checkout_that_holds_their_records(self):
+        # Met on the Spark on 2026-12-18 by the gate of I-20: a copy that kept the record of a host was frozen before
+        # its own freeze. What was left out here is what the two steps leave, and the freezes below were refused
+        # and then made on the copy as on a tree that holds neither.
+        self.assertEqual(self.left_out, list(PRODUCTS))
+        self.assertIn("frozen", self.held["freeze_without_the_addendum"] or "")
+        self.assertTrue((self.world.root / ct.RECORD_FILE).is_file())
 
     def test_the_controls_stand_behind_the_frozen_addendum_and_a_mover_that_holds(self):
         self.assertEqual(self.held["collected"], 0)

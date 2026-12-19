@@ -68,6 +68,8 @@ BY = "Unit Gate"
 # What the double of the reduction writes as the threshold of every file of scores.
 THRESHOLD = 1.6
 STAGED = "staged"
+# What the step leaves in a checkout behind its freeze: its record, its reduction and the indexes of its archives.
+PRODUCTS = (tool.RECORD_FILE, f"{tool.ADDENDUM}/reduction", f"{tool.ADDENDUM}/dataset")
 
 
 def write(path, value):
@@ -372,12 +374,33 @@ class Site(base.Site):
         return 127, f"the site of the unit gate answers no command {' '.join(words[:3])}"
 
 
+def as_the_step_starts(root, products=PRODUCTS):
+    """Leave out of a copied tree what a step left in the checkout behind its freeze. Returns what was left out.
+
+    The tree of a double is the one that the step starts from, whatever the checkout holds by now, as that of the
+    double of I-17 is. A checkout holds the frozen record once its owner has frozen the addendum, and a copy that
+    kept it would be frozen before its own freeze.
+    """
+    found = []
+    for name in products:
+        path = Path(root) / name
+        if path.is_dir():
+            shutil.rmtree(path)
+        elif path.exists():
+            path.unlink()
+        else:
+            continue
+        found.append(name)
+    return found
+
+
 class World:
     """A tree with everything that a host holds at the freeze of the addendum, and what its units will leave."""
 
     def __init__(self, root, changed=None, without_probe=False):
         self.root = Path(root)
         reduction_double.tree(self.root)
+        as_the_step_starts(self.root)
         self.study = read(self.root / tool.STUDY_FILE)
         self.lists = read(self.root / tool.LISTS_FILE)
         for name in list(self.study["tools"]) + ["scripts/ws_addendum_reduce.py"]:
