@@ -390,8 +390,6 @@ If you use this repository, the dataset, the frozen models or any work derived f
 }
 ```
 
-The entry names a submission. It is replaced by the entry of the proceedings once the paper is accepted and published.
-
 ## Acknowledgments
 
 This research is supported by the NVIDIA Academic Grant Program, using Sionna RT, OCUDU and Aerial Framework. It is also supported in part by the State of South Carolina through the Battelle Savannah River Alliance Workforce Development Program, and by the National Science Foundation under Grants CNS-2202972, CNS-2318726 and CNS-2232048.
