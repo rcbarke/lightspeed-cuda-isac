@@ -1,14 +1,18 @@
 # cuSense-like demonstration
 
+The first integrated system of the repository, on one DGX Spark. Three scripts at the top of the checkout build it, deploy it with its live page and end it: `./build-demo.sh`, `./start-demo.sh remote` and `./stop-demo.sh`. [What each wraps](../../README.md#build-start-and-stop-the-demonstration), [every component by hand](../guides/RUNBOOK.md), [the contract of a deployment](../interfaces/CUSENSE-LIKE_DEMO.md). This page says what a showing shows, in which order, and what may be claimed from it. The demonstration grades nothing of the paper: its accepted runs validate the environment that the study was measured in.
+
 **Demo scope.** On one DGX Spark, a known uplink payload is decoded by the CUDA-OCUDU receiver, and the receiver's own channel estimate appears on the screen. An independent native sensing process, CUDA kernels and a TensorRT engine with no Python in it, runs a cuSense-like pipeline on that estimate, and its latency is on the screen. As a moving return enters the scene its presence score rises and a location map follows the target. A browser page shows the radio, sensing and system KPIs live. Switch to a matched target-absent replay, then slow the sensing process to show bounded drops and a continuing PHY.
 
 **Profile.** One UE, one layer, four RX, 20 MHz/51 PRBs at 30 kHz SCS, one cell, MPS on the GB10. No UE, 5GC or PRACH procedure is involved: a Sionna RT radar CFR applied to a legal grant at the receiver stands in for a connected UE. [Frozen profile](../../experiments/demo/profile.json)
 
-## Delivery checkpoints
+## What can be shown, level by level
+
+Each row was a delivery checkpoint of the demonstration, and all of them are built. A row says what is run and what it proves.
 
 | Checkpoint | Live action | Evidence to show |
 |---|---|---|
-| Available now, CPU | Run `make check`. Open the smoke ingress records and timing summary. | The fixture applies a known H to X, joins scheduled observations, and accounts for missing/late outputs. Times and inputs are synthetic. |
+| On any host, CPU | Run `make check`. Open the smoke ingress records and timing summary. | The fixture applies a known H to X, joins scheduled observations, and accounts for missing/late outputs. Times and inputs are synthetic. |
 | Native receiver baseline, S1 (accepted) | Follow [SPARK.md](SPARK.md). Run the supplied PUSCH test and grade stdout. | Exact revision, GPU target, selected CUDA path, positive high-SINR decode, CPU/GPU payload agreement, transcript and counters. |
 | D1 · Decode through the replayed channel, S2 with S4.4–S4.5 | Replay the moving-target episode into the real PUSCH processor. Open the page. | Original bytes recovered on CPU and GPU, true CRC, service times. The page shows radio KPIs from the run records. |
 | D2 · Observation and radar view, S3.1–S3.4 | Start the observer and the sensor process. | The observer's pilot LS (O2), the delay–Doppler map with the return in the expected bistatic cell, a presence score against its frozen threshold. |
@@ -16,7 +20,7 @@
 | D4 · cuSense-like sensing under MPS, S3.5, S3.6, S4.1, S4.6, S4.2–S4.3 | Run the same legal grant stream with the native core, `sense_host`, as the second MPS client. Replay held-out present and absent episodes. | Location map and presence computed from O3, the native latency with the TensorRT engine beside the Python reference, two MPS clients, the calibrated deadlines, DSP-only against concurrent service times, the scorecard. Specify whether grants come from the native harness or the CU/DU scheduler. |
 | Operational DU, S5 | Repeat through the actual DU scheduling path, with nonblocking export and sustained load. | Scheduler allocations, backend/queue telemetry, counted overruns and a sustained matched baseline. |
 
-The live showing needs D4. D1 to D3 can be shown as they land. [Critical path](../dev/DEVELOPMENT_DEMO.md#demonstration-critical-path)
+The live showing is D4. D1 to D3 can each be shown alone, with the commands of [the runbook](../guides/RUNBOOK.md). [Critical path](../dev/DEVELOPMENT_DEMO.md#demonstration-critical-path)
 
 ## The sensing pipeline on the screen
 
@@ -32,7 +36,7 @@ The live showing needs D4. D1 to D3 can be shown as they land. [Critical path](.
 
 The template, the window and the CNN follow cuSense's published design, and the input is the same receiver stage cuSense reads from Aerial. Two changes are stated on the page: statistics are fitted on training data only, and target-absent episodes are scored. Call the result cuSense-like. It runs on a different receiver, bandwidth and scene from the published system. [Villa et al.](https://arxiv.org/abs/2512.06493v3)
 
-## Three-minute walkthrough after D4
+## Three-minute walkthrough
 
 1. Open the page from a second machine. Read the header: run, machine, MPS client IDs, radio profile, sensing runtime, model hash, threshold and the calibrated deadlines. Show the measured DSP-only service time and the calibrated processing allowance.
 2. Show the receiver-estimate panel: the CUDA receiver's estimate across the band on each RX, with the observer's pilots overlaid and the parity figure beside it.
@@ -41,7 +45,7 @@ The template, the window and the CNN follow cuSense's published design, and the 
 5. Switch between the DSP-only and concurrent arms at the same offered load. The system panel shows both MPS clients, and the radio panel shows the change in PUSCH service time. Show the first-sample-to-publication latency against the calibrated deadline, and the native latency by cuSense's boundary beside the reference runtime on the same records.
 6. In a separate diagnostic, stall the sensor. The ring fills, the drop counter rises and the radio panel keeps advancing.
 
-## Demonstration record
+## How a showing is run, and what the accepted runs fixed
 
 Use the one-layer, four-RX, one-UE profile supported by the pinned receiver at 20 MHz and 30 kHz SCS. Publish one cuSense-like update per 5 ms TDD period from the UL slots of that period, and one delay–Doppler decision from eight updates. Train on receiver-derived records from the training trajectories of the episode set and freeze the template, normalizer, weights and threshold before any held-out episode is read. Record all of them with the pilot schedule and acquisition history. Show two illustrative episodes live and include the independent test episodes in the archived evidence. The demo budget, sample counts and pass criteria are specified in [S4](../dev/DEVELOPMENT_DEMO.md#phase-s4).
 
@@ -58,7 +62,7 @@ Use the one-layer, four-RX, one-UE profile supported by the pinned receiver at 2
 **How the page is shown (S4.5, accepted).** `make demo-page` deploys the list in the operation `continuous` with the page server beside it, a process off the GPU and outside the PHY CPU set that reads `kpi.jsonl` and nothing a timed process writes. Show it from a second machine, in three steps:
 
 1. On the Spark: `make demo-page DEMO="--gui-viewer remote --gui-wait 300"`. The deployment waits up to 300 s for the page before its first visit.
-2. On the second machine: `ssh -N -L 8765:127.0.0.1:8765 USER@ADDRESS`. The Spark of this project has a static address and no DNS entry: `cuda-isac@130.127.199.11`.
+2. On the second machine: `ssh -N -L 8765:127.0.0.1:8765 USER@ADDRESS`, with the account and the address of the Spark. `./start-demo.sh remote` prints the line, and `--ssh USER@ADDRESS` names an address that the route of the host does not give.
 3. In the browser of the second machine, when the runner has printed the address: `http://127.0.0.1:8765/?viewer=remote`.
 
 A browser on the Spark is the other way, in two steps: `make demo-page DEMO="--gui-viewer local --gui-wait 300"`, then `http://127.0.0.1:8765/?viewer=local`. It draws on the GB10, so the figures that are kept come from a deployment that is shown from a second machine, and the manifest of a deployment records which one was attached. The page is labeled by what was built: the three tiles, the latency of one sensing window split into air time, RAN and ISAC, the path of one observation with the directory that holds the code of each stage, and the five panels. It fills as the list is visited, in about 75 s, so start the deployment before an audience looks. A page that is left open follows the next deployment by itself; keep its tab in front. In the accepted run the page moved no median: a window took 1,764.6 us with it and 1,764.2 us in the accepted run without it. Without the hardware, `make gui-replay RUN=<deployment>` plays a recorded stream in a loop under the label Replay, and `make gui-fixture` needs no deployment at all. [The page](../interfaces/LIVE_GUI.md) | [show the page](../interfaces/LIVE_GUI.md#show-the-page) | [performance validation](../interfaces/LIVE_GUI.md#performance-validation)

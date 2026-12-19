@@ -1,6 +1,8 @@
 # System architecture
 
-One fixed UE illuminates an environment with zero or one moving target. A calibrated four-channel receiver at the DU observes the direct UE path, static multipath and the moving return. The initial experiment uses legal PUSCH data and DMRS from a scheduled grant. It measures how receiver processing and competing CUDA work affect an ISAC decision that has a deadline. No UE or core is attached in the simulated experiments: a Sionna RT radar CFR applied at the receiver stands in for the UE's transmission through the scene. Later experiments register further reference signals (PUCCH, PDSCH and PDCCH) and attach a software UE on the same path. [Ablation axes](ABLATIONS.md)
+One fixed UE illuminates an environment with zero or one moving target. A calibrated four-channel receiver at the DU observes the direct UE path, static multipath and the moving return. The initial experiment uses legal PUSCH data and DMRS from a scheduled grant. It measures how receiver processing and competing CUDA work affect an ISAC decision that has a deadline. No UE or core is attached in the simulated experiments: a Sionna RT radar CFR applied at the receiver stands in for the UE's transmission through the scene. The workshop study registers seven further reference signals beside PUSCH DMRS and runs a second receiver on the same grids. A software UE on the same path is planned. [Ablation axes](ABLATIONS.md)
+
+**Beside the paper.** The stages O0 to O3 of this page are those of its Section II-A, and the registries of [sources, UE realization and hosts](#sources-ue-realization-and-hosts) say what the study built of each. The parts of a decision latency, its Eq. 4, are defined in [the scorecard](../interfaces/DEMO_SCORECARD.md#the-parts-of-a-latency) and in [the timing boundaries](RUNTIME.md#timing-boundaries). [From the paper to the code](../../README.md#from-the-paper-to-the-code)
 
 ## Follow one observation
 
@@ -34,11 +36,11 @@ Use a monostatic single-reflector scene to validate the solver against an analyt
 
 The path above does not depend on which reference signal is observed, how the UE is realized or which stack runs the receiver. Three registries carry those choices.
 
-| Choice | Demonstration | Later entries |
-|---|---|---|
-| Sensing source | PUSCH DMRS | PUCCH, PDSCH and PDCCH DMRS, SRS (S6.9) |
-| UE realization | None attached. A Sionna RT radar CFR applied to a legal grant at the receiver replaces the 5GC, the UE and the PRACH connection. | An OAI software UE with an OAI 5GC on the split-8 ZeroMQ boundary (S6.10), then Pixel 7 UEs over the air (S11) |
-| Host | DeepSig-OCUDU staged harness | DeepSig-OCUDU DU as monolithic, split 8 and split 7.2x (S5.4), Aerial Framework (S10), Aerial-OCUDU over the air (S11) |
+| Choice | Demonstration | Workshop study | Planned |
+|---|---|---|---|
+| Sensing source | PUSCH DMRS | SRS (I-07), and SSB, PDSCH, PDCCH and PUCCH DMRS, CSI-RS and PRS (I-09) | Further entries register beside these |
+| UE realization | None attached. A Sionna RT radar CFR applied to a legal grant at the receiver replaces the 5GC, the UE and the PRACH connection. | The same | An OAI software UE with an OAI 5GC on the split-8 ZeroMQ boundary (S6.10), then Pixel 7 UEs over the air (S11) |
+| Host | DeepSig-OCUDU staged harness | The staged harness, the scheduled gNB of the pinned DU as its monolithic profile at both cells (S5.1, I-11), and Aerial Framework as a second receiver on the same grids (I-10) | The DU as split 8 and split 7.2x (S5.4), Aerial-OCUDU over the air (S11) |
 
 The sensing core sees only the observation record. Each host has one adapter that produces that record. Simulators are used offline to generate episodes and never run in a slot loop. [Port contract](ABLATIONS.md) · [Aerial ports](../integration/AERIAL.md) · [code levels](RUNTIME.md) · [observation contract](../interfaces/OBSERVATION.md)
 

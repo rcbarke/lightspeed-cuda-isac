@@ -432,10 +432,14 @@ class TableTests(unittest.TestCase):
         self.assertEqual({spec["id"]: spec["ticket"] for spec in config["tables"]},
                          {"table_ii": "S1.2", "scenarios": "S4.3", "window_by_owner": "S4.4", "sensing_runtime": "S3.6",
                           "tap_and_ring": "S3.2", "cusense_differences": "S3.5"})
-        # The runs of record are those that the documents of the accepted sprints name.
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        # The runs of record are those that the documents of the accepted sprints name. Since 2026-12-19 the
+        # record of the accepted sprints is a page under docs/ and no part of the top-level README, so the
+        # documents are read as the reader of all results reads them: the README and the pages one directory
+        # below docs/ (named_in_documents of summarizers/summarize_all_results.py).
+        documents = "".join(path.read_text(encoding="utf-8")
+                            for path in [ROOT / "README.md"] + sorted((ROOT / "docs").glob("*/*.md")))
         for entry in config["runs"].values():
-            self.assertIn(entry["run"], readme)
+            self.assertIn(entry["run"], documents)
         for change in ({"tables": config["tables"][:5]}, {"label": "graded"}, {"runs": {"s12": {"run": "x"}}}):
             path = write(self.scratch / "config.json", dict(copy.deepcopy(config), **change))
             with self.assertRaises(ws_tables.TableError):

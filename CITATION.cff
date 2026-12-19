@@ -1,0 +1,81 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, its dataset or its frozen models, please cite the
+  associated paper, submitted to the IEEE INFOCOM 2027 Workshop on Integrated
+  Sensing and Communication with Cognition (see preferred-citation).
+title: "Lightspeed: Receiver-Conditioned ISAC Across GPU-Accelerated RAN Architectures"
+type: software
+repository-code: "https://github.com/rcbarke/lightspeed-cuda-isac"
+authors:
+  - family-names: "Barker"
+    given-names: "Ryan"
+    affiliation: "Clemson University"
+  - family-names: "Seyfi"
+    given-names: "Tolunay"
+    affiliation: "Clemson University"
+  - family-names: "Afghah"
+    given-names: "Fatemeh"
+    affiliation: "Clemson University"
+  - family-names: "Irshad"
+    given-names: "Shazal"
+    affiliation: "Clemson University"
+  - family-names: "Ebrahimi Dorcheh"
+    given-names: "Alireza"
+    affiliation: "Clemson University"
+  - family-names: "Boone"
+    given-names: "Julia"
+    affiliation: "Clemson University"
+  - family-names: "Boccuzzi"
+    given-names: "Joseph"
+    affiliation: "NVIDIA Corporation"
+abstract: >-
+  Reproducible testbed for receiver-conditioned integrated sensing and
+  communication (ISAC) on GPU-accelerated radio access networks. Replays
+  paired ray-traced channels from Sionna RT through the inline CUDA physical
+  layer of DeepSig-OCUDU and, as a matched second receiver, NVIDIA Aerial
+  Framework, on NVIDIA DGX Spark and Grace Blackwell Ultra 300 (GB300). One
+  native sensing core of CUDA kernels and TensorRT engines reads four
+  observation stages and eight 5G NR reference-signal sources at 20 and
+  100 MHz beside the receiver under time slicing, MPS and MIG. Includes the
+  frozen protocol, the collection and reduction tools, and the records
+  behind every table and figure of the paper.
+keywords:
+  - integrated sensing and communication
+  - ISAC
+  - inline CUDA-accelerated RAN
+  - DeepSig-OCUDU
+  - Aerial Framework
+  - receiver-conditioned sensing
+  - cognitive sensing
+  - GPU resource isolation
+  - Sionna RT
+preferred-citation:
+  type: unpublished
+  title: "Lightspeed: Receiver-Conditioned ISAC Across GPU-Accelerated RAN Architectures"
+  authors:
+    - family-names: "Barker"
+      given-names: "Ryan"
+      affiliation: "Clemson University"
+    - family-names: "Seyfi"
+      given-names: "Tolunay"
+      affiliation: "Clemson University"
+    - family-names: "Afghah"
+      given-names: "Fatemeh"
+      affiliation: "Clemson University"
+    - family-names: "Irshad"
+      given-names: "Shazal"
+      affiliation: "Clemson University"
+    - family-names: "Ebrahimi Dorcheh"
+      given-names: "Alireza"
+      affiliation: "Clemson University"
+    - family-names: "Boone"
+      given-names: "Julia"
+      affiliation: "Clemson University"
+    - family-names: "Boccuzzi"
+      given-names: "Joseph"
+      affiliation: "NVIDIA Corporation"
+  year: 2026
+  status: submitted
+  notes: >-
+    Submitted to the IEEE INFOCOM 2027 Workshop on Integrated Sensing and
+    Communication with Cognition (ISAC^2).

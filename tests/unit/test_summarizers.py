@@ -42,8 +42,10 @@ import ws_tables  # noqa: E402
 HOME = ROOT / "summarizers"
 OWNER_TOOL, ALL_TOOL = "summarize_demo_results.py", "summarize_all_results.py"
 # The two documents that give the commands of the two readers. The documents of the tree are the pages at its top
-# and under docs/: what a host builds, measures and downloads beside them is not read.
-COMMANDS = ("README.md", "docs/dev/REPRODUCE.md")
+# and under docs/: what a host builds, measures and downloads beside them is not read. Until 2026-12-19 the first
+# of the two was the top-level README: its commands by component moved to the runbook, and its repository map to
+# the code map beside it, when the README was written again for a reader outside the laboratory.
+COMMANDS = ("docs/guides/RUNBOOK.md", "docs/dev/REPRODUCE.md")
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
 
 
@@ -89,7 +91,7 @@ class PlaceTests(unittest.TestCase):
                     found.append(target)
                     self.assertTrue((document.parent / target).is_file(),
                                     f"{document.relative_to(ROOT)} links {target}, which is no file")
-        self.assertTrue(found, "the repository map of README.md links the readers")
+        self.assertTrue(found, "the code map, docs/guides/CODE_MAP.md, links the readers")
         # A command of a document runs a reader from the top of the checkout, by its place.
         for relative in COMMANDS:
             text = (ROOT / relative).read_text(encoding="utf-8")

@@ -1,5 +1,7 @@
 # Evaluation protocol
 
+The measurement protocol of the whole programme: what is asked, what is held fixed, what counts as a success and how uncertainty is stated. The workshop paper measures questions 1, 7 and 8 below, the sources of question 4, and of questions 3 and 5 the sharing controls, the GPU instances of the station and the second receiver. The other questions are the scope of [the digital twin plan](../dev/DEVELOPMENT_DIGITAL_TWIN.md) and of [the plan over the air](../dev/DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md). The paper applies this page in a lean form, [the rules of its study](../dev/DEVELOPMENT_INFOCOM_WS.md#rules-of-the-study), which [Reproducing the study](../REPRODUCING.md#11-determinism-and-statistical-reporting) states in short. A ticket is named as `S<n>.<m>`, and [the index of the plan](../dev/DEVELOPMENT.md#every-ticket) says where each is.
+
 ## Questions and controls
 
 1. How does each receiver stage change sensing at a fixed pilot allocation? Match noisy realizations and antenna calibration, then compare O1, O2 and actual O3 with O0 as an offline reference. Measure false alarms and missed targets as well as error when detected.

@@ -1,6 +1,6 @@
 # DGX Spark receiver bring-up
 
-Start from a clean, locked `ext/ocudu-deepsig-cuda-inline` and the repository-local `isac` environment. The first hardware result is the 20 MHz, one-layer correctness row from DeepSig Table II. The advisor demonstration later uses four RX ports, matched target-present/absent episodes and a trained detector linked to the actual receiver. [Environment setup](../dev/ENVIRONMENT.md) · [Native sprints, grading and troubleshooting](../dev/NATIVE_BASELINE.md)
+Start from a clean, locked `ext/ocudu-deepsig-cuda-inline` and the repository-local `isac` environment. The first hardware result is the 20 MHz, one-layer correctness row from DeepSig Table II. The demonstration uses four RX ports, matched target-present/absent episodes and a trained detector linked to the actual receiver: sections 1 to 6 bring the receiver up to a decoded replay, and section 7 says what the sensing side adds and which evidence it keeps. [The runbook](../guides/RUNBOOK.md) holds the commands of every later component, and [the demonstration](CUSENSE-LIKE_DEMO.md) what a showing shows. [Environment setup](../dev/ENVIRONMENT.md) · [Native sprints, grading and troubleshooting](../dev/NATIVE_BASELINE.md)
 
 ## 1. Build and verify the native environment
 
@@ -88,12 +88,14 @@ s21=$(ls -d results/runs/s21-* | tail -1)
 cmp "$run/replay_pusch/reference_pair/run/native/radio/0000.cuda.bin" "$s21/grant_fixture/demo-51prb-4rx/store/tb.bin"
 ```
 
-## 7. Demonstrate receiver-linked sensing after the native adapter is implemented
+## 7. Demonstrate receiver-linked sensing
+
+Every step of this table is built. `./start-demo.sh`, at the top of the checkout, deploys them together.
 
 | Step | Evidence to retain |
 | --- | --- |
 | Replay matched target-absent and target-present episodes into the staged upstream PUSCH processor. Use one fixed UE and identical allocation, waveform and noise conditions. | Episode and waveform IDs, receiver-ingress hash, grant, actual decoded CRC and payload agreement. Label the invocation `staged receiver` and 5GC activity `idle` or `absent` as applicable. |
-| Fork the actual ingress grid with protected ownership. Compute single-layer O2 LS on scheduled DM-RS and retain the RX and sparse pilot axes. | Pilot sequence and mask parity, record sequence, readiness and timestamp. Log late samples, stale records and ring drops. O2 is receiver-ingress pilot LS. A future O3 internal estimate requires independent producer-side validation. |
+| Fork the actual ingress grid with protected ownership. Compute single-layer O2 LS on scheduled DM-RS and retain the RX and sparse pilot axes. | Pilot sequence and mask parity, record sequence, readiness and timestamp. Log late samples, stale records and ring drops. O2 is receiver-ingress pilot LS. The receiver's own estimate, O3, has its own producer-side evidence and its parity with O2: [the receiver's own estimate](../interfaces/NATIVE_ESTIMATE.md). |
 | Apply a simple calibrated delay–Doppler transform and run one compact batch-one learned presence head on the same past/present window. Export the receiver's own estimate (O3, S5.2) from a separately built patched receiver and run the cuSense-like front end and location model (S3.5) on it. | Display the two episodes, estimate and score from their shared O2 input, a frozen threshold, model hash and measured observation age. Feed only causally available receiver data to the model. Use separate truth for scoring. |
 | Compare DSP-only execution to DSP plus inference on the same Spark under MPS. | Record each CUDA process's MPS attachment, CPU affinity, GPU caps, completed work, decision latency, CRCs and deadline misses. Keep acquisition and post-window delay separate. |
 | Start the KPI aggregator and the page server. View the page from a second machine through an SSH tunnel. | `kpi.jsonl`, its parity with the scorecard, and the page-off, remote and local arms. The aggregator and server hold no CUDA context. [KPI contract](../interfaces/KPI.md) |
