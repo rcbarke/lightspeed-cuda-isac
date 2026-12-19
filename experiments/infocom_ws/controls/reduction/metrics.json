@@ -1,0 +1,918 @@
+{
+ "addendum_seal": "89e612844232472d8afaaad3db29ce6957357dfbb6177c1e835947e10cb8c4df",
+ "controls_seal": "ba46ec328f82e7a1c48c5c6a616c0ce0622ddcc6cb529f5f337ed4ffba15d2af",
+ "detector": {
+  "guard_extent_range_m": 0.0,
+  "guard_width_range_cells": 0.0,
+  "training_extent_range_m": 0.0
+ },
+ "graded": false,
+ "index": "I-21",
+ "label": "control",
+ "matched": {
+  "held_out": {
+   "outside_the_notch": {
+    "as_estimated": {
+     "alert_share_behind_minus_before": {
+      "decision": "none",
+      "difference": 0.03125,
+      "episodes": 32,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.078125,
+       0.140625
+      ],
+      "paired": true,
+      "shares": [
+       0.09375,
+       0.0625
+      ]
+     },
+     "area_under_curve": {
+      "before_the_network": {
+       "area_under_curve": 0.92041015625,
+       "interval": [
+        0.86328125,
+        0.971923828125
+       ],
+       "median_absent": 6.473676215625067,
+       "median_present": 16.17169683400564,
+       "target_absent": 64,
+       "target_present": 64
+      },
+      "behind_minus_before": {
+       "difference": -0.08544921875,
+       "entries": 32,
+       "interval": [
+        -0.1513671875,
+        -0.021240234375
+       ],
+       "paired": true
+      },
+      "behind_the_network": {
+       "area_under_curve": 0.8349609375,
+       "interval": [
+        0.76220703125,
+        0.91064453125
+       ],
+       "median_absent": 2.5493533809327706,
+       "median_present": 8.260783166815969,
+       "target_absent": 64,
+       "target_present": 64
+      },
+      "decision": "difference"
+     },
+     "counts": {
+      "before": {
+       "alerts": 4,
+       "detected": 54,
+       "target_absent": 64,
+       "target_present": 64,
+       "without_a_score": 0
+      },
+      "behind": {
+       "alerts": 6,
+       "detected": 47,
+       "target_absent": 64,
+       "target_present": 64,
+       "without_a_score": 0
+      }
+     },
+     "detected_share_behind_minus_before": {
+      "decision": "none",
+      "difference": -0.109375,
+      "episodes": 32,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.234375,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.734375,
+       0.84375
+      ]
+     },
+     "intervals": 128,
+     "thresholds": {
+      "before": 8.365409470673178,
+      "behind": 3.806069124210374
+     }
+    },
+    "rx_drift": {
+     "alert_share_behind_minus_before": {
+      "decision": "none",
+      "difference": 0.015625,
+      "episodes": 32,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.0625,
+       0.09375
+      ],
+      "paired": true,
+      "shares": [
+       0.0625,
+       0.046875
+      ]
+     },
+     "area_under_curve": {
+      "before_the_network": {
+       "area_under_curve": 0.901123046875,
+       "interval": [
+        0.836669921875,
+        0.955810546875
+       ],
+       "median_absent": 6.333017055691577,
+       "median_present": 10.079307788374162,
+       "target_absent": 64,
+       "target_present": 64
+      },
+      "behind_minus_before": {
+       "difference": -0.289306640625,
+       "entries": 32,
+       "interval": [
+        -0.36669921875,
+        -0.21435546875
+       ],
+       "paired": true
+      },
+      "behind_the_network": {
+       "area_under_curve": 0.61181640625,
+       "interval": [
+        0.531494140625,
+        0.696044921875
+       ],
+       "median_absent": 6.712519153475514,
+       "median_present": 9.543227452978313,
+       "target_absent": 64,
+       "target_present": 64
+      },
+      "decision": "difference"
+     },
+     "counts": {
+      "before": {
+       "alerts": 3,
+       "detected": 47,
+       "target_absent": 64,
+       "target_present": 64,
+       "without_a_score": 0
+      },
+      "behind": {
+       "alerts": 4,
+       "detected": 19,
+       "target_absent": 64,
+       "target_present": 64,
+       "without_a_score": 0
+      }
+     },
+     "detected_share_behind_minus_before": {
+      "decision": "difference",
+      "difference": -0.4375,
+      "episodes": 32,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.578125,
+       -0.296875
+      ],
+      "paired": true,
+      "shares": [
+       0.296875,
+       0.734375
+      ]
+     },
+     "intervals": 128,
+     "thresholds": {
+      "before": 7.8276398749179945,
+      "behind": 13.849570715076096
+     }
+    }
+   },
+   "whole": {
+    "as_estimated": {
+     "alert_share_behind_minus_before": {
+      "decision": "none",
+      "difference": -0.03125,
+      "episodes": 32,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.109375,
+       0.046875
+      ],
+      "paired": true,
+      "shares": [
+       0.03125,
+       0.0625
+      ]
+     },
+     "area_under_curve": {
+      "before_the_network": {
+       "area_under_curve": 1.0,
+       "interval": [
+        1.0,
+        1.0
+       ],
+       "median_absent": 6.473676215625067,
+       "median_present": 26.098425164977,
+       "target_absent": 64,
+       "target_present": 64
+      },
+      "behind_minus_before": {
+       "difference": -0.025146484375,
+       "entries": 32,
+       "interval": [
+        -0.0478515625,
+        -0.00634765625
+       ],
+       "paired": true
+      },
+      "behind_the_network": {
+       "area_under_curve": 0.974853515625,
+       "interval": [
+        0.9521484375,
+        0.99365234375
+       ],
+       "median_absent": 3.575771902858591,
+       "median_present": 10.598000564731805,
+       "target_absent": 64,
+       "target_present": 64
+      },
+      "decision": "difference"
+     },
+     "counts": {
+      "before": {
+       "alerts": 4,
+       "detected": 64,
+       "target_absent": 64,
+       "target_present": 64,
+       "without_a_score": 0
+      },
+      "behind": {
+       "alerts": 2,
+       "detected": 57,
+       "target_absent": 64,
+       "target_present": 64,
+       "without_a_score": 0
+      }
+     },
+     "detected_share_behind_minus_before": {
+      "decision": "difference",
+      "difference": -0.109375,
+      "episodes": 32,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.21875,
+       -0.03125
+      ],
+      "paired": true,
+      "shares": [
+       0.890625,
+       1.0
+      ]
+     },
+     "intervals": 128,
+     "thresholds": {
+      "before": 8.365409470673178,
+      "behind": 5.053950684161621
+     }
+    },
+    "rx_drift": {
+     "alert_share_behind_minus_before": {
+      "decision": "none",
+      "difference": 0.03125,
+      "episodes": 32,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.03125,
+       0.09375
+      ],
+      "paired": true,
+      "shares": [
+       0.046875,
+       0.015625
+      ]
+     },
+     "area_under_curve": {
+      "before_the_network": {
+       "area_under_curve": 0.861083984375,
+       "interval": [
+        0.790283203125,
+        0.922119140625
+       ],
+       "median_absent": 9.0561267698955,
+       "median_present": 16.975805153929922,
+       "target_absent": 64,
+       "target_present": 64
+      },
+      "behind_minus_before": {
+       "difference": -0.242431640625,
+       "entries": 32,
+       "interval": [
+        -0.316650390625,
+        -0.16259765625
+       ],
+       "paired": true
+      },
+      "behind_the_network": {
+       "area_under_curve": 0.61865234375,
+       "interval": [
+        0.55029296875,
+        0.6904296875
+       ],
+       "median_absent": 8.142420514917182,
+       "median_present": 11.429785605165286,
+       "target_absent": 64,
+       "target_present": 64
+      },
+      "decision": "difference"
+     },
+     "counts": {
+      "before": {
+       "alerts": 1,
+       "detected": 12,
+       "target_absent": 64,
+       "target_present": 64,
+       "without_a_score": 0
+      },
+      "behind": {
+       "alerts": 3,
+       "detected": 13,
+       "target_absent": 64,
+       "target_present": 64,
+       "without_a_score": 0
+      }
+     },
+     "detected_share_behind_minus_before": {
+      "decision": "none",
+      "difference": 0.015625,
+      "episodes": 32,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.140625,
+       0.15625
+      ],
+      "paired": true,
+      "shares": [
+       0.203125,
+       0.1875
+      ]
+     },
+     "intervals": 128,
+     "thresholds": {
+      "before": 20.252511925541363,
+      "behind": 17.298972505707887
+     }
+    }
+   }
+  },
+  "validation": {
+   "outside_the_notch": {
+    "as_estimated": {
+     "alert_share_behind_minus_before": {
+      "decision": "none",
+      "difference": 0.0,
+      "episodes": 64,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.046875,
+       0.046875
+      ],
+      "paired": true,
+      "shares": [
+       0.0390625,
+       0.0390625
+      ]
+     },
+     "area_under_curve": {
+      "before_the_network": {
+       "area_under_curve": 0.9384765625,
+       "interval": [
+        0.90240478515625,
+        0.9698486328125
+       ],
+       "median_absent": 6.523483030888029,
+       "median_present": 13.930974987528016,
+       "target_absent": 128,
+       "target_present": 128
+      },
+      "behind_minus_before": {
+       "difference": -0.0955810546875,
+       "entries": 64,
+       "interval": [
+        -0.1602783203125,
+        -0.03863525390625
+       ],
+       "paired": true
+      },
+      "behind_the_network": {
+       "area_under_curve": 0.8428955078125,
+       "interval": [
+        0.7762451171875,
+        0.90557861328125
+       ],
+       "median_absent": 2.570171847757063,
+       "median_present": 7.256506465043042,
+       "target_absent": 128,
+       "target_present": 128
+      },
+      "decision": "difference"
+     },
+     "counts": {
+      "before": {
+       "alerts": 5,
+       "detected": 104,
+       "target_absent": 128,
+       "target_present": 128,
+       "without_a_score": 0
+      },
+      "behind": {
+       "alerts": 5,
+       "detected": 93,
+       "target_absent": 128,
+       "target_present": 128,
+       "without_a_score": 0
+      }
+     },
+     "detected_share_behind_minus_before": {
+      "decision": "difference",
+      "difference": -0.0859375,
+      "episodes": 64,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.15625,
+       -0.0234375
+      ],
+      "paired": true,
+      "shares": [
+       0.7265625,
+       0.8125
+      ]
+     },
+     "intervals": 256,
+     "thresholds": {
+      "before": 8.365409470673178,
+      "behind": 3.806069124210374
+     }
+    },
+    "rx_drift": {
+     "alert_share_behind_minus_before": {
+      "decision": "none",
+      "difference": 0.0,
+      "episodes": 64,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.0546875,
+       0.0546875
+      ],
+      "paired": true,
+      "shares": [
+       0.0390625,
+       0.0390625
+      ]
+     },
+     "area_under_curve": {
+      "before_the_network": {
+       "area_under_curve": 0.88275146484375,
+       "interval": [
+        0.833740234375,
+        0.92584228515625
+       ],
+       "median_absent": 6.435243689707388,
+       "median_present": 9.527877790732907,
+       "target_absent": 128,
+       "target_present": 128
+      },
+      "behind_minus_before": {
+       "difference": -0.24481201171875,
+       "entries": 64,
+       "interval": [
+        -0.3033447265625,
+        -0.185546875
+       ],
+       "paired": true
+      },
+      "behind_the_network": {
+       "area_under_curve": 0.637939453125,
+       "interval": [
+        0.58056640625,
+        0.69927978515625
+       ],
+       "median_absent": 7.129426129299824,
+       "median_present": 9.365609972623478,
+       "target_absent": 128,
+       "target_present": 128
+      },
+      "decision": "difference"
+     },
+     "counts": {
+      "before": {
+       "alerts": 5,
+       "detected": 83,
+       "target_absent": 128,
+       "target_present": 128,
+       "without_a_score": 0
+      },
+      "behind": {
+       "alerts": 5,
+       "detected": 33,
+       "target_absent": 128,
+       "target_present": 128,
+       "without_a_score": 0
+      }
+     },
+     "detected_share_behind_minus_before": {
+      "decision": "difference",
+      "difference": -0.390625,
+      "episodes": 64,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.5,
+       -0.2890625
+      ],
+      "paired": true,
+      "shares": [
+       0.2578125,
+       0.6484375
+      ]
+     },
+     "intervals": 256,
+     "thresholds": {
+      "before": 7.8276398749179945,
+      "behind": 13.849570715076096
+     }
+    }
+   },
+   "whole": {
+    "as_estimated": {
+     "alert_share_behind_minus_before": {
+      "decision": "none",
+      "difference": 0.0,
+      "episodes": 64,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.0390625,
+       0.0390625
+      ],
+      "paired": true,
+      "shares": [
+       0.0390625,
+       0.0390625
+      ]
+     },
+     "area_under_curve": {
+      "before_the_network": {
+       "area_under_curve": 1.0,
+       "interval": [
+        1.0,
+        1.0
+       ],
+       "median_absent": 6.54349287624472,
+       "median_present": 21.983524846081302,
+       "target_absent": 128,
+       "target_present": 128
+      },
+      "behind_minus_before": {
+       "difference": -0.02044677734375,
+       "entries": 64,
+       "interval": [
+        -0.050537109375,
+        -0.00103759765625
+       ],
+       "paired": true
+      },
+      "behind_the_network": {
+       "area_under_curve": 0.97955322265625,
+       "interval": [
+        0.949462890625,
+        0.99896240234375
+       ],
+       "median_absent": 3.6862272562392113,
+       "median_present": 9.992216352688901,
+       "target_absent": 128,
+       "target_present": 128
+      },
+      "decision": "difference"
+     },
+     "counts": {
+      "before": {
+       "alerts": 5,
+       "detected": 128,
+       "target_absent": 128,
+       "target_present": 128,
+       "without_a_score": 0
+      },
+      "behind": {
+       "alerts": 5,
+       "detected": 123,
+       "target_absent": 128,
+       "target_present": 128,
+       "without_a_score": 0
+      }
+     },
+     "detected_share_behind_minus_before": {
+      "decision": "none",
+      "difference": -0.0390625,
+      "episodes": 64,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.09375,
+       0.0
+      ],
+      "paired": true,
+      "shares": [
+       0.9609375,
+       1.0
+      ]
+     },
+     "intervals": 256,
+     "thresholds": {
+      "before": 8.365409470673178,
+      "behind": 5.053950684161621
+     }
+    },
+    "rx_drift": {
+     "alert_share_behind_minus_before": {
+      "decision": "none",
+      "difference": 0.0,
+      "episodes": 64,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.046875,
+       0.046875
+      ],
+      "paired": true,
+      "shares": [
+       0.0390625,
+       0.0390625
+      ]
+     },
+     "area_under_curve": {
+      "before_the_network": {
+       "area_under_curve": 0.7803955078125,
+       "interval": [
+        0.71844482421875,
+        0.83660888671875
+       ],
+       "median_absent": 11.070158996378774,
+       "median_present": 16.318795437054096,
+       "target_absent": 128,
+       "target_present": 128
+      },
+      "behind_minus_before": {
+       "difference": -0.147705078125,
+       "entries": 64,
+       "interval": [
+        -0.228515625,
+        -0.05816650390625
+       ],
+       "paired": true
+      },
+      "behind_the_network": {
+       "area_under_curve": 0.6326904296875,
+       "interval": [
+        0.57904052734375,
+        0.69134521484375
+       ],
+       "median_absent": 8.30666093793355,
+       "median_present": 10.23030146235194,
+       "target_absent": 128,
+       "target_present": 128
+      },
+      "decision": "difference"
+     },
+     "counts": {
+      "before": {
+       "alerts": 5,
+       "detected": 17,
+       "target_absent": 128,
+       "target_present": 128,
+       "without_a_score": 0
+      },
+      "behind": {
+       "alerts": 5,
+       "detected": 27,
+       "target_absent": 128,
+       "target_present": 128,
+       "without_a_score": 0
+      }
+     },
+     "detected_share_behind_minus_before": {
+      "decision": "none",
+      "difference": 0.078125,
+      "episodes": 64,
+      "held_by_one_row": 0,
+      "interval": [
+       -0.0234375,
+       0.1796875
+      ],
+      "paired": true,
+      "shares": [
+       0.2109375,
+       0.1328125
+      ]
+     },
+     "intervals": 256,
+     "thresholds": {
+      "before": 20.252511925541363,
+      "behind": 17.298972505707887
+     }
+    }
+   }
+  }
+ },
+ "mover": {
+  "differs": [],
+  "evaluated_path_m": [
+   57.33335581868505,
+   71.9716594319666
+  ],
+  "members": {
+   "inside_the_band": {
+    "path_m": [
+     63.43264899088581,
+     63.43264899088581
+    ],
+    "svd": {
+     "every_interval": {
+      "intervals": 10,
+      "reported": 10
+     },
+     "intervals": 2,
+     "readings": {},
+     "reported": 2
+    },
+    "svd_neural_mti": {
+     "every_interval": {
+      "intervals": 10,
+      "reported": 10
+     },
+     "intervals": 2,
+     "readings": {
+      "above_the_threshold": 2
+     },
+     "reported": 2
+    }
+   },
+   "no_mover": {
+    "path_m": [
+     20.737596785481855,
+     119.54614617513062
+    ],
+    "svd": {
+     "every_interval": {
+      "intervals": 10,
+      "reported": 0
+     },
+     "intervals": 2,
+     "readings": {},
+     "reported": 0
+    },
+    "svd_neural_mti": {
+     "every_interval": {
+      "intervals": 10,
+      "reported": 0
+     },
+     "intervals": 2,
+     "readings": {
+      "outside_the_evaluated_band": 2
+     },
+     "reported": 0
+    }
+   },
+   "outside_the_band": {
+    "path_m": [
+     26.836889957682615,
+     28.056748592122403
+    ],
+    "svd": {
+     "every_interval": {
+      "intervals": 10,
+      "reported": 10
+     },
+     "intervals": 2,
+     "readings": {},
+     "reported": 2
+    },
+    "svd_neural_mti": {
+     "every_interval": {
+      "intervals": 10,
+      "reported": 0
+     },
+     "intervals": 2,
+     "readings": {
+      "outside_the_evaluated_band": 2
+     },
+     "reported": 0
+    }
+   }
+  },
+  "record_sha256": "ef382a8eb31e83d751d76411d7669a4f4c11aeaed46ad5c10b1effb8b3ed1aed",
+  "verdict": "holds"
+ },
+ "operating_point": {
+  "alerts": 5,
+  "group": "validation",
+  "of": 128,
+  "rule": "the count that the study of I-19 allows, 5 alerts among 128 decided validation negatives, as a share of the negatives that hold a score, rounded down. The threshold of a map under a condition is the score of its validation negative that ranks allowed + 1 from the top. Each map, each condition and each region has a threshold of its own, as each arm and each condition of I-19 has a point of its own. Nothing is thresholded on a held-out entry"
+ },
+ "primary": "whole",
+ "protocol_seal": "bbea9c4d8c3cad0052913779a8f6fc62aeaae6e29117b28735a5b5784f3d6ec6",
+ "read": {
+  "held_out": "2243f3f87816c850a8c3977f58063f130d382328bf6bd91113344f109f7746cf",
+  "validation": "9c7223671cfb8a2870636a60297fd9b957fd1ace1ac883af4345b1c28f2d9dd8"
+ },
+ "resampling": {
+  "confidence": 0.95,
+  "count": 10000,
+  "seed": 20261209,
+  "unit": "episode"
+ },
+ "schema": "ws-controls-metrics/v1",
+ "selector": "srs_sdk_baseline",
+ "thresholds": {
+  "outside_the_notch": {
+   "as_estimated": {
+    "before": {
+     "allowed": 5,
+     "exceeding": 5,
+     "negatives": 128,
+     "threshold": 8.365409470673178,
+     "without_a_score": 0
+    },
+    "behind": {
+     "allowed": 5,
+     "exceeding": 5,
+     "negatives": 128,
+     "threshold": 3.806069124210374,
+     "without_a_score": 0
+    }
+   },
+   "rx_drift": {
+    "before": {
+     "allowed": 5,
+     "exceeding": 5,
+     "negatives": 128,
+     "threshold": 7.8276398749179945,
+     "without_a_score": 0
+    },
+    "behind": {
+     "allowed": 5,
+     "exceeding": 5,
+     "negatives": 128,
+     "threshold": 13.849570715076096,
+     "without_a_score": 0
+    }
+   }
+  },
+  "whole": {
+   "as_estimated": {
+    "before": {
+     "allowed": 5,
+     "exceeding": 5,
+     "negatives": 128,
+     "threshold": 8.365409470673178,
+     "without_a_score": 0
+    },
+    "behind": {
+     "allowed": 5,
+     "exceeding": 5,
+     "negatives": 128,
+     "threshold": 5.053950684161621,
+     "without_a_score": 0
+    }
+   },
+   "rx_drift": {
+    "before": {
+     "allowed": 5,
+     "exceeding": 5,
+     "negatives": 128,
+     "threshold": 20.252511925541363,
+     "without_a_score": 0
+    },
+    "behind": {
+     "allowed": 5,
+     "exceeding": 5,
+     "negatives": 128,
+     "threshold": 17.298972505707887,
+     "without_a_score": 0
+    }
+   }
+  }
+ },
+ "window": {
+  "evaluated_cells_share": 1.0,
+  "guard_bins": [
+   10,
+   0
+  ],
+  "method": "ca",
+  "training_bins": [
+   12,
+   0
+  ],
+  "training_cells": 24,
+  "wrap": [
+   true,
+   false
+  ]
+ }
+}

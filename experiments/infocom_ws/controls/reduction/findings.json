@@ -1,0 +1,236 @@
+{
+ "comparisons": [
+  {
+   "condition": "as_estimated",
+   "decision": "difference",
+   "difference": -0.109375,
+   "episodes": 32,
+   "group": "held_out",
+   "id": "m-whole-as_estimated-detected",
+   "interval": [
+    -0.21875,
+    -0.03125
+   ],
+   "label": "control",
+   "of": "behind the network minus before it",
+   "primary": true,
+   "quantity": "detected share",
+   "region": "whole"
+  },
+  {
+   "condition": "as_estimated",
+   "decision": "none",
+   "difference": -0.03125,
+   "episodes": 32,
+   "group": "held_out",
+   "id": "m-whole-as_estimated-alert",
+   "interval": [
+    -0.109375,
+    0.046875
+   ],
+   "label": "control",
+   "of": "behind the network minus before it",
+   "primary": true,
+   "quantity": "alert share",
+   "region": "whole"
+  },
+  {
+   "condition": "as_estimated",
+   "decision": "difference",
+   "difference": -0.025146484375,
+   "episodes": 32,
+   "group": "held_out",
+   "id": "m-whole-as_estimated-area",
+   "interval": [
+    -0.0478515625,
+    -0.00634765625
+   ],
+   "label": "control",
+   "of": "behind the network minus before it",
+   "primary": true,
+   "quantity": "area under the curve",
+   "region": "whole"
+  },
+  {
+   "condition": "rx_drift",
+   "decision": "none",
+   "difference": 0.015625,
+   "episodes": 32,
+   "group": "held_out",
+   "id": "m-whole-rx_drift-detected",
+   "interval": [
+    -0.140625,
+    0.15625
+   ],
+   "label": "control",
+   "of": "behind the network minus before it",
+   "primary": true,
+   "quantity": "detected share",
+   "region": "whole"
+  },
+  {
+   "condition": "rx_drift",
+   "decision": "none",
+   "difference": 0.03125,
+   "episodes": 32,
+   "group": "held_out",
+   "id": "m-whole-rx_drift-alert",
+   "interval": [
+    -0.03125,
+    0.09375
+   ],
+   "label": "control",
+   "of": "behind the network minus before it",
+   "primary": true,
+   "quantity": "alert share",
+   "region": "whole"
+  },
+  {
+   "condition": "rx_drift",
+   "decision": "difference",
+   "difference": -0.242431640625,
+   "episodes": 32,
+   "group": "held_out",
+   "id": "m-whole-rx_drift-area",
+   "interval": [
+    -0.316650390625,
+    -0.16259765625
+   ],
+   "label": "control",
+   "of": "behind the network minus before it",
+   "primary": true,
+   "quantity": "area under the curve",
+   "region": "whole"
+  },
+  {
+   "condition": "as_estimated",
+   "decision": "none",
+   "difference": -0.109375,
+   "episodes": 32,
+   "group": "held_out",
+   "id": "m-outside_the_notch-as_estimated-detected",
+   "interval": [
+    -0.234375,
+    0.0
+   ],
+   "label": "control",
+   "of": "behind the network minus before it",
+   "primary": false,
+   "quantity": "detected share",
+   "region": "outside_the_notch"
+  },
+  {
+   "condition": "as_estimated",
+   "decision": "none",
+   "difference": 0.03125,
+   "episodes": 32,
+   "group": "held_out",
+   "id": "m-outside_the_notch-as_estimated-alert",
+   "interval": [
+    -0.078125,
+    0.140625
+   ],
+   "label": "control",
+   "of": "behind the network minus before it",
+   "primary": false,
+   "quantity": "alert share",
+   "region": "outside_the_notch"
+  },
+  {
+   "condition": "as_estimated",
+   "decision": "difference",
+   "difference": -0.08544921875,
+   "episodes": 32,
+   "group": "held_out",
+   "id": "m-outside_the_notch-as_estimated-area",
+   "interval": [
+    -0.1513671875,
+    -0.021240234375
+   ],
+   "label": "control",
+   "of": "behind the network minus before it",
+   "primary": false,
+   "quantity": "area under the curve",
+   "region": "outside_the_notch"
+  },
+  {
+   "condition": "rx_drift",
+   "decision": "difference",
+   "difference": -0.4375,
+   "episodes": 32,
+   "group": "held_out",
+   "id": "m-outside_the_notch-rx_drift-detected",
+   "interval": [
+    -0.578125,
+    -0.296875
+   ],
+   "label": "control",
+   "of": "behind the network minus before it",
+   "primary": false,
+   "quantity": "detected share",
+   "region": "outside_the_notch"
+  },
+  {
+   "condition": "rx_drift",
+   "decision": "none",
+   "difference": 0.015625,
+   "episodes": 32,
+   "group": "held_out",
+   "id": "m-outside_the_notch-rx_drift-alert",
+   "interval": [
+    -0.0625,
+    0.09375
+   ],
+   "label": "control",
+   "of": "behind the network minus before it",
+   "primary": false,
+   "quantity": "alert share",
+   "region": "outside_the_notch"
+  },
+  {
+   "condition": "rx_drift",
+   "decision": "difference",
+   "difference": -0.289306640625,
+   "episodes": 32,
+   "group": "held_out",
+   "id": "m-outside_the_notch-rx_drift-area",
+   "interval": [
+    -0.36669921875,
+    -0.21435546875
+   ],
+   "label": "control",
+   "of": "behind the network minus before it",
+   "primary": false,
+   "quantity": "area under the curve",
+   "region": "outside_the_notch"
+  }
+ ],
+ "controls_seal": "ba46ec328f82e7a1c48c5c6a616c0ce0622ddcc6cb529f5f337ed4ffba15d2af",
+ "decision": {
+  "resampling_of_the_protocol": {
+   "confidence": 0.95,
+   "count": 10000,
+   "seed": 20261209,
+   "unit": "episode"
+  },
+  "rule": "the decision rule of the protocol on the paired difference over entries, behind the network minus before it, of the detected share and of the alert share at the frozen thresholds, claimed where its interval excludes zero. The area under the curve of the ratio, which asks for no threshold, is stated beside them with the same resampling. No expectation is declared: the control is a measurement, and both signs are stated as they fall"
+ },
+ "graded": false,
+ "group": "held_out",
+ "index": "I-21",
+ "label": "control",
+ "metrics_sha256": "a040fbc4f50c69eaf9178f119d7ee3cb2624f26217ccf85e57395c33db3f0a3a",
+ "mover": {
+  "holds": "with the checkpoint, the mover inside the band is reported in every decided interval and the probe reads it as above_the_threshold, and the mover outside the band is reported in none and the probe reads it as outside_the_evaluated_band; without the stage both movers are reported in every decided interval; and the member with no mover is reported by neither arm. Then the chain with the released weights reports a target, and the band is what decides whether it does. Anything else does not hold: the record goes back to the owner and nothing else of this step is run",
+  "verdict": "holds"
+ },
+ "not_said": [
+  "anything about the released chain: the matched detector is not the detector of the release, and the rows of F15 stand as the addendum froze them",
+  "that the network is better or worse than the chain without it in general: one detector, one room, and walkers of whom most move within the first Doppler cell, slower than the speeds that the release names for its training",
+  "anything about another detector: a window along range, another estimator or another region may rank the two maps otherwise",
+  "anything about the path that the checkpoint was trained on, which the release says its results describe"
+ ],
+ "schema": "ws-controls-findings/v1",
+ "selector": "srs_sdk_baseline",
+ "states": "a comparison of the map before the network with the map behind it, by one detector that is not the detector of the release. It is no row of F15 and no statement about the released chain, and both signs are stated as they fall"
+}
