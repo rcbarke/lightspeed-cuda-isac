@@ -1,0 +1,175 @@
+{
+ "addendum_seal": "89e612844232472d8afaaad3db29ce6957357dfbb6177c1e835947e10cb8c4df",
+ "commit": "e6c99583de5466bac984164eea3909822bc8356c",
+ "decision": {
+  "resampling_of_the_protocol": {
+   "confidence": 0.95,
+   "count": 10000,
+   "seed": 20261209,
+   "unit": "episode"
+  },
+  "rule": "the decision rule of the protocol on the paired difference over entries, behind the network minus before it, of the detected share and of the alert share at the frozen thresholds, claimed where its interval excludes zero. The area under the curve of the ratio, which asks for no threshold, is stated beside them with the same resampling. No expectation is declared: the control is a measurement, and both signs are stated as they fall"
+ },
+ "detector": {
+  "guard_extent_range_m": 0.0,
+  "guard_width_range_cells": 0.0,
+  "training_extent_range_m": 0.0
+ },
+ "frozen_by": "Ryan Barker",
+ "frozen_utc": "2026-12-19T00:27:55Z",
+ "graded": false,
+ "grading_group": {
+  "group": "held_out",
+  "reason": "the rows that this control stands beside are counted on the held-out entries of the unit neuralmti-100, which I-20 read. What keeps the control honest is the order: the detector, the regions, the rule and every threshold are frozen by hash before a held-out trace is read by it. The group reserve is read by no run"
+ },
+ "index": "I-21",
+ "label": "control",
+ "mover": {
+  "evaluated_path_m": [
+   57.33335581868505,
+   71.9716594319666
+  ],
+  "record": "results/runs/i21-controls-a21d365b9cda1905/mover.json",
+  "sha256": "ef382a8eb31e83d751d76411d7669a4f4c11aeaed46ad5c10b1effb8b3ed1aed",
+  "verdict": "holds"
+ },
+ "not_said": [
+  "anything about the released chain: the matched detector is not the detector of the release, and the rows of F15 stand as the addendum froze them",
+  "that the network is better or worse than the chain without it in general: one detector, one room, and walkers of whom most move within the first Doppler cell, slower than the speeds that the release names for its training",
+  "anything about another detector: a window along range, another estimator or another region may rank the two maps otherwise",
+  "anything about the path that the checkpoint was trained on, which the release says its results describe"
+ ],
+ "operating_point": {
+  "alerts": 5,
+  "group": "validation",
+  "of": 128,
+  "rule": "the count that the study of I-19 allows, 5 alerts among 128 decided validation negatives, as a share of the negatives that hold a score, rounded down. The threshold of a map under a condition is the score of its validation negative that ranks allowed + 1 from the top. Each map, each condition and each region has a threshold of its own, as each arm and each condition of I-19 has a point of its own. Nothing is thresholded on a held-out entry"
+ },
+ "primary": "whole",
+ "protocol_seal": "bbea9c4d8c3cad0052913779a8f6fc62aeaae6e29117b28735a5b5784f3d6ec6",
+ "regions": [
+  "whole",
+  "outside_the_notch"
+ ],
+ "run_directory": "results/runs/i21-controls-a21d365b9cda1905",
+ "schema": "ws-controls/v1",
+ "seal": {
+  "sha256": "ba46ec328f82e7a1c48c5c6a616c0ce0622ddcc6cb529f5f337ed4ffba15d2af",
+  "what": "the SHA-256 of every other field of this record"
+ },
+ "selector": "srs_sdk_baseline",
+ "study": {
+  "path": "experiments/infocom_ws/controls/study.json",
+  "sha256": "8c34ed58b739cc663e90271e755ad83d85e187d95abb1a21d71c499b1f084a64"
+ },
+ "suppressor": {
+  "checkpoint_sha256": "ada7014720d718f8a917bad3099cbcfd072a497d84c9a71979af9a54f89d9d4b",
+  "plan_sha256": "ca5b6a5a68c9104d1e300f52a017f7d7e4b8b52fc453eeb0688e1ed3fe088976",
+  "points_sha256": "23ca2bfde6a6b4c42477efe278c300920786d0bb82e4ae6e1990f2c2c1b22d5e"
+ },
+ "thresholds": {
+  "outside_the_notch": {
+   "as_estimated": {
+    "before": {
+     "allowed": 5,
+     "exceeding": 5,
+     "negatives": 128,
+     "threshold": 8.365409470673178,
+     "without_a_score": 0
+    },
+    "behind": {
+     "allowed": 5,
+     "exceeding": 5,
+     "negatives": 128,
+     "threshold": 3.806069124210374,
+     "without_a_score": 0
+    }
+   },
+   "rx_drift": {
+    "before": {
+     "allowed": 5,
+     "exceeding": 5,
+     "negatives": 128,
+     "threshold": 7.8276398749179945,
+     "without_a_score": 0
+    },
+    "behind": {
+     "allowed": 5,
+     "exceeding": 5,
+     "negatives": 128,
+     "threshold": 13.849570715076096,
+     "without_a_score": 0
+    }
+   }
+  },
+  "whole": {
+   "as_estimated": {
+    "before": {
+     "allowed": 5,
+     "exceeding": 5,
+     "negatives": 128,
+     "threshold": 8.365409470673178,
+     "without_a_score": 0
+    },
+    "behind": {
+     "allowed": 5,
+     "exceeding": 5,
+     "negatives": 128,
+     "threshold": 5.053950684161621,
+     "without_a_score": 0
+    }
+   },
+   "rx_drift": {
+    "before": {
+     "allowed": 5,
+     "exceeding": 5,
+     "negatives": 128,
+     "threshold": 20.252511925541363,
+     "without_a_score": 0
+    },
+    "behind": {
+     "allowed": 5,
+     "exceeding": 5,
+     "negatives": 128,
+     "threshold": 17.298972505707887,
+     "without_a_score": 0
+    }
+   }
+  }
+ },
+ "tools": {
+  "baselines/aerial_isac_sdk/map_probe.py": "d0dc3b163b58b223828ed1f4961cb0240a7659966851f32cd2685f23b10b801c",
+  "baselines/aerial_isac_sdk/members_trace.py": "a5790aefde6164296cd9bf3310f888505f89af17362db0a897e0678458809830",
+  "baselines/aerial_isac_sdk/suppressor_controls.py": "8ea0d029952e62342395f412113dcfd020d0f1fb09ea661fee7979387e362e46",
+  "baselines/aerial_isac_sdk/suppressor_vectors.py": "12be6d441484c44ce6e145c2b90d11a15601f5aead101c3edea83f1da058232b",
+  "baselines/aerial_isac_sdk/to_trace.py": "a72e750cad76cc24698eb38af31a2a030b9a7bb390db14ed0f91ef1717d6dc62",
+  "scripts/run_srs_suppressor.py": "f071554d9e1a2f8d6f9e2b447b8b4d5de51e801a573d42d1887657d66b2cc09c",
+  "scripts/ws_addendum.py": "fc20361423ceea3c6674f741087baf2d307e0b046cf9f06ac2a8f362ffa2b1a9",
+  "scripts/ws_controls.py": "3e6d86c0a1539f0cf9260d8929c7c3f0fdd0f92dd4610e7fdd0f957505508006",
+  "src/ocudu_cuda_isac/evaluation/addendum.py": "d25f5d6ba4daca43c22072d4a59e13deb1feb36c738f17120491cc1f9e3f5c40",
+  "src/ocudu_cuda_isac/evaluation/controls.py": "69ae79c8c80088183317b13b1198e0aada296d5254195c69e99315501015c93b",
+  "src/ocudu_cuda_isac/evaluation/reduction.py": "0a15ba3ecbe39cd725a91fecd8e5c50d56f75e4bb2323bd8915ff4601e44d3c7"
+ },
+ "validation": {
+  "intervals": 512,
+  "record": "results/runs/i21-controls-a21d365b9cda1905/validation.json",
+  "sha256": "9c7223671cfb8a2870636a60297fd9b957fd1ace1ac883af4345b1c28f2d9dd8",
+  "window": {
+   "evaluated_cells_share": 1.0,
+   "guard_bins": [
+    10,
+    0
+   ],
+   "method": "ca",
+   "training_bins": [
+    12,
+    0
+   ],
+   "training_cells": 24,
+   "wrap": [
+    true,
+    false
+   ]
+  }
+ }
+}
