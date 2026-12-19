@@ -9,7 +9,8 @@ Selector `srs_sdk_baseline`, label `control` on every record. **Nothing here is 
 of F15, and nothing here is a statement about the released chain:** the rows of F15 stand as the
 addendum froze them.
 
-**Built on 2026-12-18 and not run on a host yet.**
+**Built on 2026-12-18 and accepted on the Spark on 2026-12-19 (UTC):**
+[the accepted run](#the-accepted-run).
 
 ## Why the step exists
 
@@ -169,3 +170,117 @@ Stated and no condition: every number of a control. The gate holds the seal of v
 addendum untouched, the record of the controls with its seal, the control of a mover holding,
 the validation and the held-out records under their checkers, and the reduction of the tree as a
 reduction of the host forms it again, byte for byte.
+
+## The accepted run
+
+`make accept-i21` passed on `spark-ecf8` at commit `7cb349a`, run
+`i21-spark-ecf8-20261219T003005Z`, on 2026-12-19 at 00:30:05 UTC: 20 PASS, 9 NOTE and no FAIL; 34
+unit cases of three modules with none skipped; 4 of 4 cases and 9 of 9 checks of the driver;
+hardware gate closed. Every command passed on its first start, and the step took four minutes
+from its quick check to its gate, where ten had been estimated.
+
+| Act | Run or commit | When (UTC, 2026-12-19) |
+|---|---|---|
+| Quick check | `i21-check-spark-ecf8-20261219T002559Z`: 34 unit cases, 2 of 2 cases, 6 of 6 checks | 00:25:59 |
+| The control of a mover | `results/runs/i21-controls-a21d365b9cda1905/mover.json`, `ef382a8eb31e83d7` | 00:26:14 |
+| The matched detector on validation traces | `validation.json`, `9c7223671cfb8a28`, 512 decided intervals | 00:27:28 |
+| The freeze | `controls.json`, seal `ba46ec328f82e7a1`, by Ryan Barker, commit `ce3c5a6` | 00:27:55 |
+| The matched detector on held-out traces, once | `held_out.json`, `2243f3f87816c850`, 256 decided intervals | 00:29:24 |
+| The reduction | commit `7cb349a` | |
+| The gate | `i21-spark-ecf8-20261219T003005Z` | 00:30:05 |
+| The indexes of the addendum, read again behind the step | both held against the files of the host | |
+
+The plan of the kept job is `ca5b6a5a68c9104d`, the checkpoint `ada7014720d718f8`, and the
+records stand behind the seal `89e612844232472d` of the addendum and `bbea9c4d8c3cad00` of
+version 1. Every record carries the label `control` and grades nothing.
+
+### The control of a mover holds
+
+One synthetic trace of the closed form of the pin, three members, two decided intervals each,
+read by the measured application under the shipped detection file at its own false-alarm
+setting, 1e-12, with the released checkpoint and with `--no-neural-mti`.
+
+| Member | Strongest cell behind the network | Reported with the checkpoint | Reading | Reported without the stage |
+|---|---|---|---|---|
+| `inside_the_band`, a mover from 69 m | 63.4 m | 2 of 2 | `above_the_threshold` | 2 of 2 |
+| `outside_the_band`, the same mover from 33 m | 26.8 to 28.1 m | 0 of 2 | `outside_the_evaluated_band` | 2 of 2 |
+| `no_mover` | | 0 of 2 | `outside_the_evaluated_band` | 0 of 2 |
+
+With the stage on the detector evaluates path lengths of 57.3 to 72.0 m, as the probe of I-20
+read it. **It is the first run in which the chain with the released weights reported a target,**
+and the band decided whether it did: the same mover is reported inside the band and in no
+interval outside it, and without the stage it is reported at both places.
+
+**What the network did to the mover.** The record of the control holds the map before the network
+and behind it. The path length of the mover closes at 5 m/s, a rate that targets at the speeds
+of the release's training produce. In the four decided intervals of the two members with a
+mover the network attenuated the cell of the mover by 0.7 to 1.2 dB and the rest of the map by
+more: the mover stood 40.7 to 40.8 dB over the floor of the map before the network and 44.4 to
+44.8 dB behind it, and under the matched detector its score rose from 37.2 to 37.8 dB before the
+network to 42.1 to 43.4 dB behind it. In the member with no mover the strongest cell was
+attenuated by about 10 dB. It is one synthetic trace, a direct path and a mover in white noise
+with no clutter of a room, and four decided intervals: a control, and no row.
+
+### The matched detector
+
+The CFAR of the shipped file with no window along range: guard 10 and training 12 cells along
+Doppler, 24 training cells, every cell of the 128 by 107 map evaluated in every decided
+interval. At the cell of each score the noise estimate of the pin equals the average of the
+declared window formed by hand within 1.2e-12 on validation and 2.0e-12 on held-out traces. A
+threshold is the score of the validation negative that the rule of 5 in 128 names, for each map
+by itself, and the freeze holds the eight.
+
+| Region | Condition | Threshold before / behind, dB | Validation, detected of 128 before / behind |
+|---|---|---|---|
+| `whole`, the primary | `as_estimated` | 8.37 / 5.05 | 128 / 123 |
+| `whole` | `rx_drift` | 20.25 / 17.30 | 17 / 27 |
+| `outside_the_notch` | `as_estimated` | 8.37 / 3.81 | 104 / 93 |
+| `outside_the_notch` | `rx_drift` | 7.83 / 13.85 | 83 / 33 |
+
+On the held-out traces of `neuralmti-100`, 64 decided intervals of a class from 32 entries, read
+once behind the freeze. A difference is that of the map behind the network minus the map before
+it, paired over entries, with the resampling of the protocol, 10,000 draws.
+
+| Region | Condition | Detected of 64, before / behind | Alerts of 64, before / behind | Detected share | Alert share |
+|---|---|---|---|---|---|
+| `whole` | `as_estimated` | 64 / 57 | 4 / 2 | -0.109 [-0.219, -0.031], difference | -0.031 [-0.109, +0.047], none |
+| `whole` | `rx_drift` | 12 / 13 | 1 / 3 | +0.016 [-0.141, +0.156], none | +0.031 [-0.031, +0.094], none |
+| `outside_the_notch` | `as_estimated` | 54 / 47 | 4 / 6 | -0.109 [-0.234, +0.000], none | +0.031 [-0.078, +0.141], none |
+| `outside_the_notch` | `rx_drift` | 47 / 19 | 3 / 4 | -0.438 [-0.578, -0.297], difference | +0.016 [-0.062, +0.094], none |
+
+| Region | Condition | Area under the curve before | Behind | Behind minus before | Median score with a target / without, dB, before | Behind |
+|---|---|---|---|---|---|---|
+| `whole` | `as_estimated` | 1.000 [1.000, 1.000] | 0.975 [0.952, 0.994] | -0.025 [-0.048, -0.006], difference | 26.1 / 6.5 | 10.6 / 3.6 |
+| `whole` | `rx_drift` | 0.861 [0.790, 0.922] | 0.619 [0.550, 0.690] | -0.242 [-0.317, -0.163], difference | 17.0 / 9.1 | 11.4 / 8.1 |
+| `outside_the_notch` | `as_estimated` | 0.920 [0.863, 0.972] | 0.835 [0.762, 0.911] | -0.085 [-0.151, -0.021], difference | 16.2 / 6.5 | 8.3 / 2.5 |
+| `outside_the_notch` | `rx_drift` | 0.901 [0.837, 0.956] | 0.612 [0.531, 0.696] | -0.289 [-0.367, -0.214], difference | 10.1 / 6.3 | 9.5 / 6.7 |
+
+### What the two controls say together, and what they do not
+
+- **The chain with the released weights reports a target.** A mover whose path length closes at
+  5 m/s passes the network with about 1 dB of attenuation and stands higher over the rest of the
+  map behind it than before it. The zero counts of F15 are therefore counts of where the shipped
+  detector looks, as the probe of I-20 read them, and no sign that the network passes nothing.
+- **On the walkers of the room the map behind the network separates no better than the map before
+  it, under one detector on both.** In the primary region on the estimates as they are, the map
+  before the network detects 64 of 64 held-out intervals and the map behind it 57 of 64, at
+  thresholds that allow each map the same alerts on validation; the alert shares do not differ.
+  The area under the curve is lower behind the network in all four cells of region and
+  condition, with every interval below zero. In no cell is a detected share or an area higher
+  behind the network by more than its interval.
+- **Under the drift of the file of the pin** neither map holds a useful point where zero Doppler
+  is read, 12 and 13 of 64, which is what the blocked row of F15 said of the chain without the
+  network. Outside the notch the map before the network detects 47 of 64 and the map behind it 19.
+- **The two targets differ in more than their speed.** In 59 of the 64 held-out intervals with a
+  target the path length of the walker changes by less than one Doppler cell of the interval,
+  0.827 m/s, and the walker moves among the returns of a room; the mover of the control closes
+  at 5 m/s in white noise. That the network keeps the one and attenuates the other is what both
+  controls measured. Which of the differences decides it, the rate of the target, the clutter of
+  the scene or its extent, is measured by neither: it is the question that
+  [the twin study](../../../docs/dev/DEVELOPMENT_DIGITAL_TWIN.md#s6-15) takes, with targets
+  inside the envelope of the release.
+- **Not said.** That NeuralMTI is better or worse than a classical chain in general. Anything of
+  the detector of the release: the matched detector is not it, it ranks no released
+  configuration, and the rows of F15 stand as the addendum froze them. Anything of a scene, a
+  trajectory or a checkpoint that was not read. The release is in early access, its interfaces
+  and checkpoints may change, and a later release is an entry of its own.
