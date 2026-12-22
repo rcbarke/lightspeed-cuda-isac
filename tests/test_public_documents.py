@@ -211,7 +211,12 @@ class NameTests(unittest.TestCase):
             self.assertNotIn(name.lower(), text.lower(), path.relative_to(ROOT).as_posix())
 
     def test_the_pages_that_were_written_for_the_release_are_ascii(self):
+        # The page at the top is the owner's prose since 2026-12-22 and may hold a dash that is not ASCII:
+        # it is held to UTF-8, and every other page of the list to ASCII.
         for path in WRITTEN:
+            if path == README:
+                path.read_bytes().decode("utf-8")
+                continue
             self.assertTrue(path.read_bytes().isascii(), path.relative_to(ROOT).as_posix())
 
     def test_the_citation_has_the_title_of_line_one(self):

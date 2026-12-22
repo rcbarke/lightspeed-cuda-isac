@@ -190,7 +190,11 @@ class TreeTests(unittest.TestCase):
     def test_every_file_of_the_step_is_ascii_and_names_no_coauthor(self):
         for name in NEW_FILES + AMENDED:
             data = (ROOT / name).read_bytes()
-            self.assertTrue(data.isascii(), name)
+            # The page at the top is the owner's prose since 2026-12-22: UTF-8 there, ASCII in every other file.
+            if name == "README.md":
+                data.decode("utf-8")
+            else:
+                self.assertTrue(data.isascii(), name)
             self.assertNotIn(b"Co-authored" + b"-by", data, name)
 
     def test_the_step_edits_no_file_of_the_demonstration_and_adds_no_test_to_its_suite(self):
