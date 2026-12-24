@@ -13,6 +13,8 @@ The documentation has three layers. **Guides** say how to run and reproduce thin
 | See how a result is measured and what it is compared with | [Evaluation protocol](research/EVALUATION.md) |
 | Show the demonstration on a DGX Spark | [The demonstration](demo/CUSENSE-LIKE_DEMO.md) |
 | Find the code behind a section of the paper | [From the paper to the code](../README.md#from-the-paper-to-the-code) |
+| Find the record behind a section, a table or a sentence of the paper as it was submitted | [The manuscript as submitted](interfaces/WS_SUBMISSION.md) |
+| See what the study that follows the paper builds, and where its work resumes | [The digital twin plan](dev/DEVELOPMENT_DIGITAL_TWIN.md#where-to-resume) |
 | Look up a word of these pages | [Conventions](#conventions) |
 
 ## Guides
@@ -124,6 +126,7 @@ One page for each component and for each step of the study. A page states the re
 | [The collection](interfaces/WS_COLLECTION.md) | The one command that collects a host, its checkpoint, the sessions by hand, the summary and the accepted run |
 | [The manuscript beside the collection](interfaces/WS_MANUSCRIPT.md) | Every number, table, figure and open item of the draft with the record that confirms or corrects it |
 | [The reduction](interfaces/WS_REDUCTION.md) | The ledger, the tool that reduces the dataset and launches nothing, the notes for the manuscript and the reduction of record |
+| [The manuscript as submitted](interfaces/WS_SUBMISSION.md) | The six pages that were submitted, part by part beside their records: the authors, what changed behind the reduction, each section, table and figure, the two learned stages, and what the paper says it does not establish |
 | [The dataset as it is published](interfaces/WS_DATASET.md) | What the hosts hold, what was published and where, how an archive is verified, and how Kaggle serves it |
 | [The review addendum](interfaces/WS_ADDENDUM.md) | The two learned stages behind version 1: the frozen record, the expectations and their verdicts, the rows and the comparisons |
 
@@ -136,7 +139,7 @@ One page for each component and for each step of the study. A page states the re
 | [Demonstration plan](dev/DEVELOPMENT_DEMO.md) | Sprints 0 to 4.5: component contracts, tests, gates and the rules that every ticket follows |
 | [Workshop paper plan](dev/DEVELOPMENT_INFOCOM_WS.md) | The scope of the paper, its claims and cells, [the steps I-01 to I-17](dev/DEVELOPMENT_INFOCOM_WS.md#implementation-index) and the rules of the study |
 | [Review addendum plan](dev/DEVELOPMENT_PEER_REVIEW.md) | The steps I-18 to I-21 and the rules that keep version 1 as it is |
-| [Digital twin plan](dev/DEVELOPMENT_DIGITAL_TWIN.md) | The longer study that follows the workshop paper |
+| [Digital twin plan](dev/DEVELOPMENT_DIGITAL_TWIN.md) | The longer study that follows the workshop paper: every algorithm, compute and RAN ablation built first in the room of the paper, then read in [several scene geometries](dev/DEVELOPMENT_DIGITAL_TWIN.md#the-scenes) on both reference hosts, with [what the paper hands to it](dev/DEVELOPMENT_DIGITAL_TWIN.md#handed-over) and [where its work resumes](dev/DEVELOPMENT_DIGITAL_TWIN.md#where-to-resume) |
 | [Over-the-air plan](dev/DEVELOPMENT_AERIAL_TESTBED_OVER_THE_AIR.md) | The same sensing core on Aerial's L1, on the bench and over the air |
 | [Which tests run where](dev/TESTING.md) | The two unit suites and the gates, [in short](dev/TESTING.md#the-split-in-short) and in detail |
 | [Call for papers](dev/INFOCOM_2027_ISAC2_Call_for_Papers.md) and [novelty assessment](dev/NOVELTY_ASSESSMENT_INFOCOM_ISAC_SQUARED_WS.md) | The venue of the first paper and the position of the work beside related work |

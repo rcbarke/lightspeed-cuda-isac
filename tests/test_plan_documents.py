@@ -31,6 +31,15 @@ of a step and its run directory serve it as they are, and no index is used twice
 upward from there and each has a section, it starts only from steps that are accepted and from its own earlier
 ones, every ticket it names has its card in the twin document, and that card names the pass in one bullet of that
 date, so that what the pass leaves out stays a requirement.
+
+Since 2026-12-24 the workshop paper is submitted and the twin document is written on it. Three tickets and nine
+steps were added to it, and the steps stand behind its last one, since an index is never renumbered: the documents,
+the gates and the pages that the reduction of the workshop paper holds by hash name steps by their index. Some of
+the nine are built before steps that were there, so the number of a step no longer says when it is built. Two things
+are checked for it. A step that stood in the index before that day may start from a step that was added on it, and
+no other row starts from a later step. And the twin document holds an order of resumption: a table that names every
+step without a date of acceptance once, with no step before a step that it starts from, so that the first of its
+rows whose step has no date is the step to build next, and the table is not edited when a step is accepted.
 """
 
 import hashlib
@@ -67,6 +76,11 @@ STEP_NAME = re.compile(r"\b(?:DT|OTA|I)-\d\d\b")
 # A half step of the workshop document: I-<nn>.5 stands behind I-<nn> and is closed by its gate. STEP does not
 # match its row, so it is no step of the count, and STEP_NAME reads its name as that of the step it completes.
 HALF = re.compile(r"^\| (I-\d\d\.5) \|")
+# The first step that was added to the twin document on 2026-12-24, behind the last step that it held. A step of a
+# lower index may start from it or from a later one: the order of resumption says when each is built.
+ADDED = 52
+# A row of the order of resumption of the twin document: its place, then the step.
+RESUMED = re.compile(r"^\| (\d+) \| (DT-\d\d) \|")
 TICKET = re.compile(r"S\d+\.\d+")
 HELD = re.compile(r"^\| (S\d+\.\d+) \| \[[^\]]+\]\([^)]+\) \| [^|]+ \| [^|]+ \|([^|]*)\|", re.M)
 # The tickets whose card is in the twin document and which the over-the-air document performs a second time.
@@ -310,6 +324,9 @@ class PlanDocumentTests(unittest.TestCase):
                 self.assertLessEqual(set(found), everything, f"{index} names a ticket that has no card")
                 for other in STEP_NAME.findall(starts):
                     if other.startswith(family + "-"):
+                        if path == TWIN and place < ADDED <= int(other[-2:]):
+                            # A step of 2026-12-24 that is built first: the order of resumption is checked for it.
+                            continue
                         self.assertLess(int(other[-2:]), place, f"{index} starts from {other}, which is built later")
                         if int(other[-2:]) < first:
                             # A step of the workshop document, from which the review addendum starts.
@@ -339,6 +356,37 @@ class PlanDocumentTests(unittest.TestCase):
         self.assertEqual(set(listed), everything)
         for ticket in sorted(everything):
             self.assertEqual(listed[ticket].strip(), ", ".join(held.get(ticket, [])), ticket)
+
+    def test_the_twin_resumes_in_an_order_that_every_open_step_allows(self):
+        found = steps(TWIN)
+        known = [cells[0] for cells in found]
+        accepted = {cells[0] for cells in found if cells[6]}
+        starts = {cells[0]: set(STEP_NAME.findall(cells[4])) for cells in found}
+        # The steps of 2026-12-24 stand behind the last step that the document held, and each holds a ticket.
+        self.assertGreaterEqual(len(known), ADDED, "the twin document holds the steps that were added on 2026-12-24")
+        for cells in found[ADDED - 1:]:
+            self.assertNotEqual(cells[2], "none", f"{cells[0]} holds no ticket")
+        for name in ("where-to-resume", "handed-over", "the-scenes"):
+            self.assertIn(name, anchors(TWIN), name)
+        order = [(int(place), step) for line in prose(TWIN) for place, step in RESUMED.findall(line)]
+        self.assertTrue(order, "the twin document holds no order of resumption")
+        self.assertEqual([place for place, _ in order], list(range(1, len(order) + 1)),
+                         "the rows of the order of resumption count upward from 1")
+        listed = [step for _, step in order]
+        self.assertEqual(len(listed), len(set(listed)), "the order of resumption names a step twice")
+        self.assertLessEqual(set(listed), set(known), "the order of resumption names a step that the index does not hold")
+        # Every step without a date stands in it. A step that was accepted since may stay: the table is not edited.
+        self.assertEqual(set(known) - accepted - set(listed), set(),
+                         "a step without a date of acceptance that the order of resumption does not name")
+        place = {step: number for number, step in order}
+        for step in listed:
+            for needed in sorted(starts[step]):
+                if needed.startswith("DT-") and needed not in accepted:
+                    self.assertIn(needed, place, f"{step} starts from {needed}, which is neither accepted nor in the order")
+                    self.assertLess(place[needed], place[step],
+                                    f"{step} stands before {needed} in the order of resumption and starts from it")
+        # Where the work resumes is the first row whose step has no date. The index of the plan points there.
+        self.assertIn("DEVELOPMENT_DIGITAL_TWIN.md#where-to-resume", INDEX.read_text(encoding="ascii"))
 
     def test_a_step_of_the_workshop_paper_is_a_pass_of_cards_that_stay_in_the_twin(self):
         text, found = WS.read_text(encoding="utf-8"), steps(WS)

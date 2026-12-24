@@ -2,7 +2,7 @@
 
 One fixed UE illuminates an environment with zero or one moving target. A calibrated four-channel receiver at the DU observes the direct UE path, static multipath and the moving return. The initial experiment uses legal PUSCH data and DMRS from a scheduled grant. It measures how receiver processing and competing CUDA work affect an ISAC decision that has a deadline. No UE or core is attached in the simulated experiments: a Sionna RT radar CFR applied at the receiver stands in for the UE's transmission through the scene. The workshop study registers seven further reference signals beside PUSCH DMRS and runs a second receiver on the same grids. A software UE on the same path is planned. [Ablation axes](ABLATIONS.md)
 
-**Beside the paper.** The stages O0 to O3 of this page are those of its Section II-A, and the registries of [sources, UE realization and hosts](#sources-ue-realization-and-hosts) say what the study built of each. The parts of a decision latency, its Eq. 4, are defined in [the scorecard](../interfaces/DEMO_SCORECARD.md#the-parts-of-a-latency) and in [the timing boundaries](RUNTIME.md#timing-boundaries). [From the paper to the code](../../README.md#from-the-paper-to-the-code)
+**Beside the paper.** The stages O0 to O3 of this page are those of its Section III-A, and the registries of [sources, UE realization and hosts](#sources-ue-realization-and-hosts) say what the study built of each. The parts of a decision latency, its Eq. 4, are defined in [the scorecard](../interfaces/DEMO_SCORECARD.md#the-parts-of-a-latency) and in [the timing boundaries](RUNTIME.md#timing-boundaries). [From the paper to the code](../../README.md#from-the-paper-to-the-code)
 
 ## Follow one observation
 

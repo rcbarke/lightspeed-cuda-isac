@@ -13,9 +13,6 @@ authors:
   - family-names: "Seyfi"
     given-names: "Tolunay"
     affiliation: "Clemson University"
-  - family-names: "Afghah"
-    given-names: "Fatemeh"
-    affiliation: "Clemson University"
   - family-names: "Irshad"
     given-names: "Shazal"
     affiliation: "Clemson University"
@@ -28,6 +25,15 @@ authors:
   - family-names: "Boccuzzi"
     given-names: "Joseph"
     affiliation: "NVIDIA Corporation"
+  - family-names: "Dick"
+    given-names: "Chris"
+    affiliation: "NVIDIA Corporation"
+  - family-names: "Hossain"
+    given-names: "Ekram"
+    affiliation: "University of Manitoba"
+  - family-names: "Afghah"
+    given-names: "Fatemeh"
+    affiliation: "Clemson University"
 abstract: >-
   Reproducible testbed for receiver-conditioned integrated sensing and
   communication (ISAC) on GPU-accelerated radio access networks. Replays
@@ -59,9 +65,6 @@ preferred-citation:
     - family-names: "Seyfi"
       given-names: "Tolunay"
       affiliation: "Clemson University"
-    - family-names: "Afghah"
-      given-names: "Fatemeh"
-      affiliation: "Clemson University"
     - family-names: "Irshad"
       given-names: "Shazal"
       affiliation: "Clemson University"
@@ -74,6 +77,15 @@ preferred-citation:
     - family-names: "Boccuzzi"
       given-names: "Joseph"
       affiliation: "NVIDIA Corporation"
+    - family-names: "Dick"
+      given-names: "Chris"
+      affiliation: "NVIDIA Corporation"
+    - family-names: "Hossain"
+      given-names: "Ekram"
+      affiliation: "University of Manitoba"
+    - family-names: "Afghah"
+      given-names: "Fatemeh"
+      affiliation: "Clemson University"
   year: 2026
   status: submitted
   notes: >-

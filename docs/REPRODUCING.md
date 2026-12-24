@@ -26,7 +26,7 @@ This page is written for a reader outside the laboratory. It says for each level
 |---|---|---|---|
 | A. Portable checks | The unit suites, the pins and the replay fixture pass on your host | Linux, Python 3.11 or newer. No GPU, no download | Minutes |
 | B. The records in the tree | Every number of the paper beside the record it was read from, the comparisons with their decisions, and the hash of every file that the reduction opened | The checkout | Minutes |
-| C. The reduction | The five tables, Figure 2 and the notes, formed again from the published records by a tool that launches nothing | The first published dataset, 131 GB. No GPU | See [section 5](#5-reduce-the-published-records) |
+| C. The reduction | The five tables, Figure 2 and the notes, formed again from the published records by a tool that launches nothing. Table V of the notes holds all 46 sharing settings, of which the paper as submitted prints ten | The first published dataset, 131 GB. No GPU | See [section 5](#5-reduce-the-published-records) |
 | D. Your own receiver or detector | Stages, detectors or models of your own on the same scenes, graded on the same groups | The research sets, 292 GB for all six | Yours |
 | E. The collection | Every record of the protocol measured again on hardware | A DGX Spark for the dataset list and its timed list, a GB300 station for the rows of the station | A night on the Spark and about an hour on the station |
 | F. One step alone | The job and the gate of one step, from its inputs | A DGX Spark, and for some steps the station | Minutes to hours, by step |
@@ -167,7 +167,7 @@ PYTHONPATH=src python -m ocudu_cuda_isac.evaluation.campaign check
 
 | To find | Open |
 |---|---|
-| What the paper states, entry by entry | `manuscript/ledger.json`: 81 entries, each with an identifier, what the draft stated, the records it is read from and its reader. `T1` is Table I, `X9` an entry of Section VI |
+| What the paper states, entry by entry | `manuscript/ledger.json`: 81 entries, each with an identifier, what the draft stated, the records it is read from and its reader. `T1` is Table I, `X9` an entry of the section on timeliness, which is Section VI of the draft that the ledger read and Section VII of the paper as submitted: [the page of the submission](interfaces/WS_SUBMISSION.md) gives each section, table and figure of the submitted pages with its entries |
 | The value that the records give | `manuscript/metrics.json`, under `numbers`, by key |
 | Whether the draft was confirmed or corrected, and why | `manuscript/verdicts.json` |
 | A comparison of two rows and its decision | `manuscript/findings.json`: the paired difference, its interval for every seed, and whether it is claimed |
